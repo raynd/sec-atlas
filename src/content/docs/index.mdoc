@@ -1,0 +1,98 @@
+---
+title: SecAtlas – IT security, fast
+description: A bilingual dashboard to learn and refresh IT security knowledge – OWASP Top 10:2025, CIA triad, threat actors, frontend, backend and network vulnerabilities, and vulnerability databases.
+template: splash
+hero:
+  title: Security knowledge, at a glance.
+  tagline: A fast-track knowledge base for developers and architects – from the CIA triad and hacker motivations to how vulnerabilities sneak into frontend and backend code, and where to look them up.
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: Start the learning path
+      link: /start/learning-path/
+      icon: right-arrow
+    - text: Open the cheat sheet
+      link: /start/quick-reference/
+      icon: document
+      variant: minimal
+---
+
+## Security heads-up
+
+{% security-alerts /%}
+
+## Pick your pace
+
+{% cardgrid %}
+{% card title="15-minute refresh" icon="rocket" %}
+Skim the [Quick reference](/start/quick-reference/) and the [OWASP Top 10:2025](/risks/owasp-top-10/). Enough for the next architecture review.
+{% /card %}
+{% card title="1-day crash course" icon="open-book" %}
+[CIA triad](/fundamentals/cia-triad/) → [Threat actors](/fundamentals/threat-actors/) → [XSS](/frontend/xss/) → [Injection](/backend/injection/) → [Access control](/backend/access-control/).
+{% /card %}
+{% card title="4-week deep dive" icon="star" %}
+Follow the full [Learning path](/start/learning-path/) including threat modeling, network security and DevSecOps.
+{% /card %}
+{% /cardgrid %}
+
+## The three pillars
+
+Every vulnerability breaks at least one of them. [Learn the CIA triad →](/fundamentals/cia-triad/)
+
+{% cardgrid %}
+{% card title="Confidentiality" icon="seti:lock" %}
+Only authorized parties can **read** data. Broken by data leaks, IDOR, sniffing, injection.
+{% /card %}
+{% card title="Integrity" icon="approve-check" %}
+Data is **correct and unaltered**. Broken by tampering, CSRF, MITM, supply-chain attacks.
+{% /card %}
+{% card title="Availability" icon="random" %}
+Systems are **reachable when needed**. Broken by DDoS, ransomware, resource exhaustion.
+{% /card %}
+{% /cardgrid %}
+
+## OWASP Top 10:2025 snapshot
+
+| # | Risk | Where it bites | Deep dive |
+| --- | --- | --- | --- |
+| A01 | Broken Access Control (incl. SSRF) {% severity level="critical" /%} | Backend, APIs | [Access control](/backend/access-control/), [SSRF](/backend/ssrf/) |
+| A02 | Security Misconfiguration {% severity level="high" /%} | Infra, headers, cloud | [Security headers](/frontend/security-headers-csp/) |
+| A03 | Software Supply Chain Failures {% severity level="high" /%} | npm, CI/CD, CDNs | [Supply chain](/frontend/dependency-supply-chain/) |
+| A04 | Cryptographic Failures {% severity level="high" /%} | Storage, transport | [Secrets & crypto](/backend/secrets-and-cryptography/) |
+| A05 | Injection (incl. XSS) {% severity level="critical" /%} | Frontend + backend | [Injection](/backend/injection/), [XSS](/frontend/xss/) |
+| A06 | Insecure Design {% severity level="high" /%} | Architecture | [Threat modeling](/fundamentals/threat-modeling/) |
+| A07 | Authentication Failures {% severity level="high" /%} | Login, sessions | [Auth & sessions](/backend/authentication-sessions/) |
+| A08 | Software or Data Integrity Failures {% severity level="high" /%} | Builds, updates | [Secure SDLC](/devsecops/secure-sdlc/) |
+| A09 | Security Logging and Alerting Failures {% severity level="medium" /%} | Operations | [Errors & logging](/backend/errors-logging-monitoring/) |
+| A10 | Mishandling of Exceptional Conditions {% severity level="medium" /%} | Error paths | [Errors & logging](/backend/errors-logging-monitoring/) |
+
+The severity pills are SecAtlas' rough guidance for prioritising learning, not an official OWASP rating. Source: [owasp.org/Top10/2025](https://owasp.org/Top10/2025/).
+
+## Explore by area
+
+{% cardgrid %}
+{% linkcard title="Fundamentals" href="/fundamentals/cia-triad/" description="CIA triad, security principles, hacker hats & motivations, threat modeling." /%}
+{% linkcard title="Top risk lists" href="/risks/owasp-top-10/" description="OWASP Top 10:2025, API Top 10, CWE Top 25, LLM Top 10." /%}
+{% linkcard title="Frontend security" href="/frontend/xss/" description="XSS, CSRF & cookies, CSP & headers, CORS, token storage, npm supply chain." /%}
+{% linkcard title="Backend security" href="/backend/injection/" description="Injection, access control, auth & sessions, SSRF, uploads, crypto, logging." /%}
+{% linkcard title="Network security" href="/network/network-fundamentals/" description="OSI layers, TLS, MITM, DNS attacks, DDoS, firewalls, zero trust." /%}
+{% linkcard title="DevSecOps" href="/devsecops/secure-sdlc/" description="SAST/DAST/SCA, SBOM, CI/CD hardening, CVSS, EPSS, KEV, patching." /%}
+{% linkcard title="dentsu guidelines" href="/dentsu/security-policies/" description="dentsu's global security policies, standards & framework (intranet) – and how they map to this knowledge base." /%}
+{% /cardgrid %}
+
+## Look up a vulnerability
+
+{% cardgrid %}
+{% linkcard title="CVE.org" href="https://www.cve.org/" description="The official CVE list – canonical IDs for public vulnerabilities." /%}
+{% linkcard title="NVD (NIST)" href="https://nvd.nist.gov/" description="CVE enrichment: CVSS scores, CWE and affected products." /%}
+{% linkcard title="EUVD (ENISA)" href="https://euvd.enisa.europa.eu/" description="European Vulnerability Database under NIS2." /%}
+{% linkcard title="CISA KEV" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" description="Vulnerabilities known to be exploited in the wild – patch these first." /%}
+{% linkcard title="GitHub Advisory DB" href="https://github.com/advisories" description="Ecosystem advisories for npm, PyPI, Maven and more." /%}
+{% linkcard title="OSV.dev" href="https://osv.dev/" description="Open, aggregated database with a free query API." /%}
+{% /cardgrid %}
+
+{% linkbutton href="/reference/vulnerability-databases/" variant="secondary" icon="right-arrow" %}All databases and how to use them{% /linkbutton %}
+
+{% aside type="note" title="About the content" %}
+SecAtlas is a learning aid. Facts are based on primary sources (OWASP, MITRE, NIST, FIRST, CISA, ENISA, BSI) and every page links to them – always check the source for the authoritative, current version. Content reviewed December 2026.
+{% /aside %}

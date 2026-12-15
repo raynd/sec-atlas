@@ -1,0 +1,228 @@
+---
+title: Tokens & clientseitiger Speicher
+description: Wo du Tokens im Browser (nicht) speichern solltest, das Backend-for-Frontend-Pattern, OAuth 2.0 Authorization Code + PKCE, JWT-Fallstricke, Secrets in Bundles und Aufräumen beim Logout.
+sidebar:
+  order: 5
+  label: Tokens & Client-Storage
+---
+
+{% pagemeta audience="Frontend-Entwickler, Architekten" time="18 min" level="Fortgeschritten" /%}
+
+Single-Page-Apps hantieren ständig mit Credentials: Session-Cookies, OAuth-Access- und Refresh-Tokens, API-Keys. Wo sie liegen, entscheidet darüber, was ein einzelner XSS-Bug, eine bösartige Dependency oder ein geteilter Rechner stehlen kann. Kurzfassung: **Der Browser ist ein feindseliger Ort für langlebige Secrets** – halte sie auf einem Server, den du kontrollierst.
+
+{% aside type="tip" title="TL;DR" %}
+- Alles, was JavaScript lesen kann, kann auch ein XSS-Payload oder eine kompromittierte Dependency lesen – inklusive `localStorage`, `sessionStorage`, IndexedDB und In-Memory-Variablen.
+- Bevorzugte Architektur: **Backend-for-Frontend (BFF)** – Tokens bleiben auf dem Server, der Browser bekommt ein `HttpOnly`-, `Secure`-, `SameSite`-, `__Host-`-Session-Cookie.
+- Wenn die SPA selbst OAuth-Client sein muss: **Authorization Code + PKCE**, kurzlebige Access-Tokens im Speicher, Refresh-Token-Rotation. Der **Implicit Flow ist deprecated**.
+- **Einen JWT zu decodieren heißt nicht, ihn zu verifizieren.** Clientseitige Rollenprüfungen sind nur UX – der Server muss jeden Request autorisieren.
+- Alles in deinem Bundle ist öffentlich: `VITE_`-, `NEXT_PUBLIC_`-, `PUBLIC_`-Variablen und Source Maps eingeschlossen.
+{% /aside %}
+
+## Speicheroptionen im Vergleich
+
+| Speicher | Für XSS lesbar | Automatisch gesendet (CSRF-Exposition) | Persistenz | Über Tabs geteilt |
+| --- | --- | --- | --- | --- |
+| `localStorage` | ✅ ja, trivial | Nein | Bis gelöscht – übersteht Browser-Neustarts | Ja (gleicher Origin) |
+| `sessionStorage` | ✅ ja | Nein | Bis der Tab geschlossen wird | Nein (pro Tab) |
+| IndexedDB / Cache Storage | ✅ ja | Nein | Bis gelöscht | Ja (gleicher Origin) |
+| In-Memory (JS-Variable, Closure, Web Worker) | Schwerer, aber XSS kann trotzdem deine API aufrufen oder `fetch` hooken | Nein | Weg nach Reload | Nein |
+| `HttpOnly`-Cookie | ❌ für JS nicht lesbar | Ja – braucht `SameSite` + CSRF-Abwehr | Gemäß `Max-Age`/`Expires` | Ja |
+
+{% aside type="caution" title="HttpOnly macht XSS nicht harmlos" %}
+Mit XSS kann ein Angreifer ein `HttpOnly`-Cookie zwar nicht **ausleiten**, aber die Session trotzdem **reiten**: Requests aus dem Browser des Opfers senden, solange die Seite offen ist. `HttpOnly`-Cookies begrenzen Token-Diebstahl (dauerhafter Missbrauch, auch offline); XSS zu verhindern bleibt Pflicht – siehe [XSS](/de/frontend/xss/).
+{% /aside %}
+
+## Empfohlen: Backend-for-Frontend (BFF)
+
+Der IETF-Draft *OAuth 2.0 for Browser-Based Applications* beschreibt drei Architekturen und hält das **BFF** für die sicherste: Eine kleine serverseitige Komponente (Same-Site zur SPA) agiert als **Confidential OAuth Client**, speichert Tokens serverseitig und gibt dem Browser nur ein opakes Session-Cookie.
+
+```mermaid
+sequenceDiagram
+    participant U as Browser-SPA
+    participant BFF as BFF auf app.example.com
+    participant AS as Authorization Server
+    participant API as Ressourcen-API
+    U->>BFF: GET /bff/login
+    BFF-->>U: 302 zum Authorize-Endpoint des AS (code_challenge, state)
+    U->>AS: Nutzer meldet sich an und stimmt zu
+    AS-->>U: 302 zu /bff/callback mit code und state
+    U->>BFF: GET /bff/callback?code=...
+    BFF->>AS: code + code_verifier + Client Secret eintauschen
+    AS-->>BFF: Access-Token + Refresh-Token
+    BFF-->>U: Set-Cookie __Host-session (HttpOnly, Secure, SameSite)
+    U->>BFF: GET /bff/api/orders mit Cookie
+    BFF->>API: GET /orders mit Bearer-Access-Token
+    API-->>BFF: 200 Daten
+    BFF-->>U: 200 Daten, Tokens erreichen nie den Browser
+```
+
+```http
+Set-Cookie: __Host-session=9f8c1e…; Path=/; Secure; HttpOnly; SameSite=Lax
+```
+
+- Das Präfix `__Host-` erzwingt `Secure`, `Path=/` und kein `Domain` – das Cookie kann von Schwester-Subdomains weder gesetzt noch überschrieben werden.
+- Das BFF muss seine Endpoints gegen CSRF schützen (SameSite + Origin-/Fetch-Metadata-Prüfung oder ein eigener Header) – siehe [CSRF & Cookies](/de/frontend/csrf-and-cookies/).
+- Refresh-Tokens und Client Secrets berühren nie den Browser.
+
+## OAuth 2.0 im Browser: Authorization Code + PKCE
+
+Wenn die SPA direkt mit dem Authorization Server sprechen muss (Public Client), nutze den **Authorization Code Flow mit PKCE** (RFC 7636). Der **Implicit Flow** und der Resource Owner Password Grant sind laut OAuth 2.0 Security Best Current Practice (RFC 9700) **deprecated** – Tokens in URL-Fragmenten leaken über Verlauf, Referrer und Logs.
+
+```js
+function base64url(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export async function startLogin() {
+  const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = base64url(
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)),
+  );
+  const state = crypto.randomUUID();
+  sessionStorage.setItem('pkce', JSON.stringify({ verifier, state })); // kurzlebig, einmalig
+
+  const url = new URL('https://auth.example.com/authorize');
+  url.search = new URLSearchParams({
+    response_type: 'code',
+    client_id: 'spa-client',
+    redirect_uri: 'https://app.example.com/callback',
+    scope: 'openid orders:read',
+    code_challenge: challenge,
+    code_challenge_method: 'S256',
+    state,
+  });
+  location.assign(url);
+}
+```
+
+- **`state`** (oder die OIDC-`nonce`) muss beim Callback geprüft werden – das verhindert Login-CSRF und Verwechslungen.
+- Registriere **exakte Redirect-URIs** beim Authorization Server – keine Wildcards.
+- Halte das **Access-Token im Speicher** und kurzlebig (Minuten); nutze **Refresh-Token-Rotation** mit Wiederverwendungserkennung oder Sender-Constrained Tokens (**DPoP**, RFC 9449).
+- Nutze eine gut gepflegte, zertifizierte OIDC-Client-Bibliothek, statt den ganzen Flow selbst zu bauen.
+
+## JWT-Fallstricke im Frontend
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```js
+import { jwtDecode } from 'jwt-decode';
+
+const claims = jwtDecode(localStorage.getItem('token')); // decodiert nur Base64!
+if (claims.role === 'admin') {
+  showAdminPanel();          // Angreifer ändert localStorage oder das JS – fertig
+  fetch('/api/admin/users'); // Server vertraut der Entscheidung des Frontends
+}
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```js
+// Frontend: Claims steuern nur die UI
+const me = await fetch('/bff/me', { credentials: 'same-origin' }).then((r) => r.json());
+if (me.permissions.includes('users:read')) showAdminPanel(); // rein kosmetisch
+
+// Server (Node, jose): Signatur, Algorithmus, Issuer, Audience, Ablauf prüfen
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+const JWKS = createRemoteJWKSet(new URL('https://auth.example.com/.well-known/jwks.json'));
+
+const { payload } = await jwtVerify(token, JWKS, {
+  algorithms: ['RS256'], // festnageln – nie "none" akzeptieren oder auf HMAC wechseln
+  issuer: 'https://auth.example.com',
+  audience: 'orders-api',
+});
+// …und jeden Request serverseitig anhand von payload + eigenen Daten autorisieren
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Ein JWT-Payload ist **base64url-codiert, nicht verschlüsselt** – lege nie Secrets oder personenbezogene Daten hinein.
+- **`alg: none`** und **Algorithm Confusion** (RS256-Public-Key als HS256-Secret verwendet) sind serverseitige Bugs – nagle die erlaubten Algorithmen fest (RFC 8725); siehe [Authentifizierung & Sessions](/de/backend/authentication-sessions/).
+- Einen Button zu verstecken ist keine Autorisierung. Jede API muss Berechtigungen durchsetzen – siehe [Zugriffskontrolle](/de/backend/access-control/).
+- JWTs lassen sich nicht einfach widerrufen; halte sie kurzlebig.
+
+## Secrets in Frontend-Bundles
+
+Jeder Wert, der in an den Browser ausgeliefertem JavaScript landet, ist **öffentlich**, egal wie er dorthin kam.
+
+| Tool | „Öffentliche“ Env-Variablen (ins Bundle eingebettet) |
+| --- | --- |
+| Vite | `VITE_*` (`import.meta.env.VITE_…`) |
+| Next.js | `NEXT_PUBLIC_*` |
+| Astro, SvelteKit | `PUBLIC_*` |
+| Create React App (Legacy) | `REACT_APP_*` |
+| Nuxt | `runtimeConfig.public` |
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```js
+// .env: VITE_OPENAI_KEY=sk-live-…  → wird an jeden Besucher ausgeliefert
+const res = await fetch('https://api.openai.com/v1/chat/completions', {
+  headers: { Authorization: `Bearer ${import.meta.env.VITE_OPENAI_KEY}` },
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```js
+// Der Browser ruft dein Backend auf; das Backend hält den Key und setzt Authz + Rate Limits durch
+const res = await fetch('/api/assistant', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ prompt }),
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Ins Frontend gehören nur wirklich öffentliche Kennungen (Publishable/Restricted Keys, die für Browser gedacht sind, z. B. ein Maps-Key, **eingeschränkt auf HTTP-Referrer und API**).
+- **Source Maps** legen deinen Originalcode, Kommentare und manchmal interne URLs offen. Liefere sie nicht öffentlich aus – z. B. Vite `build.sourcemap: 'hidden'` und nur zu deinem Error-Tracker hochladen.
+- Lass einen Secret Scanner (z. B. GitHub Secret Scanning, gitleaks, TruffleHog) über das Repository **und** den gebauten `dist/`-Ordner laufen.
+- Wenn ein Secret geleakt ist: **rotiere es** – es aus dem Bundle zu entfernen reicht nicht.
+
+## Weitere Risiken des clientseitigen Speichers
+
+- **IndexedDB und Service-Worker-Caches** überdauern Sessions. Cache keine authentifizierten API-Responses mit personenbezogenen Daten in einem Service Worker, außer du löschst sie beim Logout und trennst sie pro Nutzer.
+- **Geteilte Geräte:** Sensible Seiten sollten `Cache-Control: no-store` senden, damit Zurück-Button und Disk-Cache sie nicht preisgeben.
+- **Logout** muss die Session **serverseitig** invalidieren und den Client aufräumen:
+
+```http
+HTTP/1.1 200 OK
+Set-Cookie: __Host-session=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0
+Clear-Site-Data: "cookies", "storage", "cache"
+```
+
+- **Autocomplete:** Nutze die richtigen Tokens, damit Passwortmanager funktionieren (starke, einzigartige Passwörter sind ein Sicherheitsfeature) – `autocomplete="current-password"`, `"new-password"`, `"one-time-code"`. Nutze `autocomplete="off"` nur für Felder wie einmalige Sicherheitsantworten und blockiere Einfügen in Passwortfeldern nicht.
+- Logge nie Tokens und packe sie nie in URLs (Query-Strings landen in Logs, Verlauf und `Referer`-Headern).
+
+## Präventions-Checkliste
+
+- Keine Access-/Refresh-Tokens oder API-Secrets in `localStorage`/`sessionStorage`.
+- BFF mit `__Host-`-, `HttpOnly`-, `Secure`-, `SameSite`-Session-Cookie oder Authorization Code + PKCE mit kurzlebigen Tokens im Speicher.
+- Kein Implicit Flow; exakte Redirect-URIs; `state`/`nonce` geprüft.
+- JWTs serverseitig mit festgelegten Algorithmen, Issuer und Audience verifiziert; Autorisierung bei jedem Request durchgesetzt.
+- Keine Secrets in öffentlichen Env-Variablen; Source Maps nicht öffentlich ausgeliefert; Secret Scanning in CI.
+- Logout löscht Server-Session, Cookies und Storage (`Clear-Site-Data`).
+
+## Testen / Erkennen
+
+- **DevTools → Application:** Prüfe Local/Session Storage, IndexedDB, Cache Storage und Cookies (Spalten `HttpOnly`, `Secure`, `SameSite`) nach dem Login und nach dem Logout.
+- **Bundle-Suche:** `grep -rE "sk-|AKIA|api[_-]?key|secret" dist/` und prüfen, ob `*.map`-Dateien in Produktion liegen.
+- **Simuliertes XSS:** Führe `Object.entries(localStorage)` in der Konsole aus – was du siehst, sieht auch ein Angreifer.
+- **JWT-Tests:** Burps Erweiterung JWT Editor – teste `alg: none`, veränderte Claims und falsche Signaturen gegen die API.
+- **OAuth:** Prüfe, dass Tokens nie in URLs auftauchen, Redirect-URIs exakt sind und `state` durchgesetzt wird.
+
+## Zuordnung
+
+| Eintrag | Wert |
+| --- | --- |
+| CWE | [CWE-922](https://cwe.mitre.org/data/definitions/922.html) Insecure Storage of Sensitive Information, [CWE-540](https://cwe.mitre.org/data/definitions/540.html) Sensitive Information in Source Code, [CWE-798](https://cwe.mitre.org/data/definitions/798.html) Hard-coded Credentials, [CWE-347](https://cwe.mitre.org/data/definitions/347.html) Improper Verification of Cryptographic Signature, [CWE-1004](https://cwe.mitre.org/data/definitions/1004.html) Sensitive Cookie Without HttpOnly |
+| OWASP Top 10:2025 | [A07:2025 Authentication Failures](https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/), [A04:2025 Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/), [A01:2025 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) (clientseitige Prüfungen) |
+| CIA-Säule(n) | Vertraulichkeit, Integrität |
+| Typischer Schweregrad | Geheimer API-Key im Bundle {% severity level="critical" /%} · Tokens in `localStorage` {% severity level="medium" /%} (kritisch in Kombination mit XSS) · nicht verifizierter JWT auf dem Server {% severity level="critical" /%} |
+
+## Quellen
+
+- [IETF-Draft: OAuth 2.0 for Browser-Based Applications](https://datatracker.ietf.org/doc/draft-ietf-oauth-browser-based-apps/)
+- [RFC 9700: OAuth 2.0 Security Best Current Practice](https://www.rfc-editor.org/rfc/rfc9700) · [RFC 7636: PKCE](https://www.rfc-editor.org/rfc/rfc7636) · [RFC 8725: JWT Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725) · [RFC 9449: DPoP](https://www.rfc-editor.org/rfc/rfc9449)
+- [OWASP HTML5 Security Cheat Sheet (Local Storage)](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) · [OAuth 2.0 Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html) · [JSON Web Token Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html) · [Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- [PortSwigger: JWT attacks](https://portswigger.net/web-security/jwt) · [OAuth authentication vulnerabilities](https://portswigger.net/web-security/oauth)
+- [MDN: Clear-Site-Data](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Clear-Site-Data) · [MDN: autocomplete-Attribut](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) · [MDN: HTTP-Cookies verwenden](https://developer.mozilla.org/de/docs/Web/HTTP/Guides/Cookies)

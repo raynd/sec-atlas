@@ -1,0 +1,318 @@
+---
+title: Security-Header & Content Security Policy
+description: Empfohlene HTTP-Security-Header, veraltete Header zum Entfernen und ein Deep Dive in strikte CSP mit Nonces, Hashes, 'strict-dynamic' und Report-Only-Rollout.
+sidebar:
+  order: 3
+  label: Security-Header & CSP
+---
+
+{% pagemeta audience="Frontend-Entwickler, Architekten, DevOps" time="20 min" level="Fortgeschritten" /%}
+
+HTTP-Response-Header schalten Sicherheitsfunktionen des Browsers ein, die dein JavaScript nicht bieten kann: HTTPS erzwingen, eingeschleuste Skripte blockieren, Framing verhindern und deine Seiten von anderen Origins isolieren. Sie sind billig auszurollen, und fehlende oder schwache Header sind ein Klassiker in jedem Penetrationstest (**A02:2025 Security Misconfiguration**).
+
+{% aside type="tip" title="TL;DR" %}
+- Basis für jede HTML-Response: **HSTS**, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, Clickjacking-Schutz (`frame-ancestors` + `X-Frame-Options`), **COOP** und **CORP**.
+- Nutze eine **strikte CSP**: **Nonces** pro Response (oder **Hashes** für statische Sites) + `'strict-dynamic'`, `object-src 'none'`, `base-uri 'none'` – **keine** Domain-Allowlist.
+- Rolle mit `Content-Security-Policy-Report-Only` + `Reporting-Endpoints` aus, erzwinge dann und **lass das Reporting an**.
+- Entferne `X-XSS-Protection` (oder setze es auf `0`), `Expect-CT`, HPKP und `Feature-Policy`.
+- Prüfe das Ergebnis mit Mozilla HTTP Observatory und CSP Evaluator.
+{% /aside %}
+
+## Empfohlene Header
+
+| Header | Empfohlener Wert | Zweck |
+| --- | --- | --- |
+| `Content-Security-Policy` | `script-src 'nonce-…' 'strict-dynamic'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; report-to csp` | Blockiert eingeschleuste Skripte (XSS-Mitigation), Plugins, `<base>`-Hijacking und Framing; erzwingt Trusted Types |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` (`preload` erst ergänzen, wenn du sicher bist) | Erzwingt HTTPS für künftige Besuche, verhindert SSL-Stripping |
+| `X-Content-Type-Options` | `nosniff` | Stoppt MIME-Sniffing (z. B. ein hochgeladenes „Bild“, das als Skript ausgeführt wird); liefere korrekte `Content-Type`s aus |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` (oder `no-referrer`) | Verhindert, dass vollständige URLs (Tokens, IDs in Pfad/Query) an andere Sites leaken |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` | Deaktiviert mächtige Features, die du nicht nutzt – für deine Seite und eingebettete iframes |
+| `X-Frame-Options` | `DENY` (oder `SAMEORIGIN`) | Legacy-Clickjacking-Schutz; mit CSP `frame-ancestors` kombinieren |
+| `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` (oder `same-origin`) | Kappt `window.opener`-Verbindungen zu Cross-Origin-Fenstern; mindert XS-Leaks und Tabnabbing |
+| `Cross-Origin-Resource-Policy` | `same-origin` (`same-site` / `cross-origin` für geteilte Assets) | Hindert andere Sites daran, deine Ressourcen einzubetten/zu lesen (Leaks im Spectre-Stil) |
+| `Cross-Origin-Embedder-Policy` | `require-corp` oder `credentialless` – **nur**, wenn du Cross-Origin-Isolation brauchst | Ermöglicht zusammen mit COOP `same-origin` `SharedArrayBuffer` und hochauflösende Timer |
+| `Clear-Site-Data` | `"cookies", "storage", "cache"` auf der **Logout**-Response | Löscht clientseitigen Zustand beim Logout |
+| `Reporting-Endpoints` | `csp="https://example.com/reports/csp", default="https://example.com/reports"` | Definiert benannte Endpoints für `report-to` (CSP-, COOP-, Deprecation-Reports) |
+| `Cache-Control` | `no-store` für Seiten/API-Responses mit persönlichen oder sensiblen Daten | Verhindert Speicherung in Browser- und geteilten Caches (Zurück-Button, geteilte Rechner, CDNs) |
+
+{% aside type="note" title="Header gehören auf die richtigen Responses" %}
+CSP, COOP, `X-Frame-Options` und `Permissions-Policy` zählen auf **HTML-Dokumenten**. `nosniff`, CORP und `Cache-Control` zählen auf **jeder** Response, auch bei JSON und statischen Assets. HSTS wirkt nur über HTTPS.
+{% /aside %}
+
+### HSTS-Rollout
+
+Starte mit einem kurzen `max-age` (z. B. `300`), prüfe, dass alle Subdomains über HTTPS funktionieren, und erhöhe dann auf ein Jahr. Ergänze `preload` und trag dich auf [hstspreload.org](https://hstspreload.org/) erst ein, wenn du dir sicher bist – das Entfernen aus den Preload-Listen der Browser dauert lange.
+
+## Veraltete Header – entfernen oder neutralisieren
+
+| Header | Status | Was tun |
+| --- | --- | --- |
+| `X-XSS-Protection` | Der „XSS Auditor“ wurde aus modernen Browsern entfernt; in alten Browsern konnte er sogar Leaks verursachen | Nicht senden oder `X-XSS-Protection: 0` senden; stattdessen CSP nutzen |
+| `Expect-CT` | Obsolet; Certificate Transparency wird von den Browsern erzwungen | Entfernen |
+| `Public-Key-Pins` (HPKP) | Aus Browsern entfernt – damit legt man die eigene Site leicht lahm | Entfernen; auf CT und CAA-DNS-Records setzen |
+| `Feature-Policy` | Durch `Permissions-Policy` ersetzt (andere Syntax) | Auf `Permissions-Policy` migrieren |
+| `X-Frame-Options: ALLOW-FROM` | Nie breit unterstützt | CSP `frame-ancestors` verwenden |
+| CSP-Direktive `report-uri` | Zugunsten von `report-to` deprecated | Während der Übergangszeit beide senden, um mehr Browser abzudecken |
+
+## Content Security Policy im Detail
+
+### Strikte CSP (Nonce-basiert, für serverseitig gerenderte Apps)
+
+```http
+Reporting-Endpoints: csp="https://example.com/reports/csp"
+Content-Security-Policy: script-src 'nonce-4AEemGb0xJptoIGFP3Nd' 'strict-dynamic' 'report-sample' https: 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; report-to csp
+```
+
+```html
+<script nonce="4AEemGb0xJptoIGFP3Nd" src="/assets/app.js"></script>
+<script nonce="4AEemGb0xJptoIGFP3Nd">window.appBoot();</script>
+```
+
+| Direktive | Warum |
+| --- | --- |
+| `'nonce-…'` | Nur `<script>`-Elemente mit diesem zufälligen Wert pro Response (≥128 Bit, Base64) laufen. Ein eingeschleustes `<script>` kann ihn nicht erraten. |
+| `'strict-dynamic'` | Skripte, die ein vertrauenswürdiges (per Nonce/Hash freigegebenes) Skript lädt, gelten ebenfalls als vertrauenswürdig – Bundler-Chunks, Tag-Manager und Widgets funktionieren also ohne Domain-Liste. Host-Allowlists und `'self'` werden ignoriert. |
+| `'report-sample'` | Violation Reports enthalten die ersten 40 Zeichen des blockierten Codes – unverzichtbar fürs Debugging. |
+| `https: 'unsafe-inline'` | **Nur Fallbacks für Abwärtskompatibilität**: Browser, die Nonces/`'strict-dynamic'` verstehen, ignorieren sie. |
+| `object-src 'none'` | Blockiert Plugin-Inhalte über `<object>`/`<embed>`. |
+| `base-uri 'none'` | Blockiert `<base href>`-Injection, die alle relativen Skript-URLs umleiten würde. |
+| `frame-ancestors 'none'` | Clickjacking-Schutz (nur als Header – in `<meta>` ignoriert). |
+| `require-trusted-types-for 'script'` | Erzwingt Trusted Types für DOM-XSS-Sinks – siehe [XSS](/de/frontend/xss/). |
+| `report-to csp` | Sendet Verstöße an den in `Reporting-Endpoints` benannten Endpoint. |
+
+Erzeuge die Nonce **pro Response** in einer Middleware und reiche sie an deine Templates weiter:
+
+```js
+import { randomBytes } from 'node:crypto';
+
+app.use((req, res, next) => {
+  const nonce = randomBytes(16).toString('base64');
+  res.locals.cspNonce = nonce; // Template: <script nonce="<%= cspNonce %>" src="/app.js"></script>
+  res.setHeader('Reporting-Endpoints', 'csp="https://example.com/reports/csp"');
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      `script-src 'nonce-${nonce}' 'strict-dynamic' 'report-sample'`,
+      "object-src 'none'",
+      "base-uri 'none'",
+      "frame-ancestors 'none'",
+      'report-to csp',
+    ].join('; '),
+  );
+  next();
+});
+```
+
+{% aside type="danger" title="Nonces nie per Regex in fertiges HTML stempeln" %}
+Wer fertig gerendertes HTML nachbearbeitet (`html.replace(/<script/g, '<script nonce=…')`), „autorisiert“ damit auch jedes `<script>`, das ein Angreifer eingeschleust hat. Ergänze Nonces nur im Template an Skripten, die **du** geschrieben hast. Verwende eine Nonce nie für mehrere Responses wieder und cache kein HTML, das eine enthält.
+{% /aside %}
+
+### Hash-basierte CSP (statische Sites und SPAs)
+
+Wenn HTML statisch ist oder auf einem CDN gecacht wird, ist eine Nonce pro Response unmöglich. Liste stattdessen den **SHA-256/384/512-Hash** jedes Inline-Skripts. Mit `'strict-dynamic'` kann dann ein kleiner, per Hash freigegebener Inline-Loader deine Bundles laden:
+
+```html
+<script>
+  for (const src of ['/assets/index-3f9c2a.js']) {
+    const s = document.createElement('script');
+    s.src = src;
+    s.type = 'module';
+    document.head.append(s);
+  }
+</script>
+```
+
+```bash
+# Hash des exakten Inline-Skript-Inhalts (Whitespace zählt!)
+printf '%s' "$(cat loader.js)" | openssl dgst -sha256 -binary | openssl base64 -A
+```
+
+```http
+Content-Security-Policy: script-src 'sha256-Base64HashOfLoader=' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; report-to csp
+```
+
+- Lass dein Build-Tool die Hashes berechnen (jede Änderung am Inline-Skript ändert den Hash).
+- Wenn du zusätzlich Trusted Types erzwingst, braucht die Zuweisung an `script.src` eine `TrustedScriptURL`-Policy.
+
+### Warum Domain-Allowlists umgehbar sind
+
+Eine Policy wie `script-src 'self' https://cdn.example.com https://www.google.com` wirkt strikt, ist es aber meist nicht:
+
+- **JSONP-Endpoints** auf einem erlaubten Host lassen Angreifer beliebige Callbacks ausführen: `<script src="https://allowed.example/api?callback=alert(1)">`.
+- **Script Gadgets:** Alte Bibliotheken auf erlaubten CDNs (z. B. AngularJS) führen Code aus harmlos aussehenden HTML-Attributen aus.
+- **Open Redirects:** CSP ignoriert den Pfad nach einem Redirect, daher kann ein Redirect auf einem erlaubten Host zu einem Angreifer-Skript führen.
+- **`'self'` mit Nutzer-Uploads:** Wenn Nutzer `.js`-/`.svg`-Dateien auf deinen Origin hochladen können, erlaubt `'self'` diese.
+
+Googles Forschung hinter *Strict CSP* ergab, dass die große Mehrheit realer Allowlist-Policies keinen wirksamen XSS-Schutz bot. Nutze Nonces/Hashes + `'strict-dynamic'`.
+
+### Rollout: Report-Only → Erzwingen
+
+```mermaid
+flowchart LR
+    A["1 Inventur<br/>Inline-Skripte, Drittanbieter"] --> B["2 Nonces oder Hashes ergänzen<br/>Inline-Handler entfernen"]
+    B --> C["3 Report-Only ausrollen<br/>+ Reporting-Endpoints"]
+    C --> D["4 Reports sammeln und sichten<br/>(Tage bis Wochen)"]
+    D --> E{"Echte Verstöße<br/>übrig?"}
+    E -- "ja" --> B
+    E -- "nein" --> F["5 CSP erzwingen<br/>report-to beibehalten"]
+    F --> G["6 Überwachen und<br/>in CI-Checks aufnehmen"]
+```
+
+```http
+Content-Security-Policy-Report-Only: script-src 'nonce-…' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; report-to csp
+```
+
+- Du kannst eine erzwungene und eine Report-Only-Policy **gleichzeitig** senden – z. B. eine einfache Policy erzwingen, während du eine strengere testest.
+- Rechne mit Rauschen: Browser-Erweiterungen, eingeschleuste Antivirus-Skripte und alte Browser erzeugen Reports. Konzentriere dich auf häufige Muster aus modernen Browsern.
+- Entferne Tokens, Session-IDs und personenbezogene Daten aus Report-Payloads, bevor du sie speicherst.
+
+### Häufige Brüche
+
+| Was bricht | Warum | Lösung |
+| --- | --- | --- |
+| Inline-Event-Handler (`onclick="…"`) | Nicht durch Nonces abgedeckt | Auf `addEventListener` umstellen |
+| `javascript:`-URLs | Werden als Inline-Skript behandelt | Buttons + Event Listener verwenden |
+| `eval`, `new Function`, String-`setTimeout` | Brauchen `'unsafe-eval'` | Refaktorieren oder Bibliothek ersetzen; `'unsafe-eval'` vermeiden |
+| Third-Party-Tags (Analytics, Tag-Manager) | Ohne Nonce geladen | Dem Loader die Nonce geben; `'strict-dynamic'` gibt das Vertrauen weiter |
+| CDN-gecachtes HTML mit Nonces | Jeder Besucher bekommt dieselbe Nonce | Hashes nutzen oder die Nonce pro Response an der Edge einsetzen |
+| Inline-Styles / `style`-Attribute (wenn du `style-src` setzt) | Ohne `'unsafe-inline'` oder Nonces blockiert | Erst nur mit `script-src` starten; Styles später angehen |
+| CSP per `<meta http-equiv>` | `frame-ancestors`, `report-to`/`report-uri` und `sandbox` werden in Meta ignoriert | Den HTTP-Header bevorzugen |
+| Dev-Server / HMR | Dev-Tooling injiziert Inline-Code | CSP gegen Production-Builds testen |
+
+### Hinweise zu Frameworks
+
+| Framework | CSP-Unterstützung |
+| --- | --- |
+| **Next.js (App Router)** | Nonce pro Request in `proxy.ts` erzeugen (vor Next.js 16 `middleware.ts`) und den CSP-Header setzen; Next.js liest die Nonce aus und wendet sie auf seine eigenen Skripte an. Erfordert dynamisches Rendering – statische Seiten können keine Nonces bekommen. |
+| **Astro** | `security.csp: true` (stabil seit Astro 6) hasht von Astro verarbeitete Skripte und Styles und gibt ein `<meta http-equiv="content-security-policy">`-Element aus; Optionen sind u. a. `algorithm`, `directives` und `scriptDirective.strictDynamic`. `frame-ancestors` über einen echten Header ergänzen. |
+| **Angular** | `ngCspNonce="…"` am Root-Element setzen (oder das Token `CSP_NONCE` bereitstellen) für Nonces pro Request; oder `security.autoCsp` in `angular.json` für eine Hash-basierte Policy aktivieren (nicht mit SSR kompatibel). |
+| **Vite** | `html.cspNonce: 'PLACEHOLDER'` ergänzt ein Nonce-Attribut an generierten `script`-/`style`-/`link`-Tags und ein `<meta property="csp-nonce">`; dein Server muss den Platzhalter pro Response durch einen frischen Wert ersetzen. |
+
+## Beispielkonfigurationen
+
+### Nginx
+
+```nginx
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name app.example.com;
+
+    # "always" setzt die Header auch bei 4xx/5xx-Responses
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Cross-Origin-Opener-Policy "same-origin-allow-popups" always;
+    add_header Cross-Origin-Resource-Policy "same-origin" always;
+    add_header Reporting-Endpoints 'csp="https://app.example.com/reports/csp"' always;
+    add_header Content-Security-Policy "script-src 'sha256-Base64HashOfLoader=' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; report-to csp" always;
+
+    location /account/ {
+        # Achtung: Ein add_header im location-Block ERSETZT alle geerbten add_header-Zeilen
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-store" always;
+    }
+}
+```
+
+### Express mit helmet (Nonce-basiert)
+
+```js
+import { randomBytes } from 'node:crypto';
+import express from 'express';
+import helmet from 'helmet';
+
+const app = express();
+
+app.use((req, res, next) => {
+  res.locals.cspNonce = randomBytes(16).toString('base64');
+  res.setHeader('Reporting-Endpoints', 'csp="https://app.example.com/reports/csp"');
+  next();
+});
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        scriptSrc: [(req, res) => `'nonce-${res.locals.cspNonce}'`, "'strict-dynamic'", "'report-sample'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'none'"],
+        frameAncestors: ["'none'"],
+        requireTrustedTypesFor: ["'script'"],
+        reportTo: ['csp'],
+      },
+    },
+    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
+    crossOriginResourcePolicy: { policy: 'same-origin' },
+    strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    // helmet setzt standardmäßig außerdem nosniff, X-Frame-Options und X-XSS-Protection: 0
+  }),
+);
+
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+```
+
+### Netlify / Cloudflare Pages `_headers` (statisch, Hash-basiert)
+
+```text
+/*
+  Content-Security-Policy: script-src 'sha256-Base64HashOfLoader=' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; report-to csp
+  Reporting-Endpoints: csp="https://example.com/reports/csp"
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Cross-Origin-Resource-Policy: same-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+```
+
+## Präventions-Checkliste
+
+- Header werden zentral gesetzt (Edge/CDN, Reverse Proxy oder Middleware) und durch Tests abgedeckt.
+- CSP nutzt Nonces oder Hashes + `'strict-dynamic'`, dazu `object-src 'none'` und `base-uri 'none'`; kein `'unsafe-inline'` ohne Nonce/Hash, kein `'unsafe-eval'`.
+- CSP-Violation-Reporting ist angebunden und wird überwacht, auch nach dem Erzwingen.
+- HSTS mit mindestens einem Jahr `max-age` auf allen HTTPS-Hosts.
+- `frame-ancestors` + `X-Frame-Options` auf jeder HTML-Seite, die nicht eingebettet werden muss.
+- COOP und CORP gesetzt; COEP nur, wo Cross-Origin-Isolation nötig ist.
+- `Cache-Control: no-store` auf sensiblen Responses; `Clear-Site-Data` beim Logout.
+- Veraltete Header entfernt.
+
+## Testen / Erkennen
+
+- **Mozilla HTTP Observatory** – bewertet die Header-Konfiguration und erklärt jeden Befund.
+- **CSP Evaluator** (Google) – meldet umgehbare Allowlists, fehlendes `object-src`/`base-uri` und `'unsafe-inline'`.
+- **securityheaders.com** – schneller Header-Überblick mit Note.
+- **DevTools:** Network-Tab (Response-Header), Konsole (CSP-Verstöße), Issues-Panel (COOP-/COEP-, Cookie- und Mixed-Content-Probleme).
+- **CLI:** `curl -sI https://app.example.com | grep -iE 'content-security|strict-transport|x-frame|cross-origin|referrer|permissions'`.
+- **CI:** Header in Integrations-/E2E-Tests prüfen (z. B. Playwright `response.headers()`).
+
+## Zuordnung
+
+| Eintrag | Wert |
+| --- | --- |
+| CWE | [CWE-693](https://cwe.mitre.org/data/definitions/693.html) Protection Mechanism Failure, [CWE-1021](https://cwe.mitre.org/data/definitions/1021.html) Improper Restriction of Rendered UI Layers, [CWE-319](https://cwe.mitre.org/data/definitions/319.html) Cleartext Transmission (fehlendes HSTS), [CWE-525](https://cwe.mitre.org/data/definitions/525.html) Browser Cache Containing Sensitive Information |
+| OWASP Top 10:2025 | [A02:2025 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/); CSP mindert [A05:2025 Injection](https://owasp.org/Top10/2025/A05_2025-Injection/) |
+| CIA-Säule(n) | Vertraulichkeit, Integrität |
+| Typischer Schweregrad | Fehlende CSP/HSTS allein {% severity level="low" /%}–{% severity level="medium" /%} · erhöht die Auswirkung jedes XSS- oder MITM-Bugs auf {% severity level="high" /%} |
+
+## Quellen
+
+- [OWASP HTTP Security Response Headers Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html)
+- [OWASP Content Security Policy Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
+- [MDN: Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)
+- [web.dev: Mitigate cross-site scripting with a strict CSP](https://web.dev/articles/strict-csp)
+- [MDN: Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) · [Cross-Origin-Opener-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy) · [Cross-Origin-Resource-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Resource-Policy) · [Permissions-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Permissions-Policy) · [Reporting-Endpoints](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Reporting-Endpoints) · [X-XSS-Protection](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-XSS-Protection)
+- [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory) · [CSP Evaluator](https://csp-evaluator.withgoogle.com/) · [HSTS-Preload-Liste](https://hstspreload.org/)
+- [Next.js: Content Security Policy](https://nextjs.org/docs/app/guides/content-security-policy) · [Astro-Konfigurationsreferenz (security.csp)](https://docs.astro.build/de/reference/configuration-reference/) · [Angular Security](https://angular.dev/best-practices/security) · [Vite Features (CSP)](https://vite.dev/guide/features) · [helmet](https://helmetjs.github.io/)
+- [Netlify Custom Headers](https://docs.netlify.com/manage/routing/headers/) · [Cloudflare Pages Headers](https://developers.cloudflare.com/pages/configuration/headers/)

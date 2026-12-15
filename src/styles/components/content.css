@@ -1,0 +1,25 @@
+@layer secatlas.components {
+	.sl-markdown-content :is(h2, h3) {
+		text-wrap: balance;
+	}
+
+	.sl-markdown-content table {
+		width: 100%;
+		font-size: var(--sl-text-sm);
+	}
+
+	.sl-markdown-content :is(th, td) {
+		vertical-align: top;
+	}
+
+	.sl-markdown-content tbody tr:nth-child(even) {
+		background: var(--sa-surface-subtle);
+	}
+
+	@media (max-width: 50rem) {
+		.sl-markdown-content table {
+			display: block;
+			overflow-x: auto;
+		}
+	}
+}

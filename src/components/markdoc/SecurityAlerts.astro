@@ -1,0 +1,61 @@
+---
+const isDe = Astro.locals.starlightRoute?.lang === 'de';
+const text = isDe ? {
+	description: 'Zuletzt im CISA-KEV-Katalog ergänzte, nachweislich ausgenutzte Schwachstellen. Prüfe, ob deine Systeme betroffen sind; die Reihenfolge ist keine Risikobewertung.',
+	fallback: 'Aktiviere JavaScript, um die neuesten Einträge hier zu laden.',
+	loading: 'Aktuelle Einträge werden geladen …',
+	error: 'Die Sicherheitsmeldungen sind derzeit nicht verfügbar. Prüfe den CISA-Katalog direkt.',
+	stale: 'Die Aktualisierung ist fehlgeschlagen. Die angezeigten Daten sind möglicherweise veraltet.',
+	checked: 'Zuletzt erfolgreich abgerufen',
+	catalog: 'Katalogstand von CISA',
+	added: 'Aufgenommen',
+	source: 'CISA-KEV-Katalog öffnen',
+} : {
+	description: 'Recently added vulnerabilities known to be exploited, from the CISA KEV catalog. Check whether your systems are affected; ordering is not a risk ranking.',
+	fallback: 'Enable JavaScript to load the latest entries here.',
+	loading: 'Loading the latest entries …',
+	error: 'Security alerts are currently unavailable. Check the CISA catalog directly.',
+	stale: 'The refresh failed. The displayed data may be out of date.',
+	checked: 'Last successfully fetched',
+	catalog: 'CISA catalog updated',
+	added: 'Added',
+	source: 'Open the CISA KEV catalog',
+};
+---
+
+<div class="security-alerts" data-security-alerts data-loading={text.loading} data-error={text.error}
+	data-stale={text.stale} data-checked={text.checked} data-catalog={text.catalog} data-added={text.added}>
+	<p>{text.description}</p>
+	<p class="security-alerts__status" data-alert-status aria-live="polite">{text.fallback}</p>
+	<ol data-alert-list></ol>
+	<p><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">{text.source}</a></p>
+</div>
+
+<script>
+	import '../../scripts/security-alerts';
+</script>
+
+<style>
+	@layer secatlas.components {
+		.security-alerts {
+			--alerts-border: var(--sa-border);
+			--alerts-background: var(--sa-surface-subtle);
+			--alerts-accent: var(--sa-brand-accent);
+			padding: var(--sa-space-6);
+			border: var(--sa-border-width) solid var(--alerts-border);
+			border-inline-start: var(--sa-accent-width) solid var(--alerts-accent);
+			border-radius: var(--sa-radius-md);
+			background: var(--alerts-background);
+		}
+		.security-alerts ol {
+			padding-inline-start: var(--sa-space-6);
+		}
+		.security-alerts li + li {
+			margin-block-start: var(--sa-space-3);
+		}
+		.security-alerts__status {
+			color: var(--sa-text-secondary);
+			font-size: var(--sl-text-sm);
+		}
+	}
+</style>

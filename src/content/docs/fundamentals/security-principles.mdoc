@@ -1,0 +1,317 @@
+---
+title: Core security principles
+description: Least privilege, defense in depth, zero trust, secure by default, fail securely, AAA and more – with frontend and backend examples.
+sidebar:
+  order: 2
+  label: Security principles
+---
+
+{% pagemeta audience="Developers, architects" time="15 min" level="Beginner" /%}
+
+Security principles are the design rules behind almost every control you will meet. Most date back to Saltzer & Schroeder's 1975 paper *The Protection of Information in Computer Systems* and are still the vocabulary of audits, design reviews and standards such as OWASP ASVS and NIST SP 800-207.
+Learn them once and you can reason about *any* new technology: "Which principle does this design violate?"
+
+{% aside type="tip" title="TL;DR" %}
+- **Give the minimum** – least privilege, need-to-know, minimal attack surface.
+- **Never rely on one control** – defense in depth; zero trust assumes the network is already hostile.
+- **Default to deny** – secure by default, fail closed, check *every* request (complete mediation).
+- **Trust boundaries are where bugs live** – validate input when it enters, encode output when it leaves.
+- **Security must not depend on secrecy of the design** – only keys and credentials are secret (Kerckhoffs).
+{% /aside %}
+
+## Summary table
+
+| Principle | One-line definition | Frontend example | Backend example |
+| --- | --- | --- | --- |
+| **Least privilege** | Every subject gets only the permissions it needs, only for as long as it needs them | Request minimal OAuth scopes, `sandbox` on iframes, tight `Permissions-Policy` | DB user with `SELECT/INSERT` only, scoped IAM roles, short-lived tokens |
+| **Need-to-know** | Access to *information* only when a task requires it | Don't ship admin data or hidden fields to normal users' bundles/responses | Field-level filtering, row-level security |
+| **Defense in depth** | Multiple independent layers so one failure is not a breach | CSP + Trusted Types + framework auto-escaping | WAF + authZ + parameterised queries + encryption |
+| **Zero trust** | No implicit trust based on network location – verify every request | Treat every API call as untrusted, no "internal-only" endpoints without auth | mTLS between services, per-request authZ, device posture |
+| **Secure by default / by design** | The out-of-the-box configuration is the secure one | Secure cookie flags and strict CSP in the starter template | No default passwords, MFA on by default, debug off in prod |
+| **Fail securely** | Errors lead to a safe state (deny), not an open one | On token-refresh failure, log out – don't keep stale permissions | Exception in authZ check → `403`, not `next()` |
+| **Separation of duties** | No single actor can complete a critical action alone | Four-eyes approval UI for payouts | Deploy requires a second reviewer, maker-checker workflows |
+| **Minimise attack surface** | Less code, endpoints, features and dependencies = fewer bugs | Remove unused npm packages, no source maps in prod | Disable unused HTTP methods, admin ports, debug routes |
+| **Keep it simple** | Simple mechanisms are easier to verify | One auth library instead of hand-rolled token logic | One central authZ policy instead of scattered `if`s |
+| **Complete mediation** | Every access to every resource is checked, every time | UI hiding is UX, not security | Authorize on each request, don't cache decisions too long |
+| **Open design (Kerckhoffs)** | Security must not depend on the secrecy of the design | Obfuscated JS is not a secret store | Hidden admin URL still needs authentication |
+| **AAA** | Authentication, Authorization, Accounting | Login UI, role-aware routing (UX only) | IdP + policy engine + audit log |
+| **Validate input, encode output** | Validate data at entry, encode it for the context where it is used | `textContent` instead of `innerHTML` | Schema validation + parameterised SQL |
+| **Trust boundaries** | Lines where data or control crosses between trust levels | Browser ↔ API is a trust boundary | Service ↔ 3rd-party API, app ↔ DB |
+
+## Least privilege & need-to-know
+
+**Least privilege:** every user, process and service account gets the *minimum* rights for the *minimum* time. **Need-to-know** applies the same idea to information: even an authorized user only sees the data required for the task.
+
+- **Frontend:** request only the OAuth/OIDC scopes the feature needs, isolate untrusted embeds with `<iframe sandbox>`, restrict powerful APIs via `Permissions-Policy: camera=(), geolocation=()`, don't put admin-only data into the shared bundle.
+- **Backend:** dedicated DB users per service, cloud IAM roles scoped to single resources, just-in-time admin access, short token lifetimes.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```sql
+-- The web app connects as the database owner
+GRANT ALL PRIVILEGES ON DATABASE shop TO webapp;
+-- A single SQL injection now allows DROP TABLE, reading all schemas, etc.
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```sql
+-- Dedicated role with only the rights the app actually uses
+CREATE ROLE webapp LOGIN;
+GRANT SELECT, INSERT, UPDATE ON orders, order_items TO webapp;
+GRANT SELECT ON products TO webapp;
+-- No DELETE, no DDL, no access to the users/credentials schema
+```
+{% /tabitem %}
+{% /tabs %}
+
+## Defense in depth
+
+Assume every control can fail. Stack **independent** layers so an attacker must defeat several of them – and so you have time to detect the attack.
+
+```mermaid
+flowchart TB
+    subgraph L1["1 · Governance: policies, training, threat modeling"]
+        subgraph L2["2 · Network: WAF, DDoS protection, segmentation"]
+            subgraph L3["3 · Transport: TLS 1.3, HSTS, mTLS"]
+                subgraph L4["4 · Application: authN, authZ, validation, CSP"]
+                    subgraph L5["5 · Data: encryption, least-privilege DB user, backups"]
+                        D[("🏆 Crown jewels<br/>customer data")]
+                    end
+                end
+            end
+        end
+    end
+    M["👁️ Monitoring and alerting<br/>across all layers"] -.- L1
+```
+
+- **Frontend:** framework auto-escaping **+** a strict CSP **+** Trusted Types **+** HttpOnly cookies. If one XSS slips through, the others limit the damage.
+- **Backend:** input validation **+** parameterised queries **+** a low-privilege DB account **+** encryption at rest **+** alerting on anomalous queries.
+
+{% aside type="caution" title="Layers must be independent" %}
+Two layers that share the same failure mode (e.g. two regex filters written by the same person) are not defense in depth. Combine *different kinds* of controls: preventive, detective and corrective.
+{% /aside %}
+
+## Zero trust
+
+**Never trust, always verify.** NIST SP 800-207 defines zero trust as moving defenses away from static, network-based perimeters toward users, assets and resources: no implicit trust is granted because of network location or asset ownership.
+
+Key tenets from NIST SP 800-207 (abridged):
+
+- All data sources and computing services are **resources**; all communication is secured **regardless of network location**.
+- Access is granted **per session**, determined by **dynamic policy** (identity, device state, behaviour, environment).
+- Authentication and authorization are **dynamic and strictly enforced** before access is allowed.
+- The enterprise **monitors** asset integrity and security posture and collects telemetry to improve policy.
+
+```mermaid
+flowchart LR
+    U["👤 Subject<br/>user + device"] --> PEP["Policy Enforcement<br/>Point (PEP)"]
+    PEP <--> PDP["Policy Decision Point<br/>Policy Engine + Policy Administrator"]
+    SIG["Signals: identity, device posture,<br/>threat intel, activity logs"] --> PDP
+    PEP --> R[("Resource")]
+```
+
+- **Frontend:** there is no "internal" API that may skip authentication just because the SPA is the only client. Every request carries proof of identity (session cookie or token), and the server re-evaluates it.
+- **Backend:** service-to-service authentication (mTLS, workload identity), per-request authorization, micro-segmentation, short-lived credentials, continuous verification instead of "VPN = trusted".
+
+## Secure by default & secure by design
+
+**Secure by default:** the default configuration is the secure one; users must *opt out* of security, not opt in. **Secure by design:** security is a core business requirement from the start, not a bolt-on.
+CISA's **Secure by Design** initiative (with international partner agencies) asks software manufacturers to follow three principles: *take ownership of customer security outcomes*, *embrace radical transparency and accountability*, and *lead from the top*.
+
+- **Frontend:** project templates ship with a strict CSP, `Secure; HttpOnly; SameSite=Lax` cookies, no `dangerouslySetInnerHTML` without a lint override, production builds without source maps or debug tooling.
+- **Backend:** no default passwords, MFA enabled by default, TLS only, debug/stack traces off in production, deny-by-default authorization, security logging included at no extra cost.
+
+## Fail securely
+
+When something goes wrong – exception, timeout, unreachable dependency – the system must end up in a **safe state**.
+
+| Mode | Behaviour on failure | Use for |
+| --- | --- | --- |
+| **Fail closed (fail secure)** | Deny access / stop processing | Authentication, authorization, payment, signature or certificate checks |
+| **Fail open** | Allow access / continue | Only where availability clearly outweighs the risk (e.g. a non-security recommendation widget) – document the decision |
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// Fail OPEN: if the policy service times out, everyone is allowed in
+async function authorize(req, res, next) {
+  try {
+    const allowed = await policyService.check(req.user, req.path);
+    if (!allowed) return res.sendStatus(403);
+  } catch (err) {
+    console.warn('policy service unavailable, skipping check', err);
+  }
+  next(); // reached on error, too
+}
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+// Fail CLOSED: any error results in denial
+async function authorize(req, res, next) {
+  let allowed = false; // deny by default
+  try {
+    allowed = await policyService.check(req.user, req.path, { timeoutMs: 500 });
+  } catch (err) {
+    logger.error({ err, userId: req.user?.id }, 'authz check failed');
+  }
+  if (allowed !== true) return res.status(403).json({ error: 'forbidden' });
+  next();
+}
+```
+{% /tabitem %}
+{% /tabs %}
+
+- The vulnerable version calls `next()` after the `catch`, so any error **bypasses** authorization (CWE-636).
+- The safer version initialises the decision to *deny*, requires an explicit `true`, logs the failure and returns a generic error without stack traces.
+- **Frontend analogue:** if the token refresh fails, clear the session and redirect to login instead of keeping the last-known permissions in memory.
+
+## Separation of duties
+
+No single person or component can complete a critical or fraud-prone action alone.
+
+- **Frontend:** maker-checker UI (one user creates a payout, another approves it); the approve button is disabled for the creator *and* the server enforces it.
+- **Backend:** branch protection with mandatory review, separate roles for developers and production operators, CI identities that can deploy but not change pipeline definitions.
+
+## Minimise attack surface
+
+Every endpoint, parameter, dependency, open port and feature flag is something an attacker can probe. Remove what you don't need.
+
+- **Frontend:** prune unused dependencies, don't ship source maps or test routes to production, avoid exposing internal API schemas (e.g. disable GraphQL introspection in prod).
+- **Backend:** disable unused HTTP methods and debug endpoints, close admin ports to the internet, remove sample apps from servers, retire old API versions (see OWASP API9:2023 Improper Inventory Management).
+
+## Keep it simple (economy of mechanism)
+
+Complex security mechanisms are hard to review and easy to misconfigure. Prefer well-tested, boring building blocks.
+
+- **Frontend:** use the platform and your framework's escaping instead of custom sanitizer regexes; use a certified OIDC client library instead of hand-written token handling.
+- **Backend:** one central authorization layer or policy engine instead of ad-hoc checks in every controller; standard crypto libraries with safe defaults.
+
+## Complete mediation
+
+Every access to every object must be checked for authority – not just the first one, and not just in the UI.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```tsx
+// Frontend only: the button is hidden, but the API never checks the role
+{user.role === 'admin' && <button onClick={() => api.delete(`/invoices/${id}`)}>Delete</button>}
+
+// Backend
+app.delete('/invoices/:id', requireAuth, async (req, res) => {
+  await db.invoice.delete({ where: { id: req.params.id } });
+  res.sendStatus(204);
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+// Backend checks authority on every request and for this specific object
+app.delete('/invoices/:id', requireAuth, async (req, res) => {
+  const invoice = await db.invoice.findUnique({ where: { id: req.params.id } });
+  if (!invoice || !can(req.user, 'delete', invoice)) return res.sendStatus(404);
+  await db.invoice.delete({ where: { id: invoice.id } });
+  audit.log('invoice.delete', { userId: req.user.id, invoiceId: invoice.id });
+  res.sendStatus(204);
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Hiding UI controls is good UX but **not** an access control (CWE-602, client-side enforcement of server-side security).
+- Cached authorization decisions (e.g. roles baked into a long-lived JWT) violate complete mediation when permissions change – keep token lifetimes short or check revocation.
+
+## Open design – Kerckhoffs's principle
+
+A system should remain secure even if everything about it except the key is public (Auguste Kerckhoffs, 1883). Consequence: **no security through obscurity** (CWE-656).
+
+- **Frontend:** minified or obfuscated JavaScript is readable by anyone; API keys, "secret" endpoints and business rules in the bundle are public.
+- **Backend:** a hard-to-guess admin path, a non-standard port or a custom "encryption" scheme is not a control. Use standard, publicly reviewed algorithms (AES-GCM, Ed25519, Argon2id) and keep only the keys secret.
+
+{% aside type="note" title="Obscurity as an extra layer" %}
+Obscurity (e.g. not advertising server versions) can *add* friction as one layer of defense in depth – it must never be the *only* control.
+{% /aside %}
+
+## AAA – Authentication, Authorization, Accounting
+
+| A | Question | Frontend role | Backend role |
+| --- | --- | --- | --- |
+| **Authentication** | Who are you? | Login UX, passkeys/WebAuthn ceremony, OIDC redirect with PKCE | Verify credentials/tokens, MFA, session management |
+| **Authorization** | What may you do? | Role-aware UI (UX only) | Enforce per request and per object, deny by default |
+| **Accounting** | What did you do? | Send correlation IDs, never log tokens client-side | Tamper-evident audit logs with user, action, object, time, result |
+
+## Input validation vs. output encoding
+
+These are **complementary**, not alternatives:
+
+- **Input validation** happens when data *enters* a trust boundary: check type, length, format and range against an allowlist; reject what does not fit. It reduces attack surface but cannot know every later context.
+- **Output encoding** happens when data *leaves* toward an interpreter (HTML, JS, URL, SQL, shell): encode or parameterise for **that specific context**. This is what actually prevents injection.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// "Validation" by blocklist, then unsafe output
+const name = req.body.name.replace(/<script>/gi, '');
+await db.query(`INSERT INTO users (name) VALUES ('${name}')`); // SQL context
+el.innerHTML = `Hello ${name}`;                                // HTML context
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import { z } from 'zod';
+
+// 1. Validate at the trust boundary (allowlist: type, length, charset)
+const Body = z.object({ name: z.string().trim().min(1).max(80) });
+const { name } = Body.parse(req.body);
+
+// 2. Encode/parameterise for each output context
+await db.query('INSERT INTO users (name) VALUES ($1)', [name]); // SQL: parameterised
+el.textContent = `Hello ${name}`;                              // HTML: text node, no parsing
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Blocklists are trivially bypassed (`<ScRiPt>`, `<img onerror=…>`), and the same string is then used unsafely in two different contexts.
+- Validation and encoding together form defense in depth; details in [XSS](/frontend/xss/) and [Injection](/backend/injection/).
+
+## Trust boundaries
+
+A **trust boundary** is any point where data or control passes between components with different trust levels. Every boundary needs validation, authentication and authorization – and is a primary place to look for threats when [threat modeling](/fundamentals/threat-modeling/).
+
+| Boundary | Typical checks |
+| --- | --- |
+| Browser → API | AuthN, authZ, schema validation, CSRF protection, rate limiting |
+| API → database | Parameterised queries, least-privilege DB user |
+| Your service → 3rd-party API | TLS, response validation (treat as untrusted, OWASP API10:2023), timeouts |
+| 3rd-party script → your page | SRI, CSP, sandboxed iframes |
+| `postMessage` from another window | Check `event.origin`, validate `event.data` |
+
+## Mapping
+
+| Principle violated | Related CWE | OWASP Top 10:2025 | Typical severity |
+| --- | --- | --- | --- |
+| Least privilege | [CWE-250](https://cwe.mitre.org/data/definitions/250.html), [CWE-269](https://cwe.mitre.org/data/definitions/269.html) | A01 Broken Access Control | {% severity level="high" /%} |
+| Secure by default | [CWE-1188](https://cwe.mitre.org/data/definitions/1188.html) | A02 Security Misconfiguration | {% severity level="high" /%} |
+| Fail securely | [CWE-636](https://cwe.mitre.org/data/definitions/636.html), [CWE-755](https://cwe.mitre.org/data/definitions/755.html) | A10 Mishandling of Exceptional Conditions | {% severity level="high" /%} |
+| Complete mediation | [CWE-638](https://cwe.mitre.org/data/definitions/638.html), [CWE-862](https://cwe.mitre.org/data/definitions/862.html), [CWE-602](https://cwe.mitre.org/data/definitions/602.html) | A01 Broken Access Control | {% severity level="critical" /%} |
+| Open design | [CWE-656](https://cwe.mitre.org/data/definitions/656.html) | A04 Cryptographic Failures / A06 Insecure Design | {% severity level="medium" /%} |
+| Keep it simple | [CWE-637](https://cwe.mitre.org/data/definitions/637.html) | A06 Insecure Design | {% severity level="medium" /%} |
+| Validation / encoding | [CWE-20](https://cwe.mitre.org/data/definitions/20.html), [CWE-116](https://cwe.mitre.org/data/definitions/116.html) | A05 Injection | {% severity level="high" /%} |
+| Trust boundaries | [CWE-501](https://cwe.mitre.org/data/definitions/501.html) | A06 Insecure Design | {% severity level="medium" /%} |
+| Accounting | [CWE-778](https://cwe.mitre.org/data/definitions/778.html) | A09 Security Logging and Alerting Failures | {% severity level="medium" /%} |
+
+Severity is indicative – the real impact depends on what the flaw exposes.
+
+## References
+
+- [Saltzer & Schroeder (1975) – The Protection of Information in Computer Systems](https://web.mit.edu/Saltzer/www/publications/protection/)
+- [OWASP Developer Guide – Security principles](https://owasp.org/www-project-developer-guide/release/foundations/security_principles/)
+- [NIST SP 800-207 – Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [OWASP Zero Trust Architecture Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Zero_Trust_Architecture_Cheat_Sheet.html)
+- [CISA – Secure by Design](https://www.cisa.gov/securebydesign)
+- [OWASP Secure Product Design Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Product_Design_Cheat_Sheet.html)
+- [OWASP Attack Surface Analysis Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html)
+- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [OWASP Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html)
+- [NIST Glossary: Least privilege](https://csrc.nist.gov/glossary/term/least_privilege), [Defense in depth](https://csrc.nist.gov/glossary/term/defense_in_depth), [Separation of duty](https://csrc.nist.gov/glossary/term/separation_of_duty)
+- [BSI – Zero Trust](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Zero-Trust/zero-trust_node.html)

@@ -1,0 +1,21 @@
+// Project tasks for Zed – run via `task: spawn` – https://zed.dev/docs/tasks
+[
+  {
+    "label": "astro: dev server",
+    "command": "pnpm dev",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  },
+  {
+    "label": "astro: build",
+    "command": "pnpm build",
+    "reveal": "always"
+  },
+  {
+    "label": "astro: preview build",
+    "command": "pnpm preview",
+    "use_new_terminal": true,
+    "reveal": "always"
+  }
+]

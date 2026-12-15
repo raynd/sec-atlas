@@ -1,0 +1,286 @@
+---
+title: Dependency & supply-chain security
+description: npm ecosystem risks (typosquatting, dependency confusion, maintainer compromise, install scripts), real incidents, defenses from lockfiles to provenance and SRI, and prototype pollution.
+sidebar:
+  order: 6
+  label: Dependencies & supply chain
+---
+
+{% pagemeta audience="Frontend developers, architects, DevOps" time="20 min" level="Intermediate" /%}
+
+A typical frontend project pulls in hundreds or thousands of transitive npm packages, plus build tools, CI actions and third-party scripts from CDNs. Every one of them runs with **your** privileges – on developer laptops, in CI (with access to publish tokens and cloud credentials) and in your users' browsers. **A03:2025 Software Supply Chain Failures** is now its own OWASP Top 10 category.
+
+{% aside type="tip" title="TL;DR" %}
+- Commit a lockfile and install with **`npm ci`** (or `pnpm install --frozen-lockfile`) in CI.
+- **Block install scripts by default** and allowlist the few packages that need them.
+- Add a **cooldown / minimum release age** to updates – most malicious versions are detected and removed within hours or days.
+- Scan continuously (`npm audit`, `osv-scanner`, Dependabot/Renovate) and generate an **SBOM**.
+- Publish with **trusted publishing + provenance**; protect maintainer accounts with phishing-resistant 2FA.
+- Self-host third-party scripts or pin them with **SRI**; never load "latest" from a third-party CDN.
+{% /aside %}
+
+## The attack surface
+
+```mermaid
+flowchart LR
+    A["Source<br/>repo, maintainers"] --> B["Build<br/>CI, install scripts"]
+    B --> C["Registry<br/>npm, private mirrors"]
+    C --> D["Your app build<br/>lockfile, bundler"]
+    D --> E["CDN / hosting"]
+    E --> F["User's browser"]
+    A1["Account takeover,<br/>malicious commit"] -.-> A
+    B1["Poisoned CI,<br/>stolen tokens"] -.-> B
+    C1["Typosquatting,<br/>dependency confusion"] -.-> C
+    D1["Malicious postinstall,<br/>secret theft"] -.-> D
+    E1["CDN or domain takeover"] -.-> E
+```
+
+## npm ecosystem risks
+
+| Risk | How it works | Example signal |
+| --- | --- | --- |
+| **Typosquatting** | Publishing look-alike names (`lodahs`, `react-dom-router`) hoping for typos or AI-hallucinated package names | New package, few downloads, name close to a popular one |
+| **Dependency confusion** | Attacker publishes your **internal** package name on the public registry with a higher version; misconfigured installers prefer it | Unscoped internal names, mixed public/private registries |
+| **Maintainer account takeover** | Phishing or leaked tokens let attackers publish malicious versions of **legitimate, popular** packages | Unexpected patch release, new install script, obfuscated code |
+| **Malicious install scripts** | `preinstall`/`postinstall` run arbitrary code on `npm install` – before you ever import the package | Steals `.npmrc`, SSH keys, cloud and CI credentials |
+| **Protestware / sabotage** | A legitimate maintainer intentionally ships destructive or disruptive code | Sudden behavior change in a trusted package |
+| **Abandoned packages** | Unmaintained dependencies collect unpatched vulnerabilities or are handed over to new, unknown owners | No releases for years, ownership transfer |
+| **Compromised CDN / domain** | The host serving a `<script src>` changes hands or is breached | Third-party script loaded without SRI |
+
+## Notable incidents
+
+| Year | Incident | What happened |
+| --- | --- | --- |
+| 2018 | **event-stream** | A new maintainer added the dependency `flatmap-stream`, whose obfuscated payload targeted the Copay Bitcoin wallet to steal funds. |
+| 2021 | **ua-parser-js** | The maintainer's npm account was hijacked; versions 0.7.29, 0.8.0 and 1.0.0 installed a cryptominer and a password stealer (CVE-2021-4229). |
+| 2022 | **colors / faker** | The maintainer deliberately published sabotaged versions (infinite loop, wiped repository) as protest – breaking many downstream builds. |
+| 2024 | **xz-utils** (not npm) | A long-term, socially engineered maintainer inserted a backdoor into release tarballs 5.6.0/5.6.1 targeting `sshd` (CVE-2024-3094); found by chance by Andres Freund. |
+| 2024 | **polyfill.io** | The domain behind a widely embedded polyfill CDN was sold; it then served malicious redirect code to over 100,000 websites still loading it. |
+| Sep 2025 | **chalk / debug phishing** | A maintainer was phished via a fake npm support domain; malicious versions of 18+ very popular packages (e.g. `chalk`, `debug`) contained a browser-side crypto-address swapper. They were removed within hours. |
+| Sep 2025 | **"Shai-Hulud" worm** | A self-replicating npm worm (starting with `@ctrl/tinycolor`) harvested secrets with TruffleHog, published them to public GitHub repos and used stolen npm tokens to infect further packages; 500+ packages were affected. A second wave followed in November 2025. |
+
+{% aside type="note" title="Lessons" %}
+Most of these attacks were **legitimate packages** gone bad – not obscure typosquats. Auditing "known vulnerabilities" alone would not have caught them. Cooldowns, script blocking, least-privilege CI tokens and SRI/self-hosting limit the blast radius of the next one.
+{% /aside %}
+
+## Defenses
+
+### Lockfiles and reproducible installs
+
+```bash
+# CI: install exactly what the lockfile says, fail if package.json and lockfile disagree
+npm ci
+pnpm install --frozen-lockfile
+yarn install --immutable
+```
+
+- Commit `package-lock.json` / `pnpm-lock.yaml` / `yarn.lock` and **review lockfile diffs** in pull requests (new packages, changed `resolved` URLs).
+- Pin direct dependencies (`save-exact=true` in `.npmrc`) if you want every update to be an explicit PR.
+- Don't run `npm install` in CI – it may rewrite the lockfile.
+
+### Disable or allowlist install scripts
+
+```ini
+# .npmrc – no lifecycle scripts from dependencies
+ignore-scripts=true
+```
+
+```yaml
+# pnpm-workspace.yaml – pnpm blocks dependency build scripts unless allowed
+allowBuilds:
+  esbuild: true
+  sharp: true
+```
+
+- With `ignore-scripts=true`, run needed builds explicitly (e.g. `npm rebuild esbuild`). Newer npm versions also support an `allowScripts` allowlist in `package.json` with `npm approve-scripts`.
+- pnpm (since v10) doesn't run dependency build scripts unless allowed – `allowBuilds` in current pnpm, `onlyBuiltDependencies` in pnpm 10. Bun uses `trustedDependencies`.
+
+### Cooldown / minimum release age
+
+Most malicious releases are detected within hours to days. Don't install versions younger than that:
+
+```ini
+# .npmrc (npm 11.10+): only versions published at least 7 days ago
+min-release-age=7
+```
+
+```yaml
+# pnpm-workspace.yaml: minutes (pnpm defaults to 1440 = 1 day)
+minimumReleaseAge: 10080
+```
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+```
+
+- Renovate offers the same via `minimumReleaseAge`.
+- Exempt security fixes or your own internal scope where needed (`min-release-age-exclude`, Renovate package rules).
+
+### Scanning, SBOM and updates
+
+```bash
+npm audit --omit=dev            # known vulnerabilities (GitHub Advisory Database)
+npm audit signatures            # verify registry signatures and provenance attestations
+osv-scanner scan source -r .    # OSV database, many ecosystems and lockfile formats
+npm sbom --sbom-format cyclonedx > sbom.cdx.json
+```
+
+- Use **Dependabot or Renovate** for automated update PRs, grouped and with cooldowns.
+- Keep an **SBOM** (CycloneDX or SPDX) per release so you can answer "are we affected?" in minutes when the next incident breaks.
+- Remove unused dependencies; prefer platform APIs over micro-packages.
+
+### Publishing: trusted publishing and provenance
+
+If you publish packages:
+
+- Use **trusted publishing** (OIDC from GitHub Actions/GitLab CI) instead of long-lived npm tokens.
+- Publish with **provenance** (`npm publish --provenance`, automatic with trusted publishing): a Sigstore-signed statement linking the package to its source commit and build.
+- Enforce phishing-resistant 2FA for maintainers; GitHub announced stricter npm token and 2FA rules after the 2025 attacks.
+
+### Private registries and dependency confusion
+
+- Put all internal packages under an **npm scope you own on the public registry** (`@acme/…`) so no one else can publish under those names.
+- Route that scope explicitly to your private registry:
+
+```ini
+# .npmrc
+@acme:registry=https://npm.internal.example.com/
+```
+
+- Use a registry proxy (e.g. Artifactory, Nexus, Verdaccio, GitHub Packages) that can block or quarantine newly published packages.
+
+### Third-party scripts in the browser: SRI and self-hosting
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```html
+<!-- Whatever this host serves tomorrow runs on your origin -->
+<script src="https://cdn.example-polyfills.com/v3/polyfill.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/some-lib@latest/dist/lib.min.js"></script>
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```html
+<!-- Best: bundle or self-host. Otherwise: exact version + SRI -->
+<script
+  src="https://cdn.jsdelivr.net/npm/some-lib@4.2.1/dist/lib.min.js"
+  integrity="sha384-Base64HashOfTheExactFile"
+  crossorigin="anonymous"
+  referrerpolicy="no-referrer"></script>
+```
+{% /tabitem %}
+{% /tabs %}
+
+```bash
+# Generate the integrity value
+curl -s https://cdn.jsdelivr.net/npm/some-lib@4.2.1/dist/lib.min.js | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
+- SRI only works for **versioned, immutable** URLs; dynamic scripts (analytics tags) can't use it – isolate them (sandboxed iframe) or self-host.
+- A strict CSP limits what an injected or compromised script can load – see [Security headers & CSP](/frontend/security-headers-csp/).
+
+## Prototype pollution
+
+JavaScript objects inherit from `Object.prototype`. If attacker-controlled keys such as `__proto__`, `constructor` or `prototype` reach a recursive merge, clone or "set by path" function, the attacker can add properties to **every** object – leading to logic bypasses (`isAdmin`), DOM XSS through script gadgets on the client, or remote code execution on Node servers.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```js
+function merge(target, source) {
+  for (const key in source) {
+    if (typeof source[key] === 'object' && source[key] !== null) {
+      target[key] ??= {};
+      merge(target[key], source[key]);
+    } else {
+      target[key] = source[key];
+    }
+  }
+  return target;
+}
+
+const settings = merge({}, JSON.parse('{"__proto__": {"isAdmin": true}}'));
+console.log({}.isAdmin); // true – every object is now "admin"
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```js
+import { z } from 'zod';
+
+const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
+
+function safeMerge(target, source) {
+  for (const key of Object.keys(source)) {          // own keys only
+    if (FORBIDDEN.has(key)) continue;
+    const value = source[key];
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      const current = Object.hasOwn(target, key) ? target[key] : undefined;
+      const next = typeof current === 'object' && current !== null ? current : Object.create(null);
+      target[key] = safeMerge(next, value);
+    } else {
+      target[key] = value;
+    }
+  }
+  return target;
+}
+
+// Better: validate input against a strict schema first (unknown keys are stripped)
+const Settings = z.object({ theme: z.enum(['light', 'dark']), pageSize: z.number().int().max(100) });
+const settings = Settings.parse(JSON.parse(body));
+
+// Use Map for attacker-controlled keys
+const cache = new Map();
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Use `Object.create(null)` or `Map` for dictionaries keyed by user input.
+- Validate JSON input with a schema (zod, ajv with `additionalProperties: false`) before merging.
+- Keep merge/clone libraries updated – many past CVEs (lodash, jQuery `extend`, minimist) were prototype pollution.
+- On Node, `--disable-proto=delete` removes the `__proto__` accessor.
+- `Object.freeze(Object.prototype)` blocks pollution but can break polyfills and libraries that assign to inherited properties (the "override mistake") – test thoroughly before using it.
+
+## Prevention checklist
+
+- Lockfile committed; CI uses `npm ci` / frozen lockfile; lockfile diffs reviewed.
+- Install scripts disabled by default with an explicit allowlist.
+- Cooldown / minimum release age configured for installs and update bots.
+- `npm audit` / `osv-scanner` in CI; Dependabot or Renovate enabled; SBOM generated per release.
+- CI tokens are least-privilege and short-lived; packages published via trusted publishing with provenance.
+- Internal packages scoped and routed to the private registry.
+- No third-party scripts from mutable URLs; SRI or self-hosting; strict CSP.
+- Untrusted object keys never reach recursive merges; schema validation on input.
+
+## How to test / detect
+
+- `npm ls <package>` / `npm explain <package>` – find where a compromised package comes from.
+- `npm query ":attr(scripts, [postinstall])"` – list dependencies with `postinstall` scripts.
+- `npm audit signatures` – verify registry signatures and provenance attestations.
+- `osv-scanner`, OWASP Dependency-Check, GitHub Dependabot alerts, Semgrep Supply Chain – known vulnerabilities.
+- Behavioral analysis tools for npm packages flag new install scripts, network access or obfuscation in updates.
+- Prototype pollution: send `{"__proto__": {"polluted": 1}}` and `?__proto__[polluted]=1` to parsers and check `({}).polluted`; Burp's DOM Invader can find client-side gadgets.
+
+## Mapping
+
+| Item | Value |
+| --- | --- |
+| CWE | [CWE-1395](https://cwe.mitre.org/data/definitions/1395.html) Dependency on Vulnerable Third-Party Component, [CWE-1104](https://cwe.mitre.org/data/definitions/1104.html) Use of Unmaintained Third Party Components, [CWE-506](https://cwe.mitre.org/data/definitions/506.html) Embedded Malicious Code, [CWE-829](https://cwe.mitre.org/data/definitions/829.html) Inclusion of Functionality from Untrusted Control Sphere, [CWE-353](https://cwe.mitre.org/data/definitions/353.html) Missing Support for Integrity Check, [CWE-1321](https://cwe.mitre.org/data/definitions/1321.html) Prototype Pollution |
+| OWASP Top 10:2025 | [A03:2025 Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/), [A08:2025 Software or Data Integrity Failures](https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/) |
+| CIA pillar(s) | Confidentiality, Integrity, Availability |
+| Typical severity | Malicious dependency or compromised CDN script {% severity level="critical" /%} · vulnerable transitive dependency {% severity level="low" /%}–{% severity level="critical" /%} (depends on reachability) · prototype pollution {% severity level="medium" /%}–{% severity level="critical" /%} |
+
+## References
+
+- [OWASP NPM Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/NPM_Security_Cheat_Sheet.html) · [Software Supply Chain Security](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html) · [Third Party JavaScript Management](https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html) · [Prototype Pollution Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Prototype_Pollution_Prevention_Cheat_Sheet.html)
+- [npm: ci](https://docs.npmjs.com/cli/v11/commands/npm-ci) · [audit](https://docs.npmjs.com/cli/v11/commands/npm-audit) · [sbom](https://docs.npmjs.com/cli/v11/commands/npm-sbom) · [config (ignore-scripts, min-release-age)](https://docs.npmjs.com/cli/v11/using-npm/config) · [provenance](https://docs.npmjs.com/generating-provenance-statements) · [trusted publishing](https://docs.npmjs.com/trusted-publishers)
+- [pnpm: Supply chain security](https://pnpm.io/supply-chain-security) · [Dependabot options (cooldown)](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference) · [Renovate configuration options](https://docs.renovatebot.com/configuration-options/)
+- [OSV-Scanner](https://google.github.io/osv-scanner/) · [Sigstore](https://www.sigstore.dev/) · [SLSA](https://slsa.dev/) · [CycloneDX](https://cyclonedx.org/)
+- [MDN: Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity) · [PortSwigger: Prototype pollution](https://portswigger.net/web-security/prototype-pollution)
+- Incidents: [event-stream issue](https://github.com/dominictarr/event-stream/issues/116) · [GHSA-mh6f-8j2x-4483](https://github.com/advisories/GHSA-mh6f-8j2x-4483) · [ua-parser-js GHSA-pjwm-rvh2-c87w](https://github.com/advisories/GHSA-pjwm-rvh2-c87w) · [CVE-2024-3094 (xz)](https://nvd.nist.gov/vuln/detail/CVE-2024-3094) · [Sansec: polyfill.io](https://sansec.io/research/polyfill-supply-chain-attack) · [debug/chalk compromise](https://github.com/debug-js/debug/issues/1005) · [StepSecurity: @ctrl/tinycolor](https://www.stepsecurity.io/blog/ctrl-tinycolor-and-40-npm-packages-compromised) · [CISA alert on the npm worm](https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem) · [GitHub: Our plan for a more secure npm supply chain](https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/)

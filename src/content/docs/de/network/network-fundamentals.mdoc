@@ -1,0 +1,255 @@
+---
+title: Netzwerkgrundlagen für Security
+description: OSI vs. TCP/IP, riskante Ports, DNS-Auflösung, TLS-1.3-Handshake, PKI und HTTP/1.1 vs. HTTP/2 vs. HTTP/3 – aus Sicht der Verteidigung.
+sidebar:
+  order: 1
+  label: Netzwerkgrundlagen
+---
+
+{% pagemeta audience="Frontend- & Full-Stack-Entwickler:innen, Architekt:innen" time="14 min" level="Einsteiger" /%}
+
+Jeder Web-Request durchläuft einen Stapel von Protokollen – und jede Schicht hat ihre eigenen Angriffe und Schutzmaßnahmen.
+Du musst kein Netzwerk-Engineer werden, aber du solltest wissen, **wo** eine Bedrohung sitzt (Kabel, IP, TCP, TLS, HTTP), um die richtige Abwehr zu wählen.
+
+{% aside type="tip" title="TL;DR" %}
+- Denke in Schichten: Ein Angriff auf Schicht 2 (ARP) oder 3 (BGP) kann eine perfekte App aushebeln – **TLS mit Zertifikatsprüfung** rettet dich.
+- **Datenbanken, Caches und Admin-Ports niemals ins Internet exponieren** – an private Interfaces binden und Security Groups nutzen.
+- DNS ist standardmäßig nicht authentifiziert; TLS + HSTS (und optional DNSSEC) schützen vor gefälschten Antworten.
+- Nutze **TLS 1.3** (1.2 als Fallback) und automatisiere Zertifikate mit **ACME** – die Laufzeiten schrumpfen auf **47 Tage**.
+- HTTP/2 und HTTP/3 bringen neue DoS- und Smuggling-Angriffsflächen – halte Proxys und Server gepatcht.
+{% /aside %}
+
+## OSI- vs. TCP/IP-Modell
+
+Das **OSI-Modell** (7 Schichten) ist ein Lehr- und Vokabularmodell; das **TCP/IP-Modell** (4 Schichten) ist das, was das Internet tatsächlich implementiert. Security-Leute nutzen OSI-Nummern als Kurzform („ein L7-DDoS“, „ein L2-Angriff“).
+
+| OSI-Schicht | TCP/IP-Schicht | Einheit | Beispielprotokolle | Typische Angriffe | Typische Kontrollen |
+| --- | --- | --- | --- | --- | --- |
+| 7 Anwendung | Anwendung | Nachricht | HTTP, DNS, SMTP, SSH, gRPC | Injection, XSS, HTTP-Floods, Credential Stuffing | Sicheres Coding, WAF, Rate Limiting, AuthN/AuthZ |
+| 6 Darstellung | Anwendung | – | TLS (teilweise), Encodings, Kompression | Downgrade-Angriffe, schwache Cipher | TLS 1.3, starke Cipher Suites |
+| 5 Sitzung | Anwendung | – | TLS-Sessions, RPC-Sessions | Session Hijacking, Replay | Sicheres Session-Handling, Nonces, kurze TTLs |
+| 4 Transport | Transport | Segment / Datagramm | TCP, UDP, QUIC | SYN-Flood, Port-Scans, UDP-Amplification | SYN-Cookies, Firewalls, Rate Limits |
+| 3 Vermittlung | Internet | Paket | IPv4, IPv6, ICMP, IPsec, BGP | IP-Spoofing, BGP-Hijacking, ICMP-Floods | Ingress-/Egress-Filterung, RPKI, ACLs |
+| 2 Sicherung | Link | Frame | Ethernet, WLAN (802.11), ARP, VLAN (802.1Q) | ARP-Spoofing, MAC-Flooding, VLAN Hopping, Evil Twin | Dynamic ARP Inspection, Port Security, 802.1X, WPA3 |
+| 1 Bitübertragung | Link | Bit | Kupfer, Glasfaser, Funk | Abhören, Jamming, Rogue Devices | Physische Sicherheit, abgeschlossene Racks, NAC |
+
+```mermaid
+flowchart LR
+    subgraph Browser["Dein Browser"]
+      A7["HTTP-Request"] --> A6["TLS verschlüsseln"] --> A4["TCP oder QUIC"] --> A3["IP"] --> A2["Ethernet / WLAN"]
+    end
+    A2 -- "Bits über Kabel / Funk" --> B2
+    subgraph Server["Webserver"]
+      B2["Ethernet"] --> B3["IP"] --> B4["TCP oder QUIC"] --> B6["TLS entschlüsseln"] --> B7["HTTP-Handler"]
+    end
+```
+
+{% aside type="note" title="Warum dich das als Frontend-Architekt:in betrifft" %}
+TLS sitzt *zwischen* HTTP und TCP. Deshalb kann jemand, der die Schichten 1–4 kontrolliert (öffentliches WLAN, ein manipulierter Router, eine gekaperte BGP-Route), alles mitlesen oder verändern – **außer** der Browser erzwingt HTTPS und prüft Zertifikate. HSTS, sichere Cookies und das Blockieren von Mixed Content sind deine Antwort auf Schicht 7 gegen Angriffe auf tieferen Schichten.
+{% /aside %}
+
+## Wichtige Ports und ihre Risiken
+
+Ein **Port** identifiziert einen Dienst auf einem Host (0–65535; 0–1023 sind „well-known“). Angreifer scannen zuerst nach offenen Ports – jeder lauschende Dienst ist Angriffsfläche.
+
+| Port | Proto | Dienst | Security-Hinweis |
+| --- | --- | --- | --- |
+| 20/21 | TCP | FTP | Zugangsdaten im Klartext – nutze stattdessen SFTP (SSH) |
+| 22 | TCP | SSH | Nur Key-basierte Authentifizierung, kein Root-Login, idealerweise nur über VPN/Bastion |
+| 23 | TCP | Telnet | Klartext – überall deaktivieren |
+| 25 / 587 / 465 | TCP | SMTP / Submission / SMTPS | Offene Relays werden für Spam missbraucht; Auth + TLS auf 587/465 erzwingen |
+| 53 | UDP/TCP | DNS | Offene Resolver werden für Amplification-DDoS missbraucht |
+| 80 | TCP | HTTP | Nur für die Weiterleitung auf HTTPS |
+| 443 | TCP + UDP | HTTPS (UDP = HTTP/3 über QUIC) | Der einzige Port, den die meisten Web-Apps exponieren sollten |
+| 123 | UDP | NTP | Amplification-Risiko bei falsch konfigurierten Servern |
+| 161 | UDP | SNMP | v1/v2c nutzen Community-Strings im Klartext – nutze SNMPv3 |
+| 389 / 636 | TCP | LDAP / LDAPS | Verzeichnisdienste nie öffentlich exponieren |
+| 445 | TCP | SMB | In der Vergangenheit wurmfähige Lücken (z. B. WannaCry 2017) – nie ins Internet |
+| 1433 | TCP | Microsoft SQL Server | Datenbank – nur intern |
+| 2375 / 2376 | TCP | Docker-Engine-API | 2375 ist unauthentifiziert = Remote-Root auf dem Host |
+| 3306 | TCP | MySQL / MariaDB | Datenbank – nur intern |
+| 3389 | TCP | RDP | Einfallstor für Brute Force und Ransomware – nur über VPN/ZTNA |
+| 5432 | TCP | PostgreSQL | Datenbank – nur intern |
+| 5900 | TCP | VNC | Oft schwache/keine Authentifizierung – nie exponieren |
+| 6379 | TCP | Redis | Historisch ohne Auth als Default – nur intern, ACLs aktivieren |
+| 6443 / 10250 | TCP | Kubernetes-API / Kubelet | Auf Admin-Netze beschränken, AuthN erzwingen |
+| 9200 | TCP | Elasticsearch / OpenSearch | Häufige Quelle massiver Datenlecks, wenn öffentlich |
+| 11211 | TCP/UDP | Memcached | Massive UDP-Amplification – UDP deaktivieren, nur intern |
+| 27017 | TCP | MongoDB | Häufige Quelle von Datenlecks und Lösch-Erpressungen, wenn öffentlich |
+
+{% aside type="danger" title="Datenbanken niemals ins Internet exponieren" %}
+Datenbanken, Caches, Suchmaschinen, Message Broker und Admin-Oberflächen gehören in **private Subnetze**. Binde sie an `127.0.0.1` oder eine private IP, erlaube nur die Security Group deiner App und greife für Wartung über einen Bastion Host oder ZTNA zu. Internetweite Scanner finden einen neu exponierten Port innerhalb von Minuten bis Stunden.
+{% /aside %}
+
+## DNS-Auflösung
+
+DNS übersetzt Namen in IP-Adressen. Klassisches DNS läuft über **UDP/53 im Klartext ohne Authentifizierung** – jeder auf dem Pfad kann Antworten lesen oder fälschen. Caches auf jeder Stufe machen Poisoning attraktiv.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser / OS-Stub-Resolver
+    participant R as Rekursiver Resolver (ISP, 1.1.1.1, Firmen-DNS)
+    participant Root as Root-Server (.)
+    participant TLD as TLD-Server (.com)
+    participant Auth as Autoritativer Server (example.com)
+    B->>R: A / AAAA / HTTPS-Record für www.example.com?
+    Note over R: Cache prüfen (TTL) – direkt antworten, falls gecacht
+    R->>Root: www.example.com?
+    Root-->>R: Verweis auf .com-Nameserver
+    R->>TLD: www.example.com?
+    TLD-->>R: Verweis auf example.com-Nameserver
+    R->>Auth: www.example.com?
+    Auth-->>R: 203.0.113.10 (TTL 300)
+    R-->>B: 203.0.113.10 (für TTL gecacht)
+```
+
+| Risiko | Bedeutung | Kontrolle |
+| --- | --- | --- |
+| Spoofing / Cache Poisoning | Gefälschte Antworten leiten Nutzer auf Angreifer-IPs um | Source-Port-Randomisierung, DNSSEC-Validierung, TLS + HSTS |
+| Mitlesen | Das Netzwerk sieht jeden Namen, den du auflöst | DNS over HTTPS (DoH) / DNS over TLS (DoT) |
+| Übernahme von Domain / DNS-Account | Angreifer ändern deine Records beim Registrar | MFA + Registry Lock beim Registrar, Records überwachen |
+| Verwaiste Records (Subdomain Takeover) | `CNAME` zeigt auf eine gelöschte Cloud-Ressource, die jemand anderes übernehmen kann | Records beim Rückbau entfernen, Inventar-Scans |
+| DNS Rebinding | Ein Name löst erst auf eine öffentliche IP, dann auf `127.0.0.1`/interne IP auf | `Host`-Header validieren, siehe [SSRF](/de/backend/ssrf/) |
+
+Nützliche Record-Typen: `A`/`AAAA` (IPv4/IPv6), `CNAME` (Alias), `MX` (Mail), `TXT` (SPF, DKIM, DMARC, Verifizierung), `CAA` (welche CAs Zertifikate ausstellen dürfen, RFC 8659), `HTTPS`/`SVCB` (RFC 9460; kündigt HTTP/3 und ECH-Schlüssel an).
+
+## TLS-1.3-Handshake
+
+TLS ([RFC 8446](https://www.rfc-editor.org/rfc/rfc8446)) liefert **Vertraulichkeit** (Verschlüsselung), **Integrität** (AEAD) und **Server-Authentifizierung** (Zertifikate). TLS 1.3 schließt einen vollständigen Handshake in **einem Round Trip (1-RTT)** ab.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client (Browser)
+    participant S as Server
+    C->>S: ClientHello: supported_versions, Cipher Suites,<br/>key_share (ECDHE-Public-Key), SNI, ALPN (h2)
+    S->>C: ServerHello: gewählte Suite + key_share
+    Note over C,S: Beide leiten Handshake-Schlüssel per ECDHE ab<br/>alles Folgende ist verschlüsselt
+    S->>C: EncryptedExtensions, Certificate,<br/>CertificateVerify (Signatur), Finished
+    Note over C: Kette bis zur vertrauenswürdigen Root, Hostname (SAN),<br/>Gültigkeit, CertificateVerify-Signatur prüfen
+    C->>S: Finished
+    C->>S: Anwendungsdaten (HTTP-Request)
+    S->>C: Anwendungsdaten (HTTP-Response)
+```
+
+Wichtige Sicherheitseigenschaften:
+
+- **Forward Secrecy by Design:** Nur ephemerer (EC)DHE-Schlüsselaustausch ist erlaubt. Ein gestohlener privater Server-Schlüssel kann zuvor aufgezeichneten Traffic nicht entschlüsseln.
+- **Altlasten entfernt:** statischer RSA-Schlüsselaustausch, CBC-Cipher, RC4, SHA-1-Signaturen, Kompression und Renegotiation sind weg. Es bleiben nur AEAD-Suites (z. B. `TLS_AES_128_GCM_SHA256`, `TLS_CHACHA20_POLY1305_SHA256`).
+- **Downgrade-Schutz:** Der Random-Wert des Servers signalisiert Downgrade-Versuche auf TLS 1.2 oder älter.
+- **Mehr ist verschlüsselt:** Das Server-Zertifikat ist in 1.3 verschlüsselt (in 1.2 war es Klartext).
+- **SNI verrät den Hostnamen:** Der `server_name` im ClientHello ist weiterhin Klartext. **Encrypted Client Hello (ECH, [RFC 9849](https://www.rfc-editor.org/rfc/rfc9849))** verschlüsselt das innere ClientHello mit einem Schlüssel, der im `HTTPS`-DNS-Record veröffentlicht wird.
+- **0-RTT (Early Data) ist replaybar:** Nur für idempotente Requests (z. B. `GET`) erlauben, nie für zustandsändernde.
+- TLS 1.0 und 1.1 sind formal abgekündigt ([RFC 8996](https://www.rfc-editor.org/rfc/rfc8996)). Unterstütze **TLS 1.3** und behalte **TLS 1.2** nur mit Forward-Secrecy-AEAD-Suites für ältere Clients.
+- Große Browser handeln bereits einen **hybriden Post-Quanten-Schlüsselaustausch** (X25519 + ML-KEM) aus, wenn der Server ihn unterstützt – siehe [Secrets & Kryptografie](/de/backend/secrets-and-cryptography/).
+
+## Zertifikate & PKI
+
+Ein Zertifikat bindet einen **Public Key** an einen **Namen** (im Subject Alternative Name, SAN) und ist von einer **Certificate Authority (CA)** signiert. Browser vertrauen einer Menge von Root-CAs, die der OS- bzw. Browser-Hersteller mitliefert.
+
+```mermaid
+flowchart TB
+    R["Root-CA<br/>(selbstsigniert, im Trust Store von Browser/OS, offline)"]
+    I["Intermediate-CA<br/>(von Root signiert, stellt täglich aus)"]
+    L["Leaf-Zertifikat<br/>SAN: www.example.com"]
+    CT["Certificate-Transparency-Logs<br/>(öffentlich, append-only)"]
+    R -- "signiert" --> I
+    I -- "signiert" --> L
+    I -. "loggt Pre-Certificate, erhält SCTs" .-> CT
+```
+
+Was der Client prüft:
+
+1. Die Signaturkette führt zu einer **vertrauenswürdigen Root** (der Server muss die Intermediate(s) mitsenden).
+2. Der angefragte Hostname passt zu einem **SAN**-Eintrag (der Common Name wird von modernen Browsern ignoriert).
+3. Das Zertifikat ist im **Gültigkeitszeitraum** und für Server-Authentifizierung zugelassen.
+4. Das Zertifikat ist nicht **widerrufen** (Browser nutzen vom Hersteller verteilte Sperrlisten; OCSP wird auslaufen gelassen – Let's Encrypt hat seinen OCSP-Dienst 2025 abgeschaltet).
+5. Das Zertifikat wurde in **Certificate Transparency** geloggt (Chrome und Safari verlangen Signed Certificate Timestamps, SCTs).
+
+| Konzept | Warum es wichtig ist |
+| --- | --- |
+| **Certificate Transparency** ([RFC 9162](https://www.rfc-editor.org/rfc/rfc9162)) | Jedes öffentliche Zertifikat wird geloggt. Überwache deine Domains (z. B. über [crt.sh](https://crt.sh/)), um fehlerhaft ausgestellte Zertifikate zu erkennen. Nebenwirkung: Interne Hostnamen in öffentlichen Zertifikaten werden öffentlich. |
+| **CAA-Record** | DNS-Record, der festlegt, welche CAs für deine Domain ausstellen dürfen. |
+| **ACME** ([RFC 8555](https://www.rfc-editor.org/rfc/rfc8555)) | Protokoll für automatisierte Ausstellung/Erneuerung; genutzt von [Let's Encrypt](https://letsencrypt.org/how-it-works/) und vielen anderen CAs. Challenges: `HTTP-01`, `DNS-01`, `TLS-ALPN-01`. |
+| **Private Keys** | Auf dem Server erzeugen, nie committen, Dateirechte einschränken, bei Kompromittierung rotieren. |
+
+{% aside type="caution" title="Zertifikatslaufzeiten schrumpfen – automatisiere jetzt" %}
+Das CA/Browser Forum hat mit [Ballot SC-081v3](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/) (April 2025) beschlossen, die maximale Laufzeit öffentlich vertrauenswürdiger TLS-Zertifikate schrittweise zu verkürzen: **200 Tage** ab 15. März 2026, **100 Tage** ab 15. März 2027 und **47 Tage** ab 15. März 2029. Manuelle Erneuerungen skalieren nicht – nutze überall ACME und alarmiere bei Ablauf.
+{% /aside %}
+
+## HTTP/1.1 vs. HTTP/2 vs. HTTP/3
+
+| | HTTP/1.1 | HTTP/2 ([RFC 9113](https://www.rfc-editor.org/rfc/rfc9113)) | HTTP/3 ([RFC 9114](https://www.rfc-editor.org/rfc/rfc9114)) |
+| --- | --- | --- | --- |
+| Transport | TCP (+ TLS optional) | TCP + TLS (Browser verlangen TLS) | **QUIC über UDP** ([RFC 9000](https://www.rfc-editor.org/rfc/rfc9000)), TLS 1.3 integriert |
+| Format | Text | Binäre Frames, gemultiplexte Streams, HPACK-Header-Kompression | Binäre Frames über QUIC-Streams, QPACK |
+| Head-of-Line-Blocking | Pro Verbindung | Auf HTTP-Ebene gelöst, auf TCP-Ebene weiterhin | Beseitigt (unabhängige QUIC-Streams) |
+| Security-Hinweise | **Request Smuggling**, wenn Front- und Backend sich bei `Content-Length` vs. `Transfer-Encoding` uneinig sind | Stream-basierter DoS, z. B. **Rapid Reset** (CVE-2023-44487); Smuggling, wenn Proxys HTTP/2 auf HTTP/1.1 herunterstufen | **0-RTT-Replay**; UDP-Traffic ist für ältere Firewalls/IDS schwerer zu inspizieren; Connection Migration ändert Client-IPs |
+| Erkennung | – | ALPN `h2` im TLS-Handshake | `Alt-Svc`-Header oder `HTTPS`-DNS-Record |
+
+Praktische Konsequenzen:
+
+- Bevorzuge **durchgängiges HTTP/2** zwischen Proxy und Backend (oder zumindest striktes HTTP/1.1-Parsing), um das Smuggling-Risiko zu senken.
+- Patche Reverse Proxys, Load Balancer und CDNs zügig – DoS-Lücken auf Protokollebene treffen *alle*, die dieselbe Implementierung nutzen.
+- Wenn du HTTP/3 aktivierst, erlaube **UDP/443** bewusst und stelle sicher, dass dein Monitoring es abdeckt.
+
+## IP-Adressierung und NAT
+
+### Spezielle IPv4-Bereiche
+
+| Bereich | Zweck | Security-Relevanz |
+| --- | --- | --- |
+| `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` | Private Netze ([RFC 1918](https://www.rfc-editor.org/rfc/rfc1918)) | Im Internet nicht geroutet – aber per SSRF von deinen Servern erreichbar |
+| `127.0.0.0/8` | Loopback | `localhost`-Dienste sind oft unauthentifiziert – klassisches SSRF-Ziel |
+| `169.254.0.0/16` | Link-local | Cloud-Metadaten-Endpunkt `169.254.169.254` – leakt Zugangsdaten via SSRF |
+| `100.64.0.0/10` | Carrier-Grade NAT ([RFC 6598](https://www.rfc-editor.org/rfc/rfc6598)) | Viele Nutzer teilen sich eine öffentliche IP – Vorsicht bei IP-basiertem Blocking/Rate Limits |
+
+### IPv6-Grundlagen
+
+- 128-Bit-Adressen, z. B. `2001:db8::1`. Global Unicast `2000::/3`, Link-local `fe80::/10`, Unique Local `fc00::/7` ([RFC 4193](https://www.rfc-editor.org/rfc/rfc4193)), Loopback `::1`.
+- **Standardmäßig kein NAT:** Jedes Gerät kann eine global routbare Adresse haben, daher muss eine **Stateful Firewall** unaufgeforderten eingehenden Traffic blocken.
+- ARP wird durch **Neighbor Discovery (NDP)** ersetzt – mit vergleichbaren Spoofing-Risiken (gefälschte Router Advertisements; nutze RA Guard).
+- **Dual-Stack-Falle:** Firewall-Regeln, Allowlists und SSRF-Filter decken oft nur IPv4 ab. Teste auch IPv6 und denke an IPv4-gemappte Formen wie `::ffff:127.0.0.1`.
+
+### NAT
+
+**Network Address Translation** bildet viele private Adressen auf eine öffentliche Adresse ab. Da das NAT-Gerät nur Antworten auf von innen aufgebaute Verbindungen weiterleitet, blockt es *nebenbei* unaufgeforderten eingehenden Traffic – aber **NAT ist keine Sicherheitskontrolle**: Es inspiziert keinen Traffic, Port-Forwardings reißen Löcher, und ausgehende Verbindungen (Malware, Datenexfiltration) passieren ungehindert. Nutze echte Firewalls und Egress-Filterung (siehe [Netzwerkverteidigung](/de/network/network-defense/)).
+
+## Checkliste
+
+- Inventarisiere alle lauschenden Ports (`ss -tulpn`, Cloud Security Groups) und schließe alles, was nicht gebraucht wird.
+- Datenbanken, Caches und Admin-Oberflächen: nur privates Subnetz, per Security Group freigegeben.
+- TLS 1.3 (+1.2 als Fallback), moderne Cipher Suites (z. B. [Mozilla SSL Configuration Generator](https://ssl-config.mozilla.org/)), HSTS.
+- Zertifikate per ACME automatisieren, Ablauf und Certificate Transparency überwachen, `CAA`-Record setzen.
+- DNS schützen: MFA und Registry Lock beim Registrar, verwaiste Records entfernen, DNSSEC erwägen.
+- IPv6 und UDP/443 (HTTP/3) in Firewall-Regeln und Monitoring abdecken.
+
+## Zuordnung
+
+| Schwachstelle | CWE | OWASP Top 10:2025 | CIA-Säule | Typischer Schweregrad |
+| --- | --- | --- | --- | --- |
+| Klartext-Transport (HTTP, Telnet, FTP) | [CWE-319](https://cwe.mitre.org/data/definitions/319.html) | [A04 Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) | Vertraulichkeit, Integrität | {% severity level="high" /%} |
+| Fehlende/schwache Zertifikatsprüfung | [CWE-295](https://cwe.mitre.org/data/definitions/295.html) | [A04 Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) | Vertraulichkeit, Integrität | {% severity level="high" /%} |
+| Datenbank an `0.0.0.0` gebunden und exponiert | [CWE-1327](https://cwe.mitre.org/data/definitions/1327.html) | [A02 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/) | Vertraulichkeit | {% severity level="critical" /%} |
+| Vertrauen in Reverse DNS für Sicherheitsentscheidungen | [CWE-350](https://cwe.mitre.org/data/definitions/350.html) | [A06 Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/) | Integrität | {% severity level="medium" /%} |
+
+## Weiter
+
+{% cardgrid %}
+{% linkcard title="Netzwerkangriffe" href="/de/network/network-attacks/" description="MITM, Spoofing, DDoS und mehr – wie sie funktionieren und wie du sie stoppst." /%}
+{% linkcard title="Netzwerkverteidigung" href="/de/network/network-defense/" description="Firewalls, WAF, Segmentierung, Zero Trust, mTLS und gehärtete Konfigurationen." /%}
+{% /cardgrid %}
+
+## Quellen
+
+- [RFC 8446 – TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446) · [RFC 9849 – TLS Encrypted Client Hello](https://www.rfc-editor.org/rfc/rfc9849) · [RFC 8996 – Abkündigung von TLS 1.0 und 1.1](https://www.rfc-editor.org/rfc/rfc8996)
+- [OWASP Transport Layer Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html)
+- [MDN – Transport Layer Security](https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security)
+- [Mozilla SSL Configuration Generator](https://ssl-config.mozilla.org/)
+- [BSI TR-02102 – Kryptographische Verfahren (inkl. TLS-Empfehlungen)](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html)
+- [Certificate Transparency](https://certificate.transparency.dev/) · [RFC 8555 – ACME](https://www.rfc-editor.org/rfc/rfc8555)
+- [CA/Browser Forum Ballot SC-081v3](https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/)
+- [RFC 9113 – HTTP/2](https://www.rfc-editor.org/rfc/rfc9113) · [RFC 9114 – HTTP/3](https://www.rfc-editor.org/rfc/rfc9114) · [RFC 9000 – QUIC](https://www.rfc-editor.org/rfc/rfc9000)
+- [RFC 1918 – Address Allocation for Private Internets](https://www.rfc-editor.org/rfc/rfc1918)
+- [IANA Service Name and Transport Protocol Port Number Registry](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml)

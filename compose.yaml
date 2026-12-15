@@ -1,0 +1,16 @@
+services:
+  secatlas:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:${SECATLAS_PORT:-4321}:4321"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4321/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 10s

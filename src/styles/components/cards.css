@@ -1,0 +1,19 @@
+@layer secatlas.components {
+	.card {
+		--card-border: var(--sa-border);
+		border-color: var(--card-border);
+		border-radius: var(--sa-radius-md);
+		transition: border-color var(--sa-duration-fast) var(--sa-easing-standard);
+	}
+
+	.card:hover,
+	.card:focus-within {
+		--card-border: var(--sa-brand-accent);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.card {
+			transition: none;
+		}
+	}
+}

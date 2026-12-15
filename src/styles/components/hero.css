@@ -1,0 +1,16 @@
+@layer secatlas.components {
+	.hero h1 {
+		letter-spacing: var(--sa-tracking-tight);
+		text-wrap: balance;
+	}
+
+	@scope (.hero) {
+		:scope {
+			--hero-tagline-color: var(--sa-text-secondary);
+		}
+
+		.tagline {
+			color: var(--hero-tagline-color);
+		}
+	}
+}

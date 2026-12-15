@@ -1,0 +1,19 @@
+---
+import { Code } from '@astrojs/starlight/components';
+
+interface Props {
+	code: string;
+	lang?: string;
+	[key: string]: unknown;
+}
+
+const { code, lang, ...rest } = Astro.props;
+---
+
+{
+	lang === 'mermaid' ? (
+		<pre class="mermaid">{code}</pre>
+	) : (
+		<Code code={code} lang={lang} {...rest} />
+	)
+}

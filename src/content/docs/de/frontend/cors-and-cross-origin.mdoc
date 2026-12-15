@@ -1,0 +1,314 @@
+---
+title: CORS & Cross-Origin-Sicherheit
+description: Same-Origin Policy, wie CORS sie lockert, gefährliche CORS-Fehlkonfigurationen, postMessage, Clickjacking, Open Redirects, Reverse Tabnabbing, WebSocket-Hijacking und XS-Leaks.
+sidebar:
+  order: 4
+  label: CORS & Cross-Origin
+---
+
+{% pagemeta audience="Frontend-Entwickler, Architekten, API-Entwickler" time="18 min" level="Fortgeschritten" /%}
+
+Die **Same-Origin Policy (SOP)** ist die zentrale Isolationsgrenze des Browsers: Eine Seite von einem Origin kann keine Daten eines anderen Origins lesen. Viele Frontend-Schwachstellen entstehen, wenn man bewusst Löcher in diese Grenze bohrt – CORS, `postMessage`, iframes, Redirects, Popups und WebSockets – ohne strikte Prüfungen.
+
+{% aside type="tip" title="TL;DR" %}
+- **CORS lockert** die SOP; es schützt deine API nie. Ein fehlender CORS-Header ist der sichere Standard.
+- Erlaube Origins nur über eine **exakte Allowlist** – reflektiere nie den `Origin`-Header, erlaube nie `null`, nutze mit Credentials nie `endsWith`-/Regex-Abkürzungen.
+- `postMessage`: Übergib immer einen **targetOrigin** und prüfe **`event.origin` mit strikter Gleichheit**, validiere dann den Payload.
+- Verhindere Framing mit CSP `frame-ancestors` (+ `X-Frame-Options`); erlaube nur **relative oder per Allowlist freigegebene Redirect-Ziele**.
+- WebSockets ignorieren SOP und CORS: **Prüfe den `Origin`-Header** beim Upgrade-Request.
+{% /aside %}
+
+## Same-Origin Policy: Origin vs. Site
+
+Ein **Origin** ist das Tripel *Scheme + Host + Port*. Eine **Site** ist *Scheme + registrierbare Domain* (eTLD+1) – sie ist weiter gefasst, und auf sie beziehen sich `SameSite`-Cookies und `Sec-Fetch-Site: same-site`.
+
+| URL verglichen mit `https://app.example.com` | Same Origin? | Same Site? |
+| --- | --- | --- |
+| `https://app.example.com/other/page` | ✅ ja | ✅ ja |
+| `http://app.example.com` (anderes Scheme) | ❌ nein | ❌ nein (Schemeful Same-Site) |
+| `https://app.example.com:8443` (anderer Port) | ❌ nein | ✅ ja |
+| `https://api.example.com` (andere Subdomain) | ❌ nein | ✅ ja |
+| `https://example.org` | ❌ nein | ❌ nein |
+| `https://user.github.io` vs. `https://other.github.io` | ❌ nein | ❌ nein (`github.io` steht auf der Public Suffix List) |
+
+Die SOP blockiert das **Lesen** von Cross-Origin-Responses, aber **nicht** das **Senden** von Requests: Formulare, Bilder und `fetch()` im Modus `no-cors` erreichen den Server trotzdem – mit Cookies. Deshalb gibt es CSRF – siehe [CSRF & Cookies](/de/frontend/csrf-and-cookies/).
+
+## So funktioniert CORS
+
+CORS (Cross-Origin Resource Sharing) erlaubt es einem **Server**, bestimmten anderen Origins das **Lesen** seiner Responses freizugeben. Der Browser setzt das durch.
+
+- **Einfache Requests** (`GET`/`HEAD`/`POST` nur mit CORS-safelisted Headern und einem `Content-Type` von `application/x-www-form-urlencoded`, `multipart/form-data` oder `text/plain`) werden **sofort gesendet**; der Browser verbirgt nur die Response, wenn die CORS-Header nicht passen.
+- **Alles andere** (`PUT`/`DELETE`, `Content-Type: application/json`, eigene Header wie `Authorization`) löst zuerst einen **Preflight**-`OPTIONS`-Request aus.
+
+```mermaid
+sequenceDiagram
+    participant B as Browser auf app.example.com
+    participant API as api.example.com
+    B->>API: OPTIONS /orders (Origin, Access-Control-Request-Method PUT, Access-Control-Request-Headers content-type)
+    API-->>B: 204 Access-Control-Allow-Origin https://app.example.com, Allow-Methods PUT, Allow-Headers content-type, Allow-Credentials true, Max-Age 600
+    Note over B: Origin, Methode und Header erlaubt?
+    B->>API: PUT /orders mit Cookies und JSON-Body
+    API-->>B: 200 + Access-Control-Allow-Origin https://app.example.com
+    Note over B: JS darf die Response lesen
+```
+
+{% aside type="caution" title="CORS ist keine Zugriffskontrolle" %}
+Ein gescheiterter Preflight stoppt den Browser, aber `curl`, Skripte und Server von Angreifern können deine API direkt aufrufen. Authentifizierung, Autorisierung und CSRF-Schutz müssen **unabhängig** von CORS funktionieren. Und bei einfachen Requests hat der Server den Request **bereits ausgeführt**, bevor der Browser entscheidet, ob JS die Response lesen darf.
+{% /aside %}
+
+## Gefährliche CORS-Fehlkonfigurationen
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```js
+// 1. Beliebigen Origin mit Credentials reflektieren = jede Website kann Nutzerdaten lesen
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  next();
+});
+
+// 2. Suffix-/Präfix-/Regex-Prüfungen
+const ok =
+  origin.endsWith('example.com') ||          // matcht https://evilexample.com
+  origin.startsWith('https://example.com') || // matcht https://example.com.evil.net
+  /https:\/\/.*\.example.com/.test(origin);   // Punkt nicht escaped, keine Anker
+
+// 3. Dem "null"-Origin vertrauen (sandboxed iframes, data:-URLs, file://)
+const allowed = ['https://app.example.com', 'null'];
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```js
+import cors from 'cors';
+
+const ALLOWED_ORIGINS = new Set([
+  'https://app.example.com',
+  'https://admin.example.com',
+]);
+
+app.use(
+  '/api',
+  cors({
+    origin(origin, callback) {
+      // Kein Origin-Header: Same-Origin oder Nicht-Browser-Client; CORS ist irrelevant
+      if (!origin) return callback(null, false);
+      callback(null, ALLOWED_ORIGINS.has(origin)); // nur exakter String-Vergleich
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'X-Requested-With'],
+    maxAge: 600,
+  }),
+);
+// Das cors-Paket setzt auch "Vary: Origin", damit Caches die Response eines
+// Origins nicht an einen anderen ausliefern.
+```
+{% /tabitem %}
+{% /tabs %}
+
+- **Reflexion + Credentials** ist der klassische kritische Bug: Eine Angreiferseite führt `fetch('https://api.example.com/me', { credentials: 'include' })` aus und liest die Daten des Opfers.
+- **`Access-Control-Allow-Origin: *` mit `Allow-Credentials: true`** wird von Browsern abgelehnt – genau deshalb „reparieren“ Entwickler das, indem sie den Origin reflektieren. Lass es.
+- `*` ohne Credentials ist in Ordnung für **wirklich öffentliche, nicht personalisierte** Daten (z. B. öffentliche Fonts oder Open-Data-APIs).
+- **`null`** senden sandboxed iframes und `data:`-/`file:`-Dokumente – Angreifer können ihn nach Belieben erzeugen.
+- Ergänze immer **`Vary: Origin`**, wenn die Response vom Origin abhängt, sonst cached ein CDN womöglich die Response eines erlaubten Origins für alle.
+- Vertraue nicht jeder Subdomain: Ein XSS oder eine Subdomain-Übernahme auf `*.example.com` wird sonst zum vollen API-Zugriff.
+
+## postMessage
+
+`window.postMessage` ist der vorgesehene Weg, damit Fenster/iframes unterschiedlicher Origins miteinander kommunizieren. Beide Richtungen brauchen Prüfungen.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```js
+// Sender: "*" leakt die Nachricht an den Origin, der gerade im Frame geladen ist
+iframe.contentWindow.postMessage({ token }, '*');
+
+// Empfänger: keine Origin-Prüfung, schwache Prüfungen, Daten als HTML verwendet
+window.addEventListener('message', (event) => {
+  if (event.origin.includes('example.com')) {         // matcht https://example.com.evil.net
+    document.querySelector('#msg').innerHTML = event.data.html; // DOM XSS
+  }
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```js
+const PARTNER_ORIGIN = 'https://widget.partner.example';
+
+// Sender: immer den exakten Ziel-Origin angeben
+iframe.contentWindow.postMessage({ type: 'resize', height: 480 }, PARTNER_ORIGIN);
+
+// Empfänger
+window.addEventListener('message', (event) => {
+  if (event.origin !== PARTNER_ORIGIN) return;        // strikte Gleichheit
+  if (event.source !== iframe.contentWindow) return;  // optional: erwartetes Fenster
+  const msg = event.data;
+  if (typeof msg !== 'object' || msg === null) return;
+  if (msg.type === 'resize' && Number.isInteger(msg.height) && msg.height < 5000) {
+    iframe.style.height = `${msg.height}px`;
+  }
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+Wenn du Origins dynamisch vergleichen musst (z. B. mit einer URL aus der Konfiguration), parse sie, statt Strings von Hand zu vergleichen. Die neue `Origin`-API (`Origin.from()`, `isSameOrigin()`) ist noch nicht in allen Browsern verfügbar – also Feature Detection und Fallback auf `URL`:
+
+```js
+function isSameOrigin(a, b) {
+  if (a === 'null' || b === 'null') return false; // opake Origins matchen nie
+  if (typeof globalThis.Origin?.from === 'function') {
+    return Origin.from(a).isSameOrigin(Origin.from(b));
+  }
+  return new URL(a).origin === new URL(b).origin;
+}
+```
+
+- Behandle `event.data` als **nicht vertrauenswürdige Eingabe**: Validiere die Struktur und gib es nie an `innerHTML`, `eval` oder Navigations-Sinks weiter.
+- Sende nie Secrets mit `targetOrigin` `'*'`.
+
+## Clickjacking
+
+Ein Angreifer bettet deine Seite in ein unsichtbares iframe ein und verleitet den Nutzer zu Klicks („Konto löschen“, „Kamera erlauben“). Abwehr: Framing verbieten.
+
+```http
+Content-Security-Policy: frame-ancestors 'none'
+X-Frame-Options: DENY
+```
+
+- Nutze `frame-ancestors 'self'` + `X-Frame-Options: SAMEORIGIN`, wenn du deine eigenen Seiten einbettest.
+- Um einen bestimmten Partner zu erlauben: `frame-ancestors https://partner.example` und `X-Frame-Options` **weglassen** (es kann keine Cross-Origin-Allowlist ausdrücken).
+- `frame-ancestors` funktioniert nur als HTTP-Header, nicht in einem `<meta>`-Tag.
+- JavaScript-„Frame Busting“ ist unzuverlässig – nutze Header.
+
+## Open Redirects
+
+`/login?returnTo=https://evil.example` – nach dem Login leitet deine vertrauenswürdige Domain Nutzer auf eine Phishing-Seite weiter, leakt OAuth-Codes/-Tokens oder umgeht CSP-/SSRF-Allowlists. `javascript:`-Ziele werden zu XSS.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```js
+const returnTo = new URLSearchParams(location.search).get('returnTo');
+// "//evil.example", "https:evil.example", "/\evil.example" und "javascript:..." kommen alle durch
+if (returnTo.startsWith('/') || returnTo.includes('example.com')) {
+  location.href = returnTo;
+}
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```js
+const ALLOWED_REDIRECT_ORIGINS = new Set([location.origin, 'https://shop.example.com']);
+
+function safeReturnTo(raw, fallback = '/') {
+  if (!raw) return fallback;
+  let url;
+  try {
+    url = new URL(raw, location.origin); // löst relative Pfade auf, normalisiert Tricks
+  } catch {
+    return fallback;
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return fallback;
+  if (!ALLOWED_REDIRECT_ORIGINS.has(url.origin)) return fallback;
+  return url.href;
+}
+
+location.assign(safeReturnTo(new URLSearchParams(location.search).get('returnTo')));
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Bevorzuge **relative Pfade oder IDs** (`?next=orders`), die auf dem Server auf Routen gemappt werden.
+- Validiere mit einem URL-Parser und vergleiche den **geparsten Origin** mit einer Allowlist – das gilt ebenso für serverseitige Redirects.
+
+## Reverse Tabnabbing
+
+Eine über `target="_blank"` geöffnete Seite konnte auf `window.opener` zugreifen und deinen Tab unbemerkt auf einen Phishing-Klon umleiten. Moderne Browser setzen für `target="_blank"`-Links inzwischen implizit `rel="noopener"`, aber explizite Attribute helfen älteren Browsern und machen die Absicht klar:
+
+```html
+<a href="https://external.example" target="_blank" rel="noopener noreferrer">Extern</a>
+```
+
+```js
+// window.open impliziert KEIN noopener – explizit übergeben
+window.open(url, '_blank', 'noopener,noreferrer');
+```
+
+`Cross-Origin-Opener-Policy: same-origin-allow-popups` (oder `same-origin`) auf deinen Seiten garantiert auf Header-Ebene, dass Cross-Origin-Fenster keine Referenz auf deines behalten.
+
+## Cross-Site WebSocket Hijacking (CSWSH)
+
+Der WebSocket-Handshake ist ein normaler `GET` mit Cookies, und **weder SOP noch CORS gelten** für WebSockets. Wenn der Server den Socket nur über das Session-Cookie authentifiziert, kann jede Website im Browser des Opfers einen authentifizierten Socket öffnen und Nachrichten lesen und schreiben.
+
+```js
+import { createServer } from 'node:http';
+import { WebSocketServer } from 'ws';
+
+const ALLOWED_ORIGINS = new Set(['https://app.example.com']);
+const server = createServer(app);
+const wss = new WebSocketServer({ noServer: true });
+
+server.on('upgrade', (req, socket, head) => {
+  const origin = req.headers.origin;
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+    socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+    socket.destroy();
+    return;
+  }
+  // danach die Session authentifizieren (Cookie oder Einmal-Ticket), bevor das Upgrade erfolgt
+  wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
+});
+```
+
+- Prüfe `Origin` **vor** dem Upgrade gegen eine exakte Allowlist.
+- Nur `wss://` verwenden; keine Tokens in den Query-String der URL (Proxys loggen ihn) und `Sec-WebSocket-Protocol` nicht für Tokens missbrauchen.
+- `SameSite`-Cookies helfen, aber Schwester-Subdomains sind Same-Site – die Origin-Prüfung bleibt nötig.
+- Validiere jede Nachricht: Autorisierung pro Aktion, Schema-Validierung, Größenlimits.
+
+## XS-Leaks in Kürze
+
+**Cross-Site Leaks** leiten Informationen über einen Nutzer von einem anderen Origin über Seitenkanäle ab – ohne die Response zu lesen: Timing, Anzahl der Frames (`window.length`), Error-Events, Cache-Probing oder Navigationsverhalten. Beispiel: „Liefert `/search?q=geheimprojekt` Treffer?“ verrät Daten über Response-Größe oder Timing.
+
+Die Gegenmaßnahmen sind größtenteils Header, die du ohnehin setzt:
+
+- **`Cross-Origin-Opener-Policy`** – kappt die Fensterreferenz, die für Frame-Zählung und Navigations-Probes genutzt wird.
+- **`SameSite`-Cookies** und **Fetch-Metadata**-Prüfungen (`Sec-Fetch-Site`) – lehnen Cross-Site-Subresource-Requests an sensible Endpoints ab.
+- **`Cross-Origin-Resource-Policy: same-origin`** und **`frame-ancestors`** – verhindern Einbettung.
+
+## Präventions-Checkliste
+
+- CORS nur auf APIs, die es brauchen, mit exakter Origin-Allowlist, `Vary: Origin`, ohne `null`, ohne Reflexion.
+- `Access-Control-Allow-Credentials: true` nur, wo nötig.
+- Authentifizierung, Autorisierung und CSRF-Schutz hängen nicht von CORS ab.
+- Jeder `postMessage`-Sender nennt einen `targetOrigin`; jeder Empfänger prüft `event.origin` strikt und validiert die Daten.
+- `frame-ancestors` + `X-Frame-Options` auf allen Seiten.
+- Redirect-Ziele sind relativ oder per `URL`-Parsing gegen eine Allowlist validiert.
+- Externe Links nutzen `rel="noopener noreferrer"`; `window.open` übergibt `noopener`.
+- WebSocket-Upgrades validieren `Origin`; nur `wss://`.
+- COOP, CORP und Fetch-Metadata-Prüfungen gesetzt.
+
+## Testen / Erkennen
+
+- **curl:** `curl -sI -H 'Origin: https://evil.example' https://api.example.com/me` – die Response darf `evil.example` **nicht** in `Access-Control-Allow-Origin` zurückgeben. Wiederhole das mit `Origin: null` und `Origin: https://example.com.evil.example`.
+- **Burp Suite / OWASP ZAP:** Scanner-Checks für CORS und Clickjacking; die PortSwigger-Labs decken jede Fehlkonfiguration ab.
+- **DevTools:** Durchsuche die Codebasis nach `addEventListener('message'`, `postMessage(`, `window.open(`, `location.href =` und prüfe jede Stelle.
+- **Statische Analyse:** Semgrep-/CodeQL-Regeln für fehlende Origin-Prüfungen und Open Redirects.
+- **Clickjacking:** Versuche, die Seite in einem iframe auf einem anderen Origin zu laden – sie darf nicht rendern.
+
+## Zuordnung
+
+| Eintrag | Wert |
+| --- | --- |
+| CWE | [CWE-942](https://cwe.mitre.org/data/definitions/942.html) Permissive Cross-domain Policy, [CWE-346](https://cwe.mitre.org/data/definitions/346.html) Origin Validation Error, [CWE-1021](https://cwe.mitre.org/data/definitions/1021.html) Clickjacking, [CWE-601](https://cwe.mitre.org/data/definitions/601.html) Open Redirect, [CWE-1022](https://cwe.mitre.org/data/definitions/1022.html) Zugriff über window.opener, [CWE-1385](https://cwe.mitre.org/data/definitions/1385.html) Missing Origin Validation in WebSockets |
+| OWASP Top 10:2025 | [A01:2025 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/), [A02:2025 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/) |
+| CIA-Säule(n) | Vertraulichkeit, Integrität |
+| Typischer Schweregrad | CORS-Reflexion mit Credentials oder CSWSH {% severity level="high" /%} · Clickjacking bei sensiblen Aktionen {% severity level="medium" /%} · Open Redirect {% severity level="medium" /%} (hoch, wenn OAuth-Codes leaken) |
+
+## Quellen
+
+- [MDN: Same-Origin Policy](https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy) · [MDN: CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+- [PortSwigger: CORS](https://portswigger.net/web-security/cors) · [Clickjacking](https://portswigger.net/web-security/clickjacking) · [Cross-site WebSocket hijacking](https://portswigger.net/web-security/websockets/cross-site-websocket-hijacking) · [Open redirection (DOM-based)](https://portswigger.net/web-security/dom-based/open-redirection)
+- [MDN: Window.postMessage()](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage) · [MDN: Origin API](https://developer.mozilla.org/en-US/docs/Web/API/Origin)
+- [OWASP HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) · [Clickjacking Defense](https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html) · [Unvalidated Redirects and Forwards](https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html) · [WebSocket Security](https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html) · [XS-Leaks](https://cheatsheetseries.owasp.org/cheatsheets/XS_Leaks_Cheat_Sheet.html)
+- [OWASP: Reverse Tabnabbing](https://owasp.org/www-community/attacks/Reverse_Tabnabbing)
+- [XS-Leaks Wiki](https://xsleaks.dev/) · [MDN: Cross-Origin-Opener-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Opener-Policy)

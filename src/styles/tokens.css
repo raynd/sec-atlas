@@ -1,0 +1,101 @@
+@layer secatlas.tokens {
+	:root {
+		/* Primitives: values are shared by both themes and component aliases. */
+		--sa-blue-100: #e8f0fe;
+		--sa-blue-300: #a8c7fa;
+		--sa-blue-600: #0b57d0;
+		--sa-blue-800: #0842a0;
+		--sa-blue-900: #102a50;
+		--sa-neutral-0: #ffffff;
+		--sa-neutral-50: #f8f9fa;
+		--sa-neutral-100: #f1f3f4;
+		--sa-neutral-200: #e8eaed;
+		--sa-neutral-300: #bdc1c6;
+		--sa-neutral-500: #5f6368;
+		--sa-neutral-700: #3c4043;
+		--sa-neutral-800: #303134;
+		--sa-neutral-900: #1f1f1f;
+		--sa-neutral-950: #131416;
+		--sa-space-1: 0.25rem;
+		--sa-space-2: 0.5rem;
+		--sa-space-3: 0.75rem;
+		--sa-space-4: 1rem;
+		--sa-space-6: 1.5rem;
+		--sa-radius-sm: 0.5rem;
+		--sa-radius-md: 0.75rem;
+		--sa-radius-pill: 999px;
+		--sa-border-width: 1px;
+		--sa-accent-width: 3px;
+		--sa-weight-medium: 600;
+		--sa-weight-bold: 700;
+		--sa-tracking-tight: -0.02em;
+		--sa-line-height-badge: 1.6;
+		--sa-badge-padding-block: 0.05em;
+		--sa-badge-padding-inline: 0.6em;
+		--sa-duration-fast: 150ms;
+		--sa-easing-standard: ease;
+		--sa-font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--sa-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+		/* Dark semantic tokens; Starlight controls data-theme and color-scheme. */
+		--sa-brand-accent: var(--sa-blue-300);
+		--sa-brand-subtle: var(--sa-blue-900);
+		--sa-brand-strong: var(--sa-blue-100);
+		--sa-text-primary: var(--sa-neutral-100);
+		--sa-text-secondary: #c4c7c5;
+		--sa-surface: var(--sa-neutral-950);
+		--sa-surface-subtle: var(--sa-neutral-900);
+		--sa-border: #5f6368;
+		--sa-scrollbar-thumb: #9aa0a6;
+		--sa-sev-critical-fg: #ffb4ab;
+		--sa-sev-critical-bg: #54201e;
+		--sa-sev-high-fg: #ffbd8b;
+		--sa-sev-high-bg: #512900;
+		--sa-sev-medium-fg: #f8d774;
+		--sa-sev-medium-bg: #483700;
+		--sa-sev-low-fg: #9ed5a5;
+		--sa-sev-low-bg: #173c24;
+
+		--sl-font: var(--sa-font-sans);
+		--sl-font-mono: var(--sa-font-mono);
+		--sl-color-white: var(--sa-text-primary);
+		--sl-color-gray-1: var(--sa-neutral-200);
+		--sl-color-gray-2: var(--sa-text-secondary);
+		--sl-color-gray-3: #a8adb1;
+		--sl-color-gray-4: var(--sa-neutral-500);
+		--sl-color-gray-5: var(--sa-neutral-800);
+		--sl-color-gray-6: var(--sa-surface-subtle);
+		--sl-color-black: var(--sa-surface);
+		--sl-color-accent-low: var(--sa-brand-subtle);
+		--sl-color-accent: var(--sa-brand-accent);
+		--sl-color-accent-high: var(--sa-brand-strong);
+	}
+
+	:root[data-theme='light'] {
+		--sa-brand-accent: var(--sa-blue-600);
+		--sa-brand-subtle: var(--sa-blue-100);
+		--sa-brand-strong: var(--sa-blue-800);
+		--sa-text-primary: var(--sa-neutral-900);
+		--sa-text-secondary: var(--sa-neutral-700);
+		--sa-surface: var(--sa-neutral-0);
+		--sa-surface-subtle: var(--sa-neutral-50);
+		--sa-border: var(--sa-neutral-300);
+		--sa-scrollbar-thumb: var(--sa-neutral-500);
+		--sa-sev-critical-fg: #a51f18;
+		--sa-sev-critical-bg: #fce8e6;
+		--sa-sev-high-fg: #8c3900;
+		--sa-sev-high-bg: #fcead9;
+		--sa-sev-medium-fg: #704e00;
+		--sa-sev-medium-bg: #fef7df;
+		--sa-sev-low-fg: #146c2e;
+		--sa-sev-low-bg: #e6f4ea;
+
+		--sl-color-gray-1: var(--sa-neutral-900);
+		--sl-color-gray-2: var(--sa-text-secondary);
+		--sl-color-gray-3: var(--sa-neutral-500);
+		--sl-color-gray-4: #80868b;
+		--sl-color-gray-5: var(--sa-neutral-300);
+		--sl-color-gray-6: var(--sa-neutral-100);
+		--sl-color-gray-7: var(--sa-surface-subtle);
+	}
+}

@@ -1,0 +1,326 @@
+---
+title: Files & deserialization – path traversal, uploads, XXE
+description: Path traversal and Zip Slip, unrestricted file upload, insecure deserialization (Java, Python, PHP, YAML, Node) and XML external entities – with safe patterns.
+sidebar:
+  order: 5
+  label: Files & deserialization
+---
+
+{% pagemeta audience="Backend & full-stack developers" time="15 min" level="Intermediate" /%}
+
+Files and serialized objects are **data that the platform treats as instructions**: a filename becomes a path on disk, an uploaded `.php` file becomes code, a serialized byte stream becomes live objects, an XML document fetches local files.
+This page covers four classic bug classes that all start with "we trusted the structure of something the user sent".
+
+{% aside type="tip" title="TL;DR" %}
+- Never build file paths from user input; if you must, **resolve and verify the result stays inside a base directory** (same for archive entries – Zip Slip).
+- Uploads: allowlist extensions, check **magic bytes**, generate **random names**, store **outside the webroot** (or in object storage), limit size, re-encode images.
+- Never deserialize untrusted data with native formats (`ObjectInputStream`, `pickle`, `unserialize`, `yaml.load`, `node-serialize`) – use **JSON + schema validation**.
+- XML parsers must have **DTDs/external entities disabled** (or use `defusedxml`).
+{% /aside %}
+
+## Path traversal (CWE-22)
+
+`../` sequences (and their encoded variants such as `%2e%2e%2f` or `..\` on Windows) let a filename escape the intended directory: `GET /download?file=../../etc/passwd`.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+import path from 'node:path';
+import fs from 'node:fs/promises';
+
+app.get('/download', async (req, res) => {
+  // path.join normalises "../" – and happily walks out of uploads/
+  const file = path.join(__dirname, 'uploads', String(req.query.file));
+  res.send(await fs.readFile(file));
+});
+```
+```py
+@app.get("/download")
+def download():
+    name = request.args["file"]
+    return send_file(os.path.join("/srv/uploads", name))  # "/etc/passwd" or "../../.." escape
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import path from 'node:path';
+import fs from 'node:fs/promises';
+
+const BASE = path.resolve(__dirname, 'uploads');
+
+app.get('/download', async (req, res) => {
+  const name = String(req.query.file ?? '');
+  const target = path.resolve(BASE, name);
+  // The resolved path must stay inside BASE
+  if (!target.startsWith(BASE + path.sep)) return res.sendStatus(404);
+  // Resolve symlinks too, then re-check
+  const real = await fs.realpath(target).catch(() => null);
+  if (!real || !real.startsWith(BASE + path.sep)) return res.sendStatus(404);
+  res.download(real);
+});
+```
+```py
+from pathlib import Path
+BASE = Path("/srv/uploads").resolve()
+
+@app.get("/download")
+def download():
+    target = (BASE / request.args["file"]).resolve()
+    if not target.is_relative_to(BASE):       # Python 3.9+
+        abort(404)
+    return send_file(target)
+```
+{% /tabitem %}
+{% /tabs %}
+
+- `path.join` and `os.path.join` only concatenate and normalise – they do **not** enforce a boundary. `os.path.join("/srv/uploads", "/etc/passwd")` even returns `/etc/passwd`, because an absolute second argument discards the first.
+- The check must be done on the **resolved** path, with a trailing separator (otherwise `/srv/uploads-evil` passes a `startsWith('/srv/uploads')` check).
+- Best: do not use user-supplied names at all – look up files by an opaque ID in the database (`/files/7f3c…`) and enforce access control on that ID (see [Access control](/backend/access-control/)).
+- In Java, use `base.resolve(name).normalize()` and `startsWith(base)` on `Path` objects (not strings), after `toRealPath()` on the base.
+
+### Zip Slip
+
+Archives can contain entries named `../../app/server.js`. Extracting them naively overwrites files outside the target directory – potentially leading to code execution. Apply the **same resolve-and-check to every entry name** before writing, reject absolute paths and symlink entries, and cap the total uncompressed size and file count (zip bombs).
+
+## Unrestricted file upload (CWE-434)
+
+```mermaid
+flowchart LR
+    U["Upload request"] --> L{"Size and count<br/>limits OK?"}
+    L -- "no" --> X["413 / 400"]
+    L -- "yes" --> E{"Extension in<br/>allowlist?"}
+    E -- "no" --> X
+    E -- "yes" --> M{"Magic bytes match<br/>allowed type?"}
+    M -- "no" --> X
+    M -- "yes" --> R["Re-encode / sanitise<br/>(images, PDFs)"]
+    R --> AV["Malware scan<br/>(async, quarantine)"]
+    AV --> S["Store with random name<br/>outside webroot / object storage"]
+    S --> D["Serve with Content-Disposition: attachment,<br/>nosniff, separate domain"]
+```
+
+| Risk | Example | Control |
+| --- | --- | --- |
+| **Executable upload** | `shell.php`, `shell.jsp`, `.aspx` into a directory the web server executes | Store outside webroot / in object storage; never execute from upload dirs |
+| **Content-Type spoofing** | Client sends `Content-Type: image/png` for an HTML file | Ignore client MIME type; check magic bytes and extension yourself |
+| **Double extensions & tricks** | `invoice.pdf.php`, `shell.php%00.png`, `.htaccess` upload | Generate the filename server-side; allowlist the final extension |
+| **Stored XSS via SVG/HTML** | SVG with `<script>` served inline from your origin | Serve as attachment, from a separate sandbox domain, with CSP; or convert SVG to PNG |
+| **Polyglots** | A file that is a valid JPEG *and* valid JavaScript/PHAR | Re-encode images (decoding + encoding drops trailing payloads) |
+| **Path traversal in filename** | `../../app/config.js` | Never use `originalname` as the storage path |
+| **DoS** | 10 GB upload, decompression bombs, pixel floods | Size limits at proxy and app, image dimension limits, timeouts |
+| **Malware distribution** | Users upload malware for others to download | AV scanning (e.g. ClamAV or cloud scanning), quarantine until clean |
+| **XXE via office/SVG files** | DOCX/XLSX/SVG are XML | Hardened XML parsing (see [XXE](#xml-external-entities-xxe)) |
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+import multer from 'multer';
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: 'public/uploads',                       // served by express.static
+    filename: (_req, file, cb) => cb(null, file.originalname), // attacker-chosen name
+  }),
+});
+
+app.post('/avatar', upload.single('file'), (req, res) => {
+  if (!req.file!.mimetype.startsWith('image/')) return res.sendStatus(400); // client-controlled
+  res.json({ url: `/uploads/${req.file!.originalname}` });
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import multer from 'multer';
+import sharp from 'sharp';
+import { fileTypeFromBuffer } from 'file-type';
+import { randomUUID } from 'node:crypto';
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024, files: 1 },     // 2 MB, one file
+});
+const ALLOWED = new Map([['image/png', 'png'], ['image/jpeg', 'jpg'], ['image/webp', 'webp']]);
+
+app.post('/avatar', requireAuth, upload.single('file'), async (req, res) => {
+  if (!req.file) return res.sendStatus(400);
+  const type = await fileTypeFromBuffer(req.file.buffer); // magic bytes, not headers
+  const ext = type && ALLOWED.get(type.mime);
+  if (!ext) return res.status(415).json({ error: 'Unsupported file type' });
+
+  // Re-encode: strips metadata and anything appended to the image
+  const clean = await sharp(req.file.buffer, { limitInputPixels: 25_000_000 })
+    .resize(512, 512, { fit: 'cover' })
+    .toFormat('webp')
+    .toBuffer();
+
+  const key = `avatars/${randomUUID()}.webp`;            // random, server-chosen name
+  await objectStorage.put(key, clean, { contentType: 'image/webp' });
+  res.status(201).json({ id: key });
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- The vulnerable version trusts `file.mimetype` (taken from the client's request), keeps the attacker's filename and stores the file where it is served directly from your origin.
+- When serving user files, send `X-Content-Type-Options: nosniff`, a fixed `Content-Type`, and `Content-Disposition: attachment` for anything that is not a known-safe image; ideally serve from a separate domain (e.g. `usercontent.example`) so that any script runs outside your app's origin.
+
+## Insecure deserialization (CWE-502)
+
+Native serialization formats encode **types and object graphs**, not just data. Deserializing attacker-controlled bytes lets the attacker choose which classes are instantiated – and "gadget chains" of existing library classes (e.g. in Apache Commons Collections for Java) turn that into **remote code execution**, often before your code even sees the object.
+
+| Platform | Dangerous | Safer alternative |
+| --- | --- | --- |
+| Java | `ObjectInputStream.readObject()`, XMLDecoder, Jackson/other libraries with polymorphic default typing enabled | JSON into DTOs (Jackson without default typing); if unavoidable: `ObjectInputFilter` allowlist (JEP 290) |
+| Python | `pickle.loads`, `shelve`, `yaml.load` with an unsafe loader | `json` + Pydantic; `yaml.safe_load` |
+| PHP | `unserialize()` on user data (object injection, PHAR deserialization) | `json_decode()`; `unserialize($s, ['allowed_classes' => false])` |
+| Node.js | `node-serialize` `unserialize()` (evaluates functions), `eval`-based parsers, `vm` misuse | `JSON.parse` + schema validation (zod) |
+| .NET | `BinaryFormatter`, `NetDataContractSerializer`, Json.NET `TypeNameHandling` ≠ `None` | `System.Text.Json` into DTOs |
+| Ruby | `Marshal.load`, `YAML.load` (unsafe in older Psych versions) | `JSON.parse`, `YAML.safe_load` |
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```java
+// Java: the cookie/body bytes decide which classes get instantiated
+try (ObjectInputStream in = new ObjectInputStream(request.getInputStream())) {
+    Cart cart = (Cart) in.readObject();   // gadget chain fires during readObject()
+}
+```
+```py
+import pickle, yaml
+cart = pickle.loads(base64.b64decode(request.cookies["cart"]))   # arbitrary code via __reduce__
+config = yaml.load(request.data, Loader=yaml.Loader)             # can construct Python objects
+```
+```php
+<?php
+$prefs = unserialize($_COOKIE['prefs']);  // magic methods (__wakeup, __destruct) run on attacker objects
+```
+```js
+const serialize = require('node-serialize');
+const session = serialize.unserialize(req.cookies.session); // evaluates embedded functions
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```java
+// Java: plain JSON into a DTO (no polymorphic default typing)
+record CartDto(List<LineItem> items) {}
+CartDto cart = objectMapper.readValue(request.getInputStream(), CartDto.class);
+
+// If Java serialization is unavoidable: strict allowlist filter
+ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(
+    "maxdepth=5;maxrefs=1000;com.example.cart.*;java.base/*;!*");
+in.setObjectInputFilter(filter);
+```
+```py
+import json, yaml
+from pydantic import BaseModel
+
+class Cart(BaseModel):
+    items: list[str]
+
+cart = Cart.model_validate(json.loads(request.data))
+config = yaml.safe_load(request.data)        # only plain data types
+```
+```php
+<?php
+$prefs = json_decode($_COOKIE['prefs'] ?? '{}', true, 8, JSON_THROW_ON_ERROR);
+```
+```ts
+const Session = z.object({ cartId: z.string().uuid(), locale: z.enum(['en', 'de']) });
+const session = Session.parse(JSON.parse(req.cookies.session));
+```
+{% /tabitem %}
+{% /tabs %}
+
+- "We sign the blob" helps only if the key never leaks and the signature is checked **before** deserialization; data formats without types (JSON) remove the problem class entirely.
+- Even with JSON, beware of **prototype pollution** when deep-merging parsed objects in JavaScript (`__proto__`, `constructor.prototype`) – see [Dependency & supply chain](/frontend/dependency-supply-chain/).
+
+## XML external entities (XXE)
+
+XML supports **Document Type Definitions** that can declare entities pointing to files or URLs. A parser that resolves them turns an XML upload into file disclosure or [SSRF](/backend/ssrf/); recursive entities ("billion laughs") exhaust memory.
+
+```xml
+<?xml version="1.0"?>
+<!DOCTYPE order [ <!ENTITY xxe SYSTEM "file:///etc/passwd"> ]>
+<order><note>&xxe;</note></order>
+```
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```java
+// Many Java XML parsers process DTDs by default
+DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+Document doc = dbf.newDocumentBuilder().parse(request.getInputStream());
+```
+```py
+from lxml import etree
+parser = etree.XMLParser(resolve_entities=True, load_dtd=True, no_network=False)
+doc = etree.fromstring(request.data, parser)
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```java
+DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+// Strongest option: forbid DOCTYPE declarations completely
+dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+// Defense in depth if DTDs cannot be disallowed
+dbf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+dbf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+dbf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+dbf.setXIncludeAware(false);
+dbf.setExpandEntityReferences(false);
+Document doc = dbf.newDocumentBuilder().parse(request.getInputStream());
+```
+```py
+import defusedxml.ElementTree as ET   # pip install defusedxml
+
+doc = ET.fromstring(request.data)     # raises on entity declarations and external references
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Every parser and factory needs its own hardening (`DocumentBuilderFactory`, `SAXParserFactory`, `XMLInputFactory`, `TransformerFactory`, `SchemaFactory` in Java). The OWASP XXE Prevention Cheat Sheet lists the settings per language.
+- Prefer JSON for APIs. If you accept SVG, DOCX, XLSX or SAML, remember they are XML too.
+
+## Prevention checklist
+
+- Map user-visible file references to opaque IDs; never pass user input into filesystem paths.
+- If paths are unavoidable: resolve, check the prefix with a trailing separator, resolve symlinks, re-check.
+- Validate archive entries before extraction; limit entry count and uncompressed size.
+- Uploads: size limits (proxy + app), extension allowlist, magic-byte check, random names, storage outside webroot, re-encoding, AV scanning, `nosniff` + `attachment` + separate domain for serving.
+- No native deserialization of untrusted data; JSON + schema validation; remove unused gadget-rich libraries.
+- XML parsers: disallow DOCTYPE or disable external entities and DTD loading; use `defusedxml` in Python.
+- Run file-processing workers (image/PDF/office conversion) in sandboxed, low-privilege containers.
+
+## How to test / detect
+
+- **Path traversal:** `../`, `..%2f`, `%2e%2e%2f`, `..\\`, absolute paths, double encoding, null bytes against every filename parameter.
+- **Uploads:** upload `.php`/`.jsp`/`.html`/`.svg` with image MIME types, double extensions, polyglots, oversized files; check where the file lands and how it is served.
+- **Deserialization:** look for magic bytes in cookies/bodies – Java serialized data starts with `AC ED 00 05` (Base64 `rO0`), Python pickle (protocol 2+) with `\x80` followed by the protocol number, PHP with `O:<len>:"Class"`. Tools: `ysoserial` (Java) for authorized testing.
+- **XXE:** send a DOCTYPE with an external entity pointing to an out-of-band listener (Burp Collaborator); try SVG/DOCX uploads.
+- **SAST:** Semgrep/CodeQL rules for `ObjectInputStream`, `pickle.loads`, `yaml.load`, `unserialize`, `path.join(... req.`, unhardened `DocumentBuilderFactory`.
+
+## Mapping
+
+| Weakness | CWE | OWASP Top 10:2025 | CIA | Typical severity |
+| --- | --- | --- | --- | --- |
+| Path traversal | [CWE-22](https://cwe.mitre.org/data/definitions/22.html) | [A01 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) | C, I | {% severity level="high" /%} |
+| Unrestricted upload of dangerous file type | [CWE-434](https://cwe.mitre.org/data/definitions/434.html) | [A06 Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/) | C, I, A | {% severity level="critical" /%} |
+| Deserialization of untrusted data | [CWE-502](https://cwe.mitre.org/data/definitions/502.html) | [A08 Software or Data Integrity Failures](https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/) | C, I, A | {% severity level="critical" /%} |
+| XML external entities | [CWE-611](https://cwe.mitre.org/data/definitions/611.html) | [A02 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/) | C, A | {% severity level="high" /%} |
+| XML entity expansion (billion laughs) | [CWE-776](https://cwe.mitre.org/data/definitions/776.html) | A02 Security Misconfiguration | A | {% severity level="medium" /%} |
+
+Path traversal (#6), unrestricted upload (#12) and deserialization (#15) are all in the [2025 CWE Top 25](/risks/cwe-top-25/).
+
+{% linkcard title="Next: Secrets & cryptography" href="/backend/secrets-and-cryptography/" description="Hashing vs. encryption, AES-GCM, key management, vaults and post-quantum crypto." /%}
+
+## References
+
+- [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)
+- [OWASP Deserialization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html)
+- [OWASP XML External Entity Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html)
+- [OWASP Community – Path Traversal](https://owasp.org/www-community/attacks/Path_Traversal)
+- PortSwigger Web Security Academy: [Path traversal](https://portswigger.net/web-security/file-path-traversal), [File upload](https://portswigger.net/web-security/file-upload), [Insecure deserialization](https://portswigger.net/web-security/deserialization), [XXE](https://portswigger.net/web-security/xxe)
+- [Snyk – Zip Slip vulnerability](https://security.snyk.io/research/zip-slip-vulnerability)
+- [Oracle – Java serialization filtering](https://docs.oracle.com/en/java/javase/21/core/serialization-filtering1.html)
+- [Python `pickle` – security warning](https://docs.python.org/3/library/pickle.html), [PyYAML documentation](https://pyyaml.org/wiki/PyYAMLDocumentation), [defusedxml](https://pypi.org/project/defusedxml/)
+- [Node.js `path`](https://nodejs.org/api/path.html)

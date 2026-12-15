@@ -1,0 +1,63 @@
+---
+interface Props {
+	level: 'critical' | 'high' | 'medium' | 'low' | 'info';
+	label?: string;
+}
+
+const { level, label } = Astro.props;
+const isDe = Astro.locals.starlightRoute?.lang === 'de';
+
+const defaults: Record<Props['level'], [string, string]> = {
+	critical: ['Critical', 'Kritisch'],
+	high: ['High', 'Hoch'],
+	medium: ['Medium', 'Mittel'],
+	low: ['Low', 'Niedrig'],
+	info: ['Info', 'Info'],
+};
+const text = label ?? defaults[level][isDe ? 1 : 0];
+---
+
+<span class:list={['sev', `sev--${level}`]}>{text}</span>
+
+<style>
+	@layer secatlas.components {
+		.sev {
+			display: inline-block;
+			padding: var(--sa-badge-padding-block) var(--sa-badge-padding-inline);
+			border-radius: var(--sa-radius-pill);
+			font-size: var(--sl-text-xs);
+			font-weight: var(--sa-weight-bold);
+			line-height: var(--sa-line-height-badge);
+			white-space: nowrap;
+			vertical-align: middle;
+			color: var(--sev-fg);
+			background: var(--sev-bg);
+			border: var(--sa-border-width) solid var(--sev-border);
+		}
+		.sev--critical {
+			--sev-fg: var(--sa-sev-critical-fg);
+			--sev-bg: var(--sa-sev-critical-bg);
+			--sev-border: var(--sa-sev-critical-fg);
+		}
+		.sev--high {
+			--sev-fg: var(--sa-sev-high-fg);
+			--sev-bg: var(--sa-sev-high-bg);
+			--sev-border: var(--sa-sev-high-fg);
+		}
+		.sev--medium {
+			--sev-fg: var(--sa-sev-medium-fg);
+			--sev-bg: var(--sa-sev-medium-bg);
+			--sev-border: var(--sa-sev-medium-fg);
+		}
+		.sev--low {
+			--sev-fg: var(--sa-sev-low-fg);
+			--sev-bg: var(--sa-sev-low-bg);
+			--sev-border: var(--sa-sev-low-fg);
+		}
+		.sev--info {
+			--sev-fg: var(--sl-color-gray-2);
+			--sev-bg: var(--sl-color-gray-6);
+			--sev-border: var(--sl-color-gray-4);
+		}
+	}
+</style>

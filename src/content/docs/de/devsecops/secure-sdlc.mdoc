@@ -1,0 +1,303 @@
+---
+title: Secure SDLC & DevSecOps
+description: Shift Left und Shift Everywhere – SAST, DAST, SCA, Secrets- und IaC-Scans, SBOM, SLSA, Sigstore, CI/CD- und Container-Härtung mit konkreten Beispielen.
+sidebar:
+  order: 1
+  label: Secure SDLC
+---
+
+{% pagemeta audience="Entwickler:innen, Tech Leads, DevOps" time="18 min" level="Fortgeschritten" /%}
+
+Ein **sicherer Softwareentwicklungs-Lebenszyklus (Secure SDLC)** verankert Sicherheit in jeder Phase, statt am Ende einen Penetrationstest anzuflanschen. **DevSecOps** automatisiert diese Prüfungen in der Pipeline, damit Entwickler:innen schnelles Feedback bekommen – und behandelt die Pipeline selbst als kritische Infrastruktur, denn ein kompromittiertes CI/CD-System kann Malware an alle deine Nutzer ausliefern.
+
+{% aside type="tip" title="TL;DR" %}
+- **Shift Left** (Probleme früh finden, in IDE und PR) *und* **Shift Everywhere** (weiter prüfen in Build, Deployment und Laufzeit).
+- Minimal-Pipeline: SAST + SCA + Secrets-Scanning bei jedem PR, IaC-/Container-Scans im Build, DAST auf Staging.
+- Wisse, was du auslieferst: Erzeuge eine **SBOM**, signiere Artefakte (**Sigstore/cosign**) und erstelle **SLSA-Provenance**.
+- Härte CI/CD: Actions auf einen **vollständigen Commit-SHA** pinnen, `permissions:` nach Least Privilege, **OIDC** statt langlebiger Cloud-Keys, kein nicht vertrauenswürdiger Code in `pull_request_target`.
+- Container: minimales/Distroless-Base-Image, Non-Root-User, Read-only-Dateisystem, keine Secrets in Layern.
+{% /aside %}
+
+## Shift Left und Shift Everywhere
+
+- **Shift Left:** Je früher ein Fehler gefunden wird, desto billiger ist die Behebung. Threat Modeling im Design, Linter und SAST in der IDE, Prüfungen in Pull Requests.
+- **Shift Everywhere:** Manche Risiken existieren nur zur Laufzeit (fehlkonfigurierte Cloud, neue CVEs in deployten Abhängigkeiten, Angriffe in Produktion). Scanne deployte Artefakte weiter, überwache die Produktion und spiele Erkenntnisse zurück in die Planung.
+- **Paved Roads:** Gib Teams sichere Defaults (Templates, gemeinsame Pipelines, gehärtete Base-Images), damit der sichere Weg der einfache ist.
+
+Frameworks zur Strukturierung: [NIST SP 800-218 – Secure Software Development Framework (SSDF)](https://csrc.nist.gov/pubs/sp/800/218/final) und [OWASP SAMM](https://owasp.org/www-project-samm/) (Reifegradmodell).
+
+## Sicherheitsaktivitäten pro Phase
+
+```mermaid
+flowchart LR
+    P["📝 Planen<br/>Threat Modeling,<br/>Sicherheitsanforderungen"] --> C["💻 Coden<br/>IDE-Linter, SAST,<br/>Secrets-Pre-Commit-Hooks"]
+    C --> B["🏗️ Bauen<br/>SCA, SBOM, IaC- und<br/>Container-Scans"]
+    B --> T["🧪 Testen<br/>DAST, IAST,<br/>Security-Unit-Tests"]
+    T --> R["📦 Release<br/>Signieren, Provenance,<br/>Review-Gates"]
+    R --> D["🚀 Deployen<br/>Policy-Checks, OIDC,<br/>Least-Privilege-Konfiguration"]
+    D --> O["⚙️ Betreiben<br/>Patchen, Secrets-Rotation,<br/>WAF, Härtung"]
+    O --> M["📈 Überwachen<br/>Logging, Alarmierung,<br/>Schwachstellen-Monitoring"]
+    M -. "Feedback: Vorfälle und Findings" .-> P
+```
+
+| Phase | Wichtige Aktivitäten | Ergebnis |
+| --- | --- | --- |
+| Planung / Design | Sicherheitsanforderungen (z. B. [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)), [Threat Modeling](/de/fundamentals/threat-modeling/), Abuse Cases | Risiken und Kontrollen im Backlog |
+| Code | Secure-Coding-Richtlinien, IDE-Plugins, Peer Review mit Security-Checkliste, Secrets-Scan per Pre-Commit | Geprüfter Code |
+| Build | SAST, SCA, SBOM-Erzeugung, IaC- und Container-Image-Scans | Findings, SBOM |
+| Test | DAST gegen Staging, IAST, Security-Regressionstests, Fuzzing für Parser | Verifizierte Fixes |
+| Release | Signieren von Artefakten, Provenance, Freigabe-Gates, Change Management | Vertrauenswürdige, nachvollziehbare Artefakte |
+| Deployment | Admission Policies (nur signierte Images), Secrets aus einem Vault, OIDC zur Cloud | Sicheres Deployment |
+| Betrieb / Monitoring | Patch-Management, Laufzeitschutz, Logging und Alarmierung, [Schwachstellenmanagement](/de/devsecops/vulnerability-management/), Incident Response | Kontinuierliche Verbesserung |
+
+## Tool-Kategorien
+
+| Kategorie | Was sie tut | Wann | Beispiele |
+| --- | --- | --- | --- |
+| **SAST** – Static Application Security Testing | Analysiert Quellcode auf unsichere Muster (Injection, XSS-Sinks, schwache Kryptografie) | IDE, PR | [Semgrep](https://semgrep.dev/), [CodeQL](https://codeql.github.com/), [SonarQube](https://www.sonarsource.com/products/sonarqube/) |
+| **DAST** – Dynamic Application Security Testing | Greift die laufende App von außen an (Black Box) | Staging, zeitgesteuert | [OWASP ZAP](https://www.zaproxy.org/), [Burp Suite](https://portswigger.net/burp) |
+| **IAST** – Interactive AST | Agent in der laufenden App beobachtet Datenflüsse während der Tests | Test / QA | Kommerzielle Agenten (z. B. Contrast) |
+| **SCA** – Software Composition Analysis | Findet bekannte Schwachstellen (und Lizenzen) in Abhängigkeiten | PR, Build, kontinuierlich | `npm audit`, [Dependabot](https://docs.github.com/en/code-security/dependabot), [Renovate](https://docs.renovatebot.com/), [Snyk](https://snyk.io/), [OSV-Scanner](https://github.com/google/osv-scanner), [Trivy](https://trivy.dev/) |
+| **Secrets-Scanning** | Findet API-Keys, Tokens, private Schlüssel in Code und Historie | Pre-Commit, Push, PR | [gitleaks](https://github.com/gitleaks/gitleaks), [TruffleHog](https://github.com/trufflesecurity/trufflehog), [GitHub Push Protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection) |
+| **IaC-Scanning** | Prüft Terraform, CloudFormation, Kubernetes, Helm auf Fehlkonfigurationen | PR, Build | [Checkov](https://www.checkov.io/), Trivy (tfsec ist inzwischen Teil von Trivy) |
+| **Container-Scanning** | Findet verwundbare OS-Pakete und Bibliotheken in Images | Build, Registry, Laufzeit | Trivy, [Grype](https://github.com/anchore/grype) |
+| **SBOM-Erzeugung** | Inventar aller Komponenten eines Artefakts | Build / Release | [Syft](https://github.com/anchore/syft), [cdxgen](https://github.com/CycloneDX/cdxgen), Trivy |
+
+{% aside type="note" title="Auf Signal tunen, nicht auf Rauschen" %}
+Starte mit einem kleinen Regelsatz hoher Trefferqualität, lass den Build nur bei **neuen** kritischen/hohen Findings fehlschlagen und leite den Rest ins Backlog. Eine Pipeline, die ständig rot ist, wird ignoriert – oder umgangen.
+{% /aside %}
+
+## SBOM, Provenance und Signieren
+
+### SBOM (Software Bill of Materials)
+
+Eine SBOM listet jede Komponente (Name, Version, Lieferant, Hashes, Lizenzen) eines Releases auf – wie eine Zutatenliste. Wenn die nächste kritische Library-CVE auftaucht, beantwortet eine SBOM die Frage „Sind wir betroffen, und wo?“ in Minuten.
+
+- Formate: **[CycloneDX](https://cyclonedx.org/)** (OWASP, auch als ECMA-424 standardisiert; unterstützt VEX) und **[SPDX](https://spdx.dev/)** (Linux Foundation, ISO/IEC 5962:2021).
+- Erzeuge sie in der Pipeline aus dem **gebauten Artefakt** oder dem Lockfile, speichere sie mit dem Release und speise sie in ein Tool ein, das sie laufend mit neuen Advisories abgleicht.
+
+```bash
+# CycloneDX-SBOM für ein Node-Projekt (aus dem Lockfile)
+npx @cyclonedx/cdxgen -t js -o sbom.cdx.json .
+# SBOM eines Container-Images mit Syft (SPDX oder CycloneDX)
+syft registry.example.com/shop/web:1.4.2 -o spdx-json=sbom.spdx.json
+# Eine SBOM auf bekannte Schwachstellen scannen
+grype sbom:./sbom.spdx.json
+```
+
+### SLSA-Level und Provenance
+
+[SLSA](https://slsa.dev/) („Salsa“, Supply-chain Levels for Software Artifacts) definiert, wie vertrauenswürdig ein Build ist. **Provenance** sind signierte Metadaten darüber, *was* gebaut wurde, *aus welcher Quelle*, *auf welcher Build-Plattform* und *wie*.
+
+| SLSA-v1.0-Build-Level | Anforderung | Schützt vor |
+| --- | --- | --- |
+| **L0** | Nichts | – |
+| **L1** | Provenance existiert und beschreibt, wie das Artefakt gebaut wurde | Fehlern, fehlender Nachvollziehbarkeit |
+| **L2** | Gehostete Build-Plattform erzeugt und **signiert** die Provenance | Manipulation nach dem Build |
+| **L3** | **Gehärtete** Build-Plattform: isolierte Builds, Signier-Secrets für Build-Schritte unzugänglich | Manipulation *während* des Builds, z. B. durch einen kompromittierten Build-Schritt |
+
+### Signieren mit Sigstore
+
+[Sigstore](https://www.sigstore.dev/) bietet **Keyless Signing**: Die CI authentifiziert sich per OIDC, die Fulcio-CA stellt ein kurzlebiges Zertifikat aus, und die Signatur wird im Transparenz-Log Rekor festgehalten.
+
+```bash
+# In der CI (OIDC-Token verfügbar): Image per Digest signieren
+cosign sign registry.example.com/shop/web@sha256:<digest>
+# Beim Deployment: prüfen, wer signiert hat
+cosign verify registry.example.com/shop/web@sha256:<digest> \
+  --certificate-identity-regexp '^https://github.com/example-org/shop/' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Veröffentliche npm-Pakete mit [Provenance](https://docs.npmjs.com/generating-provenance-statements) aus der CI (`npm publish --provenance`), damit Konsumenten prüfen können, welches Repo und welcher Workflow das Paket gebaut hat. Erzwinge „nur signierte Images“ in Kubernetes mit einem Admission Controller (z. B. Sigstore policy-controller oder Kyverno).
+
+## CI/CD-Härtung (GitHub Actions)
+
+Deine Pipeline hält die Schlüssel zur Produktion. Behandle Workflow-Dateien wie Produktionscode.
+
+- **Third-Party-Actions auf einen vollständigen Commit-SHA pinnen**, nicht auf ein Tag. Tags sind veränderlich: Im März 2025 wurde die verbreitete Action `tj-actions/changed-files` kompromittiert, und ihre Versions-Tags wurden auf einen bösartigen Commit umgebogen, der CI-Secrets in die Build-Logs schrieb ([CVE-2025-30066](https://nvd.nist.gov/vuln/detail/CVE-2025-30066), [CISA-Alert](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction)). Workflows, die auf einen bekannt guten SHA gepinnt waren, waren nicht betroffen. Lass Dependabot/Renovate die SHAs aktualisieren.
+- **`GITHUB_TOKEN` nach Least Privilege:** Setze `permissions:` auf Workflow-Ebene (z. B. `contents: read`) und vergib mehr nur pro Job. Stelle den Org-/Repo-Default auf read-only.
+- **`pull_request_target` nicht mit Checkout von nicht vertrauenswürdigem PR-Code kombinieren.** Es läuft im Kontext des Basis-Repos mit Secrets und Schreib-Token; Fork-Code dort auszuchecken und zu bauen, übergibt beides dem Angreifer („Pwn Request“). Nutze `pull_request` für das Bauen nicht vertrauenswürdigen Codes.
+- **Script Injection verhindern:** `${{ github.event.* }}` (PR-Titel, Branch-Namen, Issue-Texte) nie direkt in `run:` interpolieren – über `env:` übergeben und quoten.
+- **OIDC statt langlebiger Cloud-Secrets:** Lass den Workflow ein kurzlebiges OIDC-Token gegen Cloud-Credentials tauschen, die auf Repo, Branch und Environment beschränkt sind.
+- **Branches und Environments schützen:** verpflichtende Reviews (inkl. CODEOWNERS für `.github/workflows/`), verpflichtende Status-Checks, keine Force Pushes, Protection Rules für Produktions-Deployments ([Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)).
+- **Self-hosted Runner:** nie für öffentliche Repos; ephemere Runner verwenden; von Produktionsnetzen isolieren.
+- Bewerte deine Repos mit [OpenSSF Scorecard](https://github.com/ossf/scorecard).
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```yaml
+name: ci
+on:
+  pull_request_target:            # Kontext des Basis-Repos: Secrets + Schreib-Token
+    types: [opened, synchronize]
+# kein permissions-Block -> Default-Token-Rechte des Repos
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}   # nicht vertrauenswürdiger Fork-Code
+      - uses: tj-actions/changed-files@v45                  # veränderliches Tag
+      - run: npm install && npm test                        # führt Skripte des Angreifers aus
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}         # langlebige Keys
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      - run: echo "Building ${{ github.event.pull_request.title }}"  # Script Injection
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```yaml
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read                  # standardmäßig Least Privilege
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: PR-Titel sicher loggen
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: echo "Building: $PR_TITLE"
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production       # Protection Rules + verpflichtende Reviewer
+    permissions:
+      contents: read
+      id-token: write             # OIDC-Token, keine gespeicherten Cloud-Secrets
+    steps:
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/shop-deploy
+          aws-region: eu-central-1
+      - run: ./scripts/deploy.sh
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Der verwundbare Workflow führt Fork-Code (inklusive `postinstall`-Skripten) mit Produktions-Secrets aus – jede externe Person, die einen PR öffnet, kann sie stehlen.
+- Tag-Referenzen lassen sich stillschweigend auf bösartigen Code umbiegen; SHAs sind unveränderlich (behalte die Version als Kommentar für Menschen und Update-Tools).
+- `${{ … }}` wird *vor* der Shell expandiert, sodass ein präparierter PR-Titel mit Anführungszeichen und `;` zu Shell-Code wird. Umgebungsvariablen werden als Daten übergeben.
+- Die SHAs oben waren beim Schreiben dieser Seite aktuell – lass Dependabot/Renovate sie aktuell halten.
+
+## Container-Härtung
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```dockerfile
+FROM node:latest
+WORKDIR /app
+COPY . .
+RUN npm install
+ENV STRIPE_API_KEY=sk_live_xxx
+EXPOSE 3000
+CMD ["npm", "start"]
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM node:24-trixie-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+# Minimale Laufzeit: keine Shell, kein Paketmanager, Non-Root-User
+FROM gcr.io/distroless/nodejs24-debian13:nonroot
+WORKDIR /app
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+USER nonroot
+EXPOSE 3000
+CMD ["dist/server.js"]
+```
+{% /tabitem %}
+{% /tabs %}
+
+- `latest` ist unvorhersehbar, und das volle Image bringt Hunderte Pakete mit (mehr CVEs, mehr Werkzeuge für Angreifer).
+- `COPY . .` ohne `.dockerignore` kann `.env`, `.git` und lokale Zugangsdaten ins Image backen; `ENV`-Secrets sieht jede Person, die das Image ziehen kann (`docker history`, `docker inspect`). Injiziere Secrets zur Laufzeit oder nutze BuildKit `--mount=type=secret` für Build-Zeit-Secrets.
+- Das Image läuft standardmäßig als **root** – ein Container-Escape oder RCE erhält maximale Rechte.
+- Pinne Base-Images in Produktion zusätzlich per **Digest** (`@sha256:…`) und baue regelmäßig neu, um Patches mitzunehmen.
+
+Setze die Laufzeitseite durch, z. B. in Kubernetes:
+
+```yaml
+securityContext:
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true      # bei Bedarf ein emptyDir für /tmp mounten
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+  seccompProfile:
+    type: RuntimeDefault
+```
+
+Siehe das [OWASP Docker Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html) und [Distroless-Images](https://github.com/GoogleContainerTools/distroless).
+
+## Menschen und Prozesse
+
+### Security Champions
+
+Ein **Security Champion** ist eine Person aus dem Entwicklungsteam mit zusätzlicher Security-Schulung und Zeit (z. B. 10–20 %), die erste Ansprechperson ist, Threat Modeling vorantreibt, Scanner-Findings triagiert und Wissen verbreitet. So skaliert ein kleines Security-Team über viele Produktteams – siehe den [OWASP Security Champions Guide](https://owasp.org/www-project-security-champions-guidebook/).
+
+### Checkliste für Security-Code-Reviews
+
+- **Input & Output:** Wird jeder externe Input serverseitig validiert? Wird Output kontextgerecht encodiert (HTML, Attribut, URL, JS, SQL)? Gibt es `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `bypassSecurityTrust*`?
+- **Queries & Befehle:** nur parametrisierte Queries; keine per String gebauten Shell-Befehle, Dateipfade oder Template-Renderings mit Nutzereingaben.
+- **AuthN/AuthZ:** Ist jeder neue Endpunkt authentifiziert? Wird der Besitz pro Objekt geprüft (IDOR/BOLA)? Laufen Rollenprüfungen auf dem Server?
+- **Secrets:** keine Keys, Tokens oder Passwörter in Code, Konfiguration, Tests oder Frontend-Bundles; alles zur Laufzeit aus Vault/Umgebung.
+- **Abhängigkeiten:** neue Pakete begründet, gepflegt, vom erwarteten Publisher; Lockfile-Änderungen geprüft.
+- **Kryptografie:** nur Standardbibliotheken, keine Eigenbau-Krypto, sichere Zufallszahlen (`crypto.randomUUID()`, `crypto.getRandomValues()`).
+- **Fehler & Logging:** keine Stacktraces an Nutzer; Security-Events ohne sensible Daten geloggt; Fail Closed.
+- **Konfiguration & Infrastruktur:** Security-Header, CORS-Allowlist, Cookie-Flags; IaC-Änderungen nach Least Privilege.
+- **CI/CD:** Workflow-Änderungen per SHA gepinnt, minimale `permissions:`, keine neue Offenlegung von Secrets.
+
+## Zuordnung
+
+| Schwachstelle | CWE | OWASP Top 10:2025 | CIA-Säule | Typischer Schweregrad |
+| --- | --- | --- | --- | --- |
+| Abhängigkeit von verwundbarer Drittkomponente | [CWE-1395](https://cwe.mitre.org/data/definitions/1395.html) | [A03 Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/) | Alle drei | {% severity level="high" /%} |
+| Einbinden von Funktionalität aus nicht vertrauenswürdiger Quelle (ungepinnte Actions) | [CWE-829](https://cwe.mitre.org/data/definitions/829.html) | [A03 Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/) | Integrität, Vertraulichkeit | {% severity level="critical" /%} |
+| Code-Download ohne Integritätsprüfung | [CWE-494](https://cwe.mitre.org/data/definitions/494.html) | [A08 Software or Data Integrity Failures](https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/) | Integrität | {% severity level="high" /%} |
+| Hartcodierte Zugangsdaten | [CWE-798](https://cwe.mitre.org/data/definitions/798.html) | [A07 Authentication Failures](https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/) | Vertraulichkeit | {% severity level="critical" /%} |
+| Container mit unnötigen Rechten | [CWE-250](https://cwe.mitre.org/data/definitions/250.html) | [A02 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/) | Alle drei | {% severity level="medium" /%} |
+| Nicht mehr gepflegte Drittkomponenten | [CWE-1104](https://cwe.mitre.org/data/definitions/1104.html) | [A03 Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/) | Alle drei | {% severity level="medium" /%} |
+
+## Weiter
+
+{% cardgrid %}
+{% linkcard title="Schwachstellenmanagement" href="/de/devsecops/vulnerability-management/" description="CVSS v4.0, EPSS, KEV, VEX und wie du Findings priorisierst." /%}
+{% linkcard title="Abhängigkeiten & Supply Chain" href="/de/frontend/dependency-supply-chain/" description="npm-Supply-Chain-Risiken, Lockfiles, Install-Skripte und SRI." /%}
+{% /cardgrid %}
+
+## Quellen
+
+- [NIST SP 800-218 – Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) · [OWASP SAMM](https://owasp.org/www-project-samm/) · [OWASP DevSecOps Guideline](https://owasp.org/www-project-devsecops-guideline/)
+- [OWASP CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html) · [OWASP Top 10 CI/CD Security Risks](https://owasp.org/www-project-top-10-ci-cd-security-risks/)
+- [GitHub Docs – Secure use reference für GitHub Actions](https://docs.github.com/en/actions/reference/security/secure-use) · [OpenID Connect in GitHub Actions](https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
+- [GitHub Security Lab – Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/)
+- [OWASP Software Supply Chain Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Software_Supply_Chain_Security_Cheat_Sheet.html) · [OWASP Infrastructure as Code Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html)
+- [SLSA-Spezifikation v1.0 – Levels](https://slsa.dev/spec/v1.0/levels) · [Sigstore](https://www.sigstore.dev/) · [cosign – Überblick Signieren](https://docs.sigstore.dev/cosign/signing/overview/)
+- [CycloneDX](https://cyclonedx.org/) · [SPDX](https://spdx.dev/)
+- [OWASP Docker Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html) · [OWASP Secure Code Review Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html)
+- [CISA Secure by Design](https://www.cisa.gov/securebydesign)

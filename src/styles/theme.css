@@ -1,0 +1,24 @@
+@layer starlight, secatlas.tokens, secatlas.base, secatlas.components;
+
+@import './tokens.css';
+@import './components/hero.css';
+@import './components/cards.css';
+@import './components/content.css';
+@import './components/mermaid.css';
+
+@layer secatlas.base {
+	:root {
+		accent-color: var(--sa-brand-accent);
+		scrollbar-color: var(--sa-scrollbar-thumb) var(--sa-surface-subtle);
+	}
+
+	::selection {
+		background-color: var(--sa-brand-subtle);
+		color: var(--sa-text-primary);
+	}
+
+	.site-title {
+		font-weight: var(--sa-weight-bold);
+		letter-spacing: var(--sa-tracking-tight);
+	}
+}

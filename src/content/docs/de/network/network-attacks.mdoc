@@ -1,0 +1,291 @@
+---
+title: Netzwerkangriffe
+description: MITM, ARP- und DNS-Spoofing, DDoS, Sniffing, Scans, Replay, Session- und BGP-Hijacking, Rogue-WLAN – wie sie funktionieren, wie du sie erkennst und stoppst.
+sidebar:
+  order: 2
+  label: Netzwerkangriffe
+---
+
+{% pagemeta audience="Entwickler:innen, Architekt:innen, DevOps" time="16 min" level="Fortgeschritten" /%}
+
+Netzwerkangriffe zielen auf den Weg zwischen Client und Server statt auf den Anwendungscode.
+Diese Seite erklärt jeden Angriff **konzeptionell aus Sicht der Verteidigung** – was passiert, welche CIA-Säule betroffen ist, wie du ihn bemerkst und was ihn stoppt. Sie enthält bewusst keine Anleitungen für Angriffswerkzeuge.
+
+{% aside type="tip" title="TL;DR" %}
+- Die meisten On-Path-Angriffe (MITM, ARP-/DNS-Spoofing, Evil Twin, BGP-Hijacking) scheitern an **korrekt validiertem TLS überall + HSTS Preload**.
+- **DDoS** ist ein Verfügbarkeitsproblem, das du nicht allein in deiner App löst – nutze einen CDN-/DDoS-Schutzdienst, Rate Limits und gepatchte Proxys.
+- Schütze Sessions: Cookies mit `Secure`, `HttpOnly`, `SameSite`, Rotation beim Login, kurze Laufzeiten.
+- Reduziere die Angriffsfläche: Ports schließen, Netze segmentieren, WPA3 und 802.1X nutzen, Anomalien überwachen.
+{% /aside %}
+
+## Überblick
+
+| Angriff | Schicht | Primäre CIA-Auswirkung | Wichtigste Gegenmaßnahme | Typischer Schweregrad |
+| --- | --- | --- | --- | --- |
+| Man-in-the-Middle / SSL Stripping | 2–7 | Vertraulichkeit, Integrität | TLS + HSTS Preload | {% severity level="high" /%} |
+| ARP-Spoofing | 2 | Vertraulichkeit, Integrität | Dynamic ARP Inspection, TLS | {% severity level="medium" /%} |
+| DNS-Spoofing / Cache Poisoning | 7 (DNS) | Integrität, Vertraulichkeit | Port-Randomisierung, DNSSEC, TLS | {% severity level="high" /%} |
+| Volumetrischer DDoS (Amplification) | 3–4 | Verfügbarkeit | Upstream-Scrubbing / CDN, BCP 38 | {% severity level="high" /%} |
+| Protokoll-DDoS (SYN-Flood) | 4 | Verfügbarkeit | SYN-Cookies, DDoS-Schutz | {% severity level="medium" /%} |
+| Application-Layer-DDoS (HTTP-Floods, Rapid Reset) | 7 | Verfügbarkeit | WAF, Rate Limiting, gepatchte Server | {% severity level="high" /%} |
+| Packet Sniffing | 1–2 | Vertraulichkeit | Durchgängige Verschlüsselung | {% severity level="medium" /%} |
+| Port-Scans / Aufklärung | 3–4 | (Vorstufe) | Minimale Exposition, IDS-Alarme | {% severity level="info" /%} |
+| Replay-Angriffe | 5–7 | Integrität | Nonces, Zeitstempel, TLS | {% severity level="medium" /%} |
+| Session Hijacking | 7 | Vertraulichkeit, Integrität | Sichere Cookies, Rotation, TLS | {% severity level="high" /%} |
+| BGP-Hijacking | 3 | Verfügbarkeit, Vertraulichkeit | RPKI/ROV, TLS | {% severity level="high" /%} |
+| Rogue Access Point / Evil Twin | 1–2 | Vertraulichkeit, Integrität | WPA3-Enterprise, 802.1X, TLS | {% severity level="medium" /%} |
+| VLAN Hopping | 2 | Vertraulichkeit | DTP deaktivieren, ungenutztes Native VLAN | {% severity level="low" /%} |
+| WLAN-Protokollangriffe (KRACK) | 2 | Vertraulichkeit, Integrität | Patchen, WPA3, TLS | {% severity level="medium" /%} |
+
+Der Schweregrad ist eine typische Einstufung im Kontext einer Webanwendung – dein tatsächliches Risiko hängt von Exposition und kompensierenden Kontrollen ab.
+
+## Man-in-the-Middle (MITM) und SSL Stripping
+
+**Funktionsweise:** Der Angreifer platziert sich auf dem Kommunikationsweg (per ARP-Spoofing, Rogue-WLAN, kompromittiertem Router oder DNS) und leitet den Traffic zwischen Client und Server weiter – und kann ihn dabei lesen oder verändern. Beim **SSL Stripping** fängt der Angreifer den ersten Klartext-HTTP-Request ab und hält das Opfer auf HTTP, während er selbst per HTTPS mit dem echten Server spricht.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant V as Browser des Opfers
+    participant M as Angreifer auf dem Pfad
+    participant S as bank.example
+    V->>M: GET http://bank.example (ohne https eingetippt)
+    M->>S: GET https://bank.example
+    S-->>M: 200 OK über HTTPS
+    M-->>V: 200 OK über HTTP (Links auf http umgeschrieben)
+    V->>M: POST /login mit Passwort im Klartext
+    M->>S: POST /login über HTTPS (Angreifer behält eine Kopie)
+    Note over V,S: Mit HSTS (idealerweise Preload) stuft der Browser intern auf<br/>HTTPS hoch – der erste HTTP-Request verlässt das Gerät nie
+```
+
+- **Auswirkung:** Vertraulichkeit (Zugangsdaten, Session-Cookies) und Integrität (eingeschleuste Skripte, geänderte Bankdaten).
+- **Erkennung:** von Nutzern gemeldete Zertifikatswarnungen, unerwartete Zertifikats-Fingerprints, HTTP-Requests auf Endpunkte, die nur HTTPS sehen sollten, Certificate-Transparency-Monitoring auf unbekannte Zertifikate.
+- **Gegenmaßnahmen:**
+  - HTTPS überall, HTTP → HTTPS umleiten und `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` senden.
+  - Trage deine Domain in die [HSTS-Preload-Liste](https://hstspreload.org/) ein, damit schon der allererste Besuch geschützt ist.
+  - Cookies mit `Secure` (und dem Präfix `__Host-`), damit sie nie über HTTP gesendet werden.
+  - Zertifikatsprüfung im Code nie deaktivieren (`rejectUnauthorized: false`, `verify=False`, `InsecureSkipVerify`).
+  - Mutual TLS oder Certificate Pinning nur für kontrollierte Clients (Mobile Apps, Service-to-Service) – nicht für öffentliche Websites.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```ts
+// Deaktiviert die Zertifikatsprüfung für ALLE ausgehenden HTTPS-Requests dieses Prozesses
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+
+const res = await fetch('https://payments.internal.example/api/charge', { method: 'POST', body });
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```ts
+import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
+
+// Einer privaten CA explizit vertrauen, statt die Prüfung abzuschalten
+const dispatcher = new Agent({
+  connect: { ca: readFileSync('/etc/ssl/internal-ca.pem') },
+});
+const res = await fetch('https://payments.internal.example/api/charge', {
+  method: 'POST',
+  body,
+  dispatcher,
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Ohne Prüfung wird TLS zu Verschlüsselung *mit irgendwem* – ein Angreifer auf dem Pfad präsentiert einfach sein eigenes Zertifikat.
+- Die sicherere Variante lässt die Prüfung aktiv und bindet das Vertrauen für genau diesen Client an deine interne CA.
+
+## ARP-Spoofing
+
+**Funktionsweise:** Im lokalen Netz (Schicht 2) finden Geräte die MAC-Adresse des Gegenübers per ARP – **ohne jede Authentifizierung**. Ein Angreifer sendet gefälschte ARP-Antworten („die IP des Gateways gehört zu meiner MAC“), sodass der Traffic der Opfer im selben LAN/WLAN über ihn läuft – der klassische Wegbereiter für MITM.
+
+- **Auswirkung:** Vertraulichkeit und Integrität (Position auf dem Pfad), Verfügbarkeit, wenn Traffic verworfen wird.
+- **Erkennung:** doppelte IP/MAC-Zuordnungen, häufig wechselnde Gateway-MACs, Switch-Logs, IDS-Regeln (z. B. Zeek/Suricata), ARP-Watch-Tools.
+- **Gegenmaßnahmen:** Dynamic ARP Inspection + DHCP Snooping auf Managed Switches, 802.1X-Port-Authentifizierung, Client Isolation im WLAN, Netzsegmentierung und – am wichtigsten – Ende-zu-Ende-TLS, damit eine Position auf dem Pfad nichts bringt. IPv6 hat mit NDP dieselbe Problemklasse (nutze RA Guard).
+
+## DNS-Spoofing und Cache Poisoning
+
+**Funktionsweise:** Der Angreifer bringt einen Resolver dazu, eine gefälschte Antwort zu akzeptieren (z. B. `bank.example → Angreifer-IP`). Beim **Cache Poisoning** wird die gefälschte Antwort gespeichert und *allen* Nutzern dieses Resolvers ausgeliefert, bis die TTL abläuft. 2008 zeigte Dan Kaminsky eine Technik, die Poisoning deutlich praktikabler machte, indem viele gefälschte Antworten gegen Anfragen nach zufälligen Subdomains ins Rennen geschickt wurden ([CVE-2008-1447](https://nvd.nist.gov/vuln/detail/CVE-2008-1447), [CERT VU#800113](https://www.kb.cert.org/vuls/id/800113)); der branchenweite Fix war **Source-Port-Randomisierung** zusätzlich zu zufälligen Transaction-IDs.
+
+- **Auswirkung:** Integrität (Nutzer landen auf dem falschen Server), Vertraulichkeit (Phishing, Diebstahl von Zugangsdaten), Verfügbarkeit.
+- **Erkennung:** unerwartete Antworten im Vergleich zu autoritativen Daten, DNSSEC-Validierungsfehler, Häufungen von Antworten mit falschen Transaction-IDs, Zertifikatsfehler bei Clients.
+- **Gegenmaßnahmen:**
+  - Resolver mit Port-Randomisierung und **DNSSEC-Validierung** nutzen; eigene Zonen mit DNSSEC signieren.
+  - **TLS + HSTS:** Selbst mit vergifteter DNS-Antwort kann der Angreifer kein gültiges Zertifikat für deine Domain vorlegen.
+  - Verschlüsseltes DNS (DoH/DoT) zwischen Clients und Resolvern gegen Manipulation auf dem Pfad.
+  - Schütze den Registrar-Account (MFA, Registry Lock) – die echten Records zu ändern ist einfacher als Poisoning.
+
+## DDoS (Distributed Denial of Service)
+
+Ein DDoS-Angriff überlastet ein Ziel mit Traffic aus vielen Quellen (oft Botnetze aus kompromittierten IoT-Geräten oder gemieteten Servern). Es gibt drei Klassen:
+
+| Klasse | Ziel | Beispiele | Gemessen in |
+| --- | --- | --- | --- |
+| **Volumetrisch** | Bandbreite sättigen | UDP-Floods, DNS-/NTP-/Memcached-**Amplification** | Bits pro Sekunde |
+| **Protokoll** | Zustandstabellen in Servern, Firewalls, Load Balancern erschöpfen | **SYN-Flood**, fragmentierte Pakete, ACK-Floods | Pakete pro Sekunde |
+| **Anwendungsschicht (L7)** | App-/Server-Ressourcen mit legitim wirkenden Requests erschöpfen | **HTTP-Floods**, teure Such-/Login-Endpunkte, **HTTP/2 Rapid Reset** | Requests pro Sekunde |
+
+### Amplification-Angriffe
+
+**Funktionsweise:** Der Angreifer sendet kleine UDP-Anfragen, deren **Absender-IP auf die Adresse des Opfers gefälscht** ist, an offene Server (DNS-Resolver, NTP, Memcached, SSDP). Die Server schicken viel größere Antworten an das Opfer. CISA nennt Verstärkungsfaktoren von etwa 28–54× bei DNS bis zu Zehntausenden bei Memcached ([CISA-Alert zu UDP-basierter Amplification](https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks)).
+
+```mermaid
+flowchart LR
+    A["Angreifer / Botnetz"] -- "kleine UDP-Anfragen<br/>gefälschte Absender-IP = Opfer" --> R1["Offene DNS-Resolver"]
+    A -- "gefälschte Anfragen" --> R2["Exponierte NTP- / Memcached-Server"]
+    R1 -- "große Antworten (verstärkt)" --> V["Netz des Opfers"]
+    R2 -- "große Antworten (verstärkt)" --> V
+    V --> X["Uplink gesättigt<br/>Verfügbarkeit verloren"]
+    S["Scrubbing / CDN (Anycast)"] -. "absorbiert und filtert" .-> V
+```
+
+- **Sei nicht Teil des Problems:** Betreibe keine offenen Resolver, deaktiviere UDP bei Memcached und filtere eingehend gefälschte Absenderadressen (BCP 38).
+
+### SYN-Flood (Protokollangriff)
+
+**Funktionsweise:** Der Angreifer sendet viele TCP-`SYN`-Pakete (oft mit gefälschten Absendern), schließt den Three-Way-Handshake aber nie ab und füllt so den Backlog halboffener Verbindungen. **SYN-Cookies** erlauben dem Server, erst nach abgeschlossenem Handshake Zustand zu halten ([RFC 4987](https://www.rfc-editor.org/rfc/rfc4987)).
+
+### Application-Layer-DDoS und HTTP/2 Rapid Reset
+
+**Funktionsweise:** Fluten legitim wirkender HTTP-Requests zielen auf teure Operationen (Suche, Login, PDF-Export, GraphQL-Queries). Sie sind schwer von echten Nutzern zu unterscheiden. **HTTP/2 Rapid Reset** ([CVE-2023-44487](https://nvd.nist.gov/vuln/detail/CVE-2023-44487), veröffentlicht im Oktober 2023) missbrauchte das Abbrechen von HTTP/2-Streams: Clients öffnen Streams und setzen sie sofort zurück, sodass Server pro Request Arbeit leisten, während der Client nie durch das Limit gleichzeitiger Streams gebremst wird. Google meldete eine Spitze von 398 Millionen Requests pro Sekunde ([Google-Cloud-Blog](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack)).
+
+- **Auswirkung (alle DDoS-Arten):** Verfügbarkeit – plus explodierende Kosten bei Autoscaling und Pay-per-Request-Diensten; manchmal Ablenkungsmanöver für andere Angriffe.
+- **Erkennung:** Traffic-Baselines und Alarme (bps, pps, rps), Spitzen bei 5xx/Latenz, Auslastung der Verbindungstabellen, NetFlow/Flow-Logs, WAF- und CDN-Dashboards.
+- **Gegenmaßnahmen:**
+  - Ein DDoS-Schutzdienst / CDN mit Anycast und Scrubbing vor deinem Origin; Origin-IP verbergen und nur Traffic vom CDN akzeptieren.
+  - Rate Limiting pro IP/Token/Session, Größen- und Zeitlimits für Requests, Caching und Queueing teurer Jobs.
+  - Reverse Proxys und HTTP/2-Stacks schnell patchen (Rapid Reset erforderte Hersteller-Patches).
+  - Autoscaling mit **Budget-Obergrenzen** und ein Runbook (wen anrufen, wie „Under Attack“-Modi aktivieren).
+
+## Packet Sniffing
+
+**Funktionsweise:** Mitschneiden von Netzwerkverkehr auf einem geteilten Medium (WLAN, gespiegelter Switch-Port, kompromittierter Host). Admins tun das legitim zur Fehlersuche mit Tools wie Wireshark; Angreifer ernten damit Zugangsdaten und Tokens aus **unverschlüsselten** Protokollen.
+
+- **Auswirkung:** Vertraulichkeit.
+- **Erkennung:** schwierig (passiv). Achte auf Netzwerkkarten im Promiscuous Mode, unbekannte Geräte, nicht autorisierte SPAN-/Mirror-Port-Konfigurationen.
+- **Gegenmaßnahmen:** alles verschlüsseln (TLS, SSH, SNMPv3, LDAPS, verschlüsselte DB-Verbindungen), WPA3, geswitchte Netze mit Port Security, keine Secrets in URLs (sie landen in Logs und `Referer`-Headern).
+
+## Port-Scans und Aufklärung
+
+**Funktionsweise:** Angreifer (und Suchmaschinen für vernetzte Geräte) prüfen IP-Bereiche auf offene Ports und Service-Banner, um exponierte Datenbanken, veraltete Software und Admin-Panels zu finden. Zur Aufklärung gehören auch DNS-Enumeration und die Suche nach Subdomains in Certificate-Transparency-Logs. Scannen richtet selbst keinen Schaden an, ist aber der **erste Schritt fast jedes Angriffs** ([MITRE ATT&CK T1046](https://attack.mitre.org/techniques/T1046/)).
+
+- **Auswirkung:** Vorstufe – führt zu Angriffen auf Vertraulichkeit/Integrität/Verfügbarkeit.
+- **Erkennung:** IDS/IPS-Alarme, Deny-Logs der Firewall, viele Verbindungsversuche über viele Ports von einer Quelle.
+- **Gegenmaßnahmen:** nur exponieren, was nötig ist (oft nur 443), Versions-Banner entfernen, ein externes Inventar der Angriffsfläche pflegen und **dich selbst regelmäßig scannen** – mit autorisierten Tools (z. B. Nmap), damit du siehst, was Angreifer sehen.
+
+## Replay-Angriffe
+
+**Funktionsweise:** Ein Angreifer zeichnet eine gültige Nachricht auf (eine Authentifizierungsanfrage, einen signierten API-Call, einen Zahlungsauftrag) und **sendet sie später erneut**. Auch ohne sie zu verstehen oder zu entschlüsseln, wird die Wiederholung womöglich akzeptiert.
+
+- **Auswirkung:** Integrität (doppelte Transaktionen), Umgehung der Authentifizierung.
+- **Erkennung:** doppelte Nonces/Request-IDs, identische signierte Payloads mit abweichenden Zeitstempeln oder Quellen.
+- **Gegenmaßnahmen:** TLS für den Transport; auf Anwendungsebene **Nonces**, Zeitstempel mit kurzen Gültigkeitsfenstern, Idempotency Keys, Einmal-Tokens und Signaturen, die Methode, Pfad, Body und Zeitstempel abdecken. TLS-1.3-0-RTT-Daten sind replaybar – nur für idempotente Requests akzeptieren.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```ts
+// Webhook: prüft die Signatur, aber nicht die Aktualität – ein mitgeschnittener Request ist ewig wiederholbar
+app.post('/webhook', (req, res) => {
+  const sig = hmac(secret, req.rawBody);
+  if (!timingSafeEqual(sig, req.get('X-Signature'))) return res.sendStatus(401);
+  processPayment(req.body);
+  res.sendStatus(204);
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```ts
+app.post('/webhook', async (req, res) => {
+  const ts = Number(req.get('X-Timestamp'));
+  const id = req.get('X-Request-Id');
+  // 1. Signatur deckt Zeitstempel + ID + Body ab
+  const sig = hmac(secret, `${ts}.${id}.${req.rawBody}`);
+  if (!timingSafeEqual(sig, req.get('X-Signature'))) return res.sendStatus(401);
+  // 2. Veraltete Nachrichten ablehnen (5-Minuten-Fenster)
+  if (Math.abs(Date.now() / 1000 - ts) > 300) return res.sendStatus(401);
+  // 3. Duplikate ablehnen (ID mit TTL speichern, z. B. Redis SET NX EX 600)
+  if (!(await seenStore.setIfAbsent(id, 600))) return res.sendStatus(409);
+  processPayment(req.body);
+  res.sendStatus(204);
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Ohne Zeitstempel und eindeutige ID in den signierten Daten bleibt eine gültige Signatur für immer gültig.
+- Die Duplikatprüfung macht die Verarbeitung auch innerhalb des Zeitfensters idempotent.
+
+## Session Hijacking
+
+**Funktionsweise:** Der Angreifer gelangt an eine gültige Session-ID – durch Mitschneiden unverschlüsselten Traffics, XSS, das ein Cookie ohne `HttpOnly` ausliest, Session Fixation, Malware, die Browser-Cookies stiehlt, oder Tokens, die in URLs/Logs geleakt sind – und handelt damit als das Opfer.
+
+- **Auswirkung:** Vertraulichkeit und Integrität des Opfer-Accounts.
+- **Erkennung:** dieselbe Session parallel von verschiedenen IPs/Ländern/User Agents, „Impossible Travel“, plötzliche Nutzung von Privilegien.
+- **Gegenmaßnahmen:** Cookies mit `Secure; HttpOnly; SameSite=Lax` (oder `Strict`) und dem Präfix `__Host-`, **Session-ID beim Login** und bei Rechteänderungen **neu erzeugen**, Idle- und absolute Timeouts, erneute Authentifizierung für sensible Aktionen, Sessions vorsichtig an Gerätesignale binden, XSS verhindern. Details: [CSRF & Cookies](/de/frontend/csrf-and-cookies/) und [Authentifizierung & Sessions](/de/backend/authentication-sessions/).
+
+## BGP-Hijacking
+
+**Funktionsweise:** Das Routing-Protokoll des Internets, BGP, vertraut den Ankündigungen von Netzen (autonomen Systemen). Ein AS kündigt – versehentlich oder böswillig – IP-Präfixe an, die ihm nicht gehören (oder spezifischere), und der Traffic für diese Adressen wird dorthin geroutet. Bekannte Vorfälle: 2008 machte die Ankündigung eines pakistanischen Providers YouTube weltweit unerreichbar; 2018 wurde ein Hijack von Adressraum von Amazon Route 53 genutzt, um das DNS einer Kryptowallet-Website umzuleiten.
+
+- **Auswirkung:** Verfügbarkeit (Blackholing), Vertraulichkeit und Integrität (Abfangen, gefälschtes DNS).
+- **Erkennung:** BGP-Monitoring-Dienste, die bei unerwarteten Origin-AS oder spezifischeren Präfixen für deine Bereiche alarmieren.
+- **Gegenmaßnahmen:** **RPKI-ROAs** für deine Präfixe anlegen und Provider nutzen, die **Route Origin Validation** durchführen ([RFC 6811](https://www.rfc-editor.org/rfc/rfc6811)); [MANRS](https://www.manrs.org/)-Praktiken folgen; und wieder **TLS** – ein Hijacker kann keine gültigen Zertifikate vorlegen (es sei denn, er beschafft sich zusätzlich eines – deshalb sind CT-Monitoring und CAA-Records wichtig).
+
+## Rogue Access Point und Evil Twin
+
+**Funktionsweise:** Ein Angreifer betreibt einen WLAN-Access-Point mit gleichem oder überzeugendem Netzwerknamen (SSID) wie ein legitimer („Airport_Free_WiFi“). Geräte verbinden sich automatisch mit bekannten Namen, und der gesamte Traffic läuft über den Angreifer. Captive Portals können Zugangsdaten phishen.
+
+- **Auswirkung:** Vertraulichkeit, Integrität.
+- **Erkennung:** Wireless-IDS (WIDS), das unbekannte APs mit Firmen-SSIDs und doppelte BSSIDs erkennt, Nutzer melden Zertifikatswarnungen.
+- **Gegenmaßnahmen:** **WPA3-Enterprise / WPA2-Enterprise mit 802.1X** und Prüfung des Server-Zertifikats auf den Clients (damit Geräte nur dem echten RADIUS-Server vertrauen), kein automatisches Verbinden mit offenen Netzen, VPN/ZTNA in nicht vertrauenswürdigen Netzen, TLS + HSTS für alle Apps.
+
+## VLAN Hopping (kurz)
+
+**Funktionsweise:** Ein Angreifer in einem VLAN schickt Traffic in ein anderes VLAN – entweder indem er einen Switch-Port per Auto-Negotiation in den Trunk-Modus bringt (**Switch Spoofing**) oder per **Double Tagging**, wenn sein Access-VLAN dem Native VLAN des Trunks entspricht.
+
+- **Auswirkung:** Vertraulichkeit – umgeht die Netzsegmentierung.
+- **Gegenmaßnahmen:** dynamische Trunk-Aushandlung auf Access-Ports deaktivieren, ein dediziertes ungenutztes Native VLAN verwenden, das Native VLAN taggen, ungenutzte Ports abschalten. Behandle ein VLAN nie als deine einzige Sicherheitsgrenze.
+
+## WLAN-Protokollangriffe: KRACK und WPA3
+
+**Funktionsweise:** **KRACK** (Key Reinstallation Attacks, 2017 von Mathy Vanhoef veröffentlicht) nutzte Schwächen im 4-Way-Handshake von WPA2: Durch Manipulieren und Wiederholen von Handshake-Nachrichten konnte ein Angreifer in Funkreichweite Nonce-Wiederverwendung erzwingen und Traffic entschlüsseln oder – in manchen Konfigurationen – einschleusen ([krackattacks.com](https://www.krackattacks.com/)). Es war ein Fehler auf Protokollebene, der praktisch alle WPA2-Implementierungen betraf; Hersteller patchten Clients und Access Points.
+
+- **Auswirkung:** Vertraulichkeit und Integrität des WLAN-Traffics (TLS-Traffic bleibt geschützt).
+- **Gegenmaßnahmen:** Clients und APs gepatcht halten, **WPA3** nutzen (SAE ersetzt den Pre-Shared-Key-Handshake und widersteht Offline-Wörterbuchangriffen; Protected Management Frames sind Pflicht), WPA3-Enterprise für Firmennetze, und dich nie allein auf WLAN-Verschlüsselung verlassen – nutze Ende-zu-Ende-TLS.
+
+## Checkliste für die Verteidigung
+
+- TLS überall mit aktiver Prüfung, HSTS mit `includeSubDomains` und Preload.
+- Sichere Session-Cookies, Session-Rotation, kurze Laufzeiten.
+- DDoS-Schutz/CDN vor öffentlichen Apps, Rate Limiting, gepatchte HTTP/2-Stacks, ein DDoS-Runbook.
+- Keine offenen Resolver, kein UDP bei Memcached, Ingress-/Egress-Filterung gegen Spoofing.
+- Minimal exponierte Ports, regelmäßige autorisierte Eigen-Scans, IDS-Alarme bei Scans.
+- DNSSEC, CAA, CT-Monitoring, MFA beim Registrar; RPKI-ROAs für deinen eigenen IP-Bereich.
+- Managed Switches: DAI, DHCP Snooping, Port Security, kein dynamisches Trunking. WPA3-Enterprise im WLAN.
+
+## Zuordnung
+
+| Schwachstelle | CWE | OWASP Top 10:2025 | CIA-Säule | Typischer Schweregrad |
+| --- | --- | --- | --- | --- |
+| Klartextübertragung (ermöglicht Sniffing/MITM) | [CWE-319](https://cwe.mitre.org/data/definitions/319.html) | [A04 Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) | Vertraulichkeit | {% severity level="high" /%} |
+| Deaktivierte Zertifikatsprüfung | [CWE-295](https://cwe.mitre.org/data/definitions/295.html) | [A04 Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) | Vertraulichkeit, Integrität | {% severity level="high" /%} |
+| Kanal für Nicht-Endpunkte zugänglich (MITM) | [CWE-300](https://cwe.mitre.org/data/definitions/300.html) | [A04 Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) | Vertraulichkeit, Integrität | {% severity level="high" /%} |
+| Capture-Replay | [CWE-294](https://cwe.mitre.org/data/definitions/294.html) | [A07 Authentication Failures](https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/) | Integrität | {% severity level="medium" /%} |
+| Session Fixation / schwaches Session-Handling | [CWE-384](https://cwe.mitre.org/data/definitions/384.html) | [A07 Authentication Failures](https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/) | Vertraulichkeit, Integrität | {% severity level="high" /%} |
+| Fehlende Rate Limits / Ressourcenerschöpfung | [CWE-770](https://cwe.mitre.org/data/definitions/770.html), [CWE-400](https://cwe.mitre.org/data/definitions/400.html) | [A06 Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/) | Verfügbarkeit | {% severity level="medium" /%} |
+
+MITRE-ATT&CK-Techniken: [T1557 Adversary-in-the-Middle](https://attack.mitre.org/techniques/T1557/) (inkl. [T1557.002 ARP Cache Poisoning](https://attack.mitre.org/techniques/T1557/002/)), [T1040 Network Sniffing](https://attack.mitre.org/techniques/T1040/), [T1046 Network Service Discovery](https://attack.mitre.org/techniques/T1046/), [T1498 Network Denial of Service](https://attack.mitre.org/techniques/T1498/), [T1499 Endpoint Denial of Service](https://attack.mitre.org/techniques/T1499/).
+
+## Quellen
+
+- [OWASP – Manipulator-in-the-middle attack](https://owasp.org/www-community/attacks/Manipulator-in-the-middle_attack)
+- [OWASP HTTP Strict Transport Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html) · [MDN – Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security)
+- [OWASP Denial of Service Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html)
+- [CISA – Understanding and Responding to DDoS Attacks](https://www.cisa.gov/resources-tools/resources/understanding-and-responding-distributed-denial-service-attacks)
+- [CISA – HTTP/2 Rapid Reset (CVE-2023-44487)](https://www.cisa.gov/news-events/alerts/2023/10/10/http2-rapid-reset-vulnerability-cve-2023-44487)
+- [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- [MANRS – Mutually Agreed Norms for Routing Security](https://www.manrs.org/) · [RPKI-Dokumentation](https://rpki.readthedocs.io/)
+- [KRACK attacks](https://www.krackattacks.com/) · [Wi-Fi Alliance – Security](https://www.wi-fi.org/discover-wi-fi/security)
+- [BSI – Router, WLAN & VPN](https://www.bsi.bund.de/DE/Themen/Verbraucherinnen-und-Verbraucher/Informationen-und-Empfehlungen/Cyber-Sicherheitsempfehlungen/Router-WLAN-VPN/router-wlan-vpn_node.html)

@@ -1,0 +1,13 @@
+// Project settings for Zed – https://zed.dev/docs/configuring-zed
+{
+  // Zed has no Markdoc extension; highlight .mdoc content files as Markdown.
+  "file_types": {
+    "Markdown": ["mdoc"]
+  },
+  "languages": {
+    "Markdown": {
+      "soft_wrap": "editor_width",
+      "format_on_save": "off"
+    }
+  }
+}

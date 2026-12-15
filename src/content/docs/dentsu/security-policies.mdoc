@@ -1,0 +1,61 @@
+---
+title: dentsu security policies, standards & guidelines
+description: Entry point to dentsu's global security policies, standards, guidelines and framework on the dentsu intranet – and how company policy relates to the general knowledge in this base.
+sidebar:
+  order: 1
+  label: Overview
+---
+
+{% pagemeta audience="dentsu employees & contractors" time="4 min" level="Beginner" /%}
+
+The internal *Global Security* site links to dentsu's **security policies, standards, guidelines and framework**. Consult the hub and your security team for the requirements that apply to your work. This knowledge base explains general concepts; it does not reproduce or verify the internal documents.
+
+{% linkcard title="dentsu Global Security – policies, standards, guidelines & framework" href="https://www.dentsudot.com/sites/security/SitePageModern/189850/global-security-policies-standards-guidelines-and-framework" description="Intranet page – requires dentsu sign-in (SSO). Opens the official policy hub." /%}
+
+{% aside type="caution" title="Company policy wins" %}
+For work at dentsu, the documents on the policy hub take precedence over this knowledge base. If a recommendation here differs from a dentsu policy or standard, follow the dentsu document and raise the difference with the security team.
+{% /aside %}
+
+## How the document types fit together
+
+Most security programs – including those built on ISO/IEC 27001 or the NIST Cybersecurity Framework – use a layered set of documents. Knowing the layer tells you how binding a document is.
+
+```mermaid
+flowchart TD
+  F["Framework<br/>overall structure & controls catalogue"] --> P["Policy<br/>what must be achieved and why"]
+  P --> S["Standard<br/>mandatory, specific requirements"]
+  S --> G["Guideline<br/>recommended good practice"]
+  S --> PR["Procedure<br/>step-by-step how-to"]
+```
+
+| Document type | Answers | Binding? | Generic example |
+| --- | --- | --- | --- |
+| **Framework** | How is the security program organized? | Defines the structure | Control domains such as access control, cryptography, secure development |
+| **Policy** | *What* must be achieved, and *why*? | Mandatory | "Company data must be protected according to its classification." |
+| **Standard** | Which specific requirements apply? | Mandatory | "Passwords must meet length X; MFA is required for remote access." |
+| **Guideline** | What is recommended good practice? | Recommended | "Prefer framework auto-escaping over manual HTML building." |
+| **Procedure** | *How* exactly do I do it? | Mandatory when it applies | "How to report a security incident." |
+
+## Where this knowledge base helps
+
+Corporate security policy sets typically cover the topics below. Check the hub for dentsu's actual documents, and use the linked pages here for the background.
+
+| Typical policy topic | Background in this knowledge base |
+| --- | --- |
+| Information classification & handling | [CIA triad](/fundamentals/cia-triad/) |
+| Access control & identity | [Access control](/backend/access-control/), [Authentication & sessions](/backend/authentication-sessions/) |
+| Secure software development | [Secure SDLC](/devsecops/secure-sdlc/), [OWASP Top 10:2025](/risks/owasp-top-10/) |
+| Web application security | [XSS](/frontend/xss/), [Security headers & CSP](/frontend/security-headers-csp/), [Injection](/backend/injection/) |
+| Cryptography & secrets | [Secrets & cryptography](/backend/secrets-and-cryptography/) |
+| Third-party & open-source components | [Dependencies & supply chain](/frontend/dependency-supply-chain/) |
+| Vulnerability & patch management | [Vulnerability management](/devsecops/vulnerability-management/) |
+| Logging, monitoring & incident response | [Errors, logging & monitoring](/backend/errors-logging-monitoring/) |
+| Network security | [Network defense](/network/network-defense/) |
+| Compliance (ISO 27001, NIS2, GDPR, …) | [Standards & regulations](/reference/standards-and-regulations/) |
+
+## Checklist for your project
+
+- Check the hub for **secure development requirements** that apply to your project.
+- Know which **classification** your project's data has and what that requires.
+- Know the **official channel for reporting** a security incident or vulnerability – before you need it.
+- When a policy is unclear or conflicts with a delivery need, ask the security team instead of guessing; exceptions usually need a documented approval.
