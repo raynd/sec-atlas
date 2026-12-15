@@ -26,58 +26,7 @@ The result can be incorrect application behavior, denial of service or, with an 
 
 ## Try it locally
 
-Save this as `prototype-demo.mjs` and run `node prototype-demo.mjs`. It uses a deliberately vulnerable merge and a **private shared prototype**; it does not modify `Object.prototype` or connect to a network.
-
-```js
-import assert from 'node:assert/strict';
-
-function unsafeMerge(target, source) {
-  for (const key of Object.keys(source)) {
-    const value = source[key];
-    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-      target[key] ??= {};
-      unsafeMerge(target[key], value);
-    } else {
-      target[key] = value;
-    }
-  }
-}
-
-const sharedDefaults = {};
-const settings = Object.create(sharedDefaults);
-const input = JSON.parse('{"__proto__":{"debug":true}}');
-unsafeMerge(settings, input);
-
-const anotherSettingsObject = Object.create(sharedDefaults);
-assert.equal(anotherSettingsObject.debug, true);
-assert.equal(Object.hasOwn(anotherSettingsObject, 'debug'), false);
-assert.equal(Object.hasOwn(sharedDefaults, 'debug'), true);
-assert.equal(({}).debug, undefined);
-
-function readSettings(value) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new TypeError('Expected an object');
-  }
-  if (Object.keys(value).some((key) => key !== 'theme')) {
-    throw new TypeError('Unexpected setting');
-  }
-  if (!Object.hasOwn(value, 'theme') || !['light', 'dark'].includes(value.theme)) {
-    throw new TypeError('Invalid theme');
-  }
-  return { theme: value.theme };
-}
-
-assert.throws(() => readSettings(input), /Unexpected setting/);
-assert.throws(() => readSettings(JSON.parse('{"constructor":{"prototype":{"debug":true}}}')), /Unexpected setting/);
-assert.throws(() => readSettings(Object.create({ theme: 'dark' })), /Invalid theme/);
-assert.throws(() => readSettings({ theme: 'blue' }), /Invalid theme/);
-assert.deepEqual(readSettings(JSON.parse('{"theme":"dark"}')), { theme: 'dark' });
-console.log('Pollution reproduced on a private prototype; unexpected input rejected.');
-```
-
-`JSON.parse()` creates an ordinary own key here; the dangerous step is the later recursive merge. `Object.keys()` excludes inherited *source* keys but does not stop the merge from following an inherited property on the **target**.
-
-Continue with the [prototype pollution exercise](/practice/prototype-pollution/) to see how an inherited property can change application behavior.
+Try the [prototype pollution exercise](/practice/prototype-pollution/) to see an unsafe merge alter a private prototype and change a later property read. The example runs locally without modifying `Object.prototype` or accessing the network.
 
 ## Prevent and review
 

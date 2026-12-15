@@ -60,6 +60,7 @@ assert.throws(() => readSettings(input), /Unexpected setting/);
 assert.throws(() => readSettings(JSON.parse('{"constructor":{"prototype":{"debug":true}}}')), /Unexpected setting/);
 assert.throws(() => readSettings(JSON.parse('{"debug":"yes"}')), /Invalid debug setting/);
 assert.equal(diagnostics(readSettings(JSON.parse('{}'))), 'Diagnostics disabled');
+assert.equal(diagnostics(readSettings(Object.create({ debug: true }))), 'Diagnostics disabled');
 assert.equal(diagnostics(readSettings(JSON.parse('{"debug":true}'))), 'Diagnostics enabled');
 console.log('An inherited flag changed diagnostics; invalid settings were rejected.');
 ```
@@ -69,6 +70,8 @@ console.log('An inherited flag changed diagnostics; invalid settings were reject
 1. `JSON.parse()` creates an own `__proto__` key. The merge follows the target's inherited `__proto__` accessor and writes `debug` to the private shared prototype.
 2. `otherConfig` inherits `debug` from that prototype. The `diagnostics` function reads it and changes its behavior: this property read is the *gadget*.
 3. `readSettings` rejects unexpected keys and builds a new object with a known own property. It is a small example for this JSON shape, not a general-purpose merge or schema validator.
+
+`Object.keys()` excludes inherited keys from the source, but it does not stop the merge from following an inherited property on the target.
 
 The example shows a behavior change, **not** automatic code execution or access to real diagnostics. Checking `Object.hasOwn()` can prevent accidental inherited reads, but it does not make an attacker-controlled own `debug` value trustworthy. Never use a client-supplied flag as authorization; enforce access to diagnostics on the server.
 

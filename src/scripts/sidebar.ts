@@ -2,7 +2,7 @@ const nav = document.querySelector<HTMLElement>('[data-sidebar-nav]');
 
 if (nav) {
 	const scroller = document.getElementById('starlight__sidebar');
-	const storageKey = `secatlas-sidebar-v3-${nav.dataset.locale}`;
+	const storageKey = `secatlas-sidebar-v4-${nav.dataset.locale}`;
 	const groups = [...nav.querySelectorAll<HTMLElement>('[data-sidebar-group]')];
 	const saved: Record<string, boolean> = Object.create(null);
 	let savedScroll = 0;

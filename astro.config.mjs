@@ -8,7 +8,8 @@ import node from '@astrojs/node';
 /**
  * The sidebar is a hand-curated hierarchy that references pages by slug, so URLs stay flat
  * (`/frontend/xss/`) while the navigation is nested. Labels come from each page's
- * `sidebar.label`, so German pages in `src/content/docs/de/` are picked up automatically.
+ * `sidebar.label`, unless overridden here, so German pages in `src/content/docs/de/`
+ * are picked up automatically.
  * Groups start collapsed unless specified otherwise; the current page's ancestors are opened.
  * New pages must be added here.
  * @param {string} label
@@ -35,10 +36,18 @@ const sidebar = [
 		]),
 	]),
 	group('Frontend', { de: 'Frontend' }, [
-		'frontend/xss',
-		'practice/frontend',
-		'frontend/prototype-pollution',
-		'practice/prototype-pollution',
+		group('XSS', { de: 'XSS' }, [
+			{ slug: 'frontend/xss', label: 'XSS overview', translations: { de: 'XSS-Überblick' } },
+			'practice/frontend',
+		]),
+		group('Prototype pollution', { de: 'Prototype Pollution' }, [
+			{
+				slug: 'frontend/prototype-pollution',
+				label: 'Prototype pollution overview',
+				translations: { de: 'Prototype-Pollution-Überblick' },
+			},
+			'practice/prototype-pollution',
+		]),
 		group('Browser policies', { de: 'Browser-Richtlinien' }, [
 			'frontend/security-headers-csp',
 			'frontend/cors-and-cross-origin',
@@ -53,9 +62,15 @@ const sidebar = [
 		group('Injection & input', { de: 'Injection & Eingaben' }, ['backend/injection', 'backend/files-and-deserialization']),
 		group('Identity & access', { de: 'Identität & Zugriff' }, [
 			'backend/authentication-sessions',
-			'backend/access-control',
+			group('Access control', { de: 'Zugriffskontrolle' }, [
+				{
+					slug: 'backend/access-control',
+					label: 'Access control overview',
+					translations: { de: 'Zugriffskontrolle: Überblick' },
+				},
+				'practice/backend',
+			]),
 		]),
-		'practice/backend',
 		'backend/ssrf',
 		group('Data protection & operations', { de: 'Datenschutz & Betrieb' }, [
 			'backend/secrets-and-cryptography',
@@ -65,8 +80,14 @@ const sidebar = [
 	group('Network security', { de: 'Netzwerksicherheit' }, [
 		'network/network-fundamentals',
 		'network/network-attacks',
-		'network/network-defense',
-		'practice/network',
+		group('Network defense', { de: 'Netzwerkverteidigung' }, [
+			{
+				slug: 'network/network-defense',
+				label: 'Network defense overview',
+				translations: { de: 'Netzwerkverteidigung: Überblick' },
+			},
+			'practice/network',
+		]),
 	]),
 	group('DevSecOps', { de: 'DevSecOps' }, ['devsecops/secure-sdlc', 'devsecops/vulnerability-management']),
 	group('Top risk lists', { de: 'Top-Risiko-Listen' }, [

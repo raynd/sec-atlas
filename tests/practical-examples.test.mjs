@@ -5,7 +5,6 @@ import { spawnSync } from 'node:child_process';
 
 const docs = new URL('../src/content/docs/', import.meta.url);
 const examplePaths = [
-	'frontend/prototype-pollution',
 	'practice/frontend',
 	'practice/prototype-pollution',
 	'practice/backend',

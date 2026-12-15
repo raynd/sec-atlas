@@ -51,6 +51,8 @@ Die meisten realen Systeme kombinieren sie: RBAC für Funktionen (*darf* `DELETE
 
 ## IDOR / BOLA – Broken Object Level Authorization
 
+Das [Beispiel zum Objektzugriff](/de/practice/backend/) vergleicht eine ungeprüfte Abfrage mit einer Prüfung der Eigentümerschaft.
+
 Eine **Insecure Direct Object Reference** (IDOR) – in den OWASP API Security Top 10 **BOLA** genannt (API1:2023) – liegt vor, wenn der Server mit einer vom Client gelieferten ID ein Objekt lädt, ohne zu prüfen, ob der Aufrufer darauf zugreifen darf. Aus `/invoices/1001` wird `/invoices/1002` – und schon siehst du die Rechnung eines anderen.
 
 {% tabs syncKey="code-example" %}

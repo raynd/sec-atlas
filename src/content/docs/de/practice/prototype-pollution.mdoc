@@ -60,6 +60,7 @@ assert.throws(() => readSettings(input), /Unexpected setting/);
 assert.throws(() => readSettings(JSON.parse('{"constructor":{"prototype":{"debug":true}}}')), /Unexpected setting/);
 assert.throws(() => readSettings(JSON.parse('{"debug":"yes"}')), /Invalid debug setting/);
 assert.equal(diagnostics(readSettings(JSON.parse('{}'))), 'Diagnostics disabled');
+assert.equal(diagnostics(readSettings(Object.create({ debug: true }))), 'Diagnostics disabled');
 assert.equal(diagnostics(readSettings(JSON.parse('{"debug":true}'))), 'Diagnostics enabled');
 console.log('An inherited flag changed diagnostics; invalid settings were rejected.');
 ```
@@ -69,6 +70,8 @@ console.log('An inherited flag changed diagnostics; invalid settings were reject
 1. `JSON.parse()` erzeugt einen eigenen `__proto__`-Schlüssel. Der Merge folgt dem geerbten `__proto__`-Accessor des Ziels und schreibt `debug` auf den privaten gemeinsamen Prototyp.
 2. `otherConfig` erbt `debug` von diesem Prototyp. Die Funktion `diagnostics` liest den Wert und ändert ihr Verhalten: Dieser Property-Zugriff ist das *Gadget*.
 3. `readSettings` lehnt unerwartete Schlüssel ab und erstellt ein neues Objekt mit einer bekannten eigenen Property. Dies ist ein kleines Beispiel für diese JSON-Struktur, kein allgemeiner Merge- oder Schema-Validator.
+
+`Object.keys()` schließt geerbte Schlüssel der Quelle aus, verhindert aber nicht, dass der Merge einer geerbten Property des Ziels folgt.
 
 Das Beispiel zeigt eine Verhaltensänderung, **keine** automatische Codeausführung und keinen Zugriff auf echte Diagnoseinformationen. `Object.hasOwn()` kann unbeabsichtigte geerbte Zugriffe verhindern, macht aber einen angreiferkontrollierten eigenen `debug`-Wert nicht vertrauenswürdig. Verwende niemals ein vom Client geliefertes Flag als Autorisierung; prüfe den Zugriff auf Diagnoseinformationen serverseitig.
 

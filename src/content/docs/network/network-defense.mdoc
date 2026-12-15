@@ -234,6 +234,8 @@ LogLevel VERBOSE
 
 ## TLS hardening and rate limiting at the edge
 
+The [TLS hostname example](/practice/network/) demonstrates hostname matching offline; it does not validate a real TLS connection.
+
 Example nginx configuration (based on the Mozilla "intermediate" profile) combining TLS hardening, HSTS, request limits and per-IP rate limiting:
 
 {% tabs syncKey="code-example" %}
