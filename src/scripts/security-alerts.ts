@@ -1,3 +1,5 @@
+import { formatAlertTimestamp } from './format-alert-timestamp';
+
 interface SecurityAlert {
 	cveID: string;
 	vulnerabilityName: string;
@@ -16,7 +18,8 @@ interface AlertFeed {
 for (const container of document.querySelectorAll<HTMLElement>('[data-security-alerts]')) {
 	const status = container.querySelector<HTMLElement>('[data-alert-status]');
 	const list = container.querySelector<HTMLOListElement>('[data-alert-list]');
-	if (!status || !list) continue;
+	const meta = container.querySelector<HTMLElement>('[data-alert-meta]');
+	if (!status || !list || !meta) continue;
 
 	status.textContent = container.dataset.loading ?? '';
 	fetch(`${import.meta.env.BASE_URL}api/security-alerts`)
@@ -37,7 +40,17 @@ for (const container of document.querySelectorAll<HTMLElement>('[data-security-a
 				item.append(link, details, date);
 				list.append(item);
 			}
-			status.textContent = `${feed.stale ? `${container.dataset.stale} ` : ''}${container.dataset.catalog}: ${feed.catalogUpdatedAt}. ${container.dataset.checked}: ${feed.fetchedAt}`;
+			const locale = document.documentElement.lang;
+			const catalogTime = document.createElement('time');
+			catalogTime.dateTime = feed.catalogUpdatedAt;
+			catalogTime.textContent = formatAlertTimestamp(feed.catalogUpdatedAt, locale);
+			const fetchedTime = document.createElement('time');
+			fetchedTime.dateTime = feed.fetchedAt;
+			fetchedTime.textContent = formatAlertTimestamp(feed.fetchedAt, locale);
+			meta.replaceChildren(`${container.dataset.checked}: `, fetchedTime, `. ${container.dataset.catalog}: `, catalogTime);
+			meta.hidden = false;
+			status.textContent = feed.stale ? container.dataset.stale ?? '' : '';
+			status.hidden = !feed.stale;
 		})
 		.catch((error: unknown) => {
 			console.error('Failed to load security alerts:', error);

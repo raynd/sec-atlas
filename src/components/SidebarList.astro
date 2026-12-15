@@ -1,0 +1,45 @@
+---
+import { Badge, Icon } from '@astrojs/starlight/components';
+import type { StarlightRouteData } from '@astrojs/starlight/route-data';
+
+type Entry = StarlightRouteData['sidebar'][number];
+interface Props {
+	entries: Entry[];
+	path?: string;
+}
+
+const { entries, path = 'nav' } = Astro.props;
+const containsCurrent = (entry: Entry): boolean =>
+	entry.type === 'link' ? entry.isCurrent : entry.entries.some(containsCurrent);
+---
+
+<ul class:list={['sa-nav__list', { 'sa-nav__list--root': path === 'nav' }]}>
+	{entries.map((entry, index) => {
+		const id = `${path}-${index}`;
+		return (
+			<li class="sa-nav__item">
+				{entry.type === 'link' ? (
+					<a {...entry.attrs} href={entry.href} aria-current={entry.isCurrent ? 'page' : undefined}>
+						<span>{entry.label}</span>
+						{entry.badge && <Badge variant={entry.badge.variant} class={entry.badge.class} text={entry.badge.text} />}
+					</a>
+				) : (
+					<div class="sa-nav__group" data-sidebar-group data-current={containsCurrent(entry)} data-collapsed={entry.collapsed}>
+						<span class="sa-nav__group-label" data-sidebar-fallback>
+							<span>{entry.label}</span>
+							{entry.badge && <Badge variant={entry.badge.variant} class={entry.badge.class} text={entry.badge.text} />}
+						</span>
+						<button class="sa-nav__button" type="button" aria-controls={id} aria-expanded="true" data-sidebar-toggle hidden>
+							<span>{entry.label}</span>
+							{entry.badge && <Badge variant={entry.badge.variant} class={entry.badge.class} text={entry.badge.text} />}
+							<Icon name="right-caret" class="sa-nav__caret" size="1.25rem" />
+						</button>
+						<div id={id} class="sa-nav__children" data-sidebar-children>
+							<Astro.self entries={entry.entries} path={id} />
+						</div>
+					</div>
+				)}
+			</li>
+		);
+	})}
+</ul>

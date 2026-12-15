@@ -1,0 +1,56 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+
+const { entry, lang } = Astro.locals.starlightRoute;
+const { review } = entry.data;
+const t = Astro.locals.t;
+const formattedDate = review
+	? new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+			new Date(`${review.date}T00:00:00Z`),
+		)
+	: undefined;
+---
+
+<div class="review-status">
+	<p class:list={['review-status__badge', { 'review-status__badge--reviewed': review }]}>
+		<Icon name={review ? 'approve-check-circle' : 'information'} size="1rem" aria-hidden="true" />
+		{review ? (
+			<span>{t('secatlas.review.reviewed')} <time datetime={review.date}>{formattedDate}</time> {t('secatlas.review.by')} {review.reviewer}</span>
+		) : (
+			<span>{t('secatlas.review.unreviewed')}</span>
+		)}
+	</p>
+	{review && <p class="review-status__note">{t('secatlas.review.note')}</p>}
+</div>
+
+<style>
+	@layer secatlas.components {
+		.review-status {
+			margin-block-end: var(--sa-space-4);
+			font-size: var(--sl-text-sm);
+		}
+
+		.review-status__badge {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--sa-space-2);
+			margin: 0;
+			padding: var(--sa-space-1) var(--sa-space-3);
+			border: var(--sa-border-width) solid var(--sa-border);
+			border-radius: var(--sa-radius-pill);
+			background: var(--sa-surface-subtle);
+			color: var(--sa-text-primary);
+			font-weight: var(--sa-weight-medium);
+		}
+
+		.review-status__badge--reviewed {
+			background: var(--sa-sev-low-bg);
+			color: var(--sa-sev-low-fg);
+		}
+
+		.review-status__note {
+			margin: var(--sa-space-2) 0 0;
+			color: var(--sa-text-secondary);
+		}
+	}
+</style>

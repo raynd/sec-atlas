@@ -22,12 +22,14 @@ Built with [Astro](https://astro.build/), [Starlight](https://starlight.astro.bu
 | **Common risks** | OWASP Top 10:2025, OWASP API Security Top 10:2023, OWASP LLM Top 10:2025, and the 2025 CWE Top 25 |
 | **Application security** | XSS, CSRF, CORS, CSP, injection, authentication, authorization, SSRF, secrets, and supply-chain risks |
 | **Network and operations** | Network attacks and defenses, secure development, vulnerability management, logging, and monitoring |
+| **Practical examples** | Small local exercises for frontend, backend, and network security, plus a prototype-pollution guide |
 | **Quick reference** | A learning path, cheat sheet, glossary, and links to CVE, NVD, OSV, CISA KEV, and other sources |
 | **Security heads-up** | The five most recently added entries in CISA's Known Exploited Vulnerabilities catalog |
 
 The site includes **English and German** content, full-text search, Mermaid diagrams, and
-light and dark themes. Examples and explanations are learning material, not a substitute
-for professional advice or your organization's policies.
+light and dark themes. Use the enlarge control below a diagram or content image to open
+it in a scrollable viewer; press Escape or use Close to return. Examples and explanations
+are learning material, not a substitute for professional advice or your organization's policies.
 
 ## Get started
 
@@ -83,8 +85,9 @@ and does not establish whether your systems are affected.
 The server caches results in memory for one hour per process. If a refresh fails, it can
 return a visibly marked stale snapshot for up to 24 hours, retrying after five minutes.
 Without a usable snapshot, the endpoint responds with HTTP 503. The homepage shows the
-catalog timestamp and last successful fetch, and links directly to CISA if alerts cannot
-be loaded. Its alert panel requires JavaScript; the source entries are in English.
+catalog timestamp and last successful fetch in the viewer's local time zone, and links
+directly to CISA if alerts cannot be loaded. Its alert panel requires JavaScript; the
+source entries are in English.
 
 The live endpoint requires the Node adapter and outbound HTTPS access. Static hosting alone
 cannot serve it. `public/_headers` is intended for compatible static hosts; the standalone
@@ -97,6 +100,7 @@ proxy or hosting layer.
 src/
 ├── components/markdoc/  Markdoc components, including the alert panel
 ├── content/docs/        English pages; German counterparts under de/
+├── content/i18n/        Custom UI strings, keyed by language
 ├── lib/                 Server-side alert fetching and caching
 ├── pages/api/           Node-backed API endpoint
 ├── scripts/             Browser-side alert rendering
@@ -114,6 +118,20 @@ The UI uses native, token-driven CSS with light/dark themes, cascade layers, and
 enhancement with `@scope`. It does not use Tailwind or Sass. Zed users can install the
 Astro extension; the project maps `.mdoc` files to Markdown highlighting and provides Zed
 tasks for development and builds.
+
+## Accessibility
+
+SecAtlas uses keyboard-operable navigation and a native dialog for enlarged graphics, but
+has not undergone a complete accessibility audit. WCAG or European Accessibility Act
+conformance is not claimed. In particular, Mermaid diagrams need review for equivalent
+text descriptions; enlarging a diagram is not a text alternative.
+
+Contributors can use the bundled
+[accessibility-engineering skill](.agents/skills/accessibility-engineering/SKILL.md) as a
+review guide. Follow project instructions before installing tools or running scans. An
+automated check alone cannot establish conformance: review keyboard and screen-reader
+access, contrast in both themes, zoom and reflow, and content alternatives. Whether the
+European Accessibility Act applies depends on the service and relevant national law.
 
 ## Contributing
 
@@ -147,6 +165,42 @@ company content, or other sensitive material in an issue, pull request, or repos
 The dentsu section links to an intranet page that requires authorized access. It does not
 reproduce the private policy documents.
 
+### Recording a human review
+
+Pages show “No human review recorded” until a human has reviewed the entire page's
+written security guidance against appropriate primary sources. Record the review in
+that page's frontmatter, using the reviewer's name or agreed public identifier and
+the actual review date:
+
+```yaml
+review:
+  reviewer: "Reviewer name"
+  date: "2026-01-15"
+```
+
+Only add this after a real human review. Review English and German pages separately;
+reviewing one does not verify its translation. Remove the `review` field when editing
+the page's content, unless a human reviews the updated page and records the new date.
+The date describes a past review, not a guarantee of current correctness. Live alerts,
+linked websites, and later changes to shared components are not covered by the badge.
+Continue to verify guidance against current sources and organizational policies.
+
+### Adding a language
+
+1. Register the locale in `astro.config.mjs` under `locales`, using a URL prefix and its
+   BCP 47 `lang` (for example, `fr: { label: 'Français', lang: 'fr' }`). English remains
+   the root/default locale.
+2. Add the locale key and translated labels to each sidebar group's `translations` map,
+   including the dentsu policy link. Page link labels come from each page's `sidebar.label`.
+3. Add `src/content/i18n/<lang>.json` using the keys in `en.json`. Starlight falls back
+   to English for missing custom UI strings. Add any new keys to the schema in
+   `src/content.config.ts` and the English dictionary.
+4. Translate pages under `src/content/docs/<locale>/`, preserving the English paths and
+   slugs. Untranslated pages use the English content; Starlight displays a fallback
+   notice on standard documentation pages, but not splash pages such as the homepage.
+   See [Starlight internationalization](https://starlight.astro.build/guides/i18n/)
+   for UI translations and locale configuration.
+
 ## License
 
 SecAtlas is available under the [MIT License](LICENSE).
@@ -155,4 +209,6 @@ Bundled third-party skills retain their own licenses:
 [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) is
 [Apache-2.0](.agents/skills/modern-web-guidance/LICENSE), and
 [find-skills](https://github.com/vercel-labs/skills) is
-[MIT](.agents/skills/find-skills/LICENSE).
+[MIT](.agents/skills/find-skills/LICENSE). The
+[accessibility-engineering skill](https://github.com/addyosmani/agent-skills) is
+[MIT](.agents/skills/accessibility-engineering/LICENSE).

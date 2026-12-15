@@ -189,63 +189,9 @@ curl -s https://cdn.jsdelivr.net/npm/some-lib@4.2.1/dist/lib.min.js | openssl dg
 
 ## Prototype Pollution
 
-JavaScript-Objekte erben von `Object.prototype`. Wenn vom Angreifer kontrollierte Keys wie `__proto__`, `constructor` oder `prototype` eine rekursive Merge-, Clone- oder „Set by Path“-Funktion erreichen, kann der Angreifer **jedem** Objekt Properties hinzufügen – mit Folgen von Logik-Bypässen (`isAdmin`) über DOM XSS durch Script Gadgets im Client bis zu Remote Code Execution auf Node-Servern.
+Ein unsicherer Merge oder Pfad-Setter kann es ermöglichen, dass fremde Schlüssel einen Prototyp verändern. Objekte, die davon erben, können anschließend unerwartete Properties aufweisen. Die Auswirkungen hängen davon ab, wie diese Properties später verwendet werden; Codeausführung ist keine automatische Folge.
 
-{% tabs syncKey="code-example" %}
-{% tabitem label="❌ Verwundbar" %}
-```js
-function merge(target, source) {
-  for (const key in source) {
-    if (typeof source[key] === 'object' && source[key] !== null) {
-      target[key] ??= {};
-      merge(target[key], source[key]);
-    } else {
-      target[key] = source[key];
-    }
-  }
-  return target;
-}
-
-const settings = merge({}, JSON.parse('{"__proto__": {"isAdmin": true}}'));
-console.log({}.isAdmin); // true – jedes Objekt ist jetzt "admin"
-```
-{% /tabitem %}
-{% tabitem label="✅ Sicherer" %}
-```js
-import { z } from 'zod';
-
-const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
-
-function safeMerge(target, source) {
-  for (const key of Object.keys(source)) {          // nur eigene Keys
-    if (FORBIDDEN.has(key)) continue;
-    const value = source[key];
-    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-      const current = Object.hasOwn(target, key) ? target[key] : undefined;
-      const next = typeof current === 'object' && current !== null ? current : Object.create(null);
-      target[key] = safeMerge(next, value);
-    } else {
-      target[key] = value;
-    }
-  }
-  return target;
-}
-
-// Besser: Eingabe zuerst gegen ein striktes Schema validieren (unbekannte Keys werden entfernt)
-const Settings = z.object({ theme: z.enum(['light', 'dark']), pageSize: z.number().int().max(100) });
-const settings = Settings.parse(JSON.parse(body));
-
-// Map für vom Angreifer kontrollierte Keys verwenden
-const cache = new Map();
-```
-{% /tabitem %}
-{% /tabs %}
-
-- Nutze `Object.create(null)` oder `Map` für Dictionaries, deren Keys aus Nutzereingaben stammen.
-- Validiere JSON-Eingaben mit einem Schema (zod, ajv mit `additionalProperties: false`), bevor du sie mergst.
-- Halte Merge-/Clone-Bibliotheken aktuell – viele frühere CVEs (lodash, jQuery `extend`, minimist) waren Prototype Pollution.
-- In Node entfernt `--disable-proto=delete` den `__proto__`-Accessor.
-- `Object.freeze(Object.prototype)` blockiert Pollution, kann aber Polyfills und Bibliotheken brechen, die geerbten Properties Werte zuweisen (der „Override Mistake“) – vor dem Einsatz gründlich testen.
+Der [Prototype-Pollution-Guide](/de/frontend/prototype-pollution/) enthält eine sichere lokale Demonstration, Schutzmaßnahmen und Review-Fragen. Halte Merge- und Clone-Dependencies aktuell und validiere Eingaben gegen ein explizites Schema.
 
 ## Präventions-Checkliste
 
@@ -265,7 +211,7 @@ const cache = new Map();
 - `npm audit signatures` – Registry-Signaturen und Provenance-Attestierungen prüfen.
 - `osv-scanner`, OWASP Dependency-Check, GitHub-Dependabot-Alerts, Semgrep Supply Chain – bekannte Schwachstellen.
 - Tools zur Verhaltensanalyse von npm-Paketen melden neue Install-Skripte, Netzwerkzugriffe oder Obfuskation in Updates.
-- Prototype Pollution: Sende `{"__proto__": {"polluted": 1}}` und `?__proto__[polluted]=1` an Parser und prüfe `({}).polluted`; Burps DOM Invader findet clientseitige Gadgets.
+- Prototype Pollution: Prüfe in einer autorisierten, isolierten Testumgebung, ob fremde Pfade einen gemeinsamen Prototyp verändern können, und verfolge betroffene Property-Zugriffe. Siehe das [lokale Beispiel](/de/frontend/prototype-pollution/#lokal-ausprobieren).
 
 ## Zuordnung
 

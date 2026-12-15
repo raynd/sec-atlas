@@ -1,0 +1,84 @@
+@layer secatlas.components {
+	.graphic-viewer__trigger,
+	.graphic-viewer__close {
+		padding: var(--sa-space-2) var(--sa-space-3);
+		border: var(--sa-border-width) solid var(--sa-border);
+		border-radius: var(--sa-radius-sm);
+		background: var(--sa-surface);
+		color: var(--sa-brand-accent);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+	}
+
+	.graphic-viewer__trigger:hover,
+	.graphic-viewer__close:hover {
+		background: var(--sa-surface-subtle);
+	}
+
+	.graphic-viewer__trigger:focus-visible,
+	.graphic-viewer__close:focus-visible,
+	.graphic-viewer__stage:focus-visible {
+		outline: var(--sa-accent-width) solid var(--sa-brand-accent);
+		outline-offset: var(--sa-border-width);
+	}
+
+	.graphic-viewer__trigger[hidden] {
+		display: none;
+	}
+
+	.sl-markdown-content pre.mermaid:has(svg),
+	.sl-markdown-content img[data-graphic-zoom] {
+		cursor: zoom-in;
+	}
+
+	.graphic-viewer {
+		inline-size: min(calc(100% - var(--sa-space-8)), var(--sa-graphic-dialog-max-width));
+		max-inline-size: none;
+		max-block-size: calc(100dvh - var(--sa-space-8));
+		margin: auto;
+		padding: var(--sa-space-4);
+		border: var(--sa-border-width) solid var(--sa-border);
+		border-radius: var(--sa-radius-md);
+		background: var(--sa-surface);
+		color: var(--sa-text-primary);
+	}
+
+	.graphic-viewer:modal {
+		overscroll-behavior: contain;
+	}
+
+	.graphic-viewer::backdrop {
+		overflow: hidden;
+		overscroll-behavior: contain;
+		background: var(--sa-dialog-backdrop);
+	}
+
+	.graphic-viewer__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sa-space-4);
+		margin-block-end: var(--sa-space-4);
+	}
+
+	.graphic-viewer__header h1 {
+		margin: 0;
+		font-size: var(--sl-text-lg);
+	}
+
+	.graphic-viewer__stage {
+		max-block-size: 75dvh;
+		overflow: auto;
+		overscroll-behavior: contain;
+		border-radius: var(--sa-radius-sm);
+		background: var(--sa-surface-subtle);
+	}
+
+	.graphic-viewer__stage > svg,
+	.graphic-viewer__stage img {
+		display: block;
+		margin-inline: auto;
+	}
+
+}

@@ -43,6 +43,10 @@
 		--sa-hero-line-height: 1.08;
 		--sa-hero-tracking: -0.045em;
 		--sa-title-size: 1.125rem;
+		--sa-graphic-min-size: 40rem;
+		--sa-graphic-scale: 1.5;
+		--sa-graphic-dialog-max-width: 80rem;
+		--sa-dialog-backdrop: rgb(0 0 0 / 0.65);
 		--sa-font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
 		--sa-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 

@@ -1,0 +1,30 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import ReviewStatus from './ReviewStatus.astro';
+
+const t = Astro.locals.t;
+---
+
+<ReviewStatus />
+<Default><slot /></Default>
+
+<dialog
+	class="graphic-viewer"
+	aria-labelledby="graphic-viewer-title"
+	closedby="any"
+	data-graphic-viewer
+	data-enlarge-diagram={t('secatlas.graphic.enlargeDiagram')}
+	data-enlarge-image={t('secatlas.graphic.enlargeImage')}
+>
+	<div class="graphic-viewer__header">
+		<h1 id="graphic-viewer-title">{t('secatlas.graphic.title')}</h1>
+		<form method="dialog">
+			<button class="graphic-viewer__close" type="submit" autofocus>{t('secatlas.graphic.close')}</button>
+		</form>
+	</div>
+	<div class="graphic-viewer__stage" role="region" aria-label={t('secatlas.graphic.title')} tabindex="0" data-graphic-stage></div>
+</dialog>
+
+<script>
+	import '../scripts/graphic-viewer';
+</script>

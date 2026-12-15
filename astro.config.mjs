@@ -9,83 +9,79 @@ import node from '@astrojs/node';
  * The sidebar is a hand-curated hierarchy that references pages by slug, so URLs stay flat
  * (`/frontend/xss/`) while the navigation is nested. Labels come from each page's
  * `sidebar.label`, so German pages in `src/content/docs/de/` are picked up automatically.
+ * Groups start collapsed unless specified otherwise; the current page's ancestors are opened.
  * New pages must be added here.
  * @param {string} label
- * @param {string} de
+ * @param {Record<string, string>} translations
  * @param {any[]} items
  * @param {boolean} [collapsed]
  */
-const group = (label, de, items, collapsed = false) => ({
+const group = (label, translations, items, collapsed = true) => ({
 	label,
-	translations: { de },
+	translations,
 	collapsed,
 	items,
 });
-/**
- * Nested sub-groups start collapsed; Starlight still opens the one containing the current page.
- * Topics with a single page are listed directly instead of in a one-item sub-group.
- */
-const sub = (/** @type {string} */ label, /** @type {string} */ de, /** @type {any[]} */ items) =>
-	group(label, de, items, true);
-
 const DENTSU_SECURITY_HUB =
 	'https://www.dentsudot.com/sites/security/SitePageModern/189850/global-security-policies-standards-guidelines-and-framework';
 
 const sidebar = [
-	group('Start here', 'Hier starten', ['start/learning-path', 'start/quick-reference']),
-	group('Fundamentals', 'Grundlagen', [
-		sub('Core concepts', 'Kernkonzepte', ['fundamentals/cia-triad', 'fundamentals/security-principles']),
-		sub('Adversaries & threats', 'Angreifer & Bedrohungen', [
+	group('Start here', { de: 'Hier starten' }, ['start/learning-path', 'start/quick-reference'], false),
+	group('Fundamentals', { de: 'Grundlagen' }, [
+		group('Core concepts', { de: 'Kernkonzepte' }, ['fundamentals/cia-triad', 'fundamentals/security-principles']),
+		group('Adversaries & threats', { de: 'Angreifer & Bedrohungen' }, [
 			'fundamentals/threat-actors',
 			'fundamentals/threat-modeling',
 		]),
 	]),
-	group('Top risk lists', 'Top-Risiko-Listen', [
-		sub('OWASP', 'OWASP', ['risks/owasp-top-10', 'risks/owasp-api-top-10', 'risks/owasp-llm-top-10']),
+	group('Practical examples', { de: 'Praxisbeispiele' }, [
+		'practice/frontend',
+		'practice/backend',
+		'practice/network',
+	]),
+	group('Frontend', { de: 'Frontend' }, [
+		'frontend/xss',
+		'frontend/prototype-pollution',
+		group('Browser policies', { de: 'Browser-Richtlinien' }, [
+			'frontend/security-headers-csp',
+			'frontend/cors-and-cross-origin',
+		]),
+		group('Sessions & client state', { de: 'Sessions & Client-Zustand' }, [
+			'frontend/csrf-and-cookies',
+			'frontend/tokens-and-client-storage',
+		]),
+		'frontend/dependency-supply-chain',
+	]),
+	group('Backend', { de: 'Backend' }, [
+		group('Injection & input', { de: 'Injection & Eingaben' }, ['backend/injection', 'backend/files-and-deserialization']),
+		group('Identity & access', { de: 'Identität & Zugriff' }, [
+			'backend/authentication-sessions',
+			'backend/access-control',
+		]),
+		'backend/ssrf',
+		group('Data protection & operations', { de: 'Datenschutz & Betrieb' }, [
+			'backend/secrets-and-cryptography',
+			'backend/errors-logging-monitoring',
+		]),
+	]),
+	group('Network security', { de: 'Netzwerksicherheit' }, [
+		'network/network-fundamentals',
+		'network/network-attacks',
+		'network/network-defense',
+	]),
+	group('DevSecOps', { de: 'DevSecOps' }, ['devsecops/secure-sdlc', 'devsecops/vulnerability-management']),
+	group('Top risk lists', { de: 'Top-Risiko-Listen' }, [
+		group('OWASP', { de: 'OWASP' }, ['risks/owasp-top-10', 'risks/owasp-api-top-10', 'risks/owasp-llm-top-10']),
 		'risks/cwe-top-25',
 	]),
-	group('Application security', 'Anwendungssicherheit', [
-		group('Frontend', 'Frontend', [
-			'frontend/xss',
-			sub('Browser policies', 'Browser-Richtlinien', [
-				'frontend/security-headers-csp',
-				'frontend/cors-and-cross-origin',
-			]),
-			sub('Sessions & client state', 'Sessions & Client-Zustand', [
-				'frontend/csrf-and-cookies',
-				'frontend/tokens-and-client-storage',
-			]),
-			'frontend/dependency-supply-chain',
-		]),
-		group('Backend', 'Backend', [
-			sub('Injection & input', 'Injection & Eingaben', ['backend/injection', 'backend/files-and-deserialization']),
-			sub('Identity & access', 'Identität & Zugriff', [
-				'backend/authentication-sessions',
-				'backend/access-control',
-			]),
-			'backend/ssrf',
-			sub('Data protection & operations', 'Datenschutz & Betrieb', [
-				'backend/secrets-and-cryptography',
-				'backend/errors-logging-monitoring',
-			]),
-		]),
-	]),
-	group('Infrastructure & operations', 'Infrastruktur & Betrieb', [
-		sub('Network security', 'Netzwerksicherheit', [
-			'network/network-fundamentals',
-			'network/network-attacks',
-			'network/network-defense',
-		]),
-		sub('DevSecOps', 'DevSecOps', ['devsecops/secure-sdlc', 'devsecops/vulnerability-management']),
-	]),
-	group('Reference', 'Referenz', [
-		sub('Look up', 'Nachschlagen', ['reference/vulnerability-databases', 'reference/glossary']),
-		sub('Compliance & learning', 'Compliance & Lernen', [
+	group('Reference', { de: 'Referenz' }, [
+		group('Look up', { de: 'Nachschlagen' }, ['reference/vulnerability-databases', 'reference/glossary']),
+		group('Compliance & learning', { de: 'Compliance & Lernen' }, [
 			'reference/standards-and-regulations',
 			'reference/learning-resources',
 		]),
 	]),
-	group('dentsu guidelines', 'dentsu-Richtlinien', [
+	group('dentsu guidelines', { de: 'dentsu-Richtlinien' }, [
 		'dentsu/security-policies',
 		{
 			label: 'Policy hub (intranet)',
@@ -127,6 +123,10 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' } },
 			],
 			customCss: ['./src/styles/theme.css'],
+			components: {
+				Sidebar: './src/components/Sidebar.astro',
+				MarkdownContent: './src/components/MarkdownContent.astro',
+			},
 			tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
 			sidebar,
 		}),

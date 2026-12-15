@@ -5,16 +5,7 @@ interface Props {
 }
 
 const { level, label } = Astro.props;
-const isDe = Astro.locals.starlightRoute?.lang === 'de';
-
-const defaults: Record<Props['level'], [string, string]> = {
-	critical: ['Critical', 'Kritisch'],
-	high: ['High', 'Hoch'],
-	medium: ['Medium', 'Mittel'],
-	low: ['Low', 'Niedrig'],
-	info: ['Info', 'Info'],
-};
-const text = label ?? defaults[level][isDe ? 1 : 0];
+const text = label ?? Astro.locals.t(`secatlas.severity.${level}`);
 ---
 
 <span class:list={['sev', `sev--${level}`]}>{text}</span>

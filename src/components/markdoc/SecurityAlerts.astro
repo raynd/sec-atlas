@@ -1,25 +1,15 @@
 ---
-const isDe = Astro.locals.starlightRoute?.lang === 'de';
-const text = isDe ? {
-	description: 'Zuletzt im CISA-KEV-Katalog ergänzte, nachweislich ausgenutzte Schwachstellen. Prüfe, ob deine Systeme betroffen sind; die Reihenfolge ist keine Risikobewertung.',
-	fallback: 'Aktiviere JavaScript, um die neuesten Einträge hier zu laden.',
-	loading: 'Aktuelle Einträge werden geladen …',
-	error: 'Die Sicherheitsmeldungen sind derzeit nicht verfügbar. Prüfe den CISA-Katalog direkt.',
-	stale: 'Die Aktualisierung ist fehlgeschlagen. Die angezeigten Daten sind möglicherweise veraltet.',
-	checked: 'Zuletzt erfolgreich abgerufen',
-	catalog: 'Katalogstand von CISA',
-	added: 'Aufgenommen',
-	source: 'CISA-KEV-Katalog öffnen',
-} : {
-	description: 'Recently added vulnerabilities known to be exploited, from the CISA KEV catalog. Check whether your systems are affected; ordering is not a risk ranking.',
-	fallback: 'Enable JavaScript to load the latest entries here.',
-	loading: 'Loading the latest entries …',
-	error: 'Security alerts are currently unavailable. Check the CISA catalog directly.',
-	stale: 'The refresh failed. The displayed data may be out of date.',
-	checked: 'Last successfully fetched',
-	catalog: 'CISA catalog updated',
-	added: 'Added',
-	source: 'Open the CISA KEV catalog',
+const t = Astro.locals.t;
+const text = {
+	description: t('secatlas.alerts.description'),
+	fallback: t('secatlas.alerts.fallback'),
+	loading: t('secatlas.alerts.loading'),
+	error: t('secatlas.alerts.error'),
+	stale: t('secatlas.alerts.stale'),
+	checked: t('secatlas.alerts.checked'),
+	catalog: t('secatlas.alerts.catalog'),
+	added: t('secatlas.alerts.added'),
+	source: t('secatlas.alerts.source'),
 };
 ---
 
@@ -28,6 +18,7 @@ const text = isDe ? {
 	<p>{text.description}</p>
 	<p class="security-alerts__status" data-alert-status aria-live="polite">{text.fallback}</p>
 	<ol data-alert-list></ol>
+	<p class="security-alerts__meta" data-alert-meta aria-live="polite" hidden></p>
 	<p><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">{text.source}</a></p>
 </div>
 
@@ -53,7 +44,8 @@ const text = isDe ? {
 		.security-alerts li + li {
 			margin-block-start: var(--sa-space-3);
 		}
-		.security-alerts__status {
+		.security-alerts__status,
+		.security-alerts__meta {
 			color: var(--sa-text-secondary);
 			font-size: var(--sl-text-sm);
 		}

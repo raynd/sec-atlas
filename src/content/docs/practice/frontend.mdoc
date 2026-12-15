@@ -1,0 +1,41 @@
+---
+title: "Frontend exercise: render untrusted text"
+description: Compare HTML parsing and plain-text rendering in a small, isolated browser example.
+sidebar:
+  label: "Frontend: untrusted text"
+---
+
+{% pagemeta audience="Frontend developers" time="5 min" level="Beginner" /%}
+
+**Scenario:** A page displays a name supplied by someone else. If it treats the name as HTML, the browser parses markup instead of displaying it as text. Real untrusted markup can create an [XSS risk](/frontend/xss/).
+
+## Try it locally
+
+Open a blank page you control and run the following in its browser console. This example uses a harmless formatting element and detached nodes; it does not load external resources.
+
+```js
+const nameFromInput = '<strong>Guest</strong>';
+const parsed = document.createElement('div');
+const plain = document.createElement('div');
+
+parsed.innerHTML = nameFromInput; // Intentionally parses input as HTML.
+plain.textContent = nameFromInput;
+
+console.log(parsed.firstElementChild?.tagName); // "STRONG"
+console.log(plain.firstElementChild); // null
+console.log(plain.textContent); // "<strong>Guest</strong>"
+```
+
+The first element contains a parsed `<strong>` element. The second contains literal text. This harmless input demonstrates **parsing**, not an actual XSS exploit.
+
+## Apply it
+
+- For plain text in ordinary elements, use `textContent` or your framework's default text interpolation rather than an HTML-rendering API.
+- If users must author rich HTML, use an appropriate, maintained HTML sanitizer and follow your framework's security guidance. Do not write a sanitizer with a few string replacements.
+- `textContent` is not a universal sanitizer: URLs, CSS and JavaScript contexts need their own defenses. Also review [Content Security Policy](/frontend/security-headers-csp/) as defense in depth.
+
+**Review question:** Where does external data enter a component, and does any code pass it to an HTML-parsing API?
+
+Sources: [MDN: XSS](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS), [MDN: `textContent`](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent).
+
+Next: [Backend: object-level authorization](/practice/backend/) · [Network: TLS hostname checks](/practice/network/)

@@ -6,15 +6,12 @@ interface Props {
 }
 
 const { audience, time, level } = Astro.props;
-const isDe = Astro.locals.starlightRoute?.lang === 'de';
-const t = isDe
-	? { audience: 'Zielgruppe', time: 'Lesezeit', level: 'Niveau' }
-	: { audience: 'Audience', time: 'Reading time', level: 'Level' };
+const t = Astro.locals.t;
 
 const items = [
-	[t.audience, audience],
-	[t.time, time],
-	[t.level, level],
+	[t('secatlas.meta.audience'), audience],
+	[t('secatlas.meta.time'), time],
+	[t('secatlas.meta.level'), level],
 ].filter(([, value]) => Boolean(value));
 ---
 

@@ -1,0 +1,41 @@
+---
+title: "Netzwerk-Übung: TLS-Hostname prüfen"
+description: Untersuche passende und abweichende TLS-Hostnamen anhand künstlicher Zertifikatsmetadaten, vollständig offline.
+sidebar:
+  label: "Netzwerk: TLS-Hostname"
+---
+
+{% pagemeta audience="Entwickler:innen und Architekt:innen" time="5 min" level="Fortgeschritten" /%}
+
+**Szenario:** Dein Service verbindet sich mit einem HTTPS-Endpunkt. Verschlüsselung allein reicht nicht: Der Client muss auch prüfen, ob er mit dem beabsichtigten Host spricht und ob das Zertifikat vertrauenswürdig ist.
+
+## Lokal ausprobieren
+
+Speichere den Code als `hostname-demo.mjs` und führe `node hostname-demo.mjs` aus. Das Beispiel übergibt künstliche Zertifikatsmetadaten an Nodes Funktion zum Hostnamen-Abgleich. Es stellt **keine Netzwerkverbindung** her.
+
+```js
+import assert from 'node:assert/strict';
+import { checkServerIdentity } from 'node:tls';
+
+const certificate = { subjectaltname: 'DNS:api.example.test' };
+const matchingHost = checkServerIdentity('api.example.test', certificate);
+const otherHost = checkServerIdentity('other.example.test', certificate);
+
+assert.equal(matchingHost, undefined);
+assert.equal(otherHost?.code, 'ERR_TLS_CERT_ALTNAME_INVALID');
+console.log('Matching hostname accepted; different hostname rejected.');
+```
+
+Dies ist **nur eine Übung zum Hostnamen-Abgleich**. Sie prüft weder die Vertrauenskette noch Ablauf oder Widerruf eines Zertifikats und führt keinen TLS-Handshake durch. Ein erfolgreiches Ergebnis belegt nicht, dass ein echtes Zertifikat oder eine Verbindung vertrauenswürdig ist.
+
+## Anwenden
+
+- Verwende unterstützte HTTPS-/TLS-Clients mit aktivierter Zertifikats- und Hostnamenprüfung. Deaktiviere die Prüfung nicht, um einen Fehler zu umgehen.
+- Untersuche Abweichungen: Prüfe angefragten Hostnamen, Subject Alternative Names des Zertifikats, Vertrauenskette, Ablaufdatum, Serverkonfiguration und gegebenenfalls autorisierte TLS-inspektierende Proxys.
+- Falls deine Anwendung ein eigenes `checkServerIdentity` verwendet, behalte die Standardprüfung bei und ergänze weitere Prüfungen, statt sie versehentlich durch eine schwächere Regel zu ersetzen.
+
+**Review-Frage:** Prüft dein Client sowohl die Zertifikatskette als auch den Hostnamen, den er erreichen wollte?
+
+Quellen: [Node.js: `tls.checkServerIdentity`](https://nodejs.org/docs/latest-v24.x/api/tls.html#tlscheckserveridentityhostname-cert), [MDN: Transport Layer Security](https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security).
+
+Weiter: [Frontend: fremder Text](/de/practice/frontend/) · [Backend: Objektzugriff](/de/practice/backend/) · [Netzwerkabwehr](/de/network/network-defense/)

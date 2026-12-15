@@ -189,63 +189,9 @@ curl -s https://cdn.jsdelivr.net/npm/some-lib@4.2.1/dist/lib.min.js | openssl dg
 
 ## Prototype pollution
 
-JavaScript objects inherit from `Object.prototype`. If attacker-controlled keys such as `__proto__`, `constructor` or `prototype` reach a recursive merge, clone or "set by path" function, the attacker can add properties to **every** object – leading to logic bypasses (`isAdmin`), DOM XSS through script gadgets on the client, or remote code execution on Node servers.
+An unsafe merge or path setter can let untrusted keys modify a prototype. Objects inheriting from that prototype may then expose unexpected properties. Impact depends on how those properties are later used; code execution is not automatic.
 
-{% tabs syncKey="code-example" %}
-{% tabitem label="❌ Vulnerable" %}
-```js
-function merge(target, source) {
-  for (const key in source) {
-    if (typeof source[key] === 'object' && source[key] !== null) {
-      target[key] ??= {};
-      merge(target[key], source[key]);
-    } else {
-      target[key] = source[key];
-    }
-  }
-  return target;
-}
-
-const settings = merge({}, JSON.parse('{"__proto__": {"isAdmin": true}}'));
-console.log({}.isAdmin); // true – every object is now "admin"
-```
-{% /tabitem %}
-{% tabitem label="✅ Safer" %}
-```js
-import { z } from 'zod';
-
-const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
-
-function safeMerge(target, source) {
-  for (const key of Object.keys(source)) {          // own keys only
-    if (FORBIDDEN.has(key)) continue;
-    const value = source[key];
-    if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-      const current = Object.hasOwn(target, key) ? target[key] : undefined;
-      const next = typeof current === 'object' && current !== null ? current : Object.create(null);
-      target[key] = safeMerge(next, value);
-    } else {
-      target[key] = value;
-    }
-  }
-  return target;
-}
-
-// Better: validate input against a strict schema first (unknown keys are stripped)
-const Settings = z.object({ theme: z.enum(['light', 'dark']), pageSize: z.number().int().max(100) });
-const settings = Settings.parse(JSON.parse(body));
-
-// Use Map for attacker-controlled keys
-const cache = new Map();
-```
-{% /tabitem %}
-{% /tabs %}
-
-- Use `Object.create(null)` or `Map` for dictionaries keyed by user input.
-- Validate JSON input with a schema (zod, ajv with `additionalProperties: false`) before merging.
-- Keep merge/clone libraries updated – many past CVEs (lodash, jQuery `extend`, minimist) were prototype pollution.
-- On Node, `--disable-proto=delete` removes the `__proto__` accessor.
-- `Object.freeze(Object.prototype)` blocks pollution but can break polyfills and libraries that assign to inherited properties (the "override mistake") – test thoroughly before using it.
+See the [prototype pollution guide](/frontend/prototype-pollution/) for a safe local demonstration, defenses, and review questions. Keep merge and clone dependencies updated and validate input against an explicit schema.
 
 ## Prevention checklist
 
@@ -265,7 +211,7 @@ const cache = new Map();
 - `npm audit signatures` – verify registry signatures and provenance attestations.
 - `osv-scanner`, OWASP Dependency-Check, GitHub Dependabot alerts, Semgrep Supply Chain – known vulnerabilities.
 - Behavioral analysis tools for npm packages flag new install scripts, network access or obfuscation in updates.
-- Prototype pollution: send `{"__proto__": {"polluted": 1}}` and `?__proto__[polluted]=1` to parsers and check `({}).polluted`; Burp's DOM Invader can find client-side gadgets.
+- Prototype pollution: in an authorized, isolated test environment, check whether untrusted paths can alter a shared prototype and trace any affected property reads. See the [local example](/frontend/prototype-pollution/#try-it-locally).
 
 ## Mapping
 

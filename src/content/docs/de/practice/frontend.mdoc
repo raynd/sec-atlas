@@ -1,0 +1,41 @@
+---
+title: "Frontend-Übung: nicht vertrauenswürdigen Text anzeigen"
+description: Vergleiche HTML-Parsing und reine Textausgabe in einem kleinen, isolierten Browserbeispiel.
+sidebar:
+  label: "Frontend: fremder Text"
+---
+
+{% pagemeta audience="Frontend-Entwickler:innen" time="5 min" level="Einstieg" /%}
+
+**Szenario:** Eine Seite zeigt einen Namen an, den eine andere Person eingegeben hat. Wenn sie ihn als HTML behandelt, interpretiert der Browser Markup statt Text anzuzeigen. Echtes fremdes Markup kann ein [XSS-Risiko](/de/frontend/xss/) darstellen.
+
+## Lokal ausprobieren
+
+Öffne eine leere Seite unter deiner Kontrolle und führe den folgenden Code in ihrer Browserkonsole aus. Das Beispiel verwendet ein harmloses Formatierungselement und nicht eingebundene DOM-Knoten; es lädt keine externen Ressourcen.
+
+```js
+const nameFromInput = '<strong>Guest</strong>';
+const parsed = document.createElement('div');
+const plain = document.createElement('div');
+
+parsed.innerHTML = nameFromInput; // Intentionally parses input as HTML.
+plain.textContent = nameFromInput;
+
+console.log(parsed.firstElementChild?.tagName); // "STRONG"
+console.log(plain.firstElementChild); // null
+console.log(plain.textContent); // "<strong>Guest</strong>"
+```
+
+Das erste Element enthält ein interpretiertes `<strong>`-Element. Das zweite enthält den Text wörtlich. Die harmlose Eingabe zeigt **Parsing**, keinen tatsächlichen XSS-Angriff.
+
+## Anwenden
+
+- Nutze für reinen Text in normalen Elementen `textContent` oder die standardmäßige Textinterpolation deines Frameworks statt einer HTML-Rendering-API.
+- Wenn Nutzer:innen HTML mit Formatierungen erstellen müssen, verwende einen geeigneten, gepflegten HTML-Sanitizer und beachte die Sicherheitshinweise deines Frameworks. Ein paar String-Ersetzungen sind kein zuverlässiger Sanitizer.
+- `textContent` ist kein universeller Sanitizer: Für URLs, CSS und JavaScript-Kontexte sind eigene Schutzmaßnahmen erforderlich. Prüfe zusätzlich eine [Content Security Policy](/de/frontend/security-headers-csp/) als weitere Schutzschicht.
+
+**Review-Frage:** Wo gelangen externe Daten in eine Komponente und reicht Code diese an eine HTML-Parsing-API weiter?
+
+Quellen: [MDN: XSS](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS), [MDN: `textContent`](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent).
+
+Weiter: [Backend: Objektberechtigung](/de/practice/backend/) · [Netzwerk: TLS-Hostname prüfen](/de/practice/network/)
