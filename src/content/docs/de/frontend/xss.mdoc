@@ -27,6 +27,8 @@ Cross-Site Scripting (XSS) entsteht, wenn vom Angreifer kontrollierte Daten im B
 | **DOM-based** | In einer clientseitigen **Source** (`location.hash`, `postMessage`, Storage) | Dein JavaScript schreibt ihn in einen gefährlichen **Sink** | `el.innerHTML = location.hash.slice(1)` |
 | **Mutation XSS (mXSS)** | In HTML, das nach dem Sanitizing harmlos *aussieht* | Der Parser des Browsers interpretiert es nach Serialisierung/erneutem Parsen anders | Namespace-Verwirrung mit `svg`/`math`, `noscript`, verschachtelte `form` |
 
+Für SVG-spezifische Parsing-, Einbettungs- und Upload-Risiken siehe [SVG-Sicherheit](/de/frontend/svg-security/).
+
 ### Stored XSS Schritt für Schritt
 
 ```mermaid

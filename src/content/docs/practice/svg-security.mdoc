@@ -1,0 +1,29 @@
+---
+title: "SVG exercise: parsing is not sanitizing"
+description: Inspect a harmless SVG event attribute in an inert parsed document.
+sidebar:
+  label: "Example: SVG parsing"
+---
+
+{% pagemeta audience="Frontend developers" time="5 min" level="Beginner" /%}
+
+## Try it locally
+
+In the developer console of a blank page, run this self-contained example. It parses a fixed SVG string into a separate document, checks an attribute and **does not insert the result into the page**. It makes no network requests:
+
+```js
+const svg = '<svg xmlns="http://www.w3.org/2000/svg" onload="console.log(1)"><circle r="10"/></svg>';
+const parsed = new DOMParser().parseFromString(svg, 'image/svg+xml');
+console.log(parsed.contentType);
+console.log(parsed.documentElement.getAttribute('onload'));
+```
+
+Expected output: `image/svg+xml`, then `console.log(1)`. The second line is the attribute's **text**, not a message from an executed handler.
+
+## What happened?
+
+Parsing understood the XML structure but did not remove the event-handler attribute. The returned document is separate and effectively inert; the same markup could become active if moved into the live DOM. Never insert this result into a page. An attacker-controlled value could be more dangerous.
+
+Parsing is not sanitization. Use an SVG-aware sanitizer and a safe rendering design when untrusted SVG is genuinely required. Trusted Types enforcement may block raw strings in `DOMParser` on protected pages; that is another reason to use a blank page for this fixed demonstration.
+
+[SVG security overview](/frontend/svg-security/) · [MDN: `DOMParser.parseFromString()`](https://developer.mozilla.org/en-US/docs/Web/API/DOMParser/parseFromString)

@@ -170,17 +170,7 @@ function isSameOrigin(a, b) {
 
 ## Clickjacking
 
-Ein Angreifer bettet deine Seite in ein unsichtbares iframe ein und verleitet den Nutzer zu Klicks („Konto löschen“, „Kamera erlauben“). Abwehr: Framing verbieten.
-
-```http
-Content-Security-Policy: frame-ancestors 'none'
-X-Frame-Options: DENY
-```
-
-- Nutze `frame-ancestors 'self'` + `X-Frame-Options: SAMEORIGIN`, wenn du deine eigenen Seiten einbettest.
-- Um einen bestimmten Partner zu erlauben: `frame-ancestors https://partner.example` und `X-Frame-Options` **weglassen** (es kann keine Cross-Origin-Allowlist ausdrücken).
-- `frame-ancestors` funktioniert nur als HTTP-Header, nicht in einem `<meta>`-Tag.
-- JavaScript-„Frame Busting“ ist unzuverlässig – nutze Header.
+Ein Angreifer kann eine Seite einbetten und tarnen, um Personen zu Klicks zu verleiten. Beschränke Framing mit einer passenden erzwungenen Response-Regel; siehe den [Clickjacking-Guide](/de/frontend/clickjacking/) und die [Übung zu Framing-Regeln](/de/practice/clickjacking/).
 
 ## Open Redirects
 
@@ -223,18 +213,7 @@ location.assign(safeReturnTo(new URLSearchParams(location.search).get('returnTo'
 
 ## Reverse Tabnabbing
 
-Eine über `target="_blank"` geöffnete Seite konnte auf `window.opener` zugreifen und deinen Tab unbemerkt auf einen Phishing-Klon umleiten. Moderne Browser setzen für `target="_blank"`-Links inzwischen implizit `rel="noopener"`, aber explizite Attribute helfen älteren Browsern und machen die Absicht klar:
-
-```html
-<a href="https://external.example" target="_blank" rel="noopener noreferrer">Extern</a>
-```
-
-```js
-// window.open impliziert KEIN noopener – explizit übergeben
-window.open(url, '_blank', 'noopener,noreferrer');
-```
-
-`Cross-Origin-Opener-Policy: same-origin-allow-popups` (oder `same-origin`) auf deinen Seiten garantiert auf Header-Ebene, dass Cross-Origin-Fenster keine Referenz auf deines behalten.
+Eine geöffnete Seite mit Opener-Referenz kann ihren Opener auf eine Phishing-Seite umleiten. Moderne Browser wenden `noopener` für `_blank`-Links implizit an; benannte Ziele, ältere Browser und `window.open()` brauchen jedoch gesonderte Aufmerksamkeit. Siehe [Reverse Tabnabbing](/de/frontend/reverse-tabnabbing/) für Beispiele, Grenzen von Opener-Richtlinien und den Unterschied zwischen `noopener` und `noreferrer`.
 
 ## Cross-Site WebSocket Hijacking (CSWSH)
 
@@ -267,13 +246,7 @@ server.on('upgrade', (req, socket, head) => {
 
 ## XS-Leaks in Kürze
 
-**Cross-Site Leaks** leiten Informationen über einen Nutzer von einem anderen Origin über Seitenkanäle ab – ohne die Response zu lesen: Timing, Anzahl der Frames (`window.length`), Error-Events, Cache-Probing oder Navigationsverhalten. Beispiel: „Liefert `/search?q=geheimprojekt` Treffer?“ verrät Daten über Response-Größe oder Timing.
-
-Die Gegenmaßnahmen sind größtenteils Header, die du ohnehin setzt:
-
-- **`Cross-Origin-Opener-Policy`** – kappt die Fensterreferenz, die für Frame-Zählung und Navigations-Probes genutzt wird.
-- **`SameSite`-Cookies** und **Fetch-Metadata**-Prüfungen (`Sec-Fetch-Site`) – lehnen Cross-Site-Subresource-Requests an sensible Endpoints ab.
-- **`Cross-Origin-Resource-Policy: same-origin`** und **`frame-ancestors`** – verhindern Einbettung.
+**Cross-Site Leaks** können Informationen aus beobachtbarem Verhalten ableiten, ohne eine Response zu lesen. Geeignete Isolationsmaßnahmen hängen von Technik und Anwendung ab; siehe den [XS-Leaks-Guide](/de/frontend/xs-leaks/) und die [Seitenkanal-Übung](/de/practice/xs-leaks/).
 
 ## Präventions-Checkliste
 
@@ -283,7 +256,7 @@ Die Gegenmaßnahmen sind größtenteils Header, die du ohnehin setzt:
 - Jeder `postMessage`-Sender nennt einen `targetOrigin`; jeder Empfänger prüft `event.origin` strikt und validiert die Daten.
 - `frame-ancestors` + `X-Frame-Options` auf allen Seiten.
 - Redirect-Ziele sind relativ oder per `URL`-Parsing gegen eine Allowlist validiert.
-- Externe Links nutzen `rel="noopener noreferrer"`; `window.open` übergibt `noopener`.
+- Links in neuen Fenstern und `window.open` sind auf Opener-Zugriff geprüft; `noreferrer` nutzen, wenn Referrer-Unterdrückung gewünscht ist.
 - WebSocket-Upgrades validieren `Origin`; nur `wss://`.
 - COOP, CORP und Fetch-Metadata-Prüfungen gesetzt.
 

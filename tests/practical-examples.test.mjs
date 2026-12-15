@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 const docs = new URL('../src/content/docs/', import.meta.url);
 const examplePaths = [
 	'practice/frontend',
+	'practice/svg-security',
 	'practice/prototype-pollution',
 	'practice/backend',
 	'practice/network',
@@ -24,7 +25,7 @@ for (const path of examplePaths) {
 		assert.equal(example('de/', path), example('', path));
 	});
 
-	if (path !== 'practice/frontend') {
+	if (!['practice/frontend', 'practice/svg-security'].includes(path)) {
 		test(`${path} example runs in an isolated Node process`, () => {
 			const result = spawnSync(process.execPath, ['--input-type=module'], {
 				input: example('', path),

@@ -109,7 +109,7 @@ sequenceDiagram
 | Spoofing / cache poisoning | Forged answers redirect users to attacker IPs | Source-port randomisation, DNSSEC validation, TLS + HSTS |
 | Eavesdropping | Network can see every name you resolve | DNS over HTTPS (DoH) / DNS over TLS (DoT) |
 | Domain / DNS account takeover | Attacker changes your records at the registrar | MFA + registry lock on registrar account, monitor records |
-| Dangling records (subdomain takeover) | `CNAME` points to a deleted cloud resource someone else can claim | Remove records when decommissioning, inventory scans |
+| Dangling records ([subdomain takeover](/network/subdomain-takeover/)) | An alias points to a removed resource that may be claimable, depending on the provider | Remove records when decommissioning; maintain an inventory |
 | DNS rebinding | A name first resolves to a public IP, then to `127.0.0.1`/internal IP | Validate `Host` header, see [SSRF](/backend/ssrf/) |
 
 Useful record types: `A`/`AAAA` (IPv4/IPv6), `CNAME` (alias), `MX` (mail), `TXT` (SPF, DKIM, DMARC, verification), `CAA` (which CAs may issue certificates, RFC 8659), `HTTPS`/`SVCB` (RFC 9460; advertises HTTP/3 and ECH keys).

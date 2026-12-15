@@ -115,7 +115,7 @@ test('sidebar remains usable if session storage is unavailable', async () => {
 
 test('sidebar ignores disclosure state saved for the previous hierarchy', async () => {
 	const values = new Map([
-		['secatlas-sidebar-v3-en', JSON.stringify({ groups: { 'nav-1': true }, scroll: 42 })],
+		['secatlas-sidebar-v5-en', JSON.stringify({ groups: { 'nav-1': true }, scroll: 42 })],
 	]);
 	const page = fixture({
 		getItem: (key) => values.get(key) ?? null,

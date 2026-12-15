@@ -1,0 +1,47 @@
+---
+title: Reverse Tabnabbing und Opener-Zugriff
+description: Verstehe, wann eine neu geöffnete Seite ihren Opener umleiten kann und wie sich noopener und noreferrer unterscheiden.
+sidebar:
+  label: Reverse Tabnabbing
+---
+
+{% pagemeta audience="Frontend-Entwickler:innen" time="6 min" level="Einstieg" /%}
+
+Reverse Tabnabbing ist eine Phishing-Technik, bei der eine geöffnete Seite eine erhaltene `window.opener`-Referenz nutzt, um die öffnende Seite umzuleiten. Der ursprüngliche Tab kann so durch eine überzeugende Nachahmung ersetzt werden. Das Risiko hängt davon ab, wie der neue Browserkontext geöffnet wurde und welche Browser und Richtlinien gelten.
+
+## Links und moderne Browser
+
+Der korrekte Token lautet **`noopener`**, ohne Bindestrich. Moderne Browser wenden dessen Verhalten für `<a>`, `<area>` und `<form>` mit `target="_blank"` implizit an. Ein normaler `_blank`-Link in einem modernen Browser ist daher nicht automatisch verwundbar, nur weil `rel` fehlt.
+
+Explizites `noopener` dokumentiert die Absicht und schützt auch ältere Browser, die es unterstützen:
+
+```html
+<a href="https://example.test/" target="_blank" rel="noopener">
+  Externe Ressource (öffnet einen neuen Tab)
+</a>
+```
+
+`noreferrer` verhindert ebenfalls eine Opener-Referenz und unterdrückt zusätzlich den `Referer`-Header. Das kann Analytics oder Integrationen beeinflussen; nutze es, wenn dieses Datenschutzverhalten gewünscht ist. `noopener` allein unterdrückt den Referrer nicht. Ein normaler Link im selben Tab öffnet keinen neuen Tab und erzeugt keine solche neue Opener-Beziehung.
+
+## Andere Öffnungswege
+
+- `rel="opener"` kann bei `_blank` die Opener-Beziehung bewusst wieder aktivieren; vermeide es für nicht vertrauenswürdige Ziele.
+- Benannte Ziele und JavaScript `window.open()` müssen gesondert geprüft werden. Übergib für ein per Skript geöffnetes Fenster `noopener` im Features-String, wenn keine Opener-Beziehung nötig ist:
+
+```js
+window.open('https://example.test/', '_blank', 'noopener');
+```
+
+Mit `noopener` gibt `window.open()` `null` zurück; verlasse dich für einen Popup-Workflow nicht auf die zurückgegebene Referenz. Nicht-spezielle benannte Ziele werden bei der Auswahl eines neuen Kontexts wie `_blank` behandelt, sodass ein benanntes Fenster möglicherweise nicht wiederverwendet wird. Popups können auch blockiert werden. Wenn ein vertrauenswürdiger OAuth- oder Zahlungsablauf eine Beziehung benötigt, prüfe sein Design und die Origin-Prüfungen, statt ihn blind zu ändern.
+
+- Eine passende `Cross-Origin-Opener-Policy` kann zusätzlich isolieren. Das Verhalten hängt aber von den Richtlinien beider Dokumente ab und kann legitime Popup-Abläufe beeinträchtigen.
+- `noopener` validiert weder die Ziel-URL noch verhindert es Phishing auf der Zielseite selbst.
+
+## Übung und Quellen
+
+Die [Link-Review-Übung](/de/practice/reverse-tabnabbing/) unterscheidet Opener-Schutz von Referrer-Datenschutz.
+
+- [MDN: `rel="noopener"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener)
+- [MDN: `Window.open()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/open)
+- [MDN: `rel="noreferrer"`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noreferrer)
+- [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/) · [Phishing](/de/fundamentals/phishing/)

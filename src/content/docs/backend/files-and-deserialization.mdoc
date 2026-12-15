@@ -110,6 +110,8 @@ flowchart LR
 | **Malware distribution** | Users upload malware for others to download | AV scanning (e.g. ClamAV or cloud scanning), quarantine until clean |
 | **XXE via office/SVG files** | DOCX/XLSX/SVG are XML | Hardened XML parsing (see [XXE](#xml-external-entities-xxe)) |
 
+See [SVG security](/frontend/svg-security/) for browser embedding contexts and safe handling of untrusted SVG.
+
 {% tabs syncKey="code-example" %}
 {% tabitem label="❌ Vulnerable" %}
 ```ts

@@ -109,7 +109,7 @@ sequenceDiagram
 | Spoofing / Cache Poisoning | Gefälschte Antworten leiten Nutzer auf Angreifer-IPs um | Source-Port-Randomisierung, DNSSEC-Validierung, TLS + HSTS |
 | Mitlesen | Das Netzwerk sieht jeden Namen, den du auflöst | DNS over HTTPS (DoH) / DNS over TLS (DoT) |
 | Übernahme von Domain / DNS-Account | Angreifer ändern deine Records beim Registrar | MFA + Registry Lock beim Registrar, Records überwachen |
-| Verwaiste Records (Subdomain Takeover) | `CNAME` zeigt auf eine gelöschte Cloud-Ressource, die jemand anderes übernehmen kann | Records beim Rückbau entfernen, Inventar-Scans |
+| Verwaiste Records ([Subdomain Takeover](/de/network/subdomain-takeover/)) | Alias zeigt auf entfernte Ressource, die abhängig vom Provider möglicherweise beansprucht werden kann | Records beim Rückbau entfernen; Inventar pflegen |
 | DNS Rebinding | Ein Name löst erst auf eine öffentliche IP, dann auf `127.0.0.1`/interne IP auf | `Host`-Header validieren, siehe [SSRF](/de/backend/ssrf/) |
 
 Nützliche Record-Typen: `A`/`AAAA` (IPv4/IPv6), `CNAME` (Alias), `MX` (Mail), `TXT` (SPF, DKIM, DMARC, Verifizierung), `CAA` (welche CAs Zertifikate ausstellen dürfen, RFC 8659), `HTTPS`/`SVCB` (RFC 9460; kündigt HTTP/3 und ECH-Schlüssel an).

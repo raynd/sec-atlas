@@ -33,6 +33,10 @@ const sidebar = [
 		group('Adversaries & threats', { de: 'Angreifer & Bedrohungen' }, [
 			'fundamentals/threat-actors',
 			'fundamentals/threat-modeling',
+			group('Phishing', { de: 'Phishing' }, [
+				{ slug: 'fundamentals/phishing', label: 'Phishing overview', translations: { de: 'Phishing-Überblick' } },
+				'practice/phishing',
+			]),
 		]),
 	]),
 	group('Frontend', { de: 'Frontend' }, [
@@ -47,6 +51,22 @@ const sidebar = [
 				translations: { de: 'Prototype-Pollution-Überblick' },
 			},
 			'practice/prototype-pollution',
+		]),
+		group('Clickjacking', { de: 'Clickjacking' }, [
+			{ slug: 'frontend/clickjacking', label: 'Clickjacking overview', translations: { de: 'Clickjacking-Überblick' } },
+			'practice/clickjacking',
+		]),
+		group('XS-Leaks', { de: 'XS-Leaks' }, [
+			{ slug: 'frontend/xs-leaks', label: 'XS-Leaks overview', translations: { de: 'XS-Leaks-Überblick' } },
+			'practice/xs-leaks',
+		]),
+		group('Reverse tabnabbing', { de: 'Reverse Tabnabbing' }, [
+			{ slug: 'frontend/reverse-tabnabbing', label: 'Reverse tabnabbing overview', translations: { de: 'Reverse-Tabnabbing-Überblick' } },
+			'practice/reverse-tabnabbing',
+		]),
+		group('SVG security', { de: 'SVG-Sicherheit' }, [
+			{ slug: 'frontend/svg-security', label: 'SVG security overview', translations: { de: 'SVG-Sicherheit: Überblick' } },
+			'practice/svg-security',
 		]),
 		group('Browser policies', { de: 'Browser-Richtlinien' }, [
 			'frontend/security-headers-csp',
@@ -80,6 +100,10 @@ const sidebar = [
 	group('Network security', { de: 'Netzwerksicherheit' }, [
 		'network/network-fundamentals',
 		'network/network-attacks',
+		group('Subdomain takeover', { de: 'Subdomain Takeover' }, [
+			{ slug: 'network/subdomain-takeover', label: 'Subdomain takeover overview', translations: { de: 'Subdomain-Takeover-Überblick' } },
+			'practice/subdomain-takeover',
+		]),
 		group('Network defense', { de: 'Netzwerkverteidigung' }, [
 			{
 				slug: 'network/network-defense',

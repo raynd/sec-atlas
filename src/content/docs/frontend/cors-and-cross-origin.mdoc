@@ -170,17 +170,7 @@ function isSameOrigin(a, b) {
 
 ## Clickjacking
 
-An attacker embeds your page in an invisible iframe and tricks the user into clicking ("Delete account", "Allow camera"). Defense: forbid framing.
-
-```http
-Content-Security-Policy: frame-ancestors 'none'
-X-Frame-Options: DENY
-```
-
-- Use `frame-ancestors 'self'` + `X-Frame-Options: SAMEORIGIN` if you frame your own pages.
-- To allow a specific partner: `frame-ancestors https://partner.example` and **omit** `X-Frame-Options` (it can't express a cross-origin allowlist).
-- `frame-ancestors` only works as an HTTP header, not in a `<meta>` tag.
-- JavaScript "frame busting" is unreliable – use headers.
+An attacker may embed and disguise a page to trick a user into clicking. Restrict framing with an appropriate enforced response policy; see the [clickjacking guide](/frontend/clickjacking/) and its [framing-policy exercise](/practice/clickjacking/).
 
 ## Open redirects
 
@@ -223,18 +213,7 @@ location.assign(safeReturnTo(new URLSearchParams(location.search).get('returnTo'
 
 ## Reverse tabnabbing
 
-A page opened via `target="_blank"` could access `window.opener` and silently navigate your tab to a phishing clone. Modern browsers now imply `rel="noopener"` for `target="_blank"` links, but explicit attributes still help older browsers and make intent clear:
-
-```html
-<a href="https://external.example" target="_blank" rel="noopener noreferrer">External</a>
-```
-
-```js
-// window.open does NOT imply noopener – pass it explicitly
-window.open(url, '_blank', 'noopener,noreferrer');
-```
-
-`Cross-Origin-Opener-Policy: same-origin-allow-popups` (or `same-origin`) on your pages adds a header-level guarantee that cross-origin windows can't keep a reference to yours.
+An opened page with an opener reference may navigate its opener to a phishing page. Modern browsers implicitly apply `noopener` to `_blank` links, but named targets, older browsers and `window.open()` need separate attention. See [reverse tabnabbing](/frontend/reverse-tabnabbing/) for examples, the limits of opener policies and the distinction between `noopener` and `noreferrer`.
 
 ## Cross-Site WebSocket Hijacking (CSWSH)
 
@@ -267,13 +246,7 @@ server.on('upgrade', (req, socket, head) => {
 
 ## XS-Leaks in brief
 
-**Cross-site leaks** infer information about a user from another origin through side channels – without reading the response: timing, frame counts (`window.length`), error events, cache probing, or navigation behavior. Example: "does `/search?q=secret-project` return results?" reveals data through response size or timing.
-
-Mitigations are mostly headers you already set:
-
-- **`Cross-Origin-Opener-Policy`** – cuts the window reference used for frame counting and navigation probes.
-- **`SameSite` cookies** and **Fetch Metadata** checks (`Sec-Fetch-Site`) – reject cross-site subresource requests to sensitive endpoints.
-- **`Cross-Origin-Resource-Policy: same-origin`** and **`frame-ancestors`** – prevent embedding.
+**Cross-site leaks** can infer information through observable behavior without reading a response. Applicable isolation measures depend on the technique and application; see the [XS-Leaks guide](/frontend/xs-leaks/) and its [side-channel exercise](/practice/xs-leaks/).
 
 ## Prevention checklist
 
@@ -283,7 +256,7 @@ Mitigations are mostly headers you already set:
 - Every `postMessage` sender names a `targetOrigin`; every receiver checks `event.origin` strictly and validates data.
 - `frame-ancestors` + `X-Frame-Options` on all pages.
 - Redirect targets are relative or validated against an allowlist using `URL` parsing.
-- External links use `rel="noopener noreferrer"`; `window.open` passes `noopener`.
+- New-window links and `window.open` are reviewed for opener access; use `noreferrer` when referrer suppression is intended.
 - WebSocket upgrades validate `Origin`; `wss://` only.
 - COOP, CORP and Fetch Metadata checks set.
 

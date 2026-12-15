@@ -1,0 +1,29 @@
+---
+title: Phishing
+description: Recognize phishing and understand practical defenses for users and product teams.
+sidebar:
+  label: Phishing
+---
+
+{% pagemeta audience="Developers, architects and all users" time="7 min" level="Beginner" /%}
+
+Phishing uses deception to obtain credentials, payments, approvals or other sensitive information. A message may impersonate a colleague or service and create urgency; variants include targeted spear phishing, SMS and voice calls. Even experienced people can be deceived.
+
+## How it happens
+
+A message may point to a lookalike sign-in page, request a one-time code or prompt an unexpected MFA approval. A lock icon or HTTPS only indicates an encrypted connection to the displayed host; it does not prove that the host is legitimate. Compromised real accounts and domains can also send convincing messages.
+
+## Reduce the risk
+
+- Open the service using a known bookmark or independently verified address, not the message's link. Verify unusual requests through a known, separate channel.
+- Prefer phishing-resistant authentication such as properly implemented WebAuthn/passkeys where supported. Password managers can help identify unexpected origins, but lack of autofill is only a warning, not proof.
+- MFA helps, but passwords and one-time codes can still be relayed by a real-time phishing site. Never share codes or approve an unexpected prompt.
+- Product and operations teams should support password managers, protect recovery flows, and configure SPF, DKIM and DMARC appropriately. These email controls do not prevent all phishing or impersonation from other domains.
+- If you interacted with a suspicious request, use your organization's established reporting channel promptly and follow its incident instructions. Do not forward credentials or codes.
+
+## Practice and references
+
+Analyze a fictional message in the [phishing exercise](/practice/phishing/).
+
+- [MDN: Phishing](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Phishing)
+- [Authentication & sessions](/backend/authentication-sessions/) · [Threat actors](/fundamentals/threat-actors/)
