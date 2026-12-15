@@ -111,10 +111,7 @@ export default defineConfig({
 			},
 		}),
 		starlight({
-			title: {
-				en: 'SecAtlas · IT Security Knowledge Base',
-				de: 'SecAtlas · IT-Security-Wissensbasis',
-			},
+			title: 'SecAtlas',
 			description:
 				'A bilingual (EN/DE) quick-reference dashboard for IT security: OWASP risks, CIA triad, threat actors, frontend/backend/network vulnerabilities and vulnerability databases.',
 			logo: { src: './src/assets/logo.svg' },

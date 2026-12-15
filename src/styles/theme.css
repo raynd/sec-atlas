@@ -3,6 +3,8 @@
 @import './tokens.css';
 @import './components/hero.css';
 @import './components/cards.css';
+@import './components/navigation.css';
+@import './components/buttons.css';
 @import './components/content.css';
 @import './components/mermaid.css';
 
@@ -15,10 +17,5 @@
 	::selection {
 		background-color: var(--sa-brand-subtle);
 		color: var(--sa-text-primary);
-	}
-
-	.site-title {
-		font-weight: var(--sa-weight-bold);
-		letter-spacing: var(--sa-tracking-tight);
 	}
 }

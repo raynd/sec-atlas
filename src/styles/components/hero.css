@@ -1,16 +1,49 @@
 @layer secatlas.components {
+	.hero {
+		--hero-background: var(--sa-surface-raised);
+		--hero-tint: var(--sa-hero-tint);
+		--hero-border: var(--sa-border);
+		--hero-tagline-color: var(--sa-text-secondary);
+		gap: var(--sa-space-8);
+		padding: var(--sa-space-8);
+		border: var(--sa-border-width) solid var(--hero-border);
+		border-radius: var(--sa-radius-lg);
+		background: var(--hero-background);
+		background-image: linear-gradient(120deg, var(--hero-background), var(--hero-tint));
+	}
+
 	.hero h1 {
-		letter-spacing: var(--sa-tracking-tight);
+		font-size: var(--sa-hero-title-size);
+		line-height: var(--sa-hero-line-height);
+		letter-spacing: var(--sa-hero-tracking);
+		font-weight: var(--sa-weight-bold);
 		text-wrap: balance;
+	}
+
+	.hero > img,
+	.hero > .hero-html {
+		width: min(45%, var(--sa-hero-art-mobile-size));
+	}
+
+	.hero .tagline {
+		color: var(--hero-tagline-color);
+	}
+
+	@media (min-width: 50rem) {
+		.hero {
+			grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+			padding: var(--sa-space-12);
+		}
+
+		.hero > img,
+		.hero > .hero-html {
+			width: min(100%, var(--sa-hero-art-size));
+		}
 	}
 
 	@scope (.hero) {
 		:scope {
 			--hero-tagline-color: var(--sa-text-secondary);
-		}
-
-		.tagline {
-			color: var(--hero-tagline-color);
 		}
 	}
 }

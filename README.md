@@ -2,6 +2,10 @@
 
 **A practical, bilingual security knowledge base for developers and architects.**
 
+> **AI-assisted content:** SecAtlas was created with AI assistance. Its content may be
+> inaccurate, outdated, or unverified and has not been comprehensively fact-checked.
+> Check primary sources and your organization's policies before acting on its guidance.
+
 SecAtlas helps you quickly understand common security risks, recognize how vulnerabilities
 arise in code, and find authoritative sources for deeper investigation. It combines a
 curated learning library with a heads-up feed for recently cataloged, known-exploited

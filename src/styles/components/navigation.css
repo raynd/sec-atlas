@@ -1,0 +1,33 @@
+@layer secatlas.components {
+	.site-title {
+		--site-title-color: var(--sa-text-primary);
+		color: var(--site-title-color);
+		font-size: var(--sa-title-size);
+		font-weight: var(--sa-weight-bold);
+		letter-spacing: var(--sa-tracking-tight);
+	}
+
+	.sidebar-content a {
+		--nav-hover-background: var(--sa-surface-subtle);
+		border-radius: var(--sa-radius-sm);
+	}
+
+	.sidebar-content a:hover:not([aria-current='page']) {
+		background: var(--nav-hover-background);
+	}
+
+	.sidebar-content a[aria-current='page'],
+	.sidebar-content a[aria-current='page']:hover,
+	.sidebar-content a[aria-current='page']:focus {
+		--nav-current-background: var(--sa-brand-subtle);
+		--nav-current-color: var(--sa-brand-strong);
+		background: var(--nav-current-background);
+		color: var(--nav-current-color);
+	}
+
+	@scope (.sidebar-content) {
+		:scope {
+			--nav-hover-background: var(--sa-surface-subtle);
+		}
+	}
+}

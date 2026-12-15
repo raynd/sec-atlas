@@ -1,6 +1,13 @@
 @layer secatlas.components {
 	.sl-markdown-content :is(h2, h3) {
+		letter-spacing: var(--sa-tracking-tight);
 		text-wrap: balance;
+	}
+
+	.sl-markdown-content .starlight-aside {
+		--aside-surface: var(--sa-surface-subtle);
+		background: var(--aside-surface);
+		border-radius: var(--sa-radius-sm);
 	}
 
 	.sl-markdown-content table {

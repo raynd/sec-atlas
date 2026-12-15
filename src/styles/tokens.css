@@ -21,8 +21,11 @@
 		--sa-space-3: 0.75rem;
 		--sa-space-4: 1rem;
 		--sa-space-6: 1.5rem;
+		--sa-space-8: 2rem;
+		--sa-space-12: 3rem;
 		--sa-radius-sm: 0.5rem;
 		--sa-radius-md: 0.75rem;
+		--sa-radius-lg: 1rem;
 		--sa-radius-pill: 999px;
 		--sa-border-width: 1px;
 		--sa-accent-width: 3px;
@@ -34,18 +37,31 @@
 		--sa-badge-padding-inline: 0.6em;
 		--sa-duration-fast: 150ms;
 		--sa-easing-standard: ease;
+		--sa-hero-art-size: 13rem;
+		--sa-hero-art-mobile-size: 7rem;
+		--sa-hero-title-size: clamp(2.5rem, 4.5vw, 4.25rem);
+		--sa-hero-line-height: 1.08;
+		--sa-hero-tracking: -0.045em;
+		--sa-title-size: 1.125rem;
 		--sa-font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
 		--sa-font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
 		/* Dark semantic tokens; Starlight controls data-theme and color-scheme. */
 		--sa-brand-accent: var(--sa-blue-300);
+		--sa-brand-accent-hover: #c9ddff;
 		--sa-brand-subtle: var(--sa-blue-900);
 		--sa-brand-strong: var(--sa-blue-100);
 		--sa-text-primary: var(--sa-neutral-100);
-		--sa-text-secondary: #c4c7c5;
-		--sa-surface: var(--sa-neutral-950);
-		--sa-surface-subtle: var(--sa-neutral-900);
-		--sa-border: #5f6368;
+		--sa-text-secondary: #c4c9d0;
+		--sa-surface: #141619;
+		--sa-surface-subtle: #1b1e22;
+		--sa-surface-raised: #202429;
+		--sa-surface-nav: #181b1f;
+		--sa-hero-tint: #1a273b;
+		--sa-border: #5f6872;
+		--sa-on-accent: #101820;
+		--sa-shadow-card: 0 2px 8px rgb(0 0 0 / 0.16);
+		--sa-shadow-card-hover: 0 6px 20px rgb(0 0 0 / 0.24);
 		--sa-scrollbar-thumb: #9aa0a6;
 		--sa-sev-critical-fg: #ffb4ab;
 		--sa-sev-critical-bg: #54201e;
@@ -69,17 +85,26 @@
 		--sl-color-accent-low: var(--sa-brand-subtle);
 		--sl-color-accent: var(--sa-brand-accent);
 		--sl-color-accent-high: var(--sa-brand-strong);
+		--sl-color-bg-nav: var(--sa-surface-nav);
+		--sl-color-bg-sidebar: var(--sa-surface);
 	}
 
 	:root[data-theme='light'] {
 		--sa-brand-accent: var(--sa-blue-600);
+		--sa-brand-accent-hover: var(--sa-blue-800);
 		--sa-brand-subtle: var(--sa-blue-100);
 		--sa-brand-strong: var(--sa-blue-800);
 		--sa-text-primary: var(--sa-neutral-900);
 		--sa-text-secondary: var(--sa-neutral-700);
 		--sa-surface: var(--sa-neutral-0);
-		--sa-surface-subtle: var(--sa-neutral-50);
+		--sa-surface-subtle: #f5f7fa;
+		--sa-surface-raised: var(--sa-neutral-0);
+		--sa-surface-nav: var(--sa-neutral-0);
+		--sa-hero-tint: #eaf2ff;
 		--sa-border: var(--sa-neutral-300);
+		--sa-on-accent: var(--sa-neutral-0);
+		--sa-shadow-card: 0 2px 8px rgb(25 40 60 / 0.05);
+		--sa-shadow-card-hover: 0 6px 20px rgb(25 40 60 / 0.1);
 		--sa-scrollbar-thumb: var(--sa-neutral-500);
 		--sa-sev-critical-fg: #a51f18;
 		--sa-sev-critical-bg: #fce8e6;
