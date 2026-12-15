@@ -77,6 +77,8 @@ console.log('Pollution reproduced on a private prototype; unexpected input rejec
 
 `JSON.parse()` erzeugt hier einen normalen eigenen Schlüssel; gefährlich wird erst der spätere rekursive Merge. `Object.keys()` schließt geerbte Schlüssel der *Quelle* aus, verhindert aber nicht, dass der Merge einer geerbten Property des **Ziels** folgt.
 
+Die [Prototype-Pollution-Übung](/de/practice/prototype-pollution/) zeigt anschließend, wie eine geerbte Property das Verhalten einer Anwendung verändern kann.
+
 ## Vorbeugen und prüfen
 
 - Prüfe Eingaben mit einem strikten, expliziten Schema und erzeuge ein neues Objekt mit bekannten Feldern. Lehne auch in verschachtelten Objekten unerwartete Schlüssel ab.

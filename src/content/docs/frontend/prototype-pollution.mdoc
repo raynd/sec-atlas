@@ -77,6 +77,8 @@ console.log('Pollution reproduced on a private prototype; unexpected input rejec
 
 `JSON.parse()` creates an ordinary own key here; the dangerous step is the later recursive merge. `Object.keys()` excludes inherited *source* keys but does not stop the merge from following an inherited property on the **target**.
 
+Continue with the [prototype pollution exercise](/practice/prototype-pollution/) to see how an inherited property can change application behavior.
+
 ## Prevent and review
 
 - Parse into a strict, explicit schema and create a fresh object with known fields; reject unexpected keys at every nested level.

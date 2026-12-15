@@ -1,0 +1,79 @@
+---
+title: "JavaScript exercise: prototype pollution and a gadget"
+description: Run a local JavaScript example showing how prototype pollution can change a later property read.
+sidebar:
+  label: "Example: prototype pollution"
+---
+
+{% pagemeta audience="Frontend, Node.js and full-stack developers" time="8 min" level="Intermediate" /%}
+
+**Scenario:** An application merges untrusted JSON into settings. Later, another part of the application reads a `debug` property to decide whether to show diagnostics. An inherited value can change that decision even when the second object has no `debug` property of its own.
+
+## Try it locally
+
+Save this as `prototype-gadget.mjs` and run `node prototype-gadget.mjs`. The merge is **intentionally vulnerable**. The example uses a private prototype and synthetic text; it does not change `Object.prototype`, expose real data, or access the network.
+
+```js
+import assert from 'node:assert/strict';
+
+function unsafeMerge(target, source) {
+  for (const key of Object.keys(source)) {
+    const value = source[key];
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      target[key] ??= {};
+      unsafeMerge(target[key], value);
+    } else {
+      target[key] = value;
+    }
+  }
+}
+
+function diagnostics(config) {
+  return config.debug === true ? 'Diagnostics enabled' : 'Diagnostics disabled';
+}
+
+const sharedDefaults = {};
+const settings = Object.create(sharedDefaults);
+const otherConfig = Object.create(sharedDefaults);
+const input = JSON.parse('{"__proto__":{"debug":true}}');
+
+assert.equal(diagnostics(otherConfig), 'Diagnostics disabled');
+unsafeMerge(settings, input);
+assert.equal(Object.hasOwn(otherConfig, 'debug'), false);
+assert.equal(diagnostics(otherConfig), 'Diagnostics enabled');
+assert.equal(({}).debug, undefined);
+
+function readSettings(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError('Expected an object');
+  }
+  if (Object.keys(value).some((key) => key !== 'debug')) {
+    throw new TypeError('Unexpected setting');
+  }
+  if (Object.hasOwn(value, 'debug') && typeof value.debug !== 'boolean') {
+    throw new TypeError('Invalid debug setting');
+  }
+  return { debug: Object.hasOwn(value, 'debug') ? value.debug : false };
+}
+
+assert.throws(() => readSettings(input), /Unexpected setting/);
+assert.throws(() => readSettings(JSON.parse('{"constructor":{"prototype":{"debug":true}}}')), /Unexpected setting/);
+assert.throws(() => readSettings(JSON.parse('{"debug":"yes"}')), /Invalid debug setting/);
+assert.equal(diagnostics(readSettings(JSON.parse('{}'))), 'Diagnostics disabled');
+assert.equal(diagnostics(readSettings(JSON.parse('{"debug":true}'))), 'Diagnostics enabled');
+console.log('An inherited flag changed diagnostics; invalid settings were rejected.');
+```
+
+## What happened?
+
+1. `JSON.parse()` creates an own `__proto__` key. The merge follows the target's inherited `__proto__` accessor and writes `debug` to the private shared prototype.
+2. `otherConfig` inherits `debug` from that prototype. The `diagnostics` function reads it and changes its behavior: this property read is the *gadget*.
+3. `readSettings` rejects unexpected keys and builds a new object with a known own property. It is a small example for this JSON shape, not a general-purpose merge or schema validator.
+
+The example shows a behavior change, **not** automatic code execution or access to real diagnostics. Checking `Object.hasOwn()` can prevent accidental inherited reads, but it does not make an attacker-controlled own `debug` value trustworthy. Never use a client-supplied flag as authorization; enforce access to diagnostics on the server.
+
+## Learn more
+
+- [Prototype pollution guide](/frontend/prototype-pollution/)
+- [MDN: JavaScript prototype pollution](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Prototype_pollution)
+- [MITRE: CWE-1321](https://cwe.mitre.org/data/definitions/1321.html)

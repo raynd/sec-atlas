@@ -34,14 +34,11 @@ const sidebar = [
 			'fundamentals/threat-modeling',
 		]),
 	]),
-	group('Practical examples', { de: 'Praxisbeispiele' }, [
-		'practice/frontend',
-		'practice/backend',
-		'practice/network',
-	]),
 	group('Frontend', { de: 'Frontend' }, [
 		'frontend/xss',
+		'practice/frontend',
 		'frontend/prototype-pollution',
+		'practice/prototype-pollution',
 		group('Browser policies', { de: 'Browser-Richtlinien' }, [
 			'frontend/security-headers-csp',
 			'frontend/cors-and-cross-origin',
@@ -58,6 +55,7 @@ const sidebar = [
 			'backend/authentication-sessions',
 			'backend/access-control',
 		]),
+		'practice/backend',
 		'backend/ssrf',
 		group('Data protection & operations', { de: 'Datenschutz & Betrieb' }, [
 			'backend/secrets-and-cryptography',
@@ -68,6 +66,7 @@ const sidebar = [
 		'network/network-fundamentals',
 		'network/network-attacks',
 		'network/network-defense',
+		'practice/network',
 	]),
 	group('DevSecOps', { de: 'DevSecOps' }, ['devsecops/secure-sdlc', 'devsecops/vulnerability-management']),
 	group('Top risk lists', { de: 'Top-Risiko-Listen' }, [
