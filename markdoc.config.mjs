@@ -1,9 +1,21 @@
-import { defineMarkdocConfig, component } from '@astrojs/markdoc/config';
+import { defineMarkdocConfig, component, Markdoc, nodes } from '@astrojs/markdoc/config';
 import starlightMarkdoc, { StarlightMarkdocPreset } from '@astrojs/starlight-markdoc';
+
+function transformLink(node, config) {
+	const attributes = node.transformAttributes(config);
+	const base = process.env.SECATLAS_PAGES === 'true' ? '/sec-atlas' : '';
+	if (base && typeof attributes.href === 'string' && attributes.href.startsWith('/') &&
+		!attributes.href.startsWith('//') && attributes.href !== base && !attributes.href.startsWith(`${base}/`)) {
+		attributes.href = `${base}${attributes.href}`;
+	}
+	const render = node.type === 'tag' ? config.tags[node.tag].render : 'a';
+	return new Markdoc.Tag(render, attributes, node.transformChildren(config));
+}
 
 export default defineMarkdocConfig({
 	extends: [starlightMarkdoc()],
 	nodes: {
+		link: { ...nodes.link, transform: transformLink },
 		// Same attributes as Starlight's fence, but ```mermaid blocks render as diagrams.
 		fence: {
 			...StarlightMarkdocPreset.nodes.fence,
@@ -16,6 +28,8 @@ export default defineMarkdocConfig({
 		},
 	},
 	tags: {
+		linkbutton: { ...StarlightMarkdocPreset.tags.linkbutton, transform: transformLink },
+		linkcard: { ...StarlightMarkdocPreset.tags.linkcard, transform: transformLink },
 		'security-alerts': {
 			render: component('./src/components/markdoc/SecurityAlerts.astro'),
 			selfClosing: true,

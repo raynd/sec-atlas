@@ -1,4 +1,5 @@
 import { formatAlertTimestamp } from './format-alert-timestamp';
+import { isSnapshotStale } from './snapshot-freshness';
 
 interface SecurityAlert {
 	cveID: string;
@@ -22,7 +23,9 @@ for (const container of document.querySelectorAll<HTMLElement>('[data-security-a
 	if (!status || !list || !meta) continue;
 
 	status.textContent = container.dataset.loading ?? '';
-	fetch(`${import.meta.env.BASE_URL}api/security-alerts`)
+	const snapshot = container.dataset.snapshot !== undefined;
+	const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+	fetch(`${base}${snapshot ? 'security-alerts.json' : 'api/security-alerts'}`)
 		.then(async (response) => {
 			if (!response.ok) throw new Error(`Alerts endpoint returned HTTP ${response.status}`);
 			const feed: AlertFeed = await response.json();
@@ -49,8 +52,10 @@ for (const container of document.querySelectorAll<HTMLElement>('[data-security-a
 			fetchedTime.textContent = formatAlertTimestamp(feed.fetchedAt, locale);
 			meta.replaceChildren(`${container.dataset.checked}: `, fetchedTime, `. ${container.dataset.catalog}: `, catalogTime);
 			meta.hidden = false;
-			status.textContent = feed.stale ? container.dataset.stale ?? '' : '';
-			status.hidden = !feed.stale;
+			status.textContent = snapshot
+				? (isSnapshotStale(feed.fetchedAt) ? container.dataset.snapshotStale ?? '' : container.dataset.snapshot ?? '')
+				: (feed.stale ? container.dataset.stale ?? '' : '');
+			status.hidden = !snapshot && !feed.stale;
 		})
 		.catch((error: unknown) => {
 			console.error('Failed to load security alerts:', error);

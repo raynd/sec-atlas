@@ -4,6 +4,8 @@
   "secatlas.alerts.loading": "Loading the latest entries …",
   "secatlas.alerts.error": "Security alerts are currently unavailable. Check the CISA catalog directly.",
   "secatlas.alerts.stale": "The refresh failed. The displayed data may be out of date.",
+  "secatlas.alerts.snapshot": "This is a build-time snapshot, not a live feed.",
+  "secatlas.alerts.snapshotStale": "This build-time snapshot is at least 24 hours old or has an invalid timestamp; it may be out of date.",
   "secatlas.alerts.checked": "Last successfully fetched",
   "secatlas.alerts.catalog": "CISA catalog updated",
   "secatlas.alerts.added": "Added",

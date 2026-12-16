@@ -142,6 +142,9 @@ const sidebar = [
 ];
 
 export default defineConfig({
+	...(process.env.SECATLAS_PAGES === 'true'
+		? { site: 'https://raynd.github.io', base: '/sec-atlas' }
+		: {}),
 	adapter: node({ mode: 'standalone' }),
 	integrations: [
 		// Must be registered before Starlight so ```mermaid blocks are transformed first.

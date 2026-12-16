@@ -75,9 +75,18 @@ pnpm start
 
 Set `HOST` and `PORT` as needed. `pnpm preview` previews a production build locally.
 
-SecAtlas does not currently have a public deployment URL. Until it does, the build skips
-the sitemap and reports a warning. Before deployment, set Astro's `site` in
-`astro.config.mjs` to the canonical public URL; Starlight can then generate the sitemap.
+### GitHub Pages
+
+The GitHub Pages workflow publishes `main` and refreshes the site hourly when scheduled
+Actions run. Its public URL is `https://raynd.github.io/sec-atlas/`. Enable GitHub Pages
+with **GitHub Actions** as the source in repository settings. The Pages build uses a
+separate base path and canonical URL; local and Node deployments are unchanged.
+
+Pages cannot run the Node API. The workflow builds a timestamped CISA KEV snapshot after
+the site build, using the same validation as the Node API. If fetching fails, deployment
+fails and the previous site remains published. The page labels the snapshot and warns
+when it is at least 24 hours old; schedules may be delayed or disabled. Check the CISA
+catalog directly when current information matters.
 
 ## How the alert feed works
 
@@ -94,7 +103,8 @@ directly to CISA if alerts cannot be loaded. Its alert panel requires JavaScript
 source entries are in English.
 
 The live endpoint requires the Node adapter and outbound HTTPS access. Static hosting alone
-cannot serve it. `public/_headers` is intended for compatible static hosts; the standalone
+cannot serve it; GitHub Pages uses the build-time snapshot described above. `public/_headers`
+is intended for compatible static hosts; GitHub Pages ignores it, and the standalone
 Node server does **not** apply that file. Configure equivalent headers at your reverse
 proxy or hosting layer.
 

@@ -18,6 +18,8 @@ export const collections = {
 				'secatlas.alerts.loading': z.string().optional(),
 				'secatlas.alerts.error': z.string().optional(),
 				'secatlas.alerts.stale': z.string().optional(),
+				'secatlas.alerts.snapshot': z.string().optional(),
+				'secatlas.alerts.snapshotStale': z.string().optional(),
 				'secatlas.alerts.checked': z.string().optional(),
 				'secatlas.alerts.catalog': z.string().optional(),
 				'secatlas.alerts.added': z.string().optional(),

@@ -6,6 +6,8 @@ const text = {
 	loading: t('secatlas.alerts.loading'),
 	error: t('secatlas.alerts.error'),
 	stale: t('secatlas.alerts.stale'),
+	snapshot: t('secatlas.alerts.snapshot'),
+	snapshotStale: t('secatlas.alerts.snapshotStale'),
 	checked: t('secatlas.alerts.checked'),
 	catalog: t('secatlas.alerts.catalog'),
 	added: t('secatlas.alerts.added'),
@@ -14,7 +16,9 @@ const text = {
 ---
 
 <div class="security-alerts" data-security-alerts data-loading={text.loading} data-error={text.error}
-	data-stale={text.stale} data-checked={text.checked} data-catalog={text.catalog} data-added={text.added}>
+	data-stale={text.stale} data-checked={text.checked} data-catalog={text.catalog} data-added={text.added}
+	data-snapshot={process.env.SECATLAS_PAGES === 'true' ? text.snapshot : undefined}
+	data-snapshot-stale={text.snapshotStale}>
 	<p>{text.description}</p>
 	<p class="security-alerts__status" data-alert-status aria-live="polite">{text.fallback}</p>
 	<ol data-alert-list></ol>
