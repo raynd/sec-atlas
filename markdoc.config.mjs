@@ -30,6 +30,14 @@ export default defineMarkdocConfig({
 	tags: {
 		linkbutton: { ...StarlightMarkdocPreset.tags.linkbutton, transform: transformLink },
 		linkcard: { ...StarlightMarkdocPreset.tags.linkcard, transform: transformLink },
+		'related-concepts': {
+			render: component('./src/components/markdoc/RelatedConcepts.astro'),
+			attributes: { title: { type: String, required: true } },
+		},
+		'knowledge-answer': {
+			render: component('./src/components/markdoc/KnowledgeAnswer.astro'),
+			attributes: { choice: { type: String, required: true } },
+		},
 		'security-alerts': {
 			render: component('./src/components/markdoc/SecurityAlerts.astro'),
 			selfClosing: true,

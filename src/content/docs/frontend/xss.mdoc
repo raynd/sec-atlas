@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Frontend developers, architects" time="18 min" level="Intermediate" /%}
 
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Security principles](/fundamentals/security-principles/) explain trust boundaries.
+- **Defense:** [CSP](/frontend/security-headers-csp/) adds a layer alongside safe rendering.
+- **Practice:** Compare HTML parsing and text rendering in the [isolated exercise](/practice/frontend/).
+{% /related-concepts %}
+
 Cross-Site Scripting (XSS) happens when attacker-controlled data ends up being **interpreted as code** (HTML, JavaScript, URLs) in your users' browsers. The injected script runs with the full privileges of your origin: it can read the DOM, call your APIs with the user's cookies and rewrite the UI. CWE-79 is **#1 in the 2025 CWE Top 25** and XSS sits inside **A05:2025 Injection**.
 
 {% aside type="tip" title="TL;DR" %}

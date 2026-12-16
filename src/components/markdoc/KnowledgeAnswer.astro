@@ -1,0 +1,29 @@
+---
+interface Props {
+	choice: string;
+}
+const { choice } = Astro.props;
+---
+
+<details class="knowledge-answer">
+	<summary>{choice}</summary>
+	<div><slot /></div>
+</details>
+
+<style>
+	@layer secatlas.components {
+		.knowledge-answer {
+			--answer-border: var(--sa-border);
+			--answer-surface: var(--sa-surface-subtle);
+			border: var(--sa-border-width) solid var(--answer-border);
+			border-radius: var(--sa-radius-sm);
+			background: var(--answer-surface);
+			margin-block: var(--sa-space-2);
+			padding: var(--sa-space-3);
+		}
+		.knowledge-answer summary {
+			cursor: pointer;
+			padding: var(--sa-space-2);
+		}
+	}
+</style>

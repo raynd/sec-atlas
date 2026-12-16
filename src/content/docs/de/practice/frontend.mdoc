@@ -7,11 +7,14 @@ sidebar:
 
 {% pagemeta audience="Frontend-Entwickler:innen" time="5 min" level="Einsteiger" /%}
 
+**Lernziel:** Unterscheiden, ob fremdes HTML interpretiert oder als reiner Text angezeigt wird.
+**Voraussetzungen:** JavaScript-Grundkenntnisse und der [XSS-Überblick](/de/frontend/xss/).
+
 **Szenario:** Eine Seite zeigt einen Namen an, den eine andere Person eingegeben hat. Wenn sie ihn als HTML behandelt, interpretiert der Browser Markup statt Text anzuzeigen. Echtes fremdes Markup kann ein [XSS-Risiko](/de/frontend/xss/) darstellen.
 
 ## Lokal ausprobieren
 
-Öffne eine leere Seite unter deiner Kontrolle und führe den folgenden Code in ihrer Browserkonsole aus. Das Beispiel verwendet ein harmloses Formatierungselement und nicht eingebundene DOM-Knoten; es lädt keine externen Ressourcen.
+**Aufgabe:** Sage die drei Konsolenausgaben voraus. Öffne anschließend eine leere Seite unter deiner Kontrolle und führe den Code in ihrer Browserkonsole aus. Das Beispiel verwendet ein harmloses Formatierungselement und nicht eingebundene DOM-Knoten; es lädt keine externen Ressourcen. Teste keine Systeme ohne Autorisierung.
 
 ```js
 const nameFromInput = '<strong>Guest</strong>';
@@ -26,13 +29,17 @@ console.log(plain.firstElementChild); // null
 console.log(plain.textContent); // "<strong>Guest</strong>"
 ```
 
-Das erste Element enthält ein interpretiertes `<strong>`-Element. Das zweite enthält den Text wörtlich. Die harmlose Eingabe zeigt **Parsing**, keinen tatsächlichen XSS-Angriff.
+**Erwartetes Ergebnis:** `STRONG`, `null` und der wörtliche Text `<strong>Guest</strong>`.
+
+**Erklärung:** Das erste Element enthält ein interpretiertes `<strong>`-Element. Das zweite enthält den Text wörtlich. Die harmlose Eingabe zeigt **Parsing**, keinen tatsächlichen XSS-Angriff.
 
 ## Anwenden
 
 - Nutze für reinen Text in normalen Elementen `textContent` oder die standardmäßige Textinterpolation deines Frameworks statt einer HTML-Rendering-API.
 - Wenn Nutzer:innen HTML mit Formatierungen erstellen müssen, verwende einen geeigneten, gepflegten HTML-Sanitizer und beachte die Sicherheitshinweise deines Frameworks. Ein paar String-Ersetzungen sind kein zuverlässiger Sanitizer.
 - `textContent` ist kein universeller Sanitizer: Für URLs, CSS und JavaScript-Kontexte sind eigene Schutzmaßnahmen erforderlich. Prüfe zusätzlich eine [Content Security Policy](/de/frontend/security-headers-csp/) als weitere Schutzschicht.
+
+**Fix überprüfen:** Ersetze die HTML-Parsing-Zuweisung durch `parsed.textContent = nameFromInput` und führe das Beispiel erneut aus. Beide `firstElementChild`-Werte sollten nun `null` sein; das Markup bleibt als wörtlicher Text sichtbar.
 
 **Review-Frage:** Wo gelangen externe Daten in eine Komponente und reicht Code diese an eine HTML-Parsing-API weiter?
 

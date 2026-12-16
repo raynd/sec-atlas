@@ -5,7 +5,7 @@
   "secatlas.alerts.error": "Die Sicherheitsmeldungen sind derzeit nicht verfügbar. Prüfe den CISA-Katalog direkt.",
   "secatlas.alerts.stale": "Die Aktualisierung ist fehlgeschlagen. Die angezeigten Daten sind möglicherweise veraltet.",
   "secatlas.alerts.snapshot": "Dies ist eine Momentaufnahme vom Build-Zeitpunkt, kein Live-Feed.",
-  "secatlas.alerts.snapshotStale": "Diese Momentaufnahme vom Build-Zeitpunkt ist mindestens 24 Stunden alt oder hat einen ungültigen Zeitstempel; sie ist möglicherweise veraltet.",
+  "secatlas.alerts.snapshotStale": "Diese Momentaufnahme vom Build-Zeitpunkt ist möglicherweise veraltet: Die Aktualisierung ist fehlgeschlagen, sie ist mindestens 24 Stunden alt oder ihr Zeitstempel ist ungültig.",
   "secatlas.alerts.checked": "Zuletzt erfolgreich abgerufen",
   "secatlas.alerts.catalog": "Katalogstand von CISA",
   "secatlas.alerts.added": "Aufgenommen",

@@ -23,10 +23,7 @@ const group = (label, translations, items, collapsed = true) => ({
 	collapsed,
 	items,
 });
-const DENTSU_SECURITY_HUB =
-	'https://www.dentsudot.com/sites/security/SitePageModern/189850/global-security-policies-standards-guidelines-and-framework';
-
-const sidebar = [
+export const sidebar = [
 	group('Start here', { de: 'Hier starten' }, ['start/learning-path', 'start/quick-reference'], false),
 	group('Fundamentals', { de: 'Grundlagen' }, [
 		group('Core concepts', { de: 'Kernkonzepte' }, ['fundamentals/cia-triad', 'fundamentals/security-principles']),
@@ -128,16 +125,6 @@ const sidebar = [
 			'reference/standards-and-regulations',
 			'reference/learning-resources',
 		]),
-	]),
-	group('dentsu guidelines', { de: 'dentsu-Richtlinien' }, [
-		'dentsu/security-policies',
-		{
-			label: 'Policy hub (intranet)',
-			translations: { de: 'Richtlinien-Hub (Intranet)' },
-			link: DENTSU_SECURITY_HUB,
-			badge: { text: 'SSO', variant: 'caution' },
-			attrs: { target: '_blank', rel: 'noopener noreferrer' },
-		},
 	]),
 ];
 

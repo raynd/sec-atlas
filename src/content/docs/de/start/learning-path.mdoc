@@ -13,7 +13,7 @@ Wähle unten einen Pfad, folge den Links der Reihe nach und nutze die [Kurzrefer
 
 {% aside type="tip" title="TL;DR" %}
 - **Keine Zeit?** Lies die [Kurzreferenz](/de/start/quick-reference/) – eine dichte Seite mit Links zu jeder Vertiefung.
-- **Ein Tag?** Folge dem *1-Tages-Crashkurs* unten – er deckt ~80 % dessen ab, was in Reviews und Audits aufkommt.
+- **Ein Tag?** Der *1-Tages-Crashkurs* unten bietet einen breiten Einstieg.
 - **Richtig tief?** Der *4-Wochen*-Pfad ergänzt Labs und wendet alles auf deine eigene Codebasis an.
 - **Erst das Mindset:** Der Browser ist angreiferkontrolliert – jede Sicherheitsentscheidung muss auf dem Server durchgesetzt werden.
 - Mach am Ende den [Selbsttest](#selbsttest-20-fragen), um deine Lücken zu finden.
@@ -46,7 +46,7 @@ Für die Minuten vor einem Review, einem Incident-Call oder einem Architektur-Me
 1. [Kurzreferenz](/de/start/quick-reference/) – alle 12 Tabellen überfliegen
 2. [CIA-Triade](/de/fundamentals/cia-triad/) – *Auf einen Blick* lesen
 3. [OWASP Top 10:2025](/de/risks/owasp-top-10/) – das TL;DR lesen
-4. [Security-Header & CSP](/de/frontend/security-headers-csp/) – die Baseline kopieren
+4. [Security-Header & CSP](/de/frontend/security-headers-csp/) – Beispiele prüfen und anpassen
 {% /card %}
 
 {% card title="1-Tages-Crashkurs" icon="open-book" %}
@@ -68,6 +68,72 @@ Für die Minuten vor einem Review, einem Incident-Call oder einem Architektur-Me
 4. **Woche 4 – Netzwerk, Pipeline, Referenz:** [Netzwerk-Grundlagen](/de/network/network-fundamentals/) → [Netzwerkangriffe](/de/network/network-attacks/) → [Netzwerkverteidigung](/de/network/network-defense/) → [Secure SDLC](/de/devsecops/secure-sdlc/) → [Schwachstellenmanagement](/de/devsecops/vulnerability-management/) → [Schwachstellendatenbanken](/de/reference/vulnerability-databases/) → [Standards & Regulierung](/de/reference/standards-and-regulations/) → [Glossar](/de/reference/glossary/) → [Lernressourcen](/de/reference/learning-resources/). *Praxis:* SAST, SCA und Secret-Scanning in die CI einbauen.
 {% /card %}
 {% /cardgrid %}
+
+## Rollenbasierte Lernpfade
+
+Die Schätzungen umfassen Lesen und Nachdenken, aber kein produktives Security-Review. Wenn dir Begriffe fehlen, beginne mit der [CIA-Triade](/de/fundamentals/cia-triad/). Übe nur in isolierten Labs oder auf Systemen, für die du eine ausdrückliche Testerlaubnis hast.
+
+### Entwicklung · etwa 3–4 Stunden
+
+**Zielgruppe und Voraussetzung:** Frontend-, Backend- und Full-Stack-Entwickler:innen mit Grundlagen der Webprogrammierung. **Lernziel:** Unsichere Datenflüsse erkennen und serverseitige Kontrollen überprüfen.
+
+1. [Sicherheitsprinzipien](/de/fundamentals/security-principles/) → [Injection und Eingaben](/de/backend/injection/) → [XSS und Ausgabe-Encoding](/de/frontend/xss/).
+2. [Authentifizierung](/de/backend/authentication-sessions/) → [Autorisierung](/de/backend/access-control/) → [Browser-Schutz](/de/frontend/security-headers-csp/) → [API-Risiken](/de/risks/owasp-api-top-10/).
+3. [Supply Chain](/de/frontend/dependency-supply-chain/) → [Sichere Entwicklung und Tests](/de/devsecops/secure-sdlc/) → [isolierte Textausgabe-Übung](/de/practice/frontend/).
+
+**Ergebnis:** Erkläre Eingabe, Sink, serverseitige Berechtigungsprüfung und Verifikationstest für ein Beispielfeature.
+
+### Architektur · etwa 3–4 Stunden
+
+**Zielgruppe und Voraussetzung:** Architekt:innen und technische Leads mit Kenntnissen der Webarchitektur. **Lernziel:** Vertrauensgrenzen erkennen und Schutzschichten begründen.
+
+1. [Sicherheitsprinzipien](/de/fundamentals/security-principles/) → [Threat Modeling und Datenflüsse](/de/fundamentals/threat-modeling/).
+2. [Authentifizierung](/de/backend/authentication-sessions/) → [Zugriffskontrolle](/de/backend/access-control/) → [API-Risiken](/de/risks/owasp-api-top-10/).
+3. [Netzwerkgrundlagen](/de/network/network-fundamentals/) → [Netzwerkverteidigung](/de/network/network-defense/) → [Risiko- und Schwachstellenmanagement](/de/devsecops/vulnerability-management/).
+
+**Ergebnis:** Zeichne einen Beispieldatenfluss mit Vertrauensgrenzen und dokumentiere eine Sicherheitsentscheidung mit Abwägungen und Verifikationsplan.
+
+### Security Champion · etwa 3 Stunden
+
+**Zielgruppe und Voraussetzung:** Entwickelnde oder Teammitglieder, die Security koordinieren; Grundkenntnisse des Entwicklungsprozesses helfen. **Lernziel:** Bedrohungsdiskussionen moderieren und Findings richtig weiterleiten.
+
+1. [CIA-Triade](/de/fundamentals/cia-triad/) → [OWASP-Risiken](/de/risks/owasp-top-10/) → [Threat-Modeling-Workshop](/de/fundamentals/threat-modeling/).
+2. [Sichere Entwicklung und Tests](/de/devsecops/secure-sdlc/) → [Schwachstellen-Triage](/de/devsecops/vulnerability-management/) → [Incident-Eskalation](/de/devsecops/incident-response/).
+
+**Ergebnis:** Erstelle ein Beispiel-Finding mit Auswirkung, verantwortlicher Person, Gegenmaßnahme und Eskalationsweg; es ersetzt keine Unternehmensvorgabe.
+
+### Betrieb / Security Operations · etwa 3–4 Stunden
+
+**Zielgruppe und Voraussetzung:** Mitarbeitende im Betrieb oder Security Operations mit Netzwerkgrundkenntnissen. **Lernziel:** Netzwerkereignisse, Erkennung, Triage und Reaktion verbinden.
+
+1. [Netzwerkgrundlagen](/de/network/network-fundamentals/) → [Netzwerkverteidigung](/de/network/network-defense/) → [Logging und Monitoring](/de/backend/errors-logging-monitoring/).
+2. [Schwachstellenmanagement und Threat Intelligence](/de/devsecops/vulnerability-management/) → [Incident Response](/de/devsecops/incident-response/) → [ATT&CK und Threat Modeling](/de/fundamentals/threat-modeling/).
+
+**Ergebnis:** Formuliere für einen synthetischen Vorfall eine Erkennungshypothese, benötigte Logquellen und eine Eskalationsentscheidung.
+
+## Wissenscheck
+
+Wähle eine Antwort, um die Erklärung anzuzeigen. Antworten werden weder gespeichert noch übertragen.
+
+**1. Ein Profilname soll als reiner Text angezeigt werden. Welcher Ansatz ist geeignet?**
+
+{% knowledge-answer choice="A. Den Namen mit innerHTML einfügen." %}
+**Nicht richtig.** Dadurch wird der Wert als HTML interpretiert und kann XSS ermöglichen.
+{% /knowledge-answer %}
+{% knowledge-answer choice="B. Den Namen textContent zuweisen." %}
+**Richtig.** In einem normalen Textelement zeigt `textContent` den Wert als Text statt ihn als Markup zu interpretieren.
+{% /knowledge-answer %}
+
+**2. Eine angemeldete Person ändert eine Objekt-ID im API-Request. Was schützt ein fremdes Objekt?**
+
+{% knowledge-answer choice="A. Den Link in der Oberfläche ausblenden." %}
+**Nicht richtig.** Requests lassen sich auch direkt ohne Oberfläche senden.
+{% /knowledge-answer %}
+{% knowledge-answer choice="B. Objektberechtigungen auf dem Server durchsetzen." %}
+**Richtig.** Jeder Request muss anhand der Berechtigungen und des Zielobjekts geprüft werden.
+{% /knowledge-answer %}
+
+**Zusammenfassung:** Behandle fremde Eingaben als Daten und prüfe die Berechtigung für jedes Objekt auf dem Server. Weiter mit der [Frontend-Übung](/de/practice/frontend/) und [Zugriffskontrolle](/de/backend/access-control/).
 
 ## Roadmap
 

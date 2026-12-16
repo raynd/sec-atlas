@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Backend & full-stack developers" time="15 min" level="Intermediate" /%}
 
+{% related-concepts title="Learning connections" %}
+- **Related vulnerability:** [XSS](/frontend/xss/) is another case of untrusted data interpreted in the wrong context.
+- **Detection:** Use [security logging](/backend/errors-logging-monitoring/) to investigate suspicious input without logging secrets.
+- **Defense and verification:** Include injection tests in the [secure development lifecycle](/devsecops/secure-sdlc/).
+{% /related-concepts %}
+
 Every injection bug has the same root cause: **untrusted data is concatenated into something that an interpreter parses as code** – a SQL statement, a MongoDB filter, a shell command line, a template, an LDAP filter or a log line.
 The fix is equally universal: keep code and data on **separate channels** (parameters, argument arrays, structured APIs) and validate input against an allowlist.
 

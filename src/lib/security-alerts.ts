@@ -37,7 +37,8 @@ function parseFeed(value: unknown, now: number): AlertFeed {
 			typeof entry.vendorProject !== 'string' || !entry.vendorProject.trim() ||
 			typeof entry.product !== 'string' || !entry.product.trim() ||
 			typeof entry.dateAdded !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entry.dateAdded) ||
-			!Number.isFinite(Date.parse(entry.dateAdded))) {
+			!Number.isFinite(Date.parse(entry.dateAdded)) ||
+			new Date(entry.dateAdded).toISOString().slice(0, 10) !== entry.dateAdded) {
 			throw new Error('Invalid CISA KEV vulnerability entry');
 		}
 		return {
@@ -56,6 +57,24 @@ function parseFeed(value: unknown, now: number): AlertFeed {
 		stale: false,
 		vulnerabilities: vulnerabilities.slice(0, 5),
 	};
+}
+
+export function parseAlertSnapshot(value: unknown, now = Date.now()): AlertFeed {
+	if (!isRecord(value) || typeof value.fetchedAt !== 'string' ||
+		!Number.isFinite(Date.parse(value.fetchedAt)) || Date.parse(value.fetchedAt) > now ||
+		typeof value.stale !== 'boolean' || !Array.isArray(value.vulnerabilities) ||
+		value.vulnerabilities.length > 5) {
+		throw new Error('Invalid CISA KEV snapshot');
+	}
+	const parsed = parseFeed({
+		dateReleased: value.catalogUpdatedAt,
+		vulnerabilities: value.vulnerabilities,
+	}, Date.parse(value.fetchedAt));
+	if (Date.parse(parsed.catalogUpdatedAt) > Date.parse(value.fetchedAt) ||
+		new Set(parsed.vulnerabilities.map((entry) => entry.cveID)).size !== parsed.vulnerabilities.length) {
+		throw new Error('Invalid CISA KEV snapshot');
+	}
+	return { ...parsed, fetchedAt: value.fetchedAt, stale: value.stale };
 }
 
 export function createAlertService(fetcher: typeof fetch = fetch, clock: () => number = Date.now) {

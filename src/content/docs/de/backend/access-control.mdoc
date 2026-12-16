@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Backend- & Full-Stack-Entwickler" time="15 min" level="Mittelstufe" /%}
 
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Voraussetzung:** [Authentifizierung](/de/backend/authentication-sessions/) stellt die Identität fest, erteilt aber keinen Objektzugriff.
+- **Angriffsfläche:** [API-Risiken](/de/risks/owasp-api-top-10/) erklären Fehler bei Objektberechtigungen.
+- **Praxis:** Prüfe den Objektzugriff mit synthetischen Konten in der [isolierten Backend-Übung](/de/practice/backend/).
+{% /related-concepts %}
+
 Broken Access Control ist **Platz 1 der OWASP Top 10:2025** – und die Bug-Klasse, die Scanner am schlechtesten finden, weil nur deine Geschäftslogik weiß, *wer was mit welchem Objekt tun darf*.
 Authentifizierung beantwortet „Wer bist du?“, Autorisierung beantwortet „**Darfst du das – mit dieser Ressource – jetzt?**“. Diese Frage muss der Server bei jedem einzelnen Request beantworten.
 

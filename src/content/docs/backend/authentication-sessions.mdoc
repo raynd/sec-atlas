@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Backend & full-stack developers" time="20 min" level="Intermediate" /%}
 
+{% related-concepts title="Learning connections" %}
+- **Related control:** [Authorization](/backend/access-control/) decides what an authenticated user may access.
+- **Detection:** Monitor authentication events using [security logging](/backend/errors-logging-monitoring/), without recording credentials.
+- **Related vulnerability:** [CSRF and cookies](/frontend/csrf-and-cookies/) explain risks in browser session handling.
+{% /related-concepts %}
+
 Authentication proves *who* is making a request; session management keeps that proof alive across requests. Both are favourite targets because a single flaw – a fast hash, a reusable reset token, a session ID that survives login, a JWT whose algorithm the attacker picks – hands over whole accounts.
 This page covers the server side. For token storage in the browser, see [Tokens & client storage](/frontend/tokens-and-client-storage/).
 

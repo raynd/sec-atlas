@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Frontend developers, architects, DevOps" time="20 min" level="Intermediate" /%}
 
+{% related-concepts title="Learning connections" %}
+- **Attack technique:** Use [threat modeling](/fundamentals/threat-modeling/) to map dependency and build-pipeline trust boundaries.
+- **Detection:** Prioritize findings with [vulnerability management](/devsecops/vulnerability-management/).
+- **Defense and verification:** Integrate dependency review and testing into the [secure development lifecycle](/devsecops/secure-sdlc/).
+{% /related-concepts %}
+
 A typical frontend project pulls in hundreds or thousands of transitive npm packages, plus build tools, CI actions and third-party scripts from CDNs. Every one of them runs with **your** privileges – on developer laptops, in CI (with access to publish tokens and cloud credentials) and in your users' browsers. **A03:2025 Software Supply Chain Failures** is now its own OWASP Top 10 category.
 
 {% aside type="tip" title="TL;DR" %}

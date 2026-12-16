@@ -1,12 +1,37 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
+import argparse
+from functools import lru_cache
 
 
 ROOT = Path("dist/client").resolve()
 ORIGIN = "https://raynd.github.io"
 BASE = "/sec-atlas/"
 errors = []
+parser = argparse.ArgumentParser()
+parser.add_argument("--allow-missing-snapshot", action="store_true")
+args = parser.parse_args()
+
+
+class AnchorCollector(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.anchors = set()
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if attributes.get("id"):
+            self.anchors.add(attributes["id"])
+        if tag == "a" and attributes.get("name"):
+            self.anchors.add(attributes["name"])
+
+
+@lru_cache(maxsize=None)
+def page_anchors(path):
+    parser = AnchorCollector()
+    parser.feed(path.read_text(encoding="utf-8"))
+    return parser.anchors
 
 
 class LinkChecker(HTMLParser):
@@ -39,20 +64,34 @@ class LinkChecker(HTMLParser):
                 target = target / "index.html"
             if not target.is_file():
                 errors.append(f"{self.path}: missing target: {value}")
+            elif url.fragment and target.suffix == ".html":
+                fragment = unquote(url.fragment).split(":~:text=", 1)[0]
+                if fragment and fragment != "top" and fragment not in page_anchors(target):
+                    errors.append(f"{self.path}: missing anchor: {value}")
 
 
 for page in ROOT.rglob("*.html"):
     checker = LinkChecker(page)
     checker.feed(page.read_text(encoding="utf-8"))
 
+# The removed name is retained only as a regression check, never in published output.
+for path in ROOT.rglob("*"):
+    if "dentsu" in path.relative_to(ROOT).as_posix().lower():
+        errors.append(f"{path}: removed organization in published path")
+    if path.is_file() and b"dentsu" in path.read_bytes().lower():
+        errors.append(f"{path}: removed organization in published content")
+
 for page in (ROOT / "index.html", ROOT / "de/index.html"):
     if "data-snapshot=" not in page.read_text(encoding="utf-8"):
         errors.append(f"{page}: missing snapshot mode")
 if "https://raynd.github.io/sec-atlas/" not in (ROOT / "sitemap-0.xml").read_text(encoding="utf-8"):
     errors.append("Sitemap is missing the Pages canonical URL")
-if not (ROOT / "security-alerts.json").is_file():
+if not (ROOT / "security-alerts.json").is_file() and not args.allow_missing_snapshot:
     errors.append("Missing alert snapshot")
 
 if errors:
     raise SystemExit("\n".join(errors))
-print("GitHub Pages links, sitemap and snapshot verified.")
+print("GitHub Pages links and sitemap verified." + (
+    " Alert snapshot present." if (ROOT / "security-alerts.json").is_file()
+    else " Alert snapshot unavailable."
+))

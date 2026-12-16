@@ -13,7 +13,7 @@ Pick a track below, follow the links in order, and use the [quick reference](/st
 
 {% aside type="tip" title="TL;DR" %}
 - **No time?** Read the [quick reference](/start/quick-reference/) – one dense page with links to every deep dive.
-- **One day?** Follow the *1-day crash course* below – it covers ~80 % of what comes up in reviews and audits.
+- **One day?** Follow the *1-day crash course* below for a broad introduction.
 - **Going deep?** The *4-week* track adds labs and applies everything to your own codebase.
 - **Mindset first:** the browser is attacker-controlled – every security decision must be enforced on the server.
 - Take the [self-assessment](#self-assessment-20-questions) at the end to find your gaps.
@@ -46,7 +46,7 @@ For the minutes before a review, an incident call or an architecture meeting.
 1. [Quick reference](/start/quick-reference/) – scan all 12 tables
 2. [CIA triad](/fundamentals/cia-triad/) – read *At a glance*
 3. [OWASP Top 10:2025](/risks/owasp-top-10/) – read the TL;DR
-4. [Security headers & CSP](/frontend/security-headers-csp/) – copy the baseline
+4. [Security headers & CSP](/frontend/security-headers-csp/) – review and adapt the examples
 {% /card %}
 
 {% card title="1-day crash course" icon="open-book" %}
@@ -68,6 +68,72 @@ For the minutes before a review, an incident call or an architecture meeting.
 4. **Week 4 – network, pipeline, reference:** [Network fundamentals](/network/network-fundamentals/) → [Network attacks](/network/network-attacks/) → [Network defense](/network/network-defense/) → [Secure SDLC](/devsecops/secure-sdlc/) → [Vulnerability management](/devsecops/vulnerability-management/) → [Vulnerability databases](/reference/vulnerability-databases/) → [Standards & regulations](/reference/standards-and-regulations/) → [Glossary](/reference/glossary/) → [Learning resources](/reference/learning-resources/). *Practice:* add SAST, SCA and secret scanning to CI.
 {% /card %}
 {% /cardgrid %}
+
+## Role-based routes
+
+These estimates include reading and reflection, not a production security review. Start with the [CIA triad](/fundamentals/cia-triad/) if the terminology is unfamiliar. Practice only in an isolated lab or on systems you are explicitly authorized to test.
+
+### Developer · approximately 3–4 hours
+
+**Audience and prerequisite:** Frontend, backend and full-stack developers with basic web programming knowledge. **Objective:** recognize unsafe data flows and verify server-side controls.
+
+1. [Security principles](/fundamentals/security-principles/) → [Injection and input](/backend/injection/) → [XSS and output encoding](/frontend/xss/).
+2. [Authentication](/backend/authentication-sessions/) → [Authorization](/backend/access-control/) → [Browser defenses](/frontend/security-headers-csp/) → [API risks](/risks/owasp-api-top-10/).
+3. [Supply chain](/frontend/dependency-supply-chain/) → [Secure development and testing](/devsecops/secure-sdlc/) → [isolated text-rendering exercise](/practice/frontend/).
+
+**Outcome:** Explain the input, sink, server-side authorization check and verification test for a sample feature.
+
+### Architect · approximately 3–4 hours
+
+**Audience and prerequisite:** Architects and technical leads familiar with web application architecture. **Objective:** identify trust boundaries and justify layered controls.
+
+1. [Security principles](/fundamentals/security-principles/) → [Threat modeling and data flows](/fundamentals/threat-modeling/).
+2. [Authentication](/backend/authentication-sessions/) → [Access control](/backend/access-control/) → [API risks](/risks/owasp-api-top-10/).
+3. [Network foundations](/network/network-fundamentals/) → [Network defense](/network/network-defense/) → [Risk and vulnerability management](/devsecops/vulnerability-management/).
+
+**Outcome:** Draw a sample data flow, mark trust boundaries and record a security decision with its tradeoffs and verification plan.
+
+### Security champion · approximately 3 hours
+
+**Audience and prerequisite:** Developers or team members coordinating security; basic development lifecycle knowledge helps. **Objective:** facilitate threat discussions and route findings to the right people.
+
+1. [CIA triad](/fundamentals/cia-triad/) → [OWASP risks](/risks/owasp-top-10/) → [Threat-modeling workshop](/fundamentals/threat-modeling/).
+2. [Secure development and testing](/devsecops/secure-sdlc/) → [Vulnerability triage](/devsecops/vulnerability-management/) → [Incident escalation](/devsecops/incident-response/).
+
+**Outcome:** Create a sample finding with impact, owner, mitigation and escalation route; never substitute it for organizational procedure.
+
+### Operations / Security Operations · approximately 3–4 hours
+
+**Audience and prerequisite:** Operations and security operations practitioners with basic network knowledge. **Objective:** connect network events, detection, triage and response.
+
+1. [Network fundamentals](/network/network-fundamentals/) → [Network defense](/network/network-defense/) → [Logging and monitoring](/backend/errors-logging-monitoring/).
+2. [Vulnerability management and threat intelligence](/devsecops/vulnerability-management/) → [Incident response](/devsecops/incident-response/) → [ATT&CK and threat modeling](/fundamentals/threat-modeling/).
+
+**Outcome:** Draft a detection hypothesis, required log sources and an escalation decision for a synthetic incident.
+
+## Knowledge check
+
+Choose an answer to reveal its explanation. No answers are recorded or sent anywhere.
+
+**1. A profile name must be displayed as plain text. Which approach is appropriate?**
+
+{% knowledge-answer choice="A. Insert the name with innerHTML." %}
+**Not correct.** This parses the value as HTML and may introduce XSS.
+{% /knowledge-answer %}
+{% knowledge-answer choice="B. Assign it to textContent." %}
+**Correct.** In an ordinary text element, `textContent` displays the value as text rather than parsing it as markup.
+{% /knowledge-answer %}
+
+**2. A signed-in user changes an object ID in an API request. What must protect another user's object?**
+
+{% knowledge-answer choice="A. Hide the link in the user interface." %}
+**Not correct.** A caller can send requests directly without using the interface.
+{% /knowledge-answer %}
+{% knowledge-answer choice="B. Enforce object-level authorization on the server." %}
+**Correct.** Every request must be checked against the caller's permissions and the target object.
+{% /knowledge-answer %}
+
+**Learning summary:** Treat untrusted data as data, and enforce authorization on the server for each object. Continue with the [frontend exercise](/practice/frontend/) and [access control](/backend/access-control/).
 
 ## Roadmap
 

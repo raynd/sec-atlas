@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Backend- & Full-Stack-Entwickler" time="15 min" level="Mittelstufe" /%}
 
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Verwandte Schwachstelle:** Auch bei [XSS](/de/frontend/xss/) werden fremde Daten im falschen Kontext interpretiert.
+- **Erkennung:** Untersuche verdächtige Eingaben mit [Security-Logging](/de/backend/errors-logging-monitoring/), ohne Secrets zu protokollieren.
+- **Abwehr und Überprüfung:** Nimm Injection-Tests in den [sicheren Entwicklungsprozess](/de/devsecops/secure-sdlc/) auf.
+{% /related-concepts %}
+
 Jeder Injection-Bug hat dieselbe Ursache: **Nicht vertrauenswürdige Daten werden in etwas eingefügt, das ein Interpreter als Code parst** – ein SQL-Statement, einen MongoDB-Filter, eine Shell-Kommandozeile, ein Template, einen LDAP-Filter oder eine Logzeile.
 Die Lösung ist ebenso universell: Halte Code und Daten auf **getrennten Kanälen** (Parameter, Argument-Arrays, strukturierte APIs) und validiere Eingaben gegen eine Allowlist.
 

@@ -1,0 +1,24 @@
+---
+interface Props {
+	title: string;
+}
+const { title } = Astro.props;
+---
+
+<aside class="related-concepts" aria-label={title}>
+	<p><strong>{title}</strong></p>
+	<slot />
+</aside>
+
+<style>
+	@layer secatlas.components {
+		.related-concepts {
+			--related-border: var(--sa-brand-accent);
+			--related-surface: var(--sa-surface-subtle);
+			border-inline-start: var(--sa-accent-width) solid var(--related-border);
+			background: var(--related-surface);
+			padding: var(--sa-space-4);
+			margin-block: var(--sa-space-6);
+		}
+	}
+</style>

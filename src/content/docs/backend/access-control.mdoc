@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Backend & full-stack developers" time="15 min" level="Intermediate" /%}
 
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Authentication](/backend/authentication-sessions/) establishes identity; it does not grant object access.
+- **Attack surface:** [API risks](/risks/owasp-api-top-10/) explain object-level authorization failures.
+- **Practice:** Verify object access with synthetic accounts in the [isolated backend exercise](/practice/backend/).
+{% /related-concepts %}
+
 Broken access control is **#1 in the OWASP Top 10:2025** – and it is the bug class scanners find worst, because only your business logic knows *who may do what to which object*.
 Authentication answers "who are you?", authorization answers "**may you do this, to this resource, right now?**" – and it must be answered on the server for every single request.
 

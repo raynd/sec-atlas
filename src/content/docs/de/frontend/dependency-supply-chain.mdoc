@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Frontend-Entwickler, Architekten, DevOps" time="20 min" level="Mittelstufe" /%}
 
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Angriffstechnik:** Nutze [Threat Modeling](/de/fundamentals/threat-modeling/), um Vertrauensgrenzen bei Abhängigkeiten und Build-Pipelines abzubilden.
+- **Erkennung:** Priorisiere Findings mit dem [Schwachstellenmanagement](/de/devsecops/vulnerability-management/).
+- **Abwehr und Überprüfung:** Integriere Dependency-Reviews und Tests in den [sicheren Entwicklungsprozess](/de/devsecops/secure-sdlc/).
+{% /related-concepts %}
+
 Ein typisches Frontend-Projekt zieht Hunderte oder Tausende transitive npm-Pakete herein, dazu Build-Tools, CI-Actions und Third-Party-Skripte von CDNs. Jedes davon läuft mit **deinen** Rechten – auf Entwickler-Laptops, in der CI (mit Zugriff auf Publish-Tokens und Cloud-Credentials) und in den Browsern deiner Nutzer. **A03:2025 Software Supply Chain Failures** ist jetzt eine eigene Kategorie der OWASP Top 10.
 
 {% aside type="tip" title="TL;DR" %}

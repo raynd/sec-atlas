@@ -1,6 +1,6 @@
 # SecAtlas
 
-**A practical, bilingual security knowledge base for developers and architects.**
+**An independent, bilingual cybersecurity learning and reference platform.**
 
 > **AI-assisted content:** SecAtlas was created with AI assistance. Its content may be
 > inaccurate, outdated, or unverified and has not been comprehensively fact-checked.
@@ -83,10 +83,17 @@ with **GitHub Actions** as the source in repository settings. The Pages build us
 separate base path and canonical URL; local and Node deployments are unchanged.
 
 Pages cannot run the Node API. The workflow builds a timestamped CISA KEV snapshot after
-the site build, using the same validation as the Node API. If fetching fails, deployment
-fails and the previous site remains published. The page labels the snapshot and warns
-when it is at least 24 hours old; schedules may be delayed or disabled. Check the CISA
-catalog directly when current information matters.
+the site build, using the same validation as the Node API. A main-branch Actions cache
+retains the last validated snapshot; if refresh fails, it is revalidated and visibly
+marked stale. If no valid cached snapshot exists, documentation still deploys and the
+alert panel reports that alerts are unavailable. Caches can expire or be evicted.
+The panel also warns when a snapshot is at least 24 hours old; schedules may be delayed
+or disabled. Check the CISA catalog directly when current information matters.
+
+Pull requests run tests and both Node and Pages builds, including locale and internal-link
+checks. They do not deploy, refresh the CISA feed, or restore the production snapshot cache.
+The source integrity test and Pages validator retain the removed organization's identifier
+only as a forbidden pattern; neither check is published as site content.
 
 ## How the alert feed works
 
@@ -176,8 +183,21 @@ Markdoc parses `{% … %}` inside code fences too; use `{% process=false %}` in 
 info string for literal Jinja or Liquid examples. Never publish credentials, private
 company content, or other sensitive material in an issue, pull request, or repository.
 
-The dentsu section links to an intranet page that requires authorized access. It does not
-reproduce the private policy documents.
+Use `related-concepts` for purposeful, categorized Markdown links; the regular link
+transform preserves the Pages base path. Use `knowledge-answer` for a native disclosure
+choice with an explanation in its body. Write the question and learning summary as
+ordinary content, provide both locales, and explain correct and incorrect choices.
+The checks work without JavaScript and do not store answers or calculate a score.
+
+### Content freshness
+
+The human-review badge is the only recorded verification date and must not be added for
+AI-assisted drafting or automated checks. Pages without it require human review. Review
+version-sensitive OWASP, MITRE ATT&CK, CWE, CVSS and regulatory references against their
+primary sources when editing and periodically thereafter; link the relevant edition in
+the article. An automated source-link check checks syntax and host only, not whether a
+source is current, reachable, or supports a claim. Use issues to track outstanding
+reviews rather than inventing verification dates.
 
 ### Recording a human review
 
@@ -204,8 +224,8 @@ Continue to verify guidance against current sources and organizational policies.
 1. Register the locale in `astro.config.mjs` under `locales`, using a URL prefix and its
    BCP 47 `lang` (for example, `fr: { label: 'Français', lang: 'fr' }`). English remains
    the root/default locale.
-2. Add the locale key and translated labels to each sidebar group's `translations` map,
-   including the dentsu policy link. Page link labels come from each page's `sidebar.label`.
+2. Add the locale key and translated labels to each sidebar group's `translations` map.
+   Page link labels come from each page's `sidebar.label`.
 3. Add `src/content/i18n/<lang>.json` using the keys in `en.json`. Starlight falls back
    to English for missing custom UI strings. Add any new keys to the schema in
    `src/content.config.ts` and the English dictionary.

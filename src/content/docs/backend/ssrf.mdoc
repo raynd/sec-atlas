@@ -8,6 +8,12 @@ sidebar:
 
 {% pagemeta audience="Backend & full-stack developers" time="12 min" level="Intermediate" /%}
 
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Network fundamentals](/network/network-fundamentals/) help explain destinations and address ranges.
+- **Detection:** [Logging and monitoring](/backend/errors-logging-monitoring/) support investigation of unexpected outbound requests.
+- **Defense:** Combine application restrictions with [network defense](/network/network-defense/).
+{% /related-concepts %}
+
 **Server-side request forgery (SSRF)** happens when an attacker makes *your server* send a request to a destination of their choosing. Your server sits inside the trusted network, so it can reach things the attacker cannot: cloud metadata endpoints, admin panels, databases and `localhost`-only services.
 In the **OWASP Top 10:2025**, SSRF (previously its own category A10:2021) is **merged into A01 Broken Access Control** – because at its core it is a server reaching resources it should not. It remains **API7:2023** in the OWASP API Security Top 10.
 

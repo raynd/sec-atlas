@@ -53,7 +53,7 @@ for (const container of document.querySelectorAll<HTMLElement>('[data-security-a
 			meta.replaceChildren(`${container.dataset.checked}: `, fetchedTime, `. ${container.dataset.catalog}: `, catalogTime);
 			meta.hidden = false;
 			status.textContent = snapshot
-				? (isSnapshotStale(feed.fetchedAt) ? container.dataset.snapshotStale ?? '' : container.dataset.snapshot ?? '')
+				? (isSnapshotStale(feed.fetchedAt, Date.now(), feed.stale) ? container.dataset.snapshotStale ?? '' : container.dataset.snapshot ?? '')
 				: (feed.stale ? container.dataset.stale ?? '' : '');
 			status.hidden = !snapshot && !feed.stale;
 		})
