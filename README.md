@@ -1,5 +1,7 @@
 # SecAtlas
 
+[![Publish GitHub Pages](https://github.com/raynd/sec-atlas/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/raynd/sec-atlas/actions/workflows/pages.yml)
+
 **An independent, bilingual cybersecurity learning and reference platform.**
 
 **[Explore the live website](https://raynd.github.io/sec-atlas/)** ·
@@ -75,12 +77,13 @@ validation and does not deploy.
 
 ## CISA KEV Top 5
 
-The homepage shows up to five entries from the official [CISA Known Exploited
-Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog),
+The homepage shows up to five of the most recently added vulnerabilities from the official
+[CISA Known Exploited Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog),
 using its [JSON feed](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json).
-Entries are sorted by `dateAdded`, most recent first. They are **not** a severity ranking,
-risk score, or determination that a particular system is affected. The panel displays the
-catalog release and successful fetch timestamps in the viewer's local time zone.
+Entries are sorted by `dateAdded`, most recent first. The selection is **not the five most
+severe vulnerabilities**, a risk ranking, or a personalized assessment of exposure. The
+panel displays the catalog release and successful fetch timestamps in the viewer's local
+time zone.
 
 ### GitHub Pages snapshot
 
@@ -186,10 +189,16 @@ check does not establish that a claim is correct, current, or supported by its s
 Do not publish credentials, tokens, private company documents, or other sensitive
 information in issues or pull requests.
 
+## Project status
+
+SecAtlas is a public cybersecurity knowledge base in active development, with educational
+content in English and German. Community contributions and corrections are welcome.
+
 ## Contributing
 
-Corrections, reports of outdated information, topic suggestions, translations, and code or
-documentation pull requests are welcome.
+Use [GitHub Issues](https://github.com/raynd/sec-atlas/issues) to report incorrect or
+outdated information, broken links, or technical problems, and to suggest topics,
+improvements, or translations. Code and documentation pull requests are welcome.
 
 1. Open an issue for a substantial change or choose an existing issue.
 2. Make a focused change and support security claims with authoritative primary sources.
