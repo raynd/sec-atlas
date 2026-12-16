@@ -6,7 +6,7 @@ sidebar:
   label: Kurzreferenz
 ---
 
-{% pagemeta audience="Alle – lass sie offen" time="5 min Überblick" level="Fortgeschritten" /%}
+{% pagemeta audience="Alle – lass sie offen" time="5 min Überblick" level="Mittelstufe" /%}
 
 Zwölf kompakte Tabellen für den Alltag. Jede Zeile verlinkt auf die Vertiefung – lies diese Seite zum *Erinnern*, folge den Links zum *Verstehen*.
 
@@ -91,7 +91,6 @@ X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: camera=(), microphone=(), geolocation=()
-Cross-Origin-Opener-Policy: same-origin-allow-popups
 Cross-Origin-Resource-Policy: same-origin
 
 # Nur auf Logout-Responses
@@ -107,7 +106,7 @@ Clear-Site-Data: "cookies", "storage", "cache"
 | `X-Frame-Options` + `frame-ancestors` | Clickjacking | `SAMEORIGIN`/`'self'`, wenn du dich selbst einbettest; XFO bei Cross-Origin-Partner-Embeds weglassen |
 | `Referrer-Policy` | Begrenzt URL-Leaks an andere Sites | – |
 | `Permissions-Policy` | Deaktiviert ungenutzte mächtige Features | Delegierte iframes brauchen zusätzlich das `allow`-Attribut |
-| `Cross-Origin-Opener-Policy` | Isoliert dein Fenster von Cross-Origin-Openern (XS-Leaks) | `same-origin` kann OAuth-/Payment-Popups brechen |
+| `Cross-Origin-Opener-Policy` | Nur bei Bedarf an Opener-Isolation setzen; Verhalten hängt von beiden Dokumenten ab | `same-origin-allow-popups` schützt nicht generell vor Opener-Zugriff; `same-origin` kann OAuth-/Payment-Popups beeinträchtigen |
 | `Cross-Origin-Resource-Policy` | Verhindert, dass andere Sites deine Responses einbetten | `cross-origin` für öffentliche CDN-Assets |
 
 Entfernen: `X-Powered-By` und Versions-Banner. Den veralteten `X-XSS-Protection`-Filter nicht aktivieren (weglassen oder `0` senden).

@@ -11,7 +11,7 @@ sidebar:
 HTTP response headers switch on browser security features that your JavaScript cannot provide: forcing HTTPS, blocking injected scripts, preventing framing and isolating your pages from other origins. They are cheap to deploy, and missing or weak headers are a staple finding in every penetration test (**A02:2025 Security Misconfiguration**).
 
 {% aside type="tip" title="TL;DR" %}
-- Baseline for every HTML response: **HSTS**, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, clickjacking protection (`frame-ancestors` + `X-Frame-Options`), **COOP** and **CORP**.
+- Review security headers per route and resource: HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, CSP and clickjacking protection are common controls; `Permissions-Policy`, COOP and CORP must match actual features and embedding requirements.
 - Use a **strict CSP**: per-response **nonces** (or **hashes** for static sites) + `'strict-dynamic'`, `object-src 'none'`, `base-uri 'none'` – **not** a domain allowlist.
 - Roll out with `Content-Security-Policy-Report-Only` + `Reporting-Endpoints`, then enforce and **keep reporting on**.
 - Drop `X-XSS-Protection` (or set it to `0`), `Expect-CT`, HPKP and `Feature-Policy`.
@@ -28,15 +28,15 @@ HTTP response headers switch on browser security features that your JavaScript c
 | `Referrer-Policy` | `strict-origin-when-cross-origin` (or `no-referrer`) | Prevents leaking full URLs (tokens, IDs in paths/query) to other sites |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` | Disables powerful features you don't use, for your page and embedded iframes |
 | `X-Frame-Options` | `DENY` (or `SAMEORIGIN`) | Legacy clickjacking protection; pair with CSP `frame-ancestors` |
-| `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` (or `same-origin`) | Severs `window.opener` links to cross-origin windows; mitigates XS-Leaks and tabnabbing |
-| `Cross-Origin-Resource-Policy` | `same-origin` (`same-site` / `cross-origin` for shared assets) | Stops other sites from embedding/reading your resources (Spectre-style leaks) |
+| `Cross-Origin-Opener-Policy` | Choose only after reviewing popup integrations; `same-origin` provides stronger browsing-context isolation | Can sever opener references when the documents' policies require a browsing-context-group switch; effects depend on both documents and can break OAuth/payment popups |
+| `Cross-Origin-Resource-Policy` | `same-origin` for private app resources; `same-site` or `cross-origin` where cross-site embedding is intended | Restricts some cross-origin `no-cors` embedding; it is not a general read-access policy and can break legitimate embeds |
 | `Cross-Origin-Embedder-Policy` | `require-corp` or `credentialless` – **only** if you need cross-origin isolation | Together with COOP `same-origin` enables `SharedArrayBuffer`, high-resolution timers |
 | `Clear-Site-Data` | `"cookies", "storage", "cache"` on the **logout** response | Wipes client-side state on logout |
 | `Reporting-Endpoints` | `csp="https://example.com/reports/csp", default="https://example.com/reports"` | Defines named endpoints used by `report-to` (CSP, COOP, deprecation reports) |
 | `Cache-Control` | `no-store` for pages/API responses with personal or sensitive data | Prevents storage in browser/shared caches (back button, shared computers, CDNs) |
 
 {% aside type="note" title="Headers belong on the right responses" %}
-CSP, COOP, `X-Frame-Options` and `Permissions-Policy` matter on **HTML documents**. `nosniff`, CORP and `Cache-Control` matter on **every** response, including JSON and static assets. HSTS only takes effect over HTTPS.
+CSP, COOP, `X-Frame-Options` and `Permissions-Policy` matter on **HTML documents**. `nosniff`, CORP and `Cache-Control` should be selected for the relevant response types, including JSON and static assets. HSTS only takes effect over HTTPS.
 {% /aside %}
 
 ### HSTS rollout
@@ -204,7 +204,6 @@ server {
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
     add_header X-Frame-Options "DENY" always;
-    add_header Cross-Origin-Opener-Policy "same-origin-allow-popups" always;
     add_header Cross-Origin-Resource-Policy "same-origin" always;
     add_header Reporting-Endpoints 'csp="https://app.example.com/reports/csp"' always;
     add_header Content-Security-Policy "script-src 'sha256-Base64HashOfLoader=' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; report-to csp" always;
@@ -245,7 +244,6 @@ app.use(
         reportTo: ['csp'],
       },
     },
-    crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
     crossOriginResourcePolicy: { policy: 'same-origin' },
     strictTransportSecurity: { maxAge: 31536000, includeSubDomains: true },
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
@@ -270,7 +268,6 @@ app.use((req, res, next) => {
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: DENY
-  Cross-Origin-Opener-Policy: same-origin-allow-popups
   Cross-Origin-Resource-Policy: same-origin
 
 /assets/*

@@ -82,6 +82,7 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 - **IAM (Identity and Access Management)** — The processes and systems that manage identities, their credentials and their permissions (e.g. Entra ID, Keycloak, AWS IAM).
 - **IDOR (Insecure Direct Object Reference)** — Accessing another user's object simply by changing an ID in a URL or request because the server does not check ownership. → [Access control](/backend/access-control/)
 - **IDS / IPS** — Intrusion Detection / Prevention System: monitors network or host activity for attack patterns; an IPS can also block them. → [Network defense](/network/network-defense/)
+- **Incident response** — Coordinated activities to prepare for, detect, manage and learn from cybersecurity incidents; it includes response and recovery, not just technical containment. → [Incident response & SOC](/devsecops/incident-response/)
 - **Injection** — Untrusted data is interpreted as code or commands by an interpreter (SQL, OS shell, LDAP, template engine, HTML). → [Injection](/backend/injection/)
 
 ## J
@@ -125,13 +126,13 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 - **Phishing** — Deceptive messages (email, SMS = smishing, voice = vishing) that trick people into revealing credentials, approving MFA prompts or running malware. → [Phishing](/fundamentals/phishing/)
 - **PKCE (Proof Key for Code Exchange)** — An OAuth extension (RFC 7636) that binds the authorization code to the client that requested it; mandatory best practice for SPAs and mobile apps. → [Tokens & client storage](/frontend/tokens-and-client-storage/)
 - **Privilege escalation** — Gaining higher permissions than granted: *vertical* (user → admin) or *horizontal* (user A → user B's data). → [Access control](/backend/access-control/)
-- **Prototype pollution** — A JavaScript vulnerability where an attacker injects properties into `Object.prototype` (e.g. via `__proto__` in merged JSON), affecting all objects. → [Dependency & supply chain](/frontend/dependency-supply-chain/)
+- **Prototype pollution** — A JavaScript weakness where attacker-controlled property names or values alter an object prototype, potentially changing property lookups or behavior in objects that inherit from it. It does not always modify the global `Object.prototype`. → [Prototype pollution](/frontend/prototype-pollution/)
 - **Purple team** — Red and blue teams working together to improve detection and response based on realistic attacks. → [Threat actors](/fundamentals/threat-actors/)
 
 ## R
 
 - **Ransomware** — Malware that encrypts (and increasingly first exfiltrates) data and demands payment for decryption or for not publishing it.
-- **RCE (Remote Code Execution)** — A vulnerability that lets an attacker run arbitrary code on a remote system – usually the most severe outcome. Example: Log4Shell. → [Vulnerability databases](/reference/vulnerability-databases/)
+- **RCE (Remote Code Execution)** — A vulnerability that lets an attacker run code on a remote system. The impact depends on the privileges, reachable data and system context; RCE is not automatically the most severe possible outcome. Example: Log4Shell. → [Vulnerability databases](/reference/vulnerability-databases/)
 - **Red team** — Security professionals who emulate real adversaries end-to-end to test an organisation's defenses and detection. → [Threat actors](/fundamentals/threat-actors/)
 
 ## S
@@ -145,7 +146,7 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 - **Session hijacking** — Taking over a user's authenticated session by stealing or predicting the session identifier. → [Authentication & sessions](/backend/authentication-sessions/)
 - **SIEM (Security Information and Event Management)** — A platform that collects and correlates logs from many systems to detect and investigate incidents. → [Errors, logging & monitoring](/backend/errors-logging-monitoring/)
 - **SOAR (Security Orchestration, Automation and Response)** — Tools that automate response playbooks (e.g. enrich an alert, disable an account, open a ticket).
-- **SOC (Security Operations Center)** — The team (and facility) that monitors and responds to security events around the clock. *Not to be confused with SOC 2*, an audit report. → [Standards & regulations](/reference/standards-and-regulations/)
+- **SOC (Security Operations Center)** — A team or organizational function that monitors, triages and coordinates response to security events; staffing and coverage models vary. *Not to be confused with SOC 2*, an attestation report. → [Incident response & SOC](/devsecops/incident-response/)
 - **Social engineering** — Manipulating people rather than technology to gain access or information (phishing, pretexting, tailgating, MFA fatigue).
 - **SQLi (SQL injection)** — Injecting SQL syntax through input that is concatenated into a query; prevented with parameterized queries. → [Injection](/backend/injection/)
 - **SRI (Subresource Integrity)** — An `integrity` attribute on `<script>`/`<link>` containing a hash; the browser refuses to run the file if its content changed. → [Dependency & supply chain](/frontend/dependency-supply-chain/)

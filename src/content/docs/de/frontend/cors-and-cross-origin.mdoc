@@ -6,7 +6,7 @@ sidebar:
   label: CORS & Cross-Origin
 ---
 
-{% pagemeta audience="Frontend-Entwickler, Architekten, API-Entwickler" time="18 min" level="Fortgeschritten" /%}
+{% pagemeta audience="Frontend-Entwickler, Architekten, API-Entwickler" time="18 min" level="Mittelstufe" /%}
 
 Die **Same-Origin Policy (SOP)** ist die zentrale Isolationsgrenze des Browsers: Eine Seite von einem Origin kann keine Daten eines anderen Origins lesen. Viele Frontend-Schwachstellen entstehen, wenn man bewusst Löcher in diese Grenze bohrt – CORS, `postMessage`, iframes, Redirects, Popups und WebSockets – ohne strikte Prüfungen.
 
@@ -213,7 +213,7 @@ location.assign(safeReturnTo(new URLSearchParams(location.search).get('returnTo'
 
 ## Reverse Tabnabbing
 
-Eine geöffnete Seite mit Opener-Referenz kann ihren Opener auf eine Phishing-Seite umleiten. Moderne Browser wenden `noopener` für `_blank`-Links implizit an; benannte Ziele, ältere Browser und `window.open()` brauchen jedoch gesonderte Aufmerksamkeit. Siehe [Reverse Tabnabbing](/de/frontend/reverse-tabnabbing/) für Beispiele, Grenzen von Opener-Richtlinien und den Unterschied zwischen `noopener` und `noreferrer`.
+Eine geöffnete Seite mit Opener-Referenz kann ihren Opener auf eine Phishing-Seite umleiten. Moderne Browser wenden `noopener` für `_blank`-Links implizit an; benannte Ziele, ältere Browser und `window.open()` brauchen jedoch gesonderte Aufmerksamkeit. Siehe [Reverse Tabnabbing](/de/frontend/reverse-tabnabbing/) für Beispiele und den Unterschied zwischen `noopener` und `noreferrer`. Das COOP-Verhalten hängt von beiden Dokumenten ab: `same-origin-allow-popups` erhält ausdrücklich Beziehungen zu `unsafe-none`-Popups und schützt daher nicht generell vor Tabnabbing.
 
 ## Cross-Site WebSocket Hijacking (CSWSH)
 

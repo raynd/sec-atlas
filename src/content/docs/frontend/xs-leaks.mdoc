@@ -17,7 +17,7 @@ The same-origin policy limits cross-origin access to response data; it does not 
 
 - Inventory sensitive endpoints and their cross-site interactions. Apply an appropriate server-side **Fetch Metadata** isolation policy before sensitive work, while explicitly handling missing headers, legitimate integrations and navigations. It does not replace authentication or authorization.
 - Consider `SameSite` cookies as defense in depth; same-site subdomains are not necessarily trusted, and top-level navigations differ from subresource requests.
-- Use `frame-ancestors` to restrict framing, `Cross-Origin-Resource-Policy` where applicable to no-CORS resource loads, and a suitable `Cross-Origin-Opener-Policy` to reduce opener-based leaks. None blocks every XS-Leak; COOP can break popup integrations.
+- Use `frame-ancestors` to restrict framing and `Cross-Origin-Resource-Policy` where applicable to no-CORS resource loads. COOP can reduce some opener-based leaks when a browsing-context-group separation actually occurs; `same-origin-allow-popups` retains relationships with `unsafe-none` popups. No single control blocks every XS-Leak, and COOP can break popup integrations.
 - For sensitive personalized responses, consider `Cache-Control: no-store`; if a cacheable response varies by Fetch Metadata, configure the appropriate `Vary` fields and cache behavior. Avoid assuming identical status codes eliminate all timing or redirect leaks.
 
 ## Practice and references

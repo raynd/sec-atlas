@@ -14,7 +14,7 @@ Threat modeling is a structured way to answer *"what can go wrong with what we a
 - Use **Shostack's four questions**: What are we working on? What can go wrong? What are we going to do about it? Did we do a good job?
 - Draw a **data flow diagram (DFD)** and mark **trust boundaries** – most threats sit where data crosses them.
 - Walk each element and flow through **STRIDE**; use **attack trees** for high-value goals.
-- Rate with **risk = likelihood × impact**, then **mitigate, avoid, transfer or accept** – and document it.
+- Assess likelihood and impact using your organisation's defined method, then **mitigate, avoid, transfer or accept** – and document the decision.
 - Keep it lightweight: a **30-minute threat model per feature** beats a 100-page document nobody reads.
 {% /aside %}
 
@@ -177,9 +177,11 @@ Since ATT&CK v19 (2026), the former **Defense Evasion** tactic (TA0005) is split
 
 **How to use it as a developer:** when you threat model, ask "which ATT&CK techniques could reach this component?" and "would we *detect* them?" (logging, alerting – see [Errors, logging & monitoring](/backend/errors-logging-monitoring/)).
 
-## Step 3: rate the risk – likelihood × impact
+## Step 3: assess risk in your context
 
-**Risk = likelihood × impact.** A simple 5 × 5 matrix is enough for most teams. Example scheme: score 1–4 = low, 5–9 = medium, 10–16 = high, 20–25 = critical.
+Many teams use likelihood and impact as assessment dimensions, but there is **no universally valid equation** for risk. Formal methods use different factors, scales and aggregation rules. Multiplying ranked categories in a qualitative matrix creates a prioritisation score, not a probability, financial loss estimate or universally comparable measure.
+
+The matrix below is one **illustrative qualitative scheme**, not a standard. Calibrate definitions and action thresholds to your organisation's risk appetite and decision process; another method may use different scales or avoid multiplication entirely.
 
 | Likelihood ↓ / Impact → | 1 Negligible | 2 Minor | 3 Moderate | 4 Major | 5 Severe |
 | --- | --- | --- | --- | --- | --- |
@@ -239,13 +241,13 @@ Do a 30–60 minute session during refinement for every feature that touches aut
 
 **What are we going to do about it?**
 
-- Each threat gets a rating (likelihood × impact), a treatment and a ticket with acceptance criteria.
+- Assess each threat with your organisation's defined method, choose a treatment and create a ticket with acceptance criteria.
 
 **Did we do a good job?**
 
 - Mitigations covered by tests (unit/E2E/DAST); model updated when the design changes.
 
-A lightweight template you can keep next to the code:
+A lightweight example template you can adapt to your own risk method:
 
 ```yaml
 # threat-model.yaml – one per feature, versioned in Git
@@ -260,7 +262,7 @@ threats:
     description: Attacker brute-forces or predicts reset tokens
     likelihood: 3
     impact: 5
-    risk: 15            # high
+    risk: 15            # example ordinal score, not a universal risk value
     treatment: mitigate
     controls: [128-bit CSPRNG token, single use, short expiry, rate limit]
   - id: TM-2

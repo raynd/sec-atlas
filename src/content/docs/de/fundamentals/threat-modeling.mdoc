@@ -6,7 +6,7 @@ sidebar:
   label: Threat Modeling
 ---
 
-{% pagemeta audience="Entwickler, Architekten, Tech Leads" time="20 min" level="Fortgeschritten" /%}
+{% pagemeta audience="Entwickler, Architekten, Tech Leads" time="20 min" level="Mittelstufe" /%}
 
 Threat Modeling (Bedrohungsmodellierung) ist ein strukturierter Weg, die Frage *„Was kann bei dem, was wir bauen, schiefgehen – und was tun wir dagegen?“* zu beantworten – und zwar **bevor** der Code geschrieben wird oder während er sich ändert. Es ist die zentrale Praxis hinter OWASP Top 10:2025 [A06 Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/): Keine noch so perfekte Implementierung repariert ein fehlerhaftes Design.
 
@@ -14,7 +14,7 @@ Threat Modeling (Bedrohungsmodellierung) ist ein strukturierter Weg, die Frage *
 - Nutze **Shostacks vier Fragen**: Woran arbeiten wir? Was kann schiefgehen? Was tun wir dagegen? Haben wir gute Arbeit geleistet?
 - Zeichne ein **Datenflussdiagramm (DFD)** und markiere **Vertrauensgrenzen** – die meisten Bedrohungen sitzen dort, wo Daten sie überqueren.
 - Geh jedes Element und jeden Datenfluss mit **STRIDE** durch; nutze **Attack Trees** für besonders wertvolle Angriffsziele.
-- Bewerte mit **Risiko = Eintrittswahrscheinlichkeit × Auswirkung**, dann **mindern, vermeiden, übertragen oder akzeptieren** – und dokumentiere es.
+- Beurteile Eintrittswahrscheinlichkeit und Auswirkung nach der für eure Organisation definierten Methode, dann **mindern, vermeiden, übertragen oder akzeptieren** – und dokumentiere die Entscheidung.
 - Halte es leichtgewichtig: Ein **30-minütiges Threat Model pro Feature** schlägt ein 100-seitiges Dokument, das niemand liest.
 {% /aside %}
 
@@ -177,9 +177,11 @@ Seit ATT&CK v19 (2026) ist die frühere Taktik **Defense Evasion** (TA0005) aufg
 
 **So nutzt du es als Entwickler:** Frag beim Threat Modeling „Welche ATT&CK-Techniken könnten diese Komponente erreichen?“ und „Würden wir sie *erkennen*?“ (Logging, Alerting – siehe [Fehler, Logging & Monitoring](/de/backend/errors-logging-monitoring/)).
 
-## Schritt 3: Risiko bewerten – Wahrscheinlichkeit × Auswirkung
+## Schritt 3: Risiko im eigenen Kontext beurteilen
 
-**Risiko = Eintrittswahrscheinlichkeit × Auswirkung.** Eine einfache 5 × 5-Matrix reicht für die meisten Teams. Beispielschema: Wert 1–4 = niedrig, 5–9 = mittel, 10–16 = hoch, 20–25 = kritisch.
+Viele Teams nutzen Eintrittswahrscheinlichkeit und Auswirkung als Bewertungsdimensionen; eine **allgemeingültige Risikogleichung** gibt es jedoch nicht. Formale Methoden verwenden unterschiedliche Faktoren, Skalen und Verknüpfungsregeln. Die Multiplikation ordinaler Kategorien in einer qualitativen Matrix ergibt einen Priorisierungswert, aber keine Wahrscheinlichkeit, finanzielle Verlustschätzung oder universell vergleichbare Kennzahl.
+
+Die Matrix unten ist ein **illustratives qualitatives Beispiel**, kein Standard. Passe Definitionen und Handlungsschwellen an die Risikobereitschaft und Entscheidungsprozesse eurer Organisation an; andere Methoden verwenden möglicherweise andere Skalen oder verzichten ganz auf eine Multiplikation.
 
 | Wahrscheinlichkeit ↓ / Auswirkung → | 1 Vernachlässigbar | 2 Gering | 3 Moderat | 4 Erheblich | 5 Schwerwiegend |
 | --- | --- | --- | --- | --- | --- |
@@ -239,13 +241,13 @@ Mach während des Refinements eine 30–60-minütige Session für jedes Feature,
 
 **Was tun wir dagegen?**
 
-- Jede Bedrohung erhält eine Bewertung (Wahrscheinlichkeit × Auswirkung), eine Behandlungsstrategie und ein Ticket mit Akzeptanzkriterien.
+- Beurteile jede Bedrohung nach der für eure Organisation definierten Methode, wähle eine Behandlungsstrategie und erstelle ein Ticket mit Akzeptanzkriterien.
 
 **Haben wir gute Arbeit geleistet?**
 
 - Maßnahmen sind durch Tests abgedeckt (Unit/E2E/DAST); das Modell wird bei Designänderungen aktualisiert.
 
-Ein leichtgewichtiges Template, das du direkt neben dem Code ablegen kannst:
+Eine kompakte Beispielvorlage, die du an eure Bewertungsmethode anpassen kannst:
 
 ```yaml
 # threat-model.yaml – eins pro Feature, versioniert in Git
@@ -260,7 +262,7 @@ threats:
     description: Angreifer errät Reset-Tokens per Brute Force oder sagt sie vorher
     likelihood: 3
     impact: 5
-    risk: 15            # hoch
+    risk: 15            # ordinaler Beispielwert, kein allgemeingültiger Risikowert
     treatment: mitigate
     controls: [128-Bit-Token aus CSPRNG, einmalig nutzbar, kurze Gültigkeit, Rate Limit]
   - id: TM-2

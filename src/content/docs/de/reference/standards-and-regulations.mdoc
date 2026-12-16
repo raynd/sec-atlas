@@ -6,13 +6,15 @@ sidebar:
   label: Standards & Regulierung
 ---
 
-{% pagemeta audience="Architekten, Tech Leads, Engineering Manager" time="15 min" level="Fortgeschritten" /%}
+{% pagemeta audience="Architekten, Tech Leads, Engineering Manager" time="15 min" level="Mittelstufe" /%}
 
 Früher oder später fragt jemand: „Sind wir ISO-27001-konform?“, „Was bedeutet NIS2 für uns?“ oder „Kannst du nachweisen, dass die Bezahlseite PCI DSS erfüllt?“.
 Diese Seite gibt dir eine Landkarte: Welche Dokumente sind **Gesetze**, welche **zertifizierbare Standards**, welche **Frameworks** – und welche Anforderungen landen als Frontend-Architekt auf *deinem* Tisch.
 
+**Stand: 16. Dezember 2026.** Dies ist ein Bildungsüberblick und keine rechtliche Anwendungsbereichsprüfung. Prüfe die aktuellen Primärquellen und beziehe Legal, Compliance oder deine Prüfungsstelle ein, bevor du Anwendungsbereich oder Konformität bewertest.
+
 {% aside type="tip" title="TL;DR" %}
-- **Gesetze** (DSGVO, NIS2, Cyber Resilience Act, AI Act) sind verpflichtend, wenn du in den Anwendungsbereich fällst – es drohen Bußgelder und Haftung der Geschäftsleitung.
+- **Gesetze** (DSGVO, NIS2, Cyber Resilience Act, AI Act) gelten nur, wenn ihr Anwendungsbereich und die rollenbezogenen Bedingungen erfüllt sind; Folgen und Haftung richten sich nach dem jeweiligen Gesetz und seiner nationalen Umsetzung.
 - **Zertifizierbare Standards** (ISO/IEC 27001, SOC 2, TISAX, PCI DSS, BSI C5) werden meist von *Kunden oder Verträgen* gefordert.
 - **OWASP ASVS 5.0** ist für die tägliche Frontend-Arbeit das nützlichste Dokument: Es macht aus „sei sicher“ prüfbare Anforderungen.
 - **PCI DSS 6.4.3 & 11.6.1** (verpflichtend seit 31. März 2025) zielen direkt auf JavaScript auf Bezahlseiten.
@@ -25,18 +27,18 @@ Diese Seite gibt dir eine Landkarte: Welche Dokumente sind **Gesetze**, welche *
 | --- | --- | --- | --- | --- |
 | **ISO/IEC 27001:2022** + **27002:2022** | Zertifizierbarer ISMS-Standard + Umsetzungsleitfaden | ISO/IEC | Freiwillig, oft von Kunden gefordert | Annex-A-Controls wie *8.25 Secure development life cycle*, *8.28 Secure coding* und *8.29 Security testing* verlangen Nachweise aus deiner Pipeline |
 | **NIST CSF 2.0** | Risiko-Framework | NIST (USA) | Freiwillig | Gemeinsame Sprache mit dem Management; ordnet deine Controls Govern/Identify/Protect/Detect/Respond/Recover zu |
-| **NIST SP 800-53 Rev. 5** | Control-Katalog | NIST (USA) | Verpflichtend für US-Bundessysteme | Detaillierte Controls (z. B. SA-11 Entwicklertests, SI-10 Eingabevalidierung), die Kunden in Fragebögen wiederverwenden |
-| **BSI IT-Grundschutz** | Methodik + Kompendium (Deutschland) | BSI | Verpflichtend für die Bundesverwaltung, sonst freiwillig | Bausteine *CON.10 Entwicklung von Webanwendungen* und *APP.3.1 Webanwendungen und Webservices* enthalten konkrete Web-Anforderungen |
-| **BSI C5** | Kriterienkatalog für Cloud-Dienste mit Prüfungstestat | BSI | Häufig gefordert von deutscher öffentlicher Hand und regulierten Kunden | Läuft dein SaaS-Frontend auf Cloud-Diensten, zählen C5-Testate der Anbieter (und evtl. dein eigenes) |
+| **NIST SP 800-53 Rev. 5** | Control-Katalog | NIST (USA) | Für viele US-Bundessysteme durch anwendbare Bundesvorgaben gefordert; Anwendungsbereich und Baselines werden angepasst | Detaillierte Controls (z. B. SA-11 Entwicklertests, SI-10 Eingabevalidierung), die Kunden in Fragebögen wiederverwenden |
+| **BSI IT-Grundschutz** | Methodik + Kompendium (Deutschland) | BSI | Keine allgemeine gesetzliche Pflicht; Anforderungen für Bundesverwaltung und andere Einrichtungen hängen von Organisation und System ab | Bausteine wie *CON.10 Entwicklung von Webanwendungen* (Ausgabe 2023) und *APP.3.1 Webanwendungen und Webservices* enthalten konkrete Web-Anforderungen |
+| **BSI C5** | Kriterienkatalog für Cloud-Dienste mit Testat eines unabhängigen Prüfers | BSI | Oft über Beschaffung oder Vertrag angefragt; kein allgemeines Zertifizierungsgesetz | Bei SaaS können C5-Testate eines Cloud-Anbieters für Kundennachweise relevant sein |
 | **OWASP ASVS 5.0** | Standard für Anwendungssicherheitsanforderungen | OWASP | Freiwillig | Fertige, prüfbare Anforderungen zu CSP, Cookies, CORS, OAuth, Sessions – ideal als Akzeptanzkriterien |
 | **OWASP SAMM v2** | Reifegradmodell | OWASP | Freiwillig | Misst und verbessert, wie dein Team sichere Software baut |
 | **PCI DSS v4.0.1** | Branchenstandard (Zahlungskarten) | PCI SSC | Vertraglich verpflichtend bei Kartendaten | Anf. **6.4.3** (Skript-Inventar & Autorisierung) und **11.6.1** (Manipulationserkennung) betreffen JavaScript auf Bezahlseiten |
 | **DSGVO / GDPR** | EU-Verordnung | EU | Gesetz | Art. 25 Privacy by Design, Art. 32 Sicherheit der Verarbeitung, Art. 33 72-Stunden-Meldepflicht – Third-Party-Skripte und Tracking sind ein häufiges Problem |
-| **NIS2** + deutsches **NIS2UmsuCG** | EU-Richtlinie + nationales Gesetz | EU / Deutschland | Gesetz für besonders wichtige und wichtige Einrichtungen | Fordert sichere Entwicklung, Schwachstellenbehandlung, Supply-Chain-Sicherheit und Meldepflichten – die Geschäftsleitung haftet persönlich |
+| **NIS2** + deutsches Umsetzungsgesetz | EU-Richtlinie + nationales Gesetz | EU / Deutschland | Gesetz für Einrichtungen im Anwendungsbereich der Richtlinie und des nationalen Rechts | Fordert Risikomanagementmaßnahmen und Vorfallmeldungen; die Haftung der Leitung richtet sich nach nationalem Recht |
 | **EU Cyber Resilience Act** | EU-Verordnung | EU | Gesetz für Produkte mit digitalen Elementen | Secure by Default, SBOM, Schwachstellenbehandlung und Sicherheitsupdates für Software, die du *in Verkehr bringst* |
 | **EU AI Act** | EU-Verordnung | EU | Gesetz, risikobasiert | Hochrisiko-KI-Systeme brauchen Genauigkeit, Robustheit und Cybersicherheit – relevant, wenn dein Produkt KI-Features enthält |
 | **SOC 2** | Prüfbericht (Trust Services Criteria) | AICPA (USA) | Freiwillig, von (US-)B2B-Kunden gefordert | Nachweise zu Change Management und Zugriffskontrolle aus Repos und CI/CD |
-| **TISAX** | Prüf- und Austauschmechanismus (Automobil) | ENX Association | Vertraglich gefordert von deutschen Automobilherstellern | Nötig, wenn du Software für die Automobil-Lieferkette baust |
+| **TISAX** | Prüf- und Austauschmechanismus (Automobil) | ENX Association | Vertraglich nur dann gefordert, wenn Kunde oder Lieferkettenbeziehung es verlangt | Prüfe den konkreten Prüfungsumfang und die Label-Anforderungen des Kunden |
 
 ```mermaid
 quadrantChart
@@ -102,24 +104,24 @@ flowchart LR
 
 ## NIST SP 800-53 Rev. 5 (kurz)
 
-Ein Katalog von Sicherheits- und Datenschutz-Controls in **20 Familien** (z. B. AC Access Control, AU Audit and Accountability, CM Configuration Management, IA Identification and Authentication, SA System and Services Acquisition, SC System and Communications Protection, SI System and Information Integrity, SR Supply Chain Risk Management). Baselines (low/moderate/high) stehen in SP 800-53B. Verpflichtend für US-Bundessysteme und Grundlage von FedRAMP; in Europa begegnet er dir vor allem in Sicherheitsfragebögen.
+Ein Katalog von Sicherheits- und Datenschutz-Controls in **20 Familien** (z. B. AC Access Control, AU Audit and Accountability, CM Configuration Management, IA Identification and Authentication, SA System and Services Acquisition, SC System and Communications Protection, SI System and Information Integrity, SR Supply Chain Risk Management). SP 800-53B definiert Bundes-Baselines und Anpassungshinweise. Bundesbehörden wenden Controls gemäß den für ihre Systeme geltenden Richtlinien und Standards an; auch FedRAMP nutzt angepasste NIST-Baselines. Daraus folgt nicht, dass jedes Control automatisch für jedes Bundessystem, jeden Auftragnehmer oder jedes private Unternehmen gilt. In Europa wird der Katalog häufig in Sicherheitsfragebögen wiederverwendet.
 
 ## BSI IT-Grundschutz und C5
 
 - **BSI-Standards 200-1 bis 200-4**: ISMS-Anforderungen, IT-Grundschutz-Methodik, Risikoanalyse, Business Continuity Management.
-- **IT-Grundschutz-Kompendium**: Bausteine mit konkreten Anforderungen, z. B. *CON.8 Software-Entwicklung*, *CON.10 Entwicklung von Webanwendungen*, *APP.3.1 Webanwendungen und Webservices*.
-- Zertifizierung: **ISO 27001 auf der Basis von IT-Grundschutz** – verbreitet in der deutschen öffentlichen Verwaltung.
+- **IT-Grundschutz-Kompendium**: Bausteine mit konkreten Anforderungen. Die **Ausgabe 2023** umfasst beispielsweise *CON.8 Software-Entwicklung*, *CON.10 Entwicklung von Webanwendungen* und *APP.3.1 Webanwendungen und Webservices*. Prüfe die aktuelle BSI-Ausgabe, da sich Bausteine und Kennungen ändern können.
+- Zertifizierung: **ISO 27001 auf der Basis von IT-Grundschutz** ist ein möglicher Zertifizierungsweg; die Nutzung ist nicht für jede deutsche Organisation eine allgemeine Pflicht.
 - **C5 (Cloud Computing Compliance Criteria Catalogue)**: Kriterienkatalog für Cloud-Dienste; Anbieter lassen sich ein Testat durch Wirtschaftsprüfer ausstellen. Viele öffentliche und regulierte Kunden in Deutschland fragen danach.
 
 ## OWASP ASVS 5.0
 
-Der **Application Security Verification Standard** (v5.0.0, Mai 2025) listet prüfbare Anforderungen in 17 Kapiteln, von *V1 Encoding and Sanitization* und *V3 Web Frontend Security* bis *V10 OAuth and OIDC* und *V17 WebRTC*.
+Der **Application Security Verification Standard** (v5.0.0, veröffentlicht am 30. Mai 2025) listet prüfbare Anforderungen in 17 Kapiteln, von *V1 Encoding and Sanitization* und *V3 Web Frontend Security* bis *V10 OAuth and OIDC* und *V17 WebRTC*. Die Levels beschreiben zunehmende Prüftiefe; sie entsprechen keinen festgelegten Anteilen an Anforderungen.
 
-| Level | Bedeutung | Anteil der Anforderungen |
-| --- | --- | --- |
-| **L1** | Minimum, erste Verteidigungslinie – hier startest du | ~20 % |
-| **L2** | Ziel für die meisten Anwendungen (L1 + L2) | ~70 % kumuliert |
-| **L3** | Höchste Sicherheit – kritische oder besonders wertvolle Anwendungen | 100 % |
+| Level | Bedeutung |
+| --- | --- |
+| **L1** | Erste Prüfstufe für eine grundlegende Absicherung; geeignet für breite Portfolios und Kontexte mit geringerem Risiko |
+| **L2** | Häufiges Ziel für die meisten Anwendungen mit relevanten Sicherheitsanforderungen |
+| **L3** | Höhere Prüftiefe für besonders wertvolle, sensible oder sicherheitskritische Anwendungen |
 
 **So nutzt ein Frontend-Team den ASVS:**
 
@@ -163,13 +165,9 @@ PCI DSS v4.0.1 (Juni 2024) gilt für alle, die Karteninhaberdaten speichern, ver
 <script src="https://cdn.example-widgets.com/latest/chat.js"></script>
 ```
 {% /tabitem %}
-{% tabitem label="✅ Sicherer" %}
-```http
-Content-Security-Policy: script-src 'nonce-{RANDOM}' 'strict-dynamic'; object-src 'none'; base-uri 'none'; report-to csp-endpoint
-Reporting-Endpoints: csp-endpoint="https://example.com/csp-reports"
-```
+{% tabitem label="✅ Sicherer (illustrativ, unvollständig)" %}
 ```html
-<!-- Nur inventarisierte, versionierte Skripte – Integrität per SRI festgelegt -->
+<!-- Diese Version inventarisieren und freigeben; Platzhalter durch geprüften Digest ersetzen. -->
 <script nonce="{RANDOM}" src="https://cdn.example-widgets.com/chat/1.4.2/chat.js"
         integrity="sha384-…" crossorigin="anonymous"></script>
 ```
@@ -177,7 +175,8 @@ Reporting-Endpoints: csp-endpoint="https://example.com/csp-reports"
 {% /tabs %}
 
 - Die verwundbare Seite lädt unversionierten Fremdcode, der sich jederzeit ändern kann – niemand hat ihn autorisiert, niemand bemerkt Manipulationen.
-- Die sicherere Seite kombiniert **Inventar** (nur gelistete Skripte), **Autorisierung** (nonce-basierte CSP) und **Integrität** (SRI); CSP-Reports speisen die Manipulationserkennung.
+- Im sichereren Beispiel sind **Inventar und Autorisierung** organisatorische Kontrollen; SRI vergleicht die geladene Datei mit einem festgelegten Digest. Das Fragment ist weder eine vollständige CSP noch eine vollständige PCI-DSS-Umsetzung.
+- CSP-Verletzungsberichte allein sind **kein** Mechanismus zur Änderungs- und Manipulationserkennung für Bezahlseiten: Sie belegen weder, dass jedes Skript autorisiert ist, noch dass Inhalte so unverändert beim Browser der Kundschaft ankommen. Anforderung 11.6.1 verlangt einen Mechanismus, der unautorisierte Änderungen an sicherheitsrelevanten Headern und Skriptinhalten der Bezahlseite erkennt und meldet – mindestens einmal alle sieben Tage oder in der durch eine gezielte Risikoanalyse begründeten Häufigkeit.
 
 {% aside type="caution" title="Der Scope hängt von deiner Integration ab" %}
 Ob 6.4.3 und 11.6.1 für *deine* Seite gelten, hängt davon ab, wie die Zahlung eingebunden ist (gehostete Bezahlseite, iframe, Direct Post) und welcher Self-Assessment Questionnaire (SAQ) gilt. Kläre das mit deinem Payment-Provider und QSA – Skripte auf jeder Seite mit Zahlungsformular solltest du aber immer schützen.
@@ -199,12 +198,12 @@ Verstöße gegen Art. 25–39 können mit bis zu **10 Mio. € oder 2 %** des we
 - **Richtlinie (EU) 2022/2555** hebt die Anforderungen für „wesentliche“ und „wichtige“ Einrichtungen in vielen Sektoren an (Energie, Verkehr, Gesundheit, digitale Infrastruktur, IKT-Dienstleistungsmanagement, Anbieter digitaler Dienste, verarbeitendes Gewerbe u. a.), in der Regel ab mittleren Unternehmen.
 - **Art. 21** Risikomanagementmaßnahmen umfassen Sicherheit der Lieferkette, Sicherheit bei Entwicklung und Wartung inklusive **Schwachstellenbehandlung und -offenlegung**, Kryptografie, Zugriffskontrolle und MFA.
 - **Art. 23** Meldepflichten: Frühwarnung binnen **24 Stunden**, Meldung binnen **72 Stunden**, Abschlussbericht binnen **eines Monats**.
-- **Art. 20**: Leitungsorgane müssen die Maßnahmen billigen, ihre Umsetzung überwachen und an Schulungen teilnehmen – sie können haftbar gemacht werden.
-- Deutschland hat NIS2 mit dem **NIS2UmsuCG** umgesetzt (Änderung des BSI-Gesetzes), **in Kraft seit Dezember 2025**. Das BSI ist Aufsichtsbehörde; betroffene Einrichtungen müssen sich registrieren.
+- **Art. 20**: Leitungsorgane müssen die Maßnahmen billigen, ihre Umsetzung überwachen und an Schulungen teilnehmen; sie können nach Maßgabe des anwendbaren nationalen Rechts für Verstöße haftbar gemacht werden.
+- Deutschlands NIS2-Umsetzungsgesetz (das **NIS-2-Umsetzungs- und Cybersicherheitsstärkungsgesetz**) trat am **6. Dezember 2025** in Kraft. Das geänderte BSI-Gesetz regelt deutsche Pflichten, zuständige Behörden, Registrierung und Aufsicht. Prüfe das geltende Gesetz und die BSI-Hinweise, um den Anwendungsbereich für eine konkrete Einrichtung festzustellen.
 
 ## EU Cyber Resilience Act (CRA)
 
-Die **Verordnung (EU) 2024/2847** legt Sicherheitsanforderungen für **Produkte mit digitalen Elementen** fest – Hardware und Software, einschließlich Apps und Bibliotheken, die auf dem EU-Markt bereitgestellt werden.
+Die **Verordnung (EU) 2024/2847** legt Sicherheitsanforderungen für **Produkte mit digitalen Elementen** fest, die auf dem EU-Markt bereitgestellt werden. Sie kann auch eine integrierte Fern-Datenverarbeitungslösung eines Produkts erfassen, wenn der Hersteller sie entwickelt oder entwickeln lässt und das Produkt ohne sie eine seiner Funktionen nicht erfüllen kann.
 
 ```mermaid
 timeline
@@ -217,12 +216,12 @@ timeline
 Was Hersteller tun müssen (Anhang I, vereinfacht): keine bekannten ausnutzbaren Schwachstellen beim Release, **Secure by Default**-Konfiguration, Schutz von Vertraulichkeit und Integrität, minimierte Angriffsfläche, eine **SBOM**, ein Prozess zur Schwachstellenbehandlung mit Coordinated Disclosure und kostenlose **Sicherheitsupdates** für den Unterstützungszeitraum (in der Regel mindestens fünf Jahre). Bußgelder bei Verstößen gegen die grundlegenden Anforderungen reichen bis **15 Mio. € oder 2,5 %** des weltweiten Jahresumsatzes.
 
 {% aside type="note" title="SaaS vs. Produkt" %}
-Reines SaaS wird im Allgemeinen über NIS2 und DSGVO reguliert, nicht über den CRA – aber herunterladbare Apps, Desktop-/Electron-Clients, SDKs und kommerzielle Bibliotheken, die du auslieferst, *sind* Produkte. Nicht-kommerzielle Open Source ist weitgehend ausgenommen; für „Open-Source-Software-Stewards“ gilt ein leichteres Regime.
+Eigenständiges SaaS ist nicht automatisch ein Produkt im Sinne des CRA. Ein Cloud-Dienst kann erfasst sein, wenn er die Definition einer integrierten Fern-Datenverarbeitungslösung für ein Produkt mit digitalen Elementen erfüllt; unabhängiges SaaS fällt nicht allein deshalb in den Anwendungsbereich, weil es Software ist. Herunterladbare Apps und Bibliotheken erfordern eine produkt- und rollenbezogene Prüfung. Der CRA unterscheidet außerdem nicht-kommerzielle Open-Source-Software von kommerzieller Bereitstellung und enthält ein eigenes Regime für Open-Source-Software-Stewards.
 {% /aside %}
 
 ## EU AI Act (kurz)
 
-Die **Verordnung (EU) 2024/1689** ist am **1. August 2024** in Kraft getreten und gilt gestaffelt – verbotene KI-Praktiken sind seit dem **2. Februar 2025** untersagt. Hochrisiko-KI-Systeme müssen ein angemessenes Maß an **Genauigkeit, Robustheit und Cybersicherheit** erreichen (Art. 15), einschließlich Widerstandsfähigkeit gegen Data Poisoning, manipulierte Eingaben und Modellmanipulation. Wenn du LLM-Features integrierst, lies auch die [OWASP Top 10 für LLM-Anwendungen](/de/risks/owasp-llm-top-10/). Prüfe die aktuellen Geltungstermine – die EU hat Anpassungen am Zeitplan diskutiert.
+Die **Verordnung (EU) 2024/1689** trat am **1. August 2024** in Kraft und gilt gestaffelt. Mit Stand **16. Dezember 2026** gibt die Kommission an, dass der AI Omnibus am **27. Juli 2026** in Kraft trat: Anforderungen an Hochrisiko-Systeme nach Anhang III gelten ab **2. Dezember 2027**, jene für Hochrisiko-Systeme in Produkten nach Anhang I ab **2. August 2028**. Artikel 15 legt Anforderungen an Hochrisiko-Systeme fest, unter anderem zu Genauigkeit, Robustheit und Cybersicherheit. Die Anwendbarkeit hängt von System, Rolle und Anwendungsfall ab; prüfe das aktuelle konsolidierte Gesetz und die offiziellen Umsetzungshinweise. Wenn du LLM-Features integrierst, lies auch die [OWASP Top 10 für LLM-Anwendungen](/de/risks/owasp-llm-top-10/).
 
 ## SOC 2
 
@@ -262,9 +261,10 @@ Ein **Prüfbericht** einer unabhängigen Wirtschaftsprüfungsgesellschaft gegen 
 - [BSI C5 – Kriterienkatalog Cloud Computing](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Empfehlungen-nach-Angriffszielen/Cloud-Computing/Kriterienkatalog-C5/kriterienkatalog-c5_node.html)
 - [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) ([GitHub](https://github.com/OWASP/ASVS)) und [OWASP SAMM](https://owaspsamm.org/)
 - [PCI Security Standards Council – PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/) und [Document Library](https://www.pcisecuritystandards.org/document_library/)
-- DSGVO: [Art. 25](https://dsgvo-gesetz.de/art-25-dsgvo/), [Art. 32](https://dsgvo-gesetz.de/art-32-dsgvo/), [Art. 33](https://dsgvo-gesetz.de/art-33-dsgvo/)
-- [NIS2-Richtlinie (EUR-Lex)](https://eur-lex.europa.eu/eli/dir/2022/2555/oj/deu), [Europäische Kommission – NIS2](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive), [BSI – NIS-2-regulierte Unternehmen](https://www.bsi.bund.de/DE/Themen/Regulierte-Wirtschaft/NIS-2-regulierte-Unternehmen/nis-2-regulierte-unternehmen_node.html)
+- DSGVO: [Amtlicher Text auf EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu) – siehe Art. 25, 32 und 33
+- [NIS2-Richtlinie (EUR-Lex)](https://eur-lex.europa.eu/eli/dir/2022/2555/oj/deu), [deutsches BSI-Gesetz (BSIG, Änderung 2025)](https://www.gesetze-im-internet.de/bsig_2025/BJNR12D0B0025.html), [Europäische Kommission – NIS2](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive), [BSI – NIS-2-regulierte Unternehmen](https://www.bsi.bund.de/DE/Themen/Regulierte-Wirtschaft/NIS-2-regulierte-unternehmen/nis-2-regulierte-unternehmen_node.html)
 - [Cyber Resilience Act (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/deu) und [Europäische Kommission – CRA](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act)
-- [Europäische Kommission – AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+- [Europäische Kommission – AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai), [AI Omnibus in Kraft (31. Juli 2026)](https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force), [EUR-Lex: Verordnung (EU) 2026/1744](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601744)
+- [PCI SSC – Payment Page Security and Preventing E-Skimming](https://blog.pcisecuritystandards.org/new-information-supplement-payment-page-security-and-preventing-e-skimming)
 - [AICPA – SOC Suite of Services](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
 - [ENX – TISAX](https://www.enx.com/en-US/TISAX/)

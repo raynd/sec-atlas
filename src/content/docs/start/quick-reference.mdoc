@@ -6,7 +6,7 @@ sidebar:
   label: Quick reference
 ---
 
-{% pagemeta audience="Everyone – keep it open" time="5 min scan" level="Intermediate" /%}
+{% pagemeta audience="Everyone – keep it open" time="5 min overview" level="Intermediate" /%}
 
 Twelve compact tables for daily use. Every row links to the deep dive – read this page to *recall*, follow the links to *understand*.
 
@@ -91,7 +91,6 @@ X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: camera=(), microphone=(), geolocation=()
-Cross-Origin-Opener-Policy: same-origin-allow-popups
 Cross-Origin-Resource-Policy: same-origin
 
 # On logout responses only
@@ -107,7 +106,7 @@ Clear-Site-Data: "cookies", "storage", "cache"
 | `X-Frame-Options` + `frame-ancestors` | Clickjacking | Use `SAMEORIGIN`/`'self'` if you frame yourself; omit XFO for cross-origin partner embeds |
 | `Referrer-Policy` | Limits URL leakage to other sites | – |
 | `Permissions-Policy` | Disables unused powerful features | Delegated iframes also need the `allow` attribute |
-| `Cross-Origin-Opener-Policy` | Isolates your window from cross-origin openers (XS-Leaks) | `same-origin` can break OAuth/payment popups |
+| `Cross-Origin-Opener-Policy` | Choose only where opener isolation is needed; behavior depends on both documents | `same-origin-allow-popups` is not a general opener defense; `same-origin` can break OAuth/payment popups |
 | `Cross-Origin-Resource-Policy` | Stops other sites embedding your responses | Use `cross-origin` for public CDN assets |
 
 Remove: `X-Powered-By` and version banners. Do not enable the legacy `X-XSS-Protection` filter (omit it or send `0`).

@@ -82,6 +82,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 - **IAM (Identity and Access Management, Identitäts- und Zugriffsmanagement)** — Prozesse und Systeme, die Identitäten, ihre Zugangsdaten und Berechtigungen verwalten (z. B. Entra ID, Keycloak, AWS IAM).
 - **IDOR (Insecure Direct Object Reference)** — Zugriff auf das Objekt eines anderen Nutzers, einfach indem man eine ID in URL oder Request ändert, weil der Server die Zugehörigkeit nicht prüft. → [Zugriffskontrolle](/de/backend/access-control/)
 - **IDS / IPS** — Intrusion Detection / Prevention System: überwacht Netzwerk- oder Host-Aktivität auf Angriffsmuster; ein IPS kann sie zusätzlich blockieren. → [Netzwerkverteidigung](/de/network/network-defense/)
+- **Incident Response (Reaktion auf Sicherheitsvorfälle)** — Koordinierte Tätigkeiten zur Vorbereitung auf, Erkennung und Bewältigung von Sicherheitsvorfällen sowie zur Auswertung daraus; dazu gehören Reaktion und Wiederherstellung, nicht nur technische Eindämmung. → [Incident Response & SOC](/de/devsecops/incident-response/)
 - **Injection** — Nicht vertrauenswürdige Daten werden von einem Interpreter als Code oder Befehl ausgeführt (SQL, OS-Shell, LDAP, Template-Engine, HTML). → [Injection](/de/backend/injection/)
 
 ## J
@@ -95,7 +96,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 ## L
 
 - **Lateral movement (laterale Bewegung)** — Techniken, mit denen sich Angreifer von einem zuerst kompromittierten System zu weiteren Systemen im Netz bewegen (eine Taktik in MITRE ATT&CK). → [Threat Modeling](/de/fundamentals/threat-modeling/)
-- **Least privilege (Prinzip der minimalen Rechte)** — Jeder Nutzer, Dienst und jedes Token erhält nur die Rechte, die er braucht, und nur so lange wie nötig. → [Sicherheitsprinzipien](/de/fundamentals/security-principles/)
+- **Least privilege (Prinzip der geringsten Rechte)** — Jeder Nutzer, Dienst und jedes Token erhält nur die Rechte, die benötigt werden, und nur so lange wie nötig. → [Sicherheitsprinzipien](/de/fundamentals/security-principles/)
 
 ## M
 
@@ -125,13 +126,13 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 - **Phishing** — Täuschende Nachrichten (E-Mail, SMS = Smishing, Anruf = Vishing), die Menschen dazu bringen, Zugangsdaten preiszugeben, MFA-Anfragen zu bestätigen oder Malware auszuführen. → [Phishing](/de/fundamentals/phishing/)
 - **PKCE (Proof Key for Code Exchange)** — Eine OAuth-Erweiterung (RFC 7636), die den Authorization Code an den anfragenden Client bindet; verbindliche Best Practice für SPAs und Mobile Apps. → [Tokens & Client-Speicher](/de/frontend/tokens-and-client-storage/)
 - **Privilege escalation (Rechteausweitung)** — Erlangen höherer Rechte als vergeben: *vertikal* (Nutzer → Admin) oder *horizontal* (Nutzer A → Daten von Nutzer B). → [Zugriffskontrolle](/de/backend/access-control/)
-- **Prototype pollution** — Eine JavaScript-Schwachstelle, bei der ein Angreifer Eigenschaften in `Object.prototype` einschleust (z. B. über `__proto__` in gemergtem JSON) und damit alle Objekte beeinflusst. → [Abhängigkeiten & Supply Chain](/de/frontend/dependency-supply-chain/)
+- **Prototype Pollution (Prototyp-Manipulation)** — Eine JavaScript-Schwachstelle, bei der angreifergesteuerte Schlüsselnamen oder Werte einen Objektprototyp verändern und dadurch Property-Lookups oder das Verhalten von davon erbenden Objekten beeinflussen können. Dabei wird nicht zwingend das globale `Object.prototype` verändert. → [Prototype Pollution](/de/frontend/prototype-pollution/)
 - **Purple team** — Red und Blue Team arbeiten zusammen, um Erkennung und Reaktion anhand realistischer Angriffe zu verbessern. → [Bedrohungsakteure](/de/fundamentals/threat-actors/)
 
 ## R
 
 - **Ransomware (Erpressungssoftware)** — Malware, die Daten verschlüsselt (und zunehmend vorher abzieht) und Geld für die Entschlüsselung oder für die Nicht-Veröffentlichung fordert.
-- **RCE (Remote Code Execution)** — Eine Schwachstelle, die es Angreifern erlaubt, beliebigen Code auf einem entfernten System auszuführen – meist das schwerwiegendste Ergebnis. Beispiel: Log4Shell. → [Schwachstellen-Datenbanken](/de/reference/vulnerability-databases/)
+- **RCE (Remote Code Execution, Codeausführung aus der Ferne)** — Eine Schwachstelle, durch die Angreifer Code auf einem entfernten System ausführen können. Die Auswirkungen hängen von Berechtigungen, erreichbaren Daten und Systemkontext ab; RCE ist nicht automatisch das schwerstmögliche Ergebnis. Beispiel: Log4Shell. → [Schwachstellen-Datenbanken](/de/reference/vulnerability-databases/)
 - **Red team** — Security-Profis, die reale Angreifer durchgängig nachahmen, um Verteidigung und Erkennung einer Organisation zu testen. → [Bedrohungsakteure](/de/fundamentals/threat-actors/)
 
 ## S
@@ -145,7 +146,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 - **Session hijacking (Session-Übernahme)** — Übernahme der authentifizierten Session eines Nutzers durch Stehlen oder Erraten der Session-ID. → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
 - **SIEM (Security Information and Event Management)** — Eine Plattform, die Logs vieler Systeme sammelt und korreliert, um Vorfälle zu erkennen und zu untersuchen. → [Fehler, Logging & Monitoring](/de/backend/errors-logging-monitoring/)
 - **SOAR (Security Orchestration, Automation and Response)** — Tools, die Response-Playbooks automatisieren (z. B. Alert anreichern, Account sperren, Ticket eröffnen).
-- **SOC (Security Operations Center)** — Das Team (und der Ort), das Sicherheitsereignisse rund um die Uhr überwacht und darauf reagiert. *Nicht zu verwechseln mit SOC 2*, einem Prüfbericht. → [Standards & Regulierung](/de/reference/standards-and-regulations/)
+- **SOC (Security Operations Center)** — Ein Team oder eine Organisationsfunktion, die Sicherheitsereignisse überwacht, bewertet und Reaktionen koordiniert; Personal- und Abdeckungsmodelle unterscheiden sich. *Nicht zu verwechseln mit SOC 2*, einem Testatbericht. → [Incident Response & SOC](/de/devsecops/incident-response/)
 - **Social engineering** — Manipulation von Menschen statt Technik, um Zugang oder Informationen zu erlangen (Phishing, Pretexting, Tailgating, MFA-Fatigue).
 - **SQLi (SQL-Injection)** — Einschleusen von SQL-Syntax über Eingaben, die in eine Query verkettet werden; verhindert durch parametrisierte Queries. → [Injection](/de/backend/injection/)
 - **SRI (Subresource Integrity)** — Ein `integrity`-Attribut an `<script>`/`<link>` mit einem Hash; der Browser führt die Datei nicht aus, wenn sich ihr Inhalt geändert hat. → [Abhängigkeiten & Supply Chain](/de/frontend/dependency-supply-chain/)

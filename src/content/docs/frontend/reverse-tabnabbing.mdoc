@@ -34,7 +34,7 @@ window.open('https://example.test/', '_blank', 'noopener');
 
 With `noopener`, `window.open()` returns `null`; do not rely on the returned reference for a popup workflow. It also treats non-special named targets like `_blank` when choosing a new context, so it may prevent reuse of a named window. Popups can also be blocked. If a trusted OAuth or payment flow requires a relationship, review its design and verify origin checks instead of blindly changing it.
 
-- A suitable `Cross-Origin-Opener-Policy` can provide additional isolation, but behavior depends on both documents' policies and can affect legitimate popup flows.
+- `Cross-Origin-Opener-Policy: same-origin` can separate browsing context groups when the opener and opened document policies do not match, but can affect legitimate popup flows. **`same-origin-allow-popups` is not a general opener defense:** it deliberately allows `unsafe-none` popups to retain the relationship.
 - `noopener` does not validate the destination URL or prevent phishing on the destination itself.
 
 ## Practice and references

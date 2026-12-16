@@ -11,8 +11,10 @@ sidebar:
 Sooner or later someone asks "are we ISO 27001 compliant?", "what does NIS2 mean for us?" or "can you prove the payment page meets PCI DSS?".
 This page gives you a map: which documents are **laws**, which are **certifiable standards**, which are **frameworks** – and which requirements land on *your* desk as a frontend architect.
 
+**Status checked: 16 December 2026.** This is an educational overview, not a legal applicability assessment. Check the current primary source and involve legal, compliance or your assessor before making scope or compliance decisions.
+
 {% aside type="tip" title="TL;DR" %}
-- **Laws** (GDPR, NIS2, Cyber Resilience Act, AI Act) are mandatory if you are in scope – fines and management liability apply.
+- **Laws** (GDPR, NIS2, Cyber Resilience Act, AI Act) apply only where their scope and role-based conditions are met; consequences and liability depend on the specific law and national implementation.
 - **Certifiable standards** (ISO/IEC 27001, SOC 2, TISAX, PCI DSS, BSI C5) are usually demanded by *customers or contracts*.
 - **OWASP ASVS 5.0** is the most useful document for day-to-day frontend work: it turns "be secure" into testable requirements.
 - **PCI DSS 6.4.3 & 11.6.1** (mandatory since 31 March 2025) directly target JavaScript on payment pages.
@@ -25,18 +27,18 @@ This page gives you a map: which documents are **laws**, which are **certifiable
 | --- | --- | --- | --- | --- |
 | **ISO/IEC 27001:2022** + **27002:2022** | Certifiable ISMS standard + control guidance | ISO/IEC | Voluntary, often required by customers | Annex A controls such as *8.25 Secure development life cycle*, *8.28 Secure coding* and *8.29 Security testing* require evidence from your pipeline |
 | **NIST CSF 2.0** | Risk framework | NIST (US) | Voluntary | Common language with management; maps your controls to Govern/Identify/Protect/Detect/Respond/Recover |
-| **NIST SP 800-53 Rev. 5** | Control catalog | NIST (US) | Mandatory for US federal systems | Detailed controls (e.g. SA-11 developer testing, SI-10 input validation) that customers reuse in questionnaires |
-| **BSI IT-Grundschutz** | Methodology + control compendium (Germany) | BSI | Mandatory for German federal administration, voluntary otherwise | Modules *CON.10 Entwicklung von Webanwendungen* and *APP.3.1 Webanwendungen und Webservices* contain concrete web requirements |
-| **BSI C5** | Cloud criteria catalog with audit attestation | BSI | Often required by German public sector and regulated customers | If your SaaS frontend runs on cloud services, C5 attestations of providers (and maybe your own) matter |
+| **NIST SP 800-53 Rev. 5** | Control catalog | NIST (US) | Required for many US federal information systems through applicable federal policy; scope and baselines are tailored | Detailed controls (e.g. SA-11 developer testing, SI-10 input validation) that customers reuse in questionnaires |
+| **BSI IT-Grundschutz** | Methodology + control compendium (Germany) | BSI | Not a universal legal obligation; federal requirements and other obligations depend on the organization and system | Modules such as *CON.10 Entwicklung von Webanwendungen* (2023 edition) and *APP.3.1 Webanwendungen und Webservices* contain concrete web requirements |
+| **BSI C5** | Cloud criteria catalog with an independent auditor's attestation | BSI | Often requested through procurement or contracts; not a general certification law | If your SaaS relies on cloud services, a provider's C5 attestation may be relevant to customer assurance |
 | **OWASP ASVS 5.0** | Application security requirements standard | OWASP | Voluntary | Ready-made, testable requirements for CSP, cookies, CORS, OAuth, sessions – ideal as acceptance criteria |
 | **OWASP SAMM v2** | Maturity model | OWASP | Voluntary | Measures and improves how your team builds secure software |
 | **PCI DSS v4.0.1** | Industry standard (payment cards) | PCI SSC | Contractually mandatory when handling card data | Req. **6.4.3** (script inventory & authorization) and **11.6.1** (tamper detection) apply to payment page JavaScript |
 | **GDPR / DSGVO** | EU regulation | EU | Law | Art. 25 privacy by design, Art. 32 security of processing, Art. 33 72-hour breach notification – third-party scripts and tracking are a frequent issue |
-| **NIS2** + German **NIS2UmsuCG** | EU directive + national law | EU / Germany | Law for essential and important entities | Requires secure development, vulnerability handling, supply-chain security and incident reporting – management is personally accountable |
+| **NIS2** + German implementation law | EU directive + national law | EU / Germany | Law for in-scope entities under the directive and national law | Requires risk-management measures and incident reporting; management liability is governed by applicable national law |
 | **EU Cyber Resilience Act** | EU regulation | EU | Law for products with digital elements | Secure by default, SBOM, vulnerability handling and security updates for software you *place on the market* |
 | **EU AI Act** | EU regulation | EU | Law, risk-based | High-risk AI systems need accuracy, robustness and cybersecurity – relevant if your product embeds AI features |
 | **SOC 2** | Attestation report (Trust Services Criteria) | AICPA (US) | Voluntary, demanded by (US) B2B customers | Change management and access-control evidence from your repos and CI/CD |
-| **TISAX** | Assessment & exchange mechanism (automotive) | ENX Association | Contractually required by German automotive OEMs | Needed if you build software for the automotive supply chain |
+| **TISAX** | Assessment & exchange mechanism (automotive) | ENX Association | Contractual only where a customer or supply-chain relationship requires it | Check the specific customer's assessment scope and label requirements |
 
 ```mermaid
 quadrantChart
@@ -102,24 +104,24 @@ flowchart LR
 
 ## NIST SP 800-53 Rev. 5 (brief)
 
-A catalog of security and privacy controls in **20 families** (e.g. AC Access Control, AU Audit and Accountability, CM Configuration Management, IA Identification and Authentication, SA System and Services Acquisition, SC System and Communications Protection, SI System and Information Integrity, SR Supply Chain Risk Management). Baselines (low/moderate/high) are defined in SP 800-53B. Mandatory for US federal systems and the basis of FedRAMP; in Europe you mainly see it reused in security questionnaires.
+A catalog of security and privacy controls in **20 families** (e.g. AC Access Control, AU Audit and Accountability, CM Configuration Management, IA Identification and Authentication, SA System and Services Acquisition, SC System and Communications Protection, SI System and Information Integrity, SR Supply Chain Risk Management). SP 800-53B defines federal baselines and tailoring guidance. Federal agencies apply controls under the policies and standards relevant to their systems; FedRAMP also uses tailored NIST baselines. This does not make every control automatically applicable to every federal system, contractor or private organization. In Europe the catalog is often reused in security questionnaires.
 
 ## BSI IT-Grundschutz and C5
 
 - **BSI standards 200-1 to 200-4**: ISMS requirements, Grundschutz methodology, risk analysis, business continuity management.
-- **IT-Grundschutz-Kompendium**: "modules" (Bausteine) with concrete requirements, e.g. *CON.8 Software-Entwicklung*, *CON.10 Entwicklung von Webanwendungen*, *APP.3.1 Webanwendungen und Webservices*.
-- Certification: **ISO 27001 auf der Basis von IT-Grundschutz** – common in the German public sector.
+- **IT-Grundschutz-Kompendium**: modules (*Bausteine*) with concrete requirements. The **2023 edition**, for example, includes *CON.8 Software-Entwicklung*, *CON.10 Entwicklung von Webanwendungen* and *APP.3.1 Webanwendungen und Webservices*. Check the current BSI edition because modules and identifiers can change.
+- Certification: **ISO 27001 auf der Basis von IT-Grundschutz** is one certification route; use is not itself a universal obligation for every German organization.
 - **C5 (Cloud Computing Compliance Criteria Catalogue)**: criteria catalog for cloud services; providers obtain an auditor's attestation. Many German public-sector and regulated customers ask for it.
 
 ## OWASP ASVS 5.0
 
-The **Application Security Verification Standard** (v5.0.0, May 2025) lists testable requirements in 17 chapters, from *V1 Encoding and Sanitization* and *V3 Web Frontend Security* to *V10 OAuth and OIDC* and *V17 WebRTC*.
+The **Application Security Verification Standard** (v5.0.0, published 30 May 2025) lists testable requirements in 17 chapters, from *V1 Encoding and Sanitization* and *V3 Web Frontend Security* to *V10 OAuth and OIDC* and *V17 WebRTC*. Levels describe increasing verification rigor; do not treat them as fixed percentages of requirements.
 
-| Level | Meaning | Share of requirements |
-| --- | --- | --- |
-| **L1** | Minimum, first layer of defense – start here | ~20 % |
-| **L2** | What most applications should aim for (L1 + L2) | ~70 % cumulative |
-| **L3** | Highest assurance – critical or high-value applications | 100 % |
+| Level | Meaning |
+| --- | --- |
+| **L1** | First verification level for baseline assurance; useful for broad portfolios and lower-risk contexts |
+| **L2** | Common target for most applications with meaningful security requirements |
+| **L3** | Higher assurance for high-value, sensitive or safety-relevant applications |
 
 **How a frontend team uses it:**
 
@@ -163,13 +165,9 @@ PCI DSS v4.0.1 (June 2024) applies to everyone who stores, processes or transmit
 <script src="https://cdn.example-widgets.com/latest/chat.js"></script>
 ```
 {% /tabitem %}
-{% tabitem label="✅ Safer" %}
-```http
-Content-Security-Policy: script-src 'nonce-{RANDOM}' 'strict-dynamic'; object-src 'none'; base-uri 'none'; report-to csp-endpoint
-Reporting-Endpoints: csp-endpoint="https://example.com/csp-reports"
-```
+{% tabitem label="✅ Safer (illustrative, incomplete)" %}
 ```html
-<!-- Only inventoried, versioned scripts – integrity pinned with SRI -->
+<!-- Inventory and approve this exact version; replace the placeholder with its verified digest. -->
 <script nonce="{RANDOM}" src="https://cdn.example-widgets.com/chat/1.4.2/chat.js"
         integrity="sha384-…" crossorigin="anonymous"></script>
 ```
@@ -177,7 +175,8 @@ Reporting-Endpoints: csp-endpoint="https://example.com/csp-reports"
 {% /tabs %}
 
 - The vulnerable page loads unversioned third-party code that can change at any time – nobody authorized it, nobody notices tampering.
-- The safer page combines an **inventory** (only listed scripts), **authorization** (nonce-based CSP) and **integrity** (SRI), and CSP reports feed tamper detection.
+- In the safer example, the **inventory and authorization** are organizational controls, while SRI checks the fetched file against a pinned digest. This fragment is not a complete CSP or PCI DSS implementation.
+- CSP violation reports alone are **not** a payment-page change/tamper-detection mechanism: they do not prove that every script is authorized or unchanged as received by the customer's browser. Requirement 11.6.1 calls for a mechanism that detects unauthorized changes to security-impacting headers and payment-page script contents, and alerts personnel at least once every seven days or at the frequency justified by a targeted risk analysis.
 
 {% aside type="caution" title="Scope depends on your integration" %}
 Whether 6.4.3 and 11.6.1 apply to *your* page depends on how payment is embedded (hosted payment page, iframe, direct post) and on the Self-Assessment Questionnaire (SAQ) type. Clarify with your payment provider and QSA – but scripts on any page hosting a payment form are always worth protecting.
@@ -199,12 +198,12 @@ Infringements of Art. 25–39 can be fined up to **€10 million or 2 %** of wor
 - **Directive (EU) 2022/2555** raises the bar for "essential" and "important" entities in many sectors (energy, transport, health, digital infrastructure, ICT service management, digital providers, manufacturing and more), generally from medium-sized companies upwards.
 - **Art. 21** risk-management measures include supply-chain security, security in development and maintenance including **vulnerability handling and disclosure**, cryptography, access control and MFA.
 - **Art. 23** reporting: early warning within **24 hours**, incident notification within **72 hours**, final report within **one month**.
-- **Art. 20**: management bodies must approve the measures, oversee them and take training – they can be held liable.
-- Germany implemented NIS2 with the **NIS2UmsuCG** (amending the BSI Act), **in force since December 2025**. The BSI supervises; in-scope entities must register.
+- **Art. 20**: management bodies must approve the measures, oversee implementation and take training; they may be held liable for infringements as provided by applicable national law.
+- Germany's NIS2 implementation act (the **NIS-2-Umsetzungs- und Cybersicherheitsstärkungsgesetz**) entered into force on **6 December 2025**. The amended BSI Act defines German obligations, competent authorities, registration and supervision. Check the current law and BSI guidance to determine whether a particular entity is in scope.
 
 ## EU Cyber Resilience Act (CRA)
 
-**Regulation (EU) 2024/2847** sets security requirements for **products with digital elements** – hardware and software, including apps and libraries placed on the EU market.
+**Regulation (EU) 2024/2847** sets security requirements for **products with digital elements** placed on the EU market. It can also cover a product's integrated remote data-processing solution when the manufacturer designs or develops it (or has it developed) and the product cannot perform one of its functions without that solution.
 
 ```mermaid
 timeline
@@ -217,12 +216,12 @@ timeline
 What manufacturers must do (Annex I, simplified): no known exploitable vulnerabilities at release, **secure by default** configuration, protection of confidentiality and integrity, minimised attack surface, an **SBOM**, a vulnerability-handling process with coordinated disclosure, and free **security updates** for the support period (generally at least five years). Fines for violating essential requirements reach up to **€15 million or 2.5 %** of worldwide annual turnover.
 
 {% aside type="note" title="SaaS vs. product" %}
-Pure SaaS is generally regulated through NIS2 and GDPR rather than the CRA – but downloadable apps, desktop/Electron clients, SDKs and commercial libraries you ship *are* products. Non-commercial open source is largely out of scope; "open-source software stewards" have a lighter regime.
+Standalone SaaS is not automatically a CRA product. A cloud service may be in scope when it meets the regulation's definition of an integrated remote data-processing solution for a product with digital elements; unrelated SaaS is not brought into scope solely because it is software. Downloadable apps and libraries need a product- and role-specific assessment. The CRA also distinguishes non-commercial open-source software from commercial supply and has a separate regime for open-source software stewards.
 {% /aside %}
 
 ## EU AI Act (brief)
 
-**Regulation (EU) 2024/1689** entered into force on **1 August 2024** and applies in stages – prohibited AI practices have been banned since **2 February 2025**. High-risk AI systems must achieve appropriate **accuracy, robustness and cybersecurity** (Art. 15), including resilience against data poisoning, adversarial inputs and model manipulation. If you integrate LLM features, also read the [OWASP Top 10 for LLM Applications](/risks/owasp-llm-top-10/). Check the current application dates – the EU has discussed adjusting parts of the timeline.
+**Regulation (EU) 2024/1689** entered into force on **1 August 2024** and applies in stages. As of **16 December 2026**, the Commission states that the AI Omnibus entered into force on **27 July 2026**: requirements for high-risk systems in Annex III apply from **2 December 2027**, and for high-risk systems embedded in products covered by Annex I from **2 August 2028**. Article 15 sets requirements for high-risk systems including accuracy, robustness and cybersecurity. Applicability depends on the system, role and use case; verify the current consolidated law and official implementation guidance. If you integrate LLM features, also read the [OWASP Top 10 for LLM Applications](/risks/owasp-llm-top-10/).
 
 ## SOC 2
 
@@ -262,9 +261,10 @@ An **attestation report** by an independent CPA firm against the AICPA **Trust S
 - [BSI C5 – Cloud Computing Compliance Criteria Catalogue](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Empfehlungen-nach-Angriffszielen/Cloud-Computing/Kriterienkatalog-C5/kriterienkatalog-c5_node.html)
 - [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) ([GitHub](https://github.com/OWASP/ASVS)) and [OWASP SAMM](https://owaspsamm.org/)
 - [PCI Security Standards Council – PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/) and [document library](https://www.pcisecuritystandards.org/document_library/)
-- GDPR: [Art. 25](https://gdpr-info.eu/art-25-gdpr/), [Art. 32](https://gdpr-info.eu/art-32-gdpr/), [Art. 33](https://gdpr-info.eu/art-33-gdpr/)
-- [NIS2 Directive (EUR-Lex)](https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng), [European Commission – NIS2](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive), [BSI – NIS-2-regulierte Unternehmen](https://www.bsi.bund.de/DE/Themen/Regulierte-Wirtschaft/NIS-2-regulierte-Unternehmen/nis-2-regulierte-unternehmen_node.html)
+- GDPR: [Official EUR-Lex text](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) – see Arts. 25, 32 and 33
+- [NIS2 Directive (EUR-Lex)](https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng), [German BSI Act (BSIG, as amended 2025)](https://www.gesetze-im-internet.de/bsig_2025/BJNR12D0B0025.html), [European Commission – NIS2](https://digital-strategy.ec.europa.eu/en/policies/nis2-directive), [BSI – NIS-2-regulierte Unternehmen](https://www.bsi.bund.de/DE/Themen/Regulierte-Wirtschaft/NIS-2-regulierte-unternehmen/nis-2-regulierte-unternehmen_node.html)
 - [Cyber Resilience Act (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng) and [European Commission – CRA](https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act)
-- [European Commission – AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai)
+- [European Commission – AI Act](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai), [AI Omnibus entered into force (31 July 2026)](https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force), [EUR-Lex: Regulation (EU) 2026/1744](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_202601744)
+- [PCI SSC – Payment Page Security and Preventing E-Skimming](https://blog.pcisecuritystandards.org/new-information-supplement-payment-page-security-and-preventing-e-skimming)
 - [AICPA – SOC suite of services](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2)
 - [ENX – TISAX](https://www.enx.com/en-US/TISAX/)

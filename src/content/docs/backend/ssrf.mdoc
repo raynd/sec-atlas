@@ -18,6 +18,10 @@ In the **OWASP Top 10:2025**, SSRF (previously its own category A10:2021) is **m
 - On AWS enforce **IMDSv2**; everywhere add an **egress firewall** so app servers cannot reach internal services they do not need.
 {% /aside %}
 
+{% aside type="caution" title="Test only in an authorised, isolated environment" %}
+SSRF verification can reach internal services or cloud metadata. Use a local test fixture or explicitly authorised sandbox with synthetic data; never send these test requests to production, third-party systems, real internal networks or live metadata endpoints. Coordinate scope and logging with the system owner.
+{% /aside %}
+
 ## How it works
 
 Features that fetch URLs on behalf of users are typical sinks: link previews, webhooks, "import from URL", PDF/image renderers, OAuth/OIDC discovery, XML parsers with external entities, and integrations with user-configurable endpoints.
@@ -178,9 +182,8 @@ Application checks can have bugs; the network should not trust the application.
 ## How to test / detect
 
 - Find every feature that takes a URL, hostname, IP, or file path that might become a URL (including in JSON, XML, SVG, PDF generators and webhooks).
-- Point it at an out-of-band listener (**Burp Collaborator**, interactsh) to confirm server-side requests – including blind ones.
-- Try `http://127.0.0.1`, `http://[::1]`, `http://2130706433`, `http://169.254.169.254/`, a domain resolving to `127.0.0.1`, an external URL that redirects to an internal one, and non-HTTP schemes.
-- Measure timing differences for open vs. closed internal ports (blind SSRF).
+- In an authorised test fixture, use controlled endpoints and synthetic responses to verify that the application rejects loopback, private, link-local, redirect and unsupported-scheme destinations. Do not probe live internal hosts, ports or metadata services.
+- Use an out-of-band listener (**Burp Collaborator**, interactsh) only when it is explicitly in scope and configured for the test; it can confirm server-side requests, including blind ones.
 - **SAST:** Semgrep/CodeQL taint rules from request input to `fetch`, `axios`, `http.request`, `requests.get`, `HttpClient`, `RestTemplate`.
 - In the cloud, monitor for use of instance credentials from unexpected IPs and for IMDSv1 calls.
 

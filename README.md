@@ -75,6 +75,10 @@ pnpm start
 
 Set `HOST` and `PORT` as needed. `pnpm preview` previews a production build locally.
 
+SecAtlas does not currently have a public deployment URL. Until it does, the build skips
+the sitemap and reports a warning. Before deployment, set Astro's `site` in
+`astro.config.mjs` to the canonical public URL; Starlight can then generate the sitemap.
+
 ## How the alert feed works
 
 The OWASP pages and homepage snapshot are **curated Markdoc content**, not a live OWASP

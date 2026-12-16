@@ -213,7 +213,7 @@ location.assign(safeReturnTo(new URLSearchParams(location.search).get('returnTo'
 
 ## Reverse tabnabbing
 
-An opened page with an opener reference may navigate its opener to a phishing page. Modern browsers implicitly apply `noopener` to `_blank` links, but named targets, older browsers and `window.open()` need separate attention. See [reverse tabnabbing](/frontend/reverse-tabnabbing/) for examples, the limits of opener policies and the distinction between `noopener` and `noreferrer`.
+An opened page with an opener reference may navigate its opener to a phishing page. Modern browsers implicitly apply `noopener` to `_blank` links, but named targets, older browsers and `window.open()` need separate attention. See [reverse tabnabbing](/frontend/reverse-tabnabbing/) for examples and the distinction between `noopener` and `noreferrer`. COOP behavior depends on both documents: `same-origin-allow-popups` deliberately retains relationships with `unsafe-none` popups, so it is not a general tabnabbing defense.
 
 ## Cross-Site WebSocket Hijacking (CSWSH)
 

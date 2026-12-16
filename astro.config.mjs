@@ -113,7 +113,11 @@ const sidebar = [
 			'practice/network',
 		]),
 	]),
-	group('DevSecOps', { de: 'DevSecOps' }, ['devsecops/secure-sdlc', 'devsecops/vulnerability-management']),
+	group('DevSecOps', { de: 'DevSecOps' }, [
+		'devsecops/secure-sdlc',
+		'devsecops/vulnerability-management',
+		'devsecops/incident-response',
+	]),
 	group('Top risk lists', { de: 'Top-Risiko-Listen' }, [
 		group('OWASP', { de: 'OWASP' }, ['risks/owasp-top-10', 'risks/owasp-api-top-10', 'risks/owasp-llm-top-10']),
 		'risks/cwe-top-25',

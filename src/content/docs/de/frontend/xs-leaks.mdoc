@@ -5,7 +5,7 @@ sidebar:
   label: XS-Leaks
 ---
 
-{% pagemeta audience="Frontend- und Backend-Entwickler:innen" time="8 min" level="Fortgeschritten" /%}
+{% pagemeta audience="Frontend- und Backend-Entwickler:innen" time="8 min" level="Mittelstufe" /%}
 
 XS-Leaks sind eine **Klasse von Seitenkanälen**, bei denen eine Website aus beobachtbarem Browserverhalten Informationen über eine Person oder eine andere Site ableitet. Unterschiedliche Ladeereignisse, Weiterleitungen oder Frame-Anzahlen können einen Zustand verraten, obwohl der Response-Body nicht lesbar ist. Ob ein Leak möglich ist, hängt unter anderem von Browser-Version, Cookie-Regeln, Response-Typ und Technik ab.
 
@@ -17,7 +17,7 @@ Die Same-Origin Policy begrenzt den originübergreifenden Zugriff auf Response-D
 
 - Erfasse sensible Endpunkte und ihre siteübergreifenden Interaktionen. Wende eine passende serverseitige **Fetch-Metadata**-Isolationsregel vor der Verarbeitung sensibler Daten an; berücksichtige fehlende Header, erlaubte Integrationen und Navigationen ausdrücklich. Sie ersetzt weder Authentifizierung noch Autorisierung.
 - Nutze `SameSite`-Cookies als zusätzliche Schutzschicht; Subdomains derselben Site sind nicht unbedingt vertrauenswürdig und Top-Level-Navigationen unterscheiden sich von Subressourcen.
-- Beschränke Framing mit `frame-ancestors`, nutze `Cross-Origin-Resource-Policy` dort, wo es für No-CORS-Ressourcenabrufe gilt, und eine passende `Cross-Origin-Opener-Policy` gegen opener-basierte Leaks. Keine einzelne Maßnahme verhindert alle XS-Leaks; COOP kann Popup-Integrationen beeinträchtigen.
+- Beschränke Framing mit `frame-ancestors` und nutze `Cross-Origin-Resource-Policy` dort, wo es für No-CORS-Ressourcenabrufe gilt. COOP kann manche opener-basierten Leaks reduzieren, wenn tatsächlich eine Trennung der Browsing-Context-Gruppe erfolgt; `same-origin-allow-popups` erhält Beziehungen zu `unsafe-none`-Popups. Keine einzelne Maßnahme verhindert alle XS-Leaks; COOP kann Popup-Integrationen beeinträchtigen.
 - Erwäge `Cache-Control: no-store` für sensible personalisierte Responses. Wenn eine cachebare Response von Fetch Metadata abhängt, konfiguriere passende `Vary`-Felder und das Cache-Verhalten. Gleiche Statuscodes beseitigen nicht automatisch Zeit- oder Redirect-Leaks.
 
 ## Übung und Quellen
