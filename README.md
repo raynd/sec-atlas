@@ -2,209 +2,209 @@
 
 **An independent, bilingual cybersecurity learning and reference platform.**
 
-> **AI-assisted content:** SecAtlas was created with AI assistance. Its content may be
-> inaccurate, outdated, or unverified and has not been comprehensively fact-checked.
-> Check primary sources and your organization's policies before acting on its guidance.
+**[Explore the live website](https://raynd.github.io/sec-atlas/)** ·
+[View the source on GitHub](https://github.com/raynd/sec-atlas)
 
-SecAtlas helps you quickly understand common security risks, recognize how vulnerabilities
-arise in code, and find authoritative sources for deeper investigation. It combines a
-curated learning library with a heads-up feed for recently cataloged, known-exploited
-vulnerabilities.
+SecAtlas helps beginners and experienced IT professionals understand security concepts,
+recognize common risks, and find authoritative references. It combines structured
+learning paths with practical explanations and code examples. Content is available in
+English and German.
 
-Built with [Astro](https://astro.build/), [Starlight](https://starlight.astro.build/),
-[Markdoc](https://markdoc.dev/), and [Mermaid](https://mermaid.js.org/).
+SecAtlas is educational: it is not a security product, vulnerability scanner, or managed
+security service. Its examples are not a substitute for an assessment of your systems.
 
-## What you'll find
+## What you can learn
 
-| Area | Highlights |
+- **Fundamentals:** confidentiality, integrity and availability; security principles;
+  threat actors, attack techniques and threat modeling.
+- **Application security:** OWASP risk lists, XSS, injection, CSRF, SSRF, browser security,
+  authentication, authorization, secure coding, and software supply chains.
+- **Network and operations:** network attacks and defenses, logging and monitoring,
+  vulnerability management, secure development, and incident response.
+- **Practice and reference:** local exercises, a quick reference, a glossary, standards
+  and regulations, and links to vulnerability databases and primary sources.
+
+The knowledge base is intended to be maintained and expanded; coverage is not exhaustive.
+Practice only in isolated environments or on systems you are explicitly authorized to test.
+
+### Learning features
+
+English is the default language; use the language selector for German. The site includes
+full-text search, time- and role-based learning paths, related-concept links, Mermaid
+diagrams, and light and dark themes. Selected pages offer interactive knowledge checks:
+answer disclosures work without JavaScript and do not store or send answers.
+
+SecAtlas has not undergone a complete accessibility audit. Keyboard and screen-reader
+access, contrast, zoom, and text alternatives for diagrams still need review; accessibility
+conformance is not claimed.
+
+## Technology
+
+| Technology | Purpose |
 | --- | --- |
-| **Security fundamentals** | CIA triad, security principles, threat actors, hacker hats and motivations, and threat modeling |
-| **Common risks** | OWASP Top 10:2025, OWASP API Security Top 10:2023, OWASP LLM Top 10:2025, and the 2025 CWE Top 25 |
-| **Application security** | XSS, CSRF, CORS, CSP, injection, authentication, authorization, SSRF, secrets, and supply-chain risks |
-| **Network and operations** | Network attacks and defenses, secure development, vulnerability management, logging, and monitoring |
-| **Practical examples** | Small local exercises for frontend, backend, and network security, plus a prototype-pollution guide |
-| **Quick reference** | A learning path, cheat sheet, glossary, and links to CVE, NVD, OSV, CISA KEV, and other sources |
-| **Security heads-up** | The five most recently added entries in CISA's Known Exploited Vulnerabilities catalog |
+| [Astro](https://astro.build/) and [Starlight](https://starlight.astro.build/) | Site generation, documentation navigation, search, localization, and themes |
+| [Markdoc](https://markdoc.dev/) and [Mermaid](https://mermaid.js.org/) | Structured articles, reusable components, and diagrams |
+| TypeScript and JavaScript | Alert handling, browser behavior, tooling, and tests |
+| Node.js and [pnpm](https://pnpm.io/) | Standalone server, API, package management, and project scripts |
+| GitHub Actions and GitHub Pages | Automated builds and static hosting |
+| Docker and Compose | Local containerized Node deployment |
 
-The site includes **English and German** content, full-text search, Mermaid diagrams, and
-light and dark themes. Use the enlarge control below a diagram or content image to open
-it in a scrollable viewer; press Escape or use Close to return. Examples and explanations
-are learning material, not a substitute for professional advice or your organization's policies.
+## Hosting and deployment
 
-## Get started
+The [public website](https://raynd.github.io/sec-atlas/) is hosted on **GitHub Pages**;
+the [repository](https://github.com/raynd/sec-atlas) is public on GitHub. Pages serves
+static output, not a continuously running application server, and cannot run the Node API.
 
-### Docker
+The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main`, on an hourly
+schedule at minute 17 (`17 * * * *`), and by manual workflow dispatch. It installs
+dependencies, runs tests, builds the site, prepares the CISA snapshot, validates the
+generated output, and uploads and deploys the Pages artifact. The Pages build uses the
+`/sec-atlas/` base path and its public canonical URL.
 
-Prerequisites: Docker with Compose, Node.js, and pnpm (to run the launcher). Start Docker
-Desktop or your Docker daemon, then run:
-
-```sh
-pnpm docker:start
+```mermaid
+flowchart LR
+  Trigger["Push, schedule, or manual run"] --> Build["Install, test, and build"]
+  Build --> Snapshot["Prepare CISA snapshot"]
+  Snapshot --> Validate["Validate and upload"]
+  Validate --> Pages["Deploy to GitHub Pages"]
 ```
 
-The launcher builds the image, starts the app and API in one container, waits for the
-homepage health check, and opens <http://127.0.0.1:4321/>. The first build downloads the
-Node image and project dependencies.
+The [pull-request workflow](.github/workflows/pull-request.yml) tests both the Node and
+Pages builds, locale parity, and internal links. It uses a synthetic snapshot for static
+validation and does not deploy.
+
+## CISA KEV Top 5
+
+The homepage shows up to five entries from the official [CISA Known Exploited
+Vulnerabilities catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog),
+using its [JSON feed](https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json).
+Entries are sorted by `dateAdded`, most recent first. They are **not** a severity ranking,
+risk score, or determination that a particular system is affected. The panel displays the
+catalog release and successful fetch timestamps in the viewer's local time zone.
+
+### GitHub Pages snapshot
+
+During each Pages workflow run, SecAtlas attempts to fetch and validate the feed and
+generate a static snapshot. The hourly schedule normally refreshes the published snapshot,
+but GitHub scheduling, build and deployment time, or upstream availability can delay it.
+It is **not a live feed**.
+
+If refresh fails, the workflow attempts to reuse a previously validated snapshot from the
+GitHub Actions cache and marks it stale. The interface also warns when a snapshot is at
+least 24 hours old or has an invalid timestamp. Caches can expire or be evicted, so
+fallback is not guaranteed. If no valid snapshot is available, the documentation can
+still deploy and the alert panel reports that alerts are unavailable. Consult CISA
+directly when current information matters.
+
+### Node API
+
+In the standalone Node deployment, `/api/security-alerts` fetches and validates the feed
+dynamically. Each process caches successful results in memory for one hour. After a
+failed refresh it retries after five minutes and may return visibly stale data for up to
+24 hours; without usable data, the API returns HTTP 503. This cache is separate from the
+Pages snapshot and its deployment schedule.
+
+The alert panel requires JavaScript, and CISA entry details are in English. The Node API
+requires outbound HTTPS access. GitHub Pages ignores `public/_headers`, and the standalone
+Node server does not apply it; configure appropriate headers at the hosting layer or
+reverse proxy.
+
+## Local development
+
+Use **Node.js 24** and the pnpm version pinned in `package.json` (**11.25.0**). Git is
+required to clone the repository.
 
 ```sh
-pnpm docker:start --no-open            # start without opening a browser
-SECATLAS_PORT=8080 pnpm docker:start   # choose a different host port
-pnpm docker:stop                      # stop the container
-```
-
-The container binds to localhost by default. Opening the homepage causes the server to
-request the public CISA KEV feed over HTTPS.
-
-### Local development
-
-Use **Node.js 24** and the pnpm version pinned in `package.json`:
-
-```sh
-git clone git@github.com:raynd/sec-atlas.git
+git clone https://github.com/raynd/sec-atlas.git
 cd sec-atlas
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open <http://localhost:4321/>. For a production build and the Node server:
+Open <http://localhost:4321/>. For a production build, preview, or standalone Node server:
 
 ```sh
 pnpm build
+pnpm preview
+# Or, instead of preview:
 pnpm start
 ```
 
-Set `HOST` and `PORT` as needed. `pnpm preview` previews a production build locally.
+`pnpm start` runs the built Node server. Set `HOST` and `PORT` if needed. The default local
+build uses root-relative routes; the Pages-specific base path is enabled with
+`SECATLAS_PAGES=true`.
 
-### GitHub Pages
+## Docker
 
-The GitHub Pages workflow publishes `main` and refreshes the site hourly when scheduled
-Actions run. Its public URL is `https://raynd.github.io/sec-atlas/`. Enable GitHub Pages
-with **GitHub Actions** as the source in repository settings. The Pages build uses a
-separate base path and canonical URL; local and Node deployments are unchanged.
+Install Docker with Compose, start the Docker daemon, and have Node.js and pnpm available
+to run the launcher:
 
-Pages cannot run the Node API. The workflow builds a timestamped CISA KEV snapshot after
-the site build, using the same validation as the Node API. A main-branch Actions cache
-retains the last validated snapshot; if refresh fails, it is revalidated and visibly
-marked stale. If no valid cached snapshot exists, documentation still deploys and the
-alert panel reports that alerts are unavailable. Caches can expire or be evicted.
-The panel also warns when a snapshot is at least 24 hours old; schedules may be delayed
-or disabled. Check the CISA catalog directly when current information matters.
+```sh
+pnpm docker:start                       # build, start, wait for health, and open browser
+pnpm docker:start --no-open             # do not open a browser
+SECATLAS_PORT=8080 pnpm docker:start    # use a different host port
+pnpm docker:stop                        # stop the Compose service
+```
 
-Pull requests run tests and both Node and Pages builds, including locale and internal-link
-checks. They do not deploy, refresh the CISA feed, or restore the production snapshot cache.
-The source integrity test and Pages validator retain the removed organization's identifier
-only as a forbidden pattern; neither check is published as site content.
+The service binds to `127.0.0.1:4321` by default. The first build downloads the Node image
+and project dependencies. The container runs the Node app and API; loading the alert panel
+causes the server to request the public CISA feed.
 
-## How the alert feed works
-
-The OWASP pages and homepage snapshot are **curated Markdoc content**, not a live OWASP
-API. Separately, `/api/security-alerts` fetches the public CISA KEV JSON catalog on the
-server. It returns the five most recently **added** entries; this is not a severity ranking
-and does not establish whether your systems are affected.
-
-The server caches results in memory for one hour per process. If a refresh fails, it can
-return a visibly marked stale snapshot for up to 24 hours, retrying after five minutes.
-Without a usable snapshot, the endpoint responds with HTTP 503. The homepage shows the
-catalog timestamp and last successful fetch in the viewer's local time zone, and links
-directly to CISA if alerts cannot be loaded. Its alert panel requires JavaScript; the
-source entries are in English.
-
-The live endpoint requires the Node adapter and outbound HTTPS access. Static hosting alone
-cannot serve it; GitHub Pages uses the build-time snapshot described above. `public/_headers`
-is intended for compatible static hosts; GitHub Pages ignores it, and the standalone
-Node server does **not** apply that file. Configure equivalent headers at your reverse
-proxy or hosting layer.
-
-## Project layout
+## Project structure
 
 ```text
 src/
-├── components/markdoc/  Markdoc components, including the alert panel
-├── content/docs/        English pages; German counterparts under de/
-├── content/i18n/        Custom UI strings, keyed by language
-├── lib/                 Server-side alert fetching and caching
-├── pages/api/           Node-backed API endpoint
-├── scripts/             Browser-side alert rendering
-└── styles/              Design tokens and component styles
-astro.config.mjs         Starlight, locales, sidebar, and Node adapter
-markdoc.config.mjs       Markdoc components and tags
-compose.yaml             Local Docker service and health check
-scripts/                 Docker launcher
-tests/                   Alert service and launcher tests
-.github/                 Copilot instructions and project-specific skills
-.zed/                    Zed settings and tasks
+├── content/docs/       English articles; German counterparts under de/
+├── content/i18n/       Localized interface strings
+├── components/         Starlight overrides and Markdoc components
+├── styles/             Native CSS and design tokens
+├── pages/api/          Node-backed API endpoint
+├── lib/                Alert service and shared logic
+└── scripts/            Browser-side behavior
+scripts/                Snapshot, build-validation, and Docker scripts
+tests/                  Automated tests and fixtures
+.github/workflows/      Pull-request checks and Pages deployment
+astro.config.mjs        Astro, Starlight, locales, sidebar, and adapter
+markdoc.config.mjs      Markdoc components and link handling
+Dockerfile, compose.yaml
 ```
 
-The UI uses native, token-driven CSS with light/dark themes, cascade layers, and progressive
-enhancement with `@scope`. It does not use Tailwind or Sass. Zed users can install the
-Astro extension; the project maps `.mdoc` files to Markdown highlighting and provides Zed
-tasks for development and builds.
+## Content quality and safety
 
-## Accessibility
+Some content was drafted or improved with AI assistance. It may be inaccurate, outdated,
+or unverified; the project does **not** claim comprehensive fact-checking. Human review
+and corrections are important, but not every page has been reviewed. Verify
+security-critical guidance against current primary sources and your organization's
+requirements. This material does not replace professional security assessments or policy.
 
-SecAtlas uses keyboard-operable navigation and a native dialog for enlarged graphics, but
-has not undergone a complete accessibility audit. WCAG or European Accessibility Act
-conformance is not claimed. In particular, Mermaid diagrams need review for equivalent
-text descriptions; enlarging a diagram is not a text alternative.
+Pages without review metadata show **“No human review recorded.”** A review badge records
+a named human reviewer and date for that page's written guidance; it is not a guarantee of
+current correctness and does not cover live alerts, linked sites, or later shared-component
+changes. English and German reviews are separate. A successful build or automated link
+check does not establish that a claim is correct, current, or supported by its source.
 
-Contributors can use the bundled
-[accessibility-engineering skill](.agents/skills/accessibility-engineering/SKILL.md) as a
-review guide. Follow project instructions before installing tools or running scans. An
-automated check alone cannot establish conformance: review keyboard and screen-reader
-access, contrast in both themes, zoom and reflow, and content alternatives. Whether the
-European Accessibility Act applies depends on the service and relevant national law.
+Do not publish credentials, tokens, private company documents, or other sensitive
+information in issues or pull requests.
 
 ## Contributing
 
-**Contributors are welcome!** Corrections, translations, accessibility improvements,
-documentation, and code contributions are all valuable.
+Corrections, reports of outdated information, topic suggestions, translations, and code or
+documentation pull requests are welcome.
 
-1. Open an issue to discuss substantial changes, or choose an existing issue.
-2. Create a short-lived branch from the latest `main`, for example `docs/improve-xss`.
-3. Make a focused change. For content, use authoritative sources and avoid unsupported
-   claims. Keep English and German pages aligned by slug where applicable.
-4. Run `pnpm test` and `pnpm build`. Test relevant behavior locally before submitting.
-5. Open a pull request against `main` describing the change, relevant sources, and how
-   you verified it. Respond to review feedback and merge when ready.
+1. Open an issue for a substantial change or choose an existing issue.
+2. Make a focused change and support security claims with authoritative primary sources.
+   Keep English and German content aligned by slug and update `astro.config.mjs` when
+   adding a sidebar page.
+3. Run the existing checks and describe your sources and verification in the pull request:
 
-This project recommends **trunk-based development**: `main` stays releasable, while small
-branches are reviewed and integrated frequently. Branch protection and automated checks
-can reinforce this workflow when configured on GitHub.
+   ```sh
+   pnpm test
+   pnpm build
+   ```
 
-### Adding content
-
-Create `src/content/docs/<section>/<slug>.mdoc` and its German counterpart under
-`src/content/docs/de/<section>/<slug>.mdoc`. Add the slug to the curated sidebar in
-`astro.config.mjs`; `sidebar.label` supplies the localized label. Use the existing
-Markdoc components and cite primary sources such as OWASP, MITRE, NIST, FIRST, CISA,
-ENISA, BSI, MDN, and the relevant RFCs.
-
-Markdoc parses `{% … %}` inside code fences too; use `{% process=false %}` in a fence's
-info string for literal Jinja or Liquid examples. Never publish credentials, private
-company content, or other sensitive material in an issue, pull request, or repository.
-
-Use `related-concepts` for purposeful, categorized Markdown links; the regular link
-transform preserves the Pages base path. Use `knowledge-answer` for a native disclosure
-choice with an explanation in its body. Write the question and learning summary as
-ordinary content, provide both locales, and explain correct and incorrect choices.
-The checks work without JavaScript and do not store answers or calculate a score.
-
-### Content freshness
-
-The human-review badge is the only recorded verification date and must not be added for
-AI-assisted drafting or automated checks. Pages without it require human review. Review
-version-sensitive OWASP, MITRE ATT&CK, CWE, CVSS and regulatory references against their
-primary sources when editing and periodically thereafter; link the relevant edition in
-the article. An automated source-link check checks syntax and host only, not whether a
-source is current, reachable, or supports a claim. Use issues to track outstanding
-reviews rather than inventing verification dates.
-
-### Recording a human review
-
-Pages show “No human review recorded” until a human has reviewed the entire page's
-written security guidance against appropriate primary sources. Record the review in
-that page's frontmatter, using the reviewer's name or agreed public identifier and
-the actual review date:
+The PR workflow also validates a Pages build and generated links. To add a human-review
+badge, a human must review the entire page's written security guidance against appropriate
+primary sources and record their name or agreed public identifier and actual review date:
 
 ```yaml
 review:
@@ -212,37 +212,21 @@ review:
   date: "2026-01-15"
 ```
 
-Only add this after a real human review. Review English and German pages separately;
-reviewing one does not verify its translation. Remove the `review` field when editing
-the page's content, unless a human reviews the updated page and records the new date.
-The date describes a past review, not a guarantee of current correctness. Live alerts,
-linked websites, and later changes to shared components are not covered by the badge.
-Continue to verify guidance against current sources and organizational policies.
+Do not add this for AI drafting or automated checks. Remove the metadata when changing
+page content unless a human reviews the updated page and records the new date.
 
-### Adding a language
+## License and acknowledgements
 
-1. Register the locale in `astro.config.mjs` under `locales`, using a URL prefix and its
-   BCP 47 `lang` (for example, `fr: { label: 'Français', lang: 'fr' }`). English remains
-   the root/default locale.
-2. Add the locale key and translated labels to each sidebar group's `translations` map.
-   Page link labels come from each page's `sidebar.label`.
-3. Add `src/content/i18n/<lang>.json` using the keys in `en.json`. Starlight falls back
-   to English for missing custom UI strings. Add any new keys to the schema in
-   `src/content.config.ts` and the English dictionary.
-4. Translate pages under `src/content/docs/<locale>/`, preserving the English paths and
-   slugs. Untranslated pages use the English content; Starlight displays a fallback
-   notice on standard documentation pages, but not splash pages such as the homepage.
-   See [Starlight internationalization](https://starlight.astro.build/guides/i18n/)
-   for UI translations and locale configuration.
-
-## License
-
-SecAtlas is available under the [MIT License](LICENSE).
+SecAtlas is released under the [MIT License](LICENSE). It uses the frameworks linked above
+and draws on primary resources from [OWASP](https://owasp.org/), [MITRE](https://www.mitre.org/),
+[NIST](https://www.nist.gov/), [CISA](https://www.cisa.gov/), [ENISA](https://www.enisa.europa.eu/),
+[BSI](https://www.bsi.bund.de/), [MDN](https://developer.mozilla.org/), and
+[IETF RFCs](https://www.rfc-editor.org/). References do not imply endorsement or affiliation.
 
 Bundled third-party skills retain their own licenses:
-[Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance) is
-[Apache-2.0](.agents/skills/modern-web-guidance/LICENSE), and
-[find-skills](https://github.com/vercel-labs/skills) is
-[MIT](.agents/skills/find-skills/LICENSE). The
-[accessibility-engineering skill](https://github.com/addyosmani/agent-skills) is
-[MIT](.agents/skills/accessibility-engineering/LICENSE).
+[Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance)
+([Apache-2.0](.agents/skills/modern-web-guidance/LICENSE)),
+[find-skills](https://github.com/vercel-labs/skills)
+([MIT](.agents/skills/find-skills/LICENSE)), and
+[accessibility-engineering](https://github.com/addyosmani/agent-skills)
+([MIT](.agents/skills/accessibility-engineering/LICENSE)).
