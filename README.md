@@ -47,7 +47,7 @@ Establish a foundation for making security decisions.
 - Threat actors, motivations, and capabilities.
 - Vulnerabilities, risks, and potential impact.
 - Security principles and threat modeling.
-- [Hybrid threats](src/content/docs/fundamentals/hybrid-warfare.mdoc) and [connected-device dependencies](src/content/docs/network/iot-security.mdoc).
+- [Hybrid threats](https://raynd.github.io/sec-atlas/fundamentals/hybrid-warfare/) and [connected-device dependencies](https://raynd.github.io/sec-atlas/network/iot-security/).
 
 ### 2. Prevent and reduce risk
 
@@ -120,8 +120,8 @@ SecAtlas organizes cybersecurity knowledge into interconnected topics, helping r
 | Security fundamentals | Confidentiality, integrity, availability, security principles, threat actors, attack surfaces, and threat modeling |
 | Application security | OWASP, XSS, injection, CSRF, SSRF, browser security, authentication, authorization, and secure coding |
 | Network security | Network protocols, network attacks, segmentation, firewalls, secure communication, and network defense |
-| Hybrid threats and geopolitical security | [Hybrid warfare and threats](src/content/docs/fundamentals/hybrid-warfare.mdoc), cyber warfare and state-sponsored operations, information warfare, influence operations, and societal resilience |
-| Connected systems | [IoT security, IIoT and OT](src/content/docs/network/iot-security.mdoc), connected devices, lifecycle security, and critical infrastructure considerations |
+| Hybrid threats and geopolitical security | [Hybrid warfare and threats](https://raynd.github.io/sec-atlas/fundamentals/hybrid-warfare/), cyber warfare and state-sponsored operations, information warfare, influence operations, and societal resilience |
+| Connected systems | [IoT security, IIoT and OT](https://raynd.github.io/sec-atlas/network/iot-security/), connected devices, lifecycle security, and critical infrastructure considerations |
 | Infrastructure and operations | System hardening, logging, monitoring, vulnerability management, and security operations |
 | Identity and access | Authentication, authorization, identity management, credentials, and access control |
 | Threats and vulnerabilities | Common vulnerabilities, exploitation concepts, attack techniques, threat intelligence, and vulnerability databases |
@@ -313,7 +313,7 @@ The project welcomes contributions, corrections, research, and ideas from people
 
 Community contributions and corrections are welcome.
 
-Participants are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md). See the [security policy](SECURITY.md) for vulnerability reporting guidance. Private channels for conduct concerns and security vulnerabilities still need to be configured; do not post sensitive reports publicly.
+Participants are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately using GitHub's [private vulnerability reporting form](https://github.com/raynd/sec-atlas/security/advisories/new); see the [security policy](SECURITY.md) for details. A private channel for conduct concerns is still being configured and is separate; do not post sensitive conduct reports publicly.
 
 Use [GitHub Issues](https://github.com/raynd/sec-atlas/issues) to report incorrect or outdated information, broken links, or non-sensitive technical problems, and to suggest topics, improvements, or additional language support.
 

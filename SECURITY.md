@@ -8,13 +8,11 @@ SecAtlas is actively developed on the `main` branch. The project has not yet est
 
 Report suspected vulnerabilities privately, not in public issues, discussions, pull requests or other public channels.
 
-**No private vulnerability reporting channel is currently documented.** GitHub private vulnerability reporting was disabled when checked on 17 December 2026. Until a private channel is established, do not publish sensitive technical details while waiting.
-
-Maintainers need to configure and document an appropriate private channel they control—for example, by enabling GitHub private vulnerability reporting—and update this policy after verifying it is available.
+GitHub private vulnerability reporting is enabled for this repository (verified 17 December 2026). Use [GitHub's private vulnerability reporting form](https://github.com/raynd/sec-atlas/security/advisories/new) to submit a report. You may need to sign in to GitHub. Do not report vulnerabilities through public issues, discussions, pull requests or other public channels.
 
 ## What to include
 
-When a private channel becomes available, a useful report can include:
+A useful report can include:
 
 - The affected component, page, feature or dependency.
 - A concise description, potential impact and realistic attack scenario.
@@ -26,7 +24,7 @@ Use synthetic or redacted examples. Do not include real credentials, tokens, pri
 
 ## Handling and disclosure
 
-Once a private reporting channel exists, maintainers can assess reports, investigate the affected scope, develop and validate a suitable fix or mitigation, and coordinate disclosure with the reporter where possible. Access to sensitive report details should be limited to those who need them. The project has not established response or remediation deadlines.
+Maintainers can assess reports, investigate the affected scope, develop and validate a suitable fix or mitigation, and coordinate disclosure with the reporter where possible. Access to sensitive report details should be limited to those who need them. The project has not established response or remediation deadlines.
 
 We encourage good-faith security research within explicitly authorized boundaries. Avoid accessing, modifying or disrupting systems or data beyond what is necessary to demonstrate an issue. Coordinate public disclosure with maintainers where possible, allowing time to investigate and address the issue.
 
