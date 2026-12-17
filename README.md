@@ -313,7 +313,9 @@ The project welcomes contributions, corrections, research, and ideas from people
 
 Community contributions and corrections are welcome.
 
-Use [GitHub Issues](https://github.com/raynd/sec-atlas/issues) to report incorrect or outdated information, broken links, or technical problems, and to suggest topics, improvements, or additional language support.
+Participants are expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Private reporting channels for conduct concerns and security vulnerabilities still need to be configured; do not post sensitive reports publicly.
+
+Use [GitHub Issues](https://github.com/raynd/sec-atlas/issues) to report incorrect or outdated information, broken links, or non-sensitive technical problems, and to suggest topics, improvements, or additional language support.
 
 Code and documentation pull requests are welcome.
 
