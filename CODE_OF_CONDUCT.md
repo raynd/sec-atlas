@@ -41,7 +41,7 @@ Depending on the circumstances, maintainers may clarify expectations, issue a fo
 
 Once a channel is available, maintainers will assess reports fairly, limit access to those who need it and protect confidentiality as far as reasonably possible. Absolute confidentiality cannot be guaranteed.
 
-Conduct concerns are distinct from vulnerability reports. SecAtlas does not currently have a `SECURITY.md` or a documented private vulnerability disclosure process; maintainers need to establish one. Do not post sensitive vulnerability details publicly.
+Conduct concerns are distinct from vulnerability reports. See the [security policy](SECURITY.md) for vulnerability reporting guidance and its current limitations.
 
 ### Conflicts of interest
 
