@@ -333,13 +333,19 @@ The PR workflow also validates a Pages build and generated links.
 
 To add a human-review badge, a human must review the entire page's written security guidance against appropriate primary sources and record their name or agreed public identifier and actual review date.
 
+Add the metadata to the page's YAML frontmatter, between the `---` markers at the top of its `.mdoc` file:
+
 ```yaml
+---
+title: "Example page"
+description: "Example description"
 review:
   reviewer: "Reviewer name"
   date: "2026-01-15"
+---
 ```
 
-Do not add this for AI drafting or automated checks.
+Review each localized page separately and add its metadata to that page's frontmatter. Do not add this for AI drafting or automated checks.
 
 Remove the metadata when changing page content unless a human reviews the updated page and records the new date.
 
@@ -349,14 +355,14 @@ SecAtlas is released under the [MIT License](LICENSE).
 
 The project uses the frameworks linked above and draws on primary resources from:
 
-- [OWASP](https://owasp.org/)
-- [MITRE](https://www.mitre.org/)
-- [NIST](https://www.nist.gov/)
-- [CISA](https://www.cisa.gov/)
-- [ENISA](https://www.enisa.europa.eu/)
-- [BSI](https://www.bsi.bund.de/)
-- [MDN Web Docs](https://developer.mozilla.org/)
-- [IETF RFCs](https://www.rfc-editor.org/)
+- [OWASP](https://owasp.org/) (Open Worldwide Application Security Project)
+- [MITRE](https://www.mitre.org/) (The MITRE Corporation)
+- [NIST](https://www.nist.gov/) (National Institute of Standards and Technology)
+- [CISA](https://www.cisa.gov/) (Cybersecurity and Infrastructure Security Agency)
+- [ENISA](https://www.enisa.europa.eu/) (European Union Agency for Cybersecurity)
+- [BSI](https://www.bsi.bund.de/) (Bundesamt für Sicherheit in der Informationstechnik)
+- [MDN Web Docs](https://developer.mozilla.org/) (Mozilla Developer Network)
+- [IETF RFCs](https://www.rfc-editor.org/) (Internet Engineering Task Force Requests for Comments)
 
 References do not imply endorsement or affiliation.
 
