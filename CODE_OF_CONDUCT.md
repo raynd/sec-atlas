@@ -16,6 +16,7 @@ Disagreement about technical approaches, research conclusions or geopolitical an
 Behavior that undermines participation includes:
 
 - Harassment, discrimination, threats or intimidation, whether public or private.
+- Harassment or discrimination based on age, disability, ethnicity or national origin, gender identity or expression, experience or education, physical appearance or body size, race, religion or belief, sexual orientation, socioeconomic status, or any other characteristic.
 - Personal attacks, insults, trolling or deliberately disruptive conduct.
 - Unwelcome sexual attention or other inappropriate sexual conduct.
 - Publishing private information without permission.
@@ -32,7 +33,7 @@ Behavior that undermines participation includes:
 
 This code applies in SecAtlas project spaces, including issues, pull requests, discussions and other contribution channels, and when someone officially represents the project. Maintainers are responsible for applying it fairly and may remove or restrict contributions or participation when necessary to protect the community.
 
-Depending on the circumstances, maintainers may clarify expectations, issue a formal warning, temporarily restrict or remove someone from a discussion, or temporarily or permanently exclude someone from project participation. Serious or repeated conduct can warrant stronger action without passing through every step. Maintainers will consider context and available information and communicate decisions when appropriate.
+Depending on the circumstances, maintainers may clarify expectations, issue a formal warning, temporarily restrict or remove someone from a discussion, or temporarily or permanently exclude someone from project participation. Serious or repeated conduct can warrant stronger action without passing through every step. Maintainers will consider context, available information and participant safety, and communicate decisions when appropriate.
 
 ## Reporting
 
@@ -41,6 +42,14 @@ Depending on the circumstances, maintainers may clarify expectations, issue a fo
 Once a channel is available, maintainers will assess reports fairly, limit access to those who need it and protect confidentiality as far as reasonably possible. Absolute confidentiality cannot be guaranteed.
 
 Conduct concerns are distinct from vulnerability reports. SecAtlas does not currently have a `SECURITY.md` or a documented private vulnerability disclosure process; maintainers need to establish one. Do not post sensitive vulnerability details publicly.
+
+### Conflicts of interest
+
+A maintainer who is the subject of a report must not investigate or decide it. Where possible, another uninvolved maintainer will handle the report. Once a reporting channel exists, a reporter may request an alternative independent contact if no uninvolved maintainer is available. If no such contact exists, independent handling is not currently assured; establishing it is an outstanding governance issue for maintainers.
+
+### Reconsideration
+
+A person affected by an enforcement decision may request reconsideration, providing relevant context or new information. Once a private conduct reporting channel exists, it can also be used for such requests. Where practical, someone other than the original decision-maker should review the request. Maintainers will consider it fairly and communicate the outcome where appropriate. A request does not automatically suspend an existing safety measure.
 
 ## Attribution
 
