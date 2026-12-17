@@ -1,0 +1,60 @@
+---
+title: Hybrid threats, warfare and societal resilience
+description: Distinguish hybrid warfare, cyber operations and information manipulation, and apply the security lifecycle to organizational and societal resilience.
+sidebar:
+  label: Hybrid threats & resilience
+---
+
+{% pagemeta audience="Everyone, architects, security and resilience teams" time="15 min" level="Beginner" /%}
+
+**Hybrid threats** combine different kinds of pressure or activity to exploit vulnerabilities in a target. **Hybrid warfare** is a contested, context-dependent term often used for the coordinated use of military and non-military means in conflict or strategic competition. The boundaries are not universally agreed: a hybrid threat may occur outside armed conflict, and a cyber incident alone does not establish that warfare is taking place. See [NATO's description](https://www.nato.int/en/what-we-do/deterrence-and-defence/countering-hybrid-threats) and its [approach to information threats](https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2024/10/18/natos-approach-to-counter-information-threats).
+
+{% aside type="tip" title="At a glance" %}
+- Campaigns can combine overt and covert activities, including cyber operations, espionage, information manipulation, economic or political pressure, sabotage and conventional or irregular forces.
+- A campaign may use proxies or other non-state actors; similar techniques do not prove a shared operator, intent or state direction.
+- Impacts can extend from systems and services to supply chains, institutions, economies, public trust and societal stability.
+- Resilience requires technical protection, reliable information, continuity planning and cooperation across organizations and public authorities.
+{% /aside %}
+
+## Distinguish the terms
+
+| Term | Meaning and relationship |
+| --- | --- |
+| **Hybrid threats / warfare** | Hybrid threats combine or coordinate different means of coercion or disruption; hybrid warfare describes a related, contested concept in a conflict or strategic context. Neither label automatically determines an incident's legal status. |
+| **Cyber warfare** | Cyber operations associated with warfare or armed conflict; use of the label depends on context and legal assessment. Not every cyberattack is warfare. |
+| **Cyber espionage** | Use of digital means to obtain information covertly for intelligence or competitive advantage. It can occur during peace or conflict and is not synonymous with warfare. |
+| **State-sponsored cyber operations** | Activity conducted, directed or supported by a state. It may involve espionage, disruption, influence or other objectives; state involvement must be established, not inferred from a technique. |
+| **Cybercrime** | Criminal activity involving digital systems, often financially motivated. Not every cybercriminal is state-sponsored; legal classification depends on applicable law and evidence. |
+| **Hacktivism** | Digitally enabled activity motivated by political or social causes. An actor's stated cause does not establish state sponsorship or lawful conduct. |
+| **Information warfare** | A broad, context-dependent term for activities seeking advantage in the information environment; it can include influence and manipulation, not just cyber intrusions. |
+| **Misinformation / disinformation** | False or misleading information shared without intent to mislead / deliberately used to mislead. Intent is often difficult to establish. An **influence operation** seeks to shape perceptions or behavior and may use disinformation; not every campaign is attributable to a government. |
+| **Critical infrastructure attack** | An attack affecting systems or services essential to society, such as energy, water, healthcare or communications. Its target and consequences do not by themselves establish motive, sponsor, hybrid coordination or warfare. |
+
+These categories can overlap, but they answer different questions: **who** may be involved, **what** happened, **why**, and **in what context**. Attribution is difficult: preserve evidence, separate observations from hypotheses and rely on qualified investigators; avoid assigning an actor based on timing or tooling alone. See [threat actors](/fundamentals/threat-actors/) and [threat modeling](/fundamentals/threat-modeling/).
+
+## How combined pressure can work
+
+**Illustrative scenario, not an attributed event:** a supplier suffers a cyber incident while misleading posts circulate about a dependent service. The service operator also experiences supply delays and reports of physical interference. These events may be coordinated—or unrelated. The operator validates each signal, checks dependencies, protects staff and service continuity, and shares confirmed information with appropriate partners without prematurely assigning responsibility.
+
+Hybrid campaigns may also combine intelligence collection, political and economic pressure, supply-chain and essential-service disruption, physical sabotage, proxies and conventional military operations. These activities need not all be present. Connected infrastructure can create dependencies across organizations; see [IoT and connected systems security](/network/iot-security/).
+
+## Lifecycle: from assessment to resilience
+
+This learning model is not a military doctrine or a substitute for organizational or government policy. Activities overlap and repeat.
+
+| Stage | Practical organizational and societal application |
+| --- | --- |
+| **1. Understand and assess** | Map essential services, suppliers, information channels, physical dependencies and possible cascading effects. Assess plausible scenarios and uncertainty with service owners and relevant authorities. |
+| **2. Prevent and reduce risk** | Reduce exposed services and supply-chain dependencies, train staff to verify information, agree trusted information-sharing channels and rehearse a cross-functional crisis plan. |
+| **3. Protect and defend** | Apply layered cyber and physical controls to critical services, maintain protected backups and alternate communications, and coordinate with operators and public partners as appropriate. |
+| **4. Detect and investigate** | Correlate technical alerts with supplier and service reports; verify questionable claims against independent, trusted sources. Record confidence and avoid treating coincidence as proof of coordination. |
+| **5. Respond and recover** | Activate [incident response](/devsecops/incident-response/) and crisis management; coordinate technical, operations, leadership, communications and relevant authorities. Preserve evidence, communicate verified updates, and exercise business continuity and disaster recovery. |
+| **6. Adapt and improve** | Review decisions, intelligence and exercises with public and private partners; address gaps in dependencies, detection and plans, then rehearse changes. |
+
+Media literacy is a complement to—not a replacement for—technical defense: check the original source, date and context, compare independent reliable reporting and correct mistakes transparently. Protect privacy, lawful expression and operational safety when sharing information or responding.
+
+## References
+
+- [NATO — Countering hybrid threats](https://www.nato.int/en/what-we-do/deterrence-and-defence/countering-hybrid-threats) (topic page; updated over time).
+- [NATO — NATO's approach to counter information threats](https://www.nato.int/en/about-us/official-texts-and-resources/official-texts/2024/10/18/natos-approach-to-counter-information-threats) (18 October 2024).
+- [NIST SP 800-61 Rev. 3 — Incident Response Recommendations and Considerations for Cybersecurity Risk Management](https://csrc.nist.gov/pubs/sp/800/61/r3/final) (April 2025).

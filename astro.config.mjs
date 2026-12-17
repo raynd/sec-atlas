@@ -30,6 +30,7 @@ export const sidebar = [
 		group('Adversaries & threats', { de: 'Angreifer & Bedrohungen' }, [
 			'fundamentals/threat-actors',
 			'fundamentals/threat-modeling',
+			'fundamentals/hybrid-warfare',
 			group('Phishing', { de: 'Phishing' }, [
 				{ slug: 'fundamentals/phishing', label: 'Phishing overview', translations: { de: 'Phishing-Überblick' } },
 				'practice/phishing',
@@ -96,6 +97,7 @@ export const sidebar = [
 	]),
 	group('Network security', { de: 'Netzwerksicherheit' }, [
 		'network/network-fundamentals',
+		'network/iot-security',
 		'network/network-attacks',
 		group('Subdomain takeover', { de: 'Subdomain Takeover' }, [
 			{ slug: 'network/subdomain-takeover', label: 'Subdomain takeover overview', translations: { de: 'Subdomain-Takeover-Überblick' } },

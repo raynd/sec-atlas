@@ -1,0 +1,75 @@
+---
+title: Sicherheit von IoT, vernetzten Geräten und Operational Technology
+description: IoT-Angriffsflächen, Schutz über den Gerätelebenszyklus und Anforderungen industrieller und operativer Technologie an Sicherheit und Verfügbarkeit verstehen.
+sidebar:
+  label: IoT & vernetzte Systeme
+---
+
+{% pagemeta audience="Entwicklung, Architektur, Betrieb und Security-Teams" time="18 min" level="Einsteiger" /%}
+
+Das **Internet of Things (IoT, Internet der Dinge)** verbindet physische Geräte mit Software, Netzwerken und Diensten, die sie verwalten oder Daten mit ihnen austauschen. Beispiele sind Smart-Home-Geräte, Kameras, Zutrittskontrollen, Haushaltsgeräte, Wearables, vernetzte Fahrzeuge, Industriesensoren, Medizinprodukte, Smart Buildings, Smart Cities und vernetzte Infrastruktur. Eine Schwachstelle kann Datenschutz und Dienstverfügbarkeit oder, je nach Gerät und Prozess, die physische Sicherheit beeinträchtigen.
+
+Anders als viele herkömmliche Endgeräte haben manche Geräte begrenzte Rechenleistung, Speicher, physischen Schutz oder Update-Möglichkeiten und bleiben jahrelang im Einsatz. Sie können von einer Hersteller-App, einem Cloud-Dienst oder dem Support-Zeitraum abhängen. Fähigkeiten und Einschränkungen unterscheiden sich je nach Produkt; ein Security-Agent oder Patch-Verfahren für Laptops funktioniert nicht automatisch auf solchen Geräten.
+
+{% aside type="tip" title="Auf einen Blick" %}
+- Das **gesamte Ökosystem** betrachten: Gerät, Firmware, lokales Netzwerk, App, Cloud-API, Identität, Zulieferer und physische Umgebung.
+- Eindeutige Geräteidentitäten, sichere Konfiguration, authentifizierte Updates, eingeschränkten Zugriff und dokumentierten Support-Zeitraum bevorzugen.
+- Geräte inventarisieren und schon vor der Beschaffung Schwachstellenbehandlung, sichere Wiederherstellung und Außerbetriebnahme planen.
+- In OT begrenzen Sicherheit und Kontinuität Monitoring, Patching und Eindämmung: Änderungen mit Betriebs- und Sicherheitsexpert:innen abstimmen.
+{% /aside %}
+
+## IoT, IIoT und OT
+
+| Bereich | Umfang | Beispiel |
+| --- | --- | --- |
+| **IoT** | Vernetzte Geräte und zugehörige Dienste für Privatpersonen und Organisationen. | Eine Heimkamera mit App und Cloud-Dienst. |
+| **IIoT** | Industrial IoT: vernetzte Sensoren, Anlagen und Datensysteme im industriellen Umfeld. | Ein vernetzter Sensor, der Anlagendaten an eine industrielle Monitoring-Plattform sendet. |
+| **OT** | Operational Technology überwacht oder steuert physische Prozesse; dazu gehören industrielle Steuerungs- und Gebäudeautomationssysteme. | Eine Steuerung, die einen Produktionsprozess betreibt. |
+
+Die Bereiche **überschneiden sich, sind aber nicht identisch**. Ein IIoT-Sensor kann Teil einer OT-Umgebung sein, während eine isolierte Steuerung OT sein kann, ohne IoT zu sein. Ein Wearable für Verbraucher ist IoT, aber nicht zwingend IIoT oder OT. Siehe [NIST SP 800-82 Rev. 3](https://csrc.nist.gov/pubs/sp/800/82/r3/final) zu Sicherheit, Zuverlässigkeit und Leistungsanforderungen von OT.
+
+## Architektur und Angriffsfläche
+
+Ein beispielhafter Datenfluss lautet **Gerät und Firmware → lokales Netzwerk oder Gateway → Cloud-API → App oder Betreiber**. Jeder Pfeil kann eine Vertrauensgrenze überschreiten; Administration, Update-Dienste, Zulieferer und physischer Zugriff eröffnen weitere Wege.
+
+| Exposition oder Schwäche | Mögliche Auswirkung | Schutzansatz |
+| --- | --- | --- |
+| Standard- oder wiederverwendete Zugangsdaten; schwache Geräteidentität, Authentifizierung oder Autorisierung | Unbefugte Steuerung, Datenzugriff oder Bewegung zu anderen Diensten | Standarddaten ändern; eindeutige Identitäten, starke Zugangsdaten und minimale Berechtigungen nutzen; Schlüssel schützen und rotieren. |
+| Unsichere Konfiguration, exponierte Dienste oder Fernzugriff | Eine unnötige Schnittstelle wird zum Einstiegspunkt | Konfiguration härten, ungenutzte Dienste abschalten, Verwaltungszugriff beschränken und Netze segmentieren. |
+| Unsichere Protokolle oder unverschlüsselte Übertragung | Daten oder Befehle können mitgelesen oder verändert werden | Authentifizierte, verschlüsselte Kommunikation passend zu Gerät und Protokoll einsetzen; sensible gespeicherte Daten bei Bedarf schützen. |
+| Verwundbare Firmware oder Betriebssysteme; fehlende oder unzuverlässige Updates | Bekannte Schwachstellen bleiben ausnutzbar | Firmware-Integrität und Signaturen prüfen, Secure Boot nutzen, wo unterstützt, und getestete, authentifizierte Updates pflegen. |
+| Unsichere Apps, Cloud-APIs oder Zulieferkomponenten | Trotz sicherem Gerät können Steuerung oder Daten über andere Komponenten kompromittiert werden | API-Autorisierung, Zugangsdaten, Abhängigkeiten und Herstellermeldungen im gesamten Ökosystem bewerten. |
+| Physischer Zugriff oder Manipulation | Secrets, Geräteverhalten oder Daten können offengelegt oder verändert werden | Risikogerechten physischen Schutz und Manipulationsschutz einsetzen; Widerruf von Zugangsdaten und Austausch planen. |
+| Übermäßige Erhebung, Speicherung oder nicht mehr unterstützte Geräte | Datenschutzrisiken oder dauerhaft ungepatchte Schwachstellen | Daten minimieren und schützen; Support-Enden erfassen und nicht unterstützte Geräte risikobasiert ersetzen oder isolieren. |
+
+Verschlüsselung allein reicht nicht: Gegenstelle und Berechtigung prüfen, Schlüssel schützen und die Erneuerung von Zugangsdaten und Zertifikaten planen. Secure Boot und signierte Firmware schaffen nur Vertrauen, wenn Prüfschlüssel und Update-Kette geschützt sind; Update-Verfahren benötigen zudem eine sichere Wiederherstellung nach fehlgeschlagener Installation.
+
+## Gemeinsame Verantwortung und Lebenszyklus
+
+Keine einzelne Partei kann ein Ökosystem allein absichern. **Hersteller** gestalten sichere Hardware, Firmware sowie Update- und Meldeverfahren; **Entwickelnde** sichern Apps, APIs und Datenverarbeitung; **Integratoren** konfigurieren und verbinden Komponenten; **Betreiber** inventarisieren, überwachen und warten Installationen; **Endnutzende** installieren verfügbare Updates, ändern Standardzugänge und nutzen vorhandene Schutzfunktionen. Vertragliche Zuständigkeiten unterscheiden sich: Verantwortungen für Updates, Support, Vorfallmeldungen und Außerbetriebnahme klären.
+
+| Phase | Praktische Maßnahmen im Gerätelebenszyklus |
+| --- | --- |
+| **1. Verstehen und bewerten** | Vor der Beschaffung Einsatzzweck, Auswirkungen auf Sicherheit und Datenschutz, Netzwerkabhängigkeiten, Support-Ende, Update-Verfahren und Meldekanäle des Herstellers erfassen. |
+| **2. Vorbeugen und Risiken reduzieren** | Unterstützte Geräte mit eindeutiger Identität und sicherem Update wählen; Support und Ersatz planen. Datenerhebung und Aufbewahrung bereits beim Entwurf minimieren. |
+| **3. Schützen und verteidigen** | Bei der Einrichtung Standardzugangsdaten ändern, Rollen und Fernzugriff beschränken, unnötige Dienste deaktivieren, Geräte segmentieren und Daten bei Übertragung sowie bei Bedarf im Speicher schützen. |
+| **4. Erkennen und untersuchen** | Im Betrieb Geräte- und Firmwareinventar pflegen, Herstellermeldungen prüfen und Geräteverhalten sowie Netzwerkverkehr mit umgebungsverträglichen Methoden überwachen. Unerwartete Verbindungen oder Änderungen untersuchen. |
+| **5. Reagieren und wiederherstellen** | Freigegebenem Vorfallplan folgen: Vor Geräteisolierung Sicherheit und Abhängigkeiten bewerten, Beweise sichern, kompromittierte Zugangsdaten widerrufen, getestete Korrekturen anwenden und vertrauenswürdigen Betrieb wiederherstellen. Mit Herstellern und Betrieb abstimmen. |
+| **6. Anpassen und verbessern** | Exposition und Support-Enden neu bewerten, Schwachstellen und getestete Patches nachverfolgen, nicht unterstützte Geräte ersetzen oder sicher isolieren. Bei Außerbetriebnahme Identitäten widerrufen, Integrationen entfernen und Daten sicher löschen oder bei nicht überprüfbarer Löschung freigegeben vernichten. |
+
+Siehe [Schwachstellenmanagement](/de/devsecops/vulnerability-management/), [Netzwerkverteidigung](/de/network/network-defense/) und [Incident Response](/de/devsecops/incident-response/). Sicherheitstests nur in autorisierten Labs oder auf autorisierten Systemen durchführen.
+
+## Industrie und kritische Infrastruktur
+
+OT-Sicherheitsentscheidungen müssen **physische Sicherheit, Verfügbarkeit und Betriebskontinuität** ebenso berücksichtigen wie Vertraulichkeit und Integrität. Ältere Geräte sind oft schwer zu ersetzen oder zu patchen und können lange im Einsatz bleiben. IT- und OT-Netze durch kontrollierte, dokumentierte und prozessgerechte Verbindungen trennen; Segmentierung allein garantiert keine Sicherheit.
+
+Wartungsfenster, Änderungsfreigaben, Herstellersupport und Wiederherstellung mit Engineering, Betrieb und Sicherheitsverantwortlichen abstimmen. Updates und Kontrollen, soweit möglich, an repräsentativen Systemen testen. Für ihre Betriebsauswirkung bewertete Monitoring-Methoden bevorzugen; aktives Scannen, automatisches Blockieren, Neustarts oder sofortige Isolierung können physische Prozesse stören und sind nicht pauschal sicher. Für nicht aktualisierbare Geräte kompensierende Maßnahmen und sichere Rückfallverfahren festlegen.
+
+## Quellen
+
+- [NIST IR 8259 Rev. 1 — Foundational Cybersecurity Activities for IoT Product Manufacturers](https://csrc.nist.gov/pubs/ir/8259/r1/final) (April 2026) und [NIST IR 8259A — IoT Device Cybersecurity Capability Core Baseline](https://csrc.nist.gov/pubs/ir/8259/a/final) (Mai 2020): Herstelleraktivitäten und Ausgangspunkt für Gerätefähigkeiten.
+- [ETSI EN 303 645 V3.1.3 — Cyber Security for Consumer Internet of Things: Baseline Requirements](https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf) (September 2024): ein Standard für Verbraucher-IoT, kein universeller OT-Standard.
+- [NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) (September 2023; 2026 lag eine Revision als Entwurf vor).
+- [IEC — Überblick zur IEC-62443-Reihe](https://syc-se.iec.ch/deliveries/cybersecurity-guidelines/security-standards-and-best-practices/iec-62443/): Standards für industrielle Automatisierungs- und Steuerungssysteme mit organisatorischen und technischen Aspekten.
+
+Diese Quellen haben unterschiedliche Geltungsbereiche und Zwecke. Eine Empfehlung oder Norm ist nicht automatisch gesetzlich verpflichtend; Anwendbarkeit, jeweilige Ausgabe und Compliance hängen von Kontext und geltendem Recht ab.
