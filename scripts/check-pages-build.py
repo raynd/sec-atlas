@@ -81,7 +81,7 @@ for path in ROOT.rglob("*"):
     if path.is_file() and b"dentsu" in path.read_bytes().lower():
         errors.append(f"{path}: removed organization in published content")
 
-for page in (ROOT / "index.html", ROOT / "de/index.html"):
+for page in (ROOT / "default/index.html", ROOT / "de/index.html"):
     if "data-snapshot=" not in page.read_text(encoding="utf-8"):
         errors.append(f"{page}: missing snapshot mode")
 if "https://raynd.github.io/sec-atlas/" not in (ROOT / "sitemap-0.xml").read_text(encoding="utf-8"):
