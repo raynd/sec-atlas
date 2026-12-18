@@ -235,6 +235,15 @@ pnpm dev
 
 Open <http://localhost:4321/>.
 
+Run the code checks with:
+
+```sh
+pnpm lint
+pnpm test
+```
+
+Git hooks run Biome on staged code and validate commit messages after installation.
+
 For a production build, preview, or standalone Node server:
 
 ```sh
@@ -325,9 +334,17 @@ Code and documentation pull requests are welcome.
 4. Run the existing checks and describe your sources and verification in the pull request.
 
 ```sh
+pnpm lint
 pnpm test
 pnpm build
 ```
+
+Use Conventional Commit messages such as `feat: add a topic` or `fix: correct a link`. A
+breaking change uses `!`, for example `feat!: change the public route structure`. Release Please
+opens a SemVer release pull request on `main`; merging it creates a GitHub release and tag without
+publishing an npm package. Before version 1.0.0, features increment the minor version and fixes
+increment the patch version; breaking changes also increment the minor version. Repository Actions
+settings must allow workflows to create pull requests for Release Please to open its release PR.
 
 The PR workflow also validates a Pages build and generated links.
 

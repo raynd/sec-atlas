@@ -17,6 +17,11 @@ jobs:
           node-version: '24'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - name: Validate pull request title
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
       - run: pnpm test
       - run: pnpm build
       - run: pnpm build

@@ -1,16 +1,20 @@
 {
-  "name": "dashboard",
+  "name": "sec-atlas",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
     "start": "node ./dist/server/entry.mjs",
     "build": "astro build",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "format": "biome format --write .",
     "test": "node --test tests/*.test.mjs",
     "docker:start": "sh ./scripts/start-docker.sh",
     "docker:stop": "docker compose stop",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "prepare": "husky"
   },
   "dependencies": {
     "@astrojs/markdoc": "^2.1.7",
@@ -22,5 +26,15 @@
     "mermaid": "^12.4.1",
     "sharp": "^0.35.3"
   },
-  "packageManager": "pnpm@11.25.0"
+  "packageManager": "pnpm@11.25.0",
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,jsx,ts,tsx,json,jsonc,css}": "biome check --write"
+  }
 }

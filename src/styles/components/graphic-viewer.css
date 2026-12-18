@@ -16,13 +16,6 @@
 		background: var(--sa-surface-subtle);
 	}
 
-	.graphic-viewer__trigger:focus-visible,
-	.graphic-viewer__close:focus-visible,
-	.graphic-viewer__stage:focus-visible {
-		outline: var(--sa-accent-width) solid var(--sa-brand-accent);
-		outline-offset: var(--sa-border-width);
-	}
-
 	.graphic-viewer__trigger[hidden] {
 		display: none;
 	}
@@ -75,10 +68,24 @@
 		background: var(--sa-surface-subtle);
 	}
 
+	.graphic-viewer__stage {
+		max-block-size: 75dvh;
+		overflow: auto;
+		overscroll-behavior: contain;
+		border-radius: var(--sa-radius-sm);
+		background: var(--sa-surface-subtle);
+	}
+
+	.graphic-viewer__trigger:focus-visible,
+	.graphic-viewer__close:focus-visible,
+	.graphic-viewer__stage:focus-visible {
+		outline: var(--sa-accent-width) solid var(--sa-brand-accent);
+		outline-offset: var(--sa-border-width);
+	}
+
 	.graphic-viewer__stage > svg,
 	.graphic-viewer__stage img {
 		display: block;
 		margin-inline: auto;
 	}
-
 }
