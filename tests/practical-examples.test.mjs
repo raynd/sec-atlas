@@ -5,26 +5,11 @@ import test from 'node:test';
 
 const docs = new URL('../src/content/docs/', import.meta.url);
 const examples = [
-	[
-		'practice/frontend',
-		'security/subdomains/cybersecurity/learning-paths/practice/frontend/overview',
-	],
-	[
-		'practice/svg-security',
-		'security/subdomains/cybersecurity/learning-paths/practice/frontend/svg-security',
-	],
-	[
-		'practice/prototype-pollution',
-		'security/subdomains/cybersecurity/learning-paths/practice/frontend/prototype-pollution',
-	],
-	[
-		'practice/backend',
-		'security/subdomains/cybersecurity/learning-paths/practice/backend/overview',
-	],
-	[
-		'practice/network',
-		'security/subdomains/cybersecurity/learning-paths/practice/network/overview',
-	],
+	['practice/frontend', 'guides/labs/frontend'],
+	['practice/svg-security', 'guides/labs/svg-security'],
+	['practice/prototype-pollution', 'guides/labs/prototype-pollution'],
+	['practice/backend', 'guides/labs/backend'],
+	['practice/network', 'guides/labs/network'],
 ];
 
 function example(locale, sourcePath) {

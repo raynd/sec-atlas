@@ -84,6 +84,24 @@ for path in ROOT.rglob("*"):
 for page in (ROOT / "default/index.html", ROOT / "de/index.html"):
     if "data-snapshot=" not in page.read_text(encoding="utf-8"):
         errors.append(f"{page}: missing snapshot mode")
+
+# Headings previously published on merged pages must still be valid redirect targets.
+legacy_anchors = {
+    "default/introduction/overview/index.html": {
+        "purpose-and-scope", "safety-and-security", "governance-and-responsibility", "continue-learning",
+    },
+    "de/introduction/overview/index.html": {
+        "zweck-und-umfang", "safety-und-security", "governance-und-verantwortung", "weiterlernen",
+    },
+    "default/security-subdomains/overview/index.html": {"security-and-its-specialized-areas"},
+    "de/security-subdomains/overview/index.html": {"sicherheit-und-spezialisierte-bereiche"},
+}
+for page, anchors in legacy_anchors.items():
+    path = ROOT / page
+    missing = anchors - page_anchors(path)
+    if missing:
+        errors.append(f"{path}: missing legacy redirect anchors: {', '.join(sorted(missing))}")
+
 if "https://raynd.github.io/sec-atlas/" not in (ROOT / "sitemap-0.xml").read_text(encoding="utf-8"):
     errors.append("Sitemap is missing the Pages canonical URL")
 if not (ROOT / "security-alerts.json").is_file() and not args.allow_missing_snapshot:

@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { sidebar } from '../astro.config.mjs';
 
 const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -50,6 +51,22 @@ test('localized documentation has matching page slugs without page metadata card
 	assert.ok(defaultPages, 'missing default-locale documentation');
 
 	for (const [locale, pages] of pagesByLocale) {
+		const localeFiles = files.filter((path) => path.startsWith(`${localeRoots.get(locale)}${sep}`));
+		assert.equal(pages.size, localeFiles.length, `${locale}: duplicate page slug`);
+		assert.deepEqual(
+			localeFiles.map((path) => relative(localeRoots.get(locale), path)).sort(),
+			files
+				.filter((path) => path.startsWith(`${localeRoots.get('default')}${sep}`))
+				.map((path) => relative(localeRoots.get('default'), path))
+				.sort(),
+			`${locale}: source paths do not match the default locale`,
+		);
+		for (const path of localeFiles) {
+			assert.ok(
+				relative(localeRoots.get(locale), path).split(sep).length <= 4,
+				`${path}: source path exceeds four components`,
+			);
+		}
 		assert.deepEqual(
 			[...pages.keys()].sort(),
 			[...defaultPages.keys()].sort(),
@@ -104,19 +121,18 @@ test('Cybersecurity Fundamentals overview retains its established route in every
 
 test('domain content follows the new source hierarchy without changing its routes', () => {
 	const expectedSources = {
-		'domains/overview': 'security/fundamentals/domains.mdoc',
-		'security-domain/overview': 'security/introduction/domain-overview.mdoc',
-		'introduction/overview': 'security/introduction/overview.mdoc',
-		'security-subdomains/overview': 'security/fundamentals/subdomains.mdoc',
-		'cybersecurity-domain/overview': 'security/subdomains/cybersecurity/introduction/overview.mdoc',
-		'cybersecurity-domain/fundamentals/overview':
-			'security/subdomains/cybersecurity/fundamentals/overview.mdoc',
-		'cybersecurity-domain/non-technical/overview':
-			'security/subdomains/cybersecurity/non-technical/overview.mdoc',
-		'technical-security/overview':
-			'security/subdomains/cybersecurity/technical-domains/overview.mdoc',
-		'security-operations/overview': 'security/subdomains/cybersecurity/operations/overview.mdoc',
-		'risks/owasp-top-10': 'security/subdomains/cybersecurity/risks/owasp-top-10.mdoc',
+		'introduction/overview': 'overview.mdoc',
+		'security-subdomains/overview': 'domains/overview.mdoc',
+		'cybersecurity-domain/overview': 'domains/cyber/overview.mdoc',
+		'cybersecurity-domain/fundamentals/overview': 'domains/cyber/fundamentals.mdoc',
+		'cybersecurity-domain/non-technical/overview': 'domains/governance-grc/overview.mdoc',
+		'technical-security/overview': 'domains/cyber/technical-domains.mdoc',
+		'security-operations/overview': 'domains/cyber/operations/overview.mdoc',
+		'network/iot-security': 'domains/ot-iot-supply-chain/iot-security.mdoc',
+		'ot-iot-supply-chain/overview': 'domains/ot-iot-supply-chain/overview.mdoc',
+		'fundamentals/hybrid-warfare': 'domains/strategic-hybrid/hybrid-warfare.mdoc',
+		'risks/owasp-top-10': 'reference/risks/owasp-top-10.mdoc',
+		'practice/clickjacking': 'guides/labs/clickjacking.mdoc',
 	};
 	for (const [locale, pages] of pagesByLocale) {
 		for (const [route, source] of Object.entries(expectedSources)) {
@@ -145,7 +161,7 @@ test('absolute internal documentation and static links resolve locally', () => {
 
 test('homepages expose domain entry points, learning paths and references', () => {
 	const routes = [
-		'/security-domain/overview/',
+		'/introduction/overview/',
 		'/cybersecurity-domain/overview/',
 		'/start/learning-path/',
 		'/reference/glossary/',
@@ -167,10 +183,59 @@ test('site root forwards visitors to the default-locale homepage', () => {
 	assert.match(rootPage, /href="default\/"/);
 });
 
+test('legacy pages redirect to canonical pages and retain query strings and fragments', () => {
+	const script = readFileSync(join(staticRoot, 'legacy-redirect.js'), 'utf8');
+	const routes = [
+		['security-domain/overview', 'introduction/overview'],
+		['domains/overview', 'security-subdomains/overview'],
+	];
+	for (const locale of localeRoots.keys()) {
+		for (const [oldRoute, newRoute] of routes) {
+			const html = readFileSync(join(staticRoot, locale, oldRoute, 'index.html'), 'utf8');
+			const href = html.match(/<a href="([^"]+)"/)?.[1];
+			assert.equal(href, `../../${newRoute}/`);
+			assert.match(html, /<noscript><meta http-equiv="refresh"/);
+			assert.match(html, /src="\.\.\/\.\.\/\.\.\/legacy-redirect\.js"/);
+			for (const base of ['', '/sec-atlas']) {
+				for (const [fragment, expected] of [
+					['#purpose-and-scope', '#purpose-and-scope'],
+					['#security-and-safety', '#safety-and-security'],
+					['#sicherheit-und-safety', '#safety-und-security'],
+					['', ''],
+				]) {
+					const current = new URL(
+						`https://example.test${base}/${locale}/${oldRoute}/?test=1${fragment}`,
+					);
+					let redirected;
+					runInNewContext(script, {
+						URL,
+						document: { querySelector: () => ({ getAttribute: () => href }) },
+						window: {
+							location: {
+								href: current.href,
+								search: current.search,
+								hash: current.hash,
+								replace: (value) => {
+									redirected = value;
+								},
+							},
+						},
+					});
+					const targetFragment = newRoute === 'introduction/overview' ? expected : fragment;
+					assert.equal(
+						redirected,
+						`https://example.test${base}/${locale}/${newRoute}/?test=1${targetFragment}`,
+					);
+				}
+			}
+		}
+	}
+});
+
 test('sidebar pages follow the hand-curated order', () => {
 	assert.deepEqual(
 		sidebar.map((item) => (typeof item === 'string' ? item : item.label)),
-		['Security', 'reference/glossary', 'References'],
+		['introduction/overview', 'Principles', 'Domains', 'Guides', 'References'],
 	);
 	const findGroup = (items, label) => {
 		for (const item of items) {
@@ -181,29 +246,24 @@ test('sidebar pages follow the hand-curated order', () => {
 		}
 		return undefined;
 	};
-	const cybersecurity = findGroup(sidebar, 'Cybersecurity');
-	assert.ok(cybersecurity, 'missing Cybersecurity sidebar group');
+	const domains = findGroup(sidebar, 'Domains');
+	assert.ok(domains, 'missing Domains sidebar group');
 	assert.deepEqual(
-		cybersecurity.items.map((item) => (typeof item === 'string' ? item : item.label)),
+		domains.items.map((item) => (typeof item === 'string' ? item : item.label)),
 		[
-			'Introduction',
-			'Fundamentals',
-			'Technical Domains',
-			'Non-Technical Domains',
-			'Cybersecurity Operations',
-			'Risks',
-			'Learning Paths',
+			'security-subdomains/overview',
+			'Cybersecurity',
+			'security-subdomains/physical-security',
+			'security-subdomains/personnel-security',
+			'OT, IoT and supply chains',
+			'cybersecurity-domain/non-technical/overview',
+			'fundamentals/hybrid-warfare',
 		],
 	);
-	const security = findGroup(sidebar, 'Security');
+	const guides = findGroup(sidebar, 'Guides');
 	assert.deepEqual(
-		security.items.map((item) => (typeof item === 'string' ? item : item.label)),
-		['Introduction', 'Fundamentals', 'Learning Paths', 'Subdomains'],
-	);
-	const subdomains = findGroup(sidebar, 'Subdomains');
-	assert.deepEqual(
-		subdomains.items.map((item) => (typeof item === 'string' ? item : item.label)),
-		['Cybersecurity', 'Physical Security', 'Personnel Security'],
+		guides.items.map((item) => item.label),
+		['Learning Paths', 'Hands-on practice'],
 	);
 });
 
