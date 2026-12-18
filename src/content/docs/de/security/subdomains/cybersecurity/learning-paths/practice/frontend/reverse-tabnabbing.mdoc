@@ -1,0 +1,34 @@
+---
+slug: de/practice/reverse-tabnabbing
+title: "Link-Review: Opener und Referrer"
+description: Prüfe Beispiel-Links und ein Popup, ohne externe Seiten aufzurufen.
+sidebar:
+  label: "Beispiel: Opener und Referrer"
+---
+
+{% pagemeta audience="Frontend-Entwickler:innen" time="5 min" level="Einsteiger" /%}
+
+## Szenario
+
+Ein Code-Review findet die folgenden unabhängigen Beispiele. Angenommen werden ein aktueller Browser, keine besonderen Response-Richtlinien und externe Ziele, die keinen Zugriff auf die ursprüngliche Seite benötigen:
+
+```html
+<a href="https://example.test/" target="_blank">Documentation</a>
+<a href="https://example.test/" target="_blank" rel="noreferrer">Partner</a>
+```
+
+```js
+window.open('https://example.test/', '_blank');
+```
+
+**Deine Aufgabe:** Welches Beispiel braucht besondere Aufmerksamkeit beim Opener-Zugriff? Welches unterdrückt den Referrer? Was würdest du ändern, wenn unterstützte ältere Browser kein implizites `noopener` bieten?
+
+## Erwartete Überlegung
+
+- Der erste Link erhält in aktuellen Browsern implizit `noopener`. Explizites `rel="noopener"` dokumentiert zudem die Absicht und hilft älteren Browsern, die es unterstützen.
+- Der zweite nutzt `noreferrer`: Das unterdrückt `Referer` und impliziert `noopener`. Behalte die Referrer-Unterdrückung nur bei, wenn sie zu Datenschutz- und Analytics-Anforderungen der Integration passt.
+- Das JavaScript-Popup ist nicht durch das implizite Link-Verhalten abgedeckt. Übergib `'noopener'` als drittes Argument, wenn kein Opener benötigt wird. Mit dieser Option wird `null` zurückgegeben; ein Ablauf, der eine Fensterreferenz benötigt, braucht eine separate Designprüfung.
+
+Die Beispiele sind fiktiv; rufe die Ziele nicht auf. Benannte Ziele und bewusst aktiviertes `rel="opener"` müssen gesondert geprüft werden. Keine dieser Maßnahmen validiert ein Ziel.
+
+[Reverse-Tabnabbing-Überblick](/de/frontend/reverse-tabnabbing/) · [MDN: `Window.open()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/open)

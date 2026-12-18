@@ -1,9 +1,9 @@
 # SecAtlas project guidance
 
-- Use pnpm and Astro Starlight. Keep English and German pages aligned by slug and update
+- Use pnpm and Astro Starlight. Keep localized pages aligned by slug and update
   `astro.config.mjs` when adding a sidebar page.
 - Preserve existing routes, sidebar structure, search, Markdoc components, Mermaid diagrams,
-  and both locales. Consult the relevant [Astro guides](https://docs.astro.build/) for
+  and all supported locales. Consult the relevant [Astro guides](https://docs.astro.build/) for
   routing, components, content collections, styling, and internationalization.
 - When starting a development server, use `astro dev --background`; manage it with
   `astro dev status`, `astro dev logs`, and `astro dev stop`.

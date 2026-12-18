@@ -1,0 +1,37 @@
+---
+slug: de/learning-paths/network-security
+title: Lernpfad Netzwerksicherheit
+description: Netzwerksicherheitskonzepte auf eine abgegrenzte Architektur anwenden – mit Fokus auf Assets, Vertrauensgrenzen, Kontrollen und sichere Prüfung.
+sidebar:
+  label: Netzwerksicherheit
+---
+
+{% pagemeta audience="Netzwerktechnik, Architektur und Security-Einsteiger:innen" time="30 min" level="Einsteiger" /%}
+
+Dieser Pfad nutzt die kanonischen Leitfäden zur [Netzwerksicherheit](/de/network/network-fundamentals/), um ein defensives Design zu entwickeln und zu prüfen. Nur auf eigenen oder ausdrücklich autorisierten Netzwerken anwenden.
+
+## Lernziele und Voraussetzungen
+
+Du erfasst Zweck und Vertrauenszonen eines Netzwerks, identifizierst exponierte Dienste und Abhängigkeiten, wählst angemessene Kontrollen und legst Nachweise für die Prüfung fest. Grundkenntnisse in IP-Netzwerken und gängigen Diensten sind hilfreich.
+
+## Entwurf und Umsetzung
+
+1. Beginne mit Anforderungen an Dienst, Verfügbarkeit, Safety und Daten. Zeichne Systeme, Nutzende, Verbindungen und Vertrauensgrenzen.
+2. Nutze [Netzwerkgrundlagen](/de/network/network-fundamentals/), um Protokolle, Verwaltungsschnittstellen und erwartete Kommunikationspfade zu identifizieren.
+3. Reduziere unnötige Exposition und setze Segmentierung, minimale Rechte, sichere Administration und gepflegte Konfigurationen ein.
+4. Berücksichtige mit [Netzwerkverteidigung](/de/network/network-defense/) Monitoring, Schutzschichten und betriebliche Zuständigkeiten.
+5. Prüfe passende Szenarien aus [Netzwerkangriffen](/de/network/network-attacks/) und berücksichtige vernetzte Geräte mit [IoT-Sicherheit](/de/network/iot-security/).
+
+## Beispiel und gute Praxis
+
+Dokumentiere für einen kleinen Dienst, welche Systeme miteinander kommunizieren müssen und warum. Beschränke andere Pfade an geeigneten Grenzen. Halte Verwaltungszugriff getrennt von nutzerseitigem Verkehr und lege Genehmigung sowie Rollback von Änderungen fest. Segmentierung reduziert manche Pfade, begründet aber kein Vertrauen in erlaubten Verkehr.
+
+## Häufige Lücken
+
+Achte auf undokumentierte Abhängigkeiten, breite flache Netzwerke, exponierte Verwaltung, veraltete Geräteinventare, nicht überwachte Regeländerungen und Kontrollen, die Safety-kritische oder essenzielle Dienste unterbrechen.
+
+## Übung und Validierung
+
+Nutze die autorisierten [Netzwerkübungen](/de/practice/network/) wie vorgesehen. Prüfe ein Diagramm oder eine erlaubte Konfiguration, vergleiche beobachtete Datenflüsse mit genehmigten Anforderungen und dokumentiere Ausnahmen für die Netzwerkverantwortlichen. Bevorzuge passive, risikoarme Prüfungen, außer aktivere Tests sind ausdrücklich genehmigt. Prüfe, ob Wiederherstellungs- und Kontaktverfahren bekannt sind.
+
+Weiter geht es zu [Cybersecurity-Betrieb](/de/security-operations/overview/) für Monitoring und Reaktion.

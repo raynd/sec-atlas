@@ -1,0 +1,30 @@
+---
+slug: de/practice/xs-leaks
+title: "XS-Leaks-Übung: Beobachtungen beurteilen"
+description: Beurteile einen hypothetischen siteübergreifenden Seitenkanal ohne Netzwerkanfragen.
+sidebar:
+  label: "Beispiel: beobachtbarer Zustand"
+---
+
+{% pagemeta audience="Frontend- und Backend-Entwickler:innen" time="5 min" level="Mittelstufe" /%}
+
+## Szenario
+
+In einer fiktiven Anwendung erzeugt ein authentifizierter Endpunkt zwei unterschiedliche Ergebnisse, wenn ein Browser versucht, ihn siteübergreifend als Ressource zu laden. Nimm **für diese Übung** an, dass der Browser für einen Zustand `load` und für den anderen `error` meldet. Die beobachtende Site kann den Response-Body nicht lesen.
+
+| Künstlicher Benutzerzustand | Beobachtbares Ereignis |
+| --- | --- |
+| Angemeldet | `load` |
+| Abgemeldet | `error` |
+
+**Deine Aufgabe:** Was könnte die beobachtende Site daraus ableiten? Welche Schutzmaßnahmen würdest du untersuchen?
+
+## Erwartete Überlegung
+
+Die Site könnte den Zustand ableiten, wenn die Ereignisse zuverlässig sind und der Browser die betreffenden Zugangsdaten mitsendet. Das Beispiel ist hypothetisch: Statuscodes allein garantieren kein bestimmtes Ereignis über verschiedene Elementtypen und Browser hinweg.
+
+Prüfe eine serverseitige Fetch-Metadata-Regel, die unerwünschte siteübergreifende Ressourcenanfragen vor sensibler Verarbeitung ablehnt, passende `SameSite`-Cookies und für den Endpunkt geeignete Isolations-Header. Teste legitime Navigation und Integrationen; bei fehlenden Fetch-Metadata-Headern ist eine bewusste Kompatibilitätsregel nötig. Das Verhindern dieses einen Signals schließt Zeit-, Redirect- oder andere XS-Leaks nicht aus.
+
+Dies ist eine Denkübung ohne Anfragen. Untersuche echte Endpunkte nur mit ausdrücklicher Genehmigung.
+
+[XS-Leaks-Überblick](/de/frontend/xs-leaks/) · [MDN: XS-Leaks](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XS-Leaks)

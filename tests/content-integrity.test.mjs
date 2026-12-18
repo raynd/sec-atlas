@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { routeRedirects, sidebar } from '../astro.config.mjs';
+import { sidebar } from '../astro.config.mjs';
 
 const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const docsRoot = join(projectRoot, 'src/content/docs');
@@ -17,66 +17,89 @@ function docFiles(directory) {
 	});
 }
 
-function pageSlug(path, localeRoot) {
-	return relative(localeRoot, path).slice(0, -extname(path).length).split(sep).join('/');
+function pageSlug(path, localeRoot, locale) {
+	const content = readFileSync(path, 'utf8');
+	const frontmatter = content.match(/^---\r?\n([\s\S]*?)^---\s*$/m)?.[1];
+	const declaredSlug = frontmatter?.match(/^slug:\s*["']?([^"'\n]+)["']?\s*$/m)?.[1];
+	if (!declaredSlug) {
+		return relative(localeRoot, path).slice(0, -extname(path).length).split(sep).join('/');
+	}
+	assert.ok(declaredSlug.startsWith(`${locale}/`), `${path}: slug must include its locale`);
+	return declaredSlug.slice(locale.length + 1);
 }
 
 const files = docFiles(docsRoot);
-const englishPages = new Map(
-	files
-		.filter((path) => !relative(docsRoot, path).split(sep).includes('de'))
-		.map((path) => [pageSlug(path, docsRoot), path]),
+const localeRoots = new Map(
+	readdirSync(docsRoot, { withFileTypes: true })
+		.filter((entry) => entry.isDirectory())
+		.map((entry) => [entry.name, join(docsRoot, entry.name)]),
 );
-const germanRoot = join(docsRoot, 'de');
-const germanPages = new Map(
-	files
-		.filter((path) => relative(docsRoot, path).split(sep)[0] === 'de')
-		.map((path) => [pageSlug(path, germanRoot), path]),
+const pagesByLocale = new Map(
+	[...localeRoots].map(([locale, root]) => [
+		locale,
+		new Map(
+			files
+				.filter((path) => relative(docsRoot, path).split(sep)[0] === locale)
+				.map((path) => [pageSlug(path, root, locale), path]),
+		),
+	]),
 );
+const defaultPages = pagesByLocale.get('default');
 
-test('English and German documentation have matching page slugs and metadata', () => {
-	assert.deepEqual([...germanPages.keys()].sort(), [...englishPages.keys()].sort());
+test('localized documentation has matching page slugs and metadata', () => {
+	assert.ok(defaultPages, 'missing default-locale documentation');
 
 	const levelTranslations = {
-		Beginner: 'Einsteiger',
-		Intermediate: 'Mittelstufe',
-		Advanced: 'Fortgeschritten',
+		de: {
+			Beginner: 'Einsteiger',
+			Intermediate: 'Mittelstufe',
+			Advanced: 'Fortgeschritten',
+		},
 	};
 
-	for (const [slug, englishPath] of englishPages) {
-		const germanPath = germanPages.get(slug);
-		const english = readFileSync(englishPath, 'utf8');
-		const german = readFileSync(germanPath, 'utf8');
-		const englishMeta = english.match(/\{% pagemeta\b([^%]+)%\}/)?.[1];
-		const germanMeta = german.match(/\{% pagemeta\b([^%]+)%\}/)?.[1];
+	for (const [slug, defaultPath] of defaultPages) {
+		const defaultContent = readFileSync(defaultPath, 'utf8');
+		const defaultMeta = defaultContent.match(/\{% pagemeta\b([^%]+)%\}/)?.[1];
 		if (slug === 'index') {
-			assert.equal(
-				englishMeta,
-				undefined,
-				'the English home page intentionally omits page metadata',
-			);
-			assert.equal(germanMeta, undefined, 'the German home page intentionally omits page metadata');
+			assert.equal(defaultMeta, undefined, 'the default-locale home page omits page metadata');
+			for (const [locale, pages] of pagesByLocale) {
+				assert.equal(
+					readFileSync(pages.get(slug), 'utf8').match(/\{% pagemeta\b([^%]+)%\}/)?.[1],
+					undefined,
+					`${locale}: home page should omit page metadata`,
+				);
+			}
 			continue;
 		}
-		assert.ok(englishMeta, `${slug}: missing English page metadata`);
-		assert.ok(germanMeta, `${slug}: missing German page metadata`);
-
-		const englishLevel = englishMeta.match(/\blevel="([^"]+)"/)?.[1];
-		const germanLevel = germanMeta.match(/\blevel="([^"]+)"/)?.[1];
+		assert.ok(defaultMeta, `${slug}: missing default-locale page metadata`);
+		const defaultLevel = defaultMeta.match(/\blevel="([^"]+)"/)?.[1];
+		const defaultMinutes = defaultMeta.match(/\btime="(\d+)/)?.[1];
 		assert.ok(
-			Object.hasOwn(levelTranslations, englishLevel),
-			`${slug}: unsupported English difficulty`,
+			['Beginner', 'Intermediate', 'Advanced'].includes(defaultLevel),
+			`${slug}: unsupported default-locale difficulty`,
 		);
-		assert.equal(
-			germanLevel,
-			levelTranslations[englishLevel],
-			`${slug}: translated difficulty mismatch`,
-		);
+		assert.ok(defaultMinutes, `${slug}: missing default-locale reading time`);
 
-		const englishMinutes = englishMeta.match(/\btime="(\d+)/)?.[1];
-		const germanMinutes = germanMeta.match(/\btime="(\d+)/)?.[1];
-		assert.ok(englishMinutes, `${slug}: missing English reading time`);
-		assert.equal(germanMinutes, englishMinutes, `${slug}: reading-time mismatch`);
+		for (const [locale, pages] of pagesByLocale) {
+			assert.deepEqual(
+				[...pages.keys()].sort(),
+				[...defaultPages.keys()].sort(),
+				`${locale}: page slugs do not match the default locale`,
+			);
+			const localized = readFileSync(pages.get(slug), 'utf8');
+			const metadata = localized.match(/\{% pagemeta\b([^%]+)%\}/)?.[1];
+			assert.ok(metadata, `${locale}/${slug}: missing page metadata`);
+			const level = metadata.match(/\blevel="([^"]+)"/)?.[1];
+			const minutes = metadata.match(/\btime="(\d+)/)?.[1];
+			assert.ok(level, `${locale}/${slug}: missing difficulty`);
+			assert.equal(minutes, defaultMinutes, `${locale}/${slug}: reading-time mismatch`);
+			const expectedLevel =
+				levelTranslations[locale]?.[defaultLevel] ??
+				(locale === 'default' ? defaultLevel : undefined);
+			if (expectedLevel) {
+				assert.equal(level, expectedLevel, `${locale}/${slug}: translated difficulty mismatch`);
+			}
+		}
 	}
 });
 
@@ -97,30 +120,51 @@ function localTargetExists(rawTarget) {
 	}
 
 	const route = pathname.replace(/^\/+|\/+$/g, '');
-	const candidates = [
-		join(docsRoot, `${route}.mdoc`),
-		join(docsRoot, route, 'index.mdoc'),
-		join(staticRoot, route),
-	];
-	return candidates.some((candidate) => {
-		const absolute = resolve(candidate);
-		return absolute.startsWith(`${docsRoot}${sep}`) || absolute.startsWith(`${staticRoot}${sep}`)
-			? existsSync(absolute)
-			: false;
-	});
+	const [locale, ...slugParts] = route.split('/');
+	const slug = slugParts.join('/') || 'index';
+	if (pagesByLocale.get(locale)?.has(slug)) return true;
+
+	const staticPath = resolve(join(staticRoot, route));
+	return (
+		(staticPath === staticRoot || staticPath.startsWith(`${staticRoot}${sep}`)) &&
+		existsSync(staticPath)
+	);
 }
 
-test('former cybersecurity overview routes redirect to the Security Domain overview', () => {
-	assert.deepEqual(routeRedirects, {
-		'/cybersecurity-domain/fundamentals/overview/': '/security-domain/overview/',
-		'/de/cybersecurity-domain/fundamentals/overview/': '/de/security-domain/overview/',
-	});
-	for (const [source, destination] of Object.entries(routeRedirects)) {
-		assert.ok(localTargetExists(destination), `missing redirect destination: ${destination}`);
-		const route = source.replace(/^\/|\/$/g, '');
-		const page = join(staticRoot, route, 'index.html');
-		assert.ok(existsSync(page), `missing static redirect page: ${source}`);
-		assert.match(readFileSync(page, 'utf8'), /http-equiv="refresh"/);
+test('Cybersecurity Fundamentals overview retains its established route in every locale', () => {
+	for (const [locale, pages] of pagesByLocale) {
+		assert.ok(
+			pages.has('cybersecurity-domain/fundamentals/overview'),
+			`${locale}: missing overview`,
+		);
+	}
+});
+
+test('domain content follows the new source hierarchy without changing its routes', () => {
+	const expectedSources = {
+		'domains/overview': 'security/fundamentals/domains.mdoc',
+		'security-domain/overview': 'security/introduction/domain-overview.mdoc',
+		'introduction/overview': 'security/introduction/overview.mdoc',
+		'security-subdomains/overview': 'security/fundamentals/subdomains.mdoc',
+		'cybersecurity-domain/overview': 'security/subdomains/cybersecurity/introduction/overview.mdoc',
+		'cybersecurity-domain/fundamentals/overview':
+			'security/subdomains/cybersecurity/fundamentals/overview.mdoc',
+		'cybersecurity-domain/non-technical/overview':
+			'security/subdomains/cybersecurity/non-technical/overview.mdoc',
+		'technical-security/overview':
+			'security/subdomains/cybersecurity/technical-domains/overview.mdoc',
+		'security-operations/overview': 'security/subdomains/cybersecurity/operations/overview.mdoc',
+		'risks/owasp-top-10': 'security/subdomains/cybersecurity/risks/owasp-top-10.mdoc',
+	};
+	for (const [locale, pages] of pagesByLocale) {
+		for (const [route, source] of Object.entries(expectedSources)) {
+			assert.ok(pages.has(route), `${locale}: missing preserved route ${route}`);
+			assert.equal(
+				relative(localeRoots.get(locale), pages.get(route)).split(sep).join('/'),
+				source,
+				`${locale}/${route}: unexpected source location`,
+			);
+		}
 	}
 });
 
@@ -137,28 +181,71 @@ test('absolute internal documentation and static links resolve locally', () => {
 	assert.deepEqual(broken, []);
 });
 
-test('homepages expose the new architecture and retain their separate entry points', () => {
-	const homepages = [
-		readFileSync(englishPages.get('index'), 'utf8'),
-		readFileSync(germanPages.get('index'), 'utf8'),
-	];
+test('homepages expose domain entry points, learning paths and references', () => {
 	const routes = [
 		'/security-domain/overview/',
-		'/security-subdomains/overview/',
-		'/technical-security/overview/',
-		'/security-operations/overview/',
+		'/cybersecurity-domain/overview/',
+		'/start/learning-path/',
+		'/reference/glossary/',
+		'/start/quick-reference/',
 	];
-	for (const [index, home] of homepages.entries()) {
+	for (const [locale, pages] of pagesByLocale) {
+		const home = readFileSync(pages.get('index'), 'utf8');
 		for (const route of routes) {
-			const localizedRoute = index === 0 ? route : `/de${route}`;
+			const localizedRoute = `/${locale}${route}`;
 			assert.ok(home.includes(localizedRoute), `homepage missing ${localizedRoute}`);
 		}
-		assert.match(home, /start\/learning-path\//);
 		assert.match(home, /\{% security-alerts \/%\}/);
 	}
 });
 
-test('sidebar page entries are unique and resolve in both languages', () => {
+test('site root forwards visitors to the default-locale homepage', () => {
+	const rootPage = readFileSync(join(staticRoot, 'index.html'), 'utf8');
+	assert.match(rootPage, /http-equiv="refresh"[^>]+url=default\//);
+	assert.match(rootPage, /href="default\/"/);
+});
+
+test('sidebar pages follow the hand-curated order', () => {
+	assert.deepEqual(
+		sidebar.map((item) => (typeof item === 'string' ? item : item.label)),
+		['Security', 'reference/glossary', 'References'],
+	);
+	const findGroup = (items, label) => {
+		for (const item of items) {
+			if (typeof item === 'string') continue;
+			if (item.label === label) return item;
+			const nested = item.items && findGroup(item.items, label);
+			if (nested) return nested;
+		}
+		return undefined;
+	};
+	const cybersecurity = findGroup(sidebar, 'Cybersecurity');
+	assert.ok(cybersecurity, 'missing Cybersecurity sidebar group');
+	assert.deepEqual(
+		cybersecurity.items.map((item) => (typeof item === 'string' ? item : item.label)),
+		[
+			'Introduction',
+			'Fundamentals',
+			'Technical Domains',
+			'Non-Technical Domains',
+			'Cybersecurity Operations',
+			'Risks',
+			'Learning Paths',
+		],
+	);
+	const security = findGroup(sidebar, 'Security');
+	assert.deepEqual(
+		security.items.map((item) => (typeof item === 'string' ? item : item.label)),
+		['Introduction', 'Fundamentals', 'Learning Paths', 'Subdomains'],
+	);
+	const subdomains = findGroup(sidebar, 'Subdomains');
+	assert.deepEqual(
+		subdomains.items.map((item) => (typeof item === 'string' ? item : item.label)),
+		['Cybersecurity', 'Physical Security', 'Personnel Security'],
+	);
+});
+
+test('sidebar page entries are unique and resolve across supported locales', () => {
 	const slugs = [];
 	function visit(items) {
 		const labels = new Set();
@@ -166,7 +253,14 @@ test('sidebar page entries are unique and resolve in both languages', () => {
 			if (typeof item === 'string') slugs.push(item);
 			else {
 				if (item.label) {
-					assert.ok(item.translations?.de, `${item.label}: missing German sidebar label`);
+					for (const locale of localeRoots.keys()) {
+						if (locale !== 'default') {
+							assert.ok(
+								item.translations?.[locale],
+								`${item.label}: missing ${locale} sidebar label`,
+							);
+						}
+					}
 					assert.ok(!labels.has(item.label), `${item.label}: duplicate sidebar label`);
 					labels.add(item.label);
 				}
@@ -178,12 +272,13 @@ test('sidebar page entries are unique and resolve in both languages', () => {
 	visit(sidebar);
 	assert.equal(new Set(slugs).size, slugs.length, 'duplicate sidebar slug');
 	for (const slug of slugs) {
-		assert.ok(englishPages.has(slug), `${slug}: missing English sidebar page`);
-		assert.ok(germanPages.has(slug), `${slug}: missing German sidebar page`);
+		for (const [locale, pages] of pagesByLocale) {
+			assert.ok(pages.has(slug), `${slug}: missing ${locale} sidebar page`);
+		}
 	}
 	assert.deepEqual(
 		[...slugs].sort(),
-		[...englishPages.keys()].filter((slug) => slug !== 'index').sort(),
+		[...defaultPages.keys()].filter((slug) => slug !== 'index').sort(),
 		'every documentation page must appear in the sidebar',
 	);
 });
@@ -228,16 +323,25 @@ test('published sources and assets do not contain the removed organization', () 
 	}
 });
 
-test('general security governance guidance remains available in both locales', () => {
-	const english = readFileSync(englishPages.get('reference/standards-and-regulations'), 'utf8');
-	const german = readFileSync(germanPages.get('reference/standards-and-regulations'), 'utf8');
+test('English and German governance pages retain locale-specific guidance', () => {
+	const english = readFileSync(
+		pagesByLocale.get('default').get('reference/standards-and-regulations'),
+		'utf8',
+	);
+	const german = readFileSync(
+		pagesByLocale.get('de').get('reference/standards-and-regulations'),
+		'utf8',
+	);
 	assert.match(english, /## Security governance documents/);
 	assert.match(german, /## Dokumente der Sicherheits-Governance/);
-	for (const text of [english, german]) {
+	for (const [locale, text] of [
+		['default', english],
+		['de', german],
+	]) {
 		for (const term of ['Framework', 'Policy', 'Standard', 'Guideline', 'Procedure']) {
 			assert.ok(text.includes(term), `governance guidance missing ${term}`);
 		}
-		assert.ok(text.includes('/devsecops/incident-response/'));
+		assert.ok(text.includes(`/${locale}/devsecops/incident-response/`));
 	}
 });
 
@@ -262,7 +366,7 @@ test('priority technical pages cite an authoritative primary source in each loca
 		'datatracker.ietf.org',
 		'www.rfc-editor.org',
 	]);
-	for (const pages of [englishPages, germanPages]) {
+	for (const pages of pagesByLocale.values()) {
 		for (const slug of priority) {
 			const content = readFileSync(pages.get(slug), 'utf8').replace(/^```[\s\S]*?^```\s*$/gm, '');
 			const urls = [...content.matchAll(/\]\((https:\/\/[^)\s]+)\)/g)].map((match) => match[1]);
@@ -281,14 +385,28 @@ test('priority technical pages cite an authoritative primary source in each loca
 	}
 });
 
-test('translated learning connections link to matching localized concepts', () => {
-	for (const [slug, englishPath] of englishPages) {
-		const english = readFileSync(englishPath, 'utf8');
-		const german = readFileSync(germanPages.get(slug), 'utf8');
+test('learning connections link to matching localized concepts', () => {
+	for (const [slug, defaultPath] of defaultPages) {
+		const defaultContent = readFileSync(defaultPath, 'utf8');
+		const defaultBlocks = [
+			...defaultContent.matchAll(
+				/\{% related-concepts\b[^%]*%\}([\s\S]*?)\{% \/related-concepts %\}/g,
+			),
+		].map((match) =>
+			markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\//, '/default/')),
+		);
 		const blocks = (text) =>
 			[...text.matchAll(/\{% related-concepts\b[^%]*%\}([\s\S]*?)\{% \/related-concepts %\}/g)].map(
-				(match) => markdownLinks(match[1]).map((link) => link.replace(/^\/de\//, '/')),
+				(match) => markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\//, '/default/')),
 			);
-		assert.deepEqual(blocks(german), blocks(english), `${slug}: learning connections differ`);
+		for (const [locale, pages] of pagesByLocale) {
+			if (locale === 'default') continue;
+			const localized = readFileSync(pages.get(slug), 'utf8');
+			assert.deepEqual(
+				blocks(localized),
+				defaultBlocks,
+				`${locale}/${slug}: learning connections differ`,
+			);
+		}
 	}
 });

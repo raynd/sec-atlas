@@ -1,0 +1,30 @@
+---
+slug: default/practice/xs-leaks
+title: "XS-Leaks exercise: reason about observations"
+description: Assess a hypothetical cross-site side channel without making any network requests.
+sidebar:
+  label: "Example: observable state"
+---
+
+{% pagemeta audience="Frontend and backend developers" time="5 min" level="Intermediate" /%}
+
+## Scenario
+
+In a fictional application, an authenticated endpoint produces two different outcomes when a browser attempts a cross-site resource load. Assume, **for this exercise**, the browser exposes `load` for one state and `error` for the other. The observing site cannot read the response body.
+
+| Synthetic user state | Observable event |
+| --- | --- |
+| Signed in | `load` |
+| Signed out | `error` |
+
+**Your task:** What might the observer infer? Which controls would you investigate?
+
+## Expected reasoning
+
+The observer could infer the state if the events are reliable and the browser sends the relevant credentials. The example is hypothetical: status codes alone do not guarantee a particular event across element types and browsers.
+
+Investigate a server-side Fetch Metadata policy that rejects inappropriate cross-site resource requests before sensitive processing, suitable `SameSite` cookies, and resource isolation headers appropriate to the endpoint. Test legitimate navigation and integrations; missing Fetch Metadata needs a deliberate compatibility policy. Preventing this one signal does not rule out timing, redirects or other XS-Leaks.
+
+This is a paper exercise; it performs no requests. Assess real endpoints only with explicit authorization.
+
+[XS-Leaks overview](/default/frontend/xs-leaks/) · [MDN: XS-Leaks](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XS-Leaks)

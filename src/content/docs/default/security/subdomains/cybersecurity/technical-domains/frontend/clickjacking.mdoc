@@ -1,0 +1,35 @@
+---
+slug: default/frontend/clickjacking
+title: Clickjacking
+description: Learn how deceptive framing can hijack a user's clicks and how to restrict embedding.
+sidebar:
+  label: Clickjacking
+---
+
+{% pagemeta audience="Frontend developers and architects" time="7 min" level="Intermediate" /%}
+
+Clickjacking tricks someone into interacting with a page differently from what they perceive. For example, an attacker overlays a decoy on a framed page so a click activates a real control. Whether an action succeeds depends on the application's state, permissions and browser behavior.
+
+## How it happens
+
+1. A page permits an untrusted site to embed it in an iframe.
+2. The embedding site positions or disguises that page beneath a decoy.
+3. A user clicks where they think they are interacting with the decoy.
+
+Unlike CSRF, the user interacts with the target page itself. Authentication, CSRF tokens, or confirmation prompts alone do not reliably prevent UI redressing.
+
+## Defenses
+
+- Serve an **enforced HTTP response header** `Content-Security-Policy: frame-ancestors 'none'` when the page must never be embedded. `frame-ancestors` checks the embedding ancestor chain and is not supported in a CSP `<meta>` element.
+- If same-origin framing is needed, use `frame-ancestors 'self'`; for a specific external embedder, explicitly allow its origin and verify every required ancestor.
+- `X-Frame-Options: DENY` or `SAMEORIGIN` can provide a legacy fallback for matching policies. It cannot express a cross-origin allowlist, so do not use it as if it could.
+- `SameSite` cookies can limit some cross-site authenticated iframe requests, but are only defense in depth. Verify behavior for legitimate embeds and supported browsers.
+- Review policies at the app, reverse proxy and CDN. Multiple enforced CSP policies all apply; test real responses and legitimate integrations before rollout.
+
+## Practice and references
+
+Work through the [framing-policy exercise](/default/practice/clickjacking/) using synthetic response headers.
+
+- [MDN: Clickjacking](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Clickjacking)
+- [MDN: frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors)
+- [Security headers & CSP](/default/frontend/security-headers-csp/) · [CSRF & cookies](/default/frontend/csrf-and-cookies/)

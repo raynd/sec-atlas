@@ -1,0 +1,42 @@
+---
+slug: default/practice/network
+title: "Network exercise: verify a TLS hostname"
+description: Explore matching and mismatched TLS hostnames using synthetic certificate metadata, entirely offline.
+sidebar:
+  label: "Example: TLS hostname"
+---
+
+{% pagemeta audience="Developers and architects" time="5 min" level="Intermediate" /%}
+
+**Scenario:** Your service connects to an HTTPS endpoint. Encryption alone is not enough: the client also needs to verify that it is talking to the intended host and that the certificate is trusted.
+
+## Try it locally
+
+Save this as `hostname-demo.mjs` and run `node hostname-demo.mjs`. It passes synthetic certificate metadata to Node's hostname-matching function. It makes **no network request**.
+
+```js
+import assert from 'node:assert/strict';
+import { checkServerIdentity } from 'node:tls';
+
+const certificate = { subjectaltname: 'DNS:api.example.test' };
+const matchingHost = checkServerIdentity('api.example.test', certificate);
+const otherHost = checkServerIdentity('other.example.test', certificate);
+
+assert.equal(matchingHost, undefined);
+assert.equal(otherHost?.code, 'ERR_TLS_CERT_ALTNAME_INVALID');
+console.log('Matching hostname accepted; different hostname rejected.');
+```
+
+This is **only a hostname-matching exercise**. It does not validate certificate chain trust, expiry or revocation and does not perform a TLS handshake. A successful result here does not establish that a real certificate or connection is trustworthy.
+
+## Apply it
+
+- Use supported HTTPS/TLS clients with certificate and hostname verification enabled. Do not disable verification to work around an error.
+- Investigate mismatches: verify the requested hostname, certificate subject alternative names, trust chain, expiry, server configuration and any authorized TLS-inspecting proxy.
+- If your application uses a custom `checkServerIdentity`, preserve the default verification and add checks rather than accidentally replacing them with a weaker policy.
+
+**Review question:** Does your client verify both the certificate chain and the hostname it intended to contact?
+
+Sources: [Node.js: `tls.checkServerIdentity`](https://nodejs.org/docs/latest-v24.x/api/tls.html#tlscheckserveridentityhostname-cert), [MDN: Transport Layer Security](https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security).
+
+Next: [Frontend: untrusted text](/default/practice/frontend/) · [Backend: object access](/default/practice/backend/) · [Network defenses](/default/network/network-defense/)

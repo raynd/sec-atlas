@@ -1,0 +1,31 @@
+---
+slug: de/practice/clickjacking
+title: "Clickjacking-Übung: Framing-Regel auswählen"
+description: Beurteile Framing-Anforderungen anhand künstlicher HTTP-Response-Header.
+sidebar:
+  label: "Beispiel: Framing-Regel"
+---
+
+{% pagemeta audience="Frontend-Entwickler:innen" time="5 min" level="Einsteiger" /%}
+
+## Szenario
+
+Eine fiktive Anwendung hat eine Account-Seite, die nirgends eingebettet werden darf, und einen Bericht für die Einbettung durch `https://partner.example.test`. Das Team schlägt diese **unabhängigen** HTTP-Response-Header vor:
+
+| Response | Vorgeschlagener Header |
+| --- | --- |
+| Account-Seite | `Content-Security-Policy: frame-ancestors 'none'` |
+| Partnerbericht | `Content-Security-Policy: frame-ancestors https://partner.example.test` |
+| Partnerbericht, Legacy-Fallback | `X-Frame-Options: SAMEORIGIN` |
+
+**Deine Aufgabe:** Welche Konfiguration passt zu welcher Anforderung? Was passiert, wenn eine weitere erzwungene CSP den Partner blockiert?
+
+## Erwartete Überlegung
+
+- Die Account-Regel verhindert Framing, auch im selben Origin. Ein passendes `X-Frame-Options: DENY` kann als Legacy-Fallback dienen.
+- Die CSP des Berichts erlaubt den angegebenen Partner-Origin, sofern alle Framing-Vorfahren die Regel erfüllen. Eine separate strengere erzwungene CSP kann die Einbettung dennoch blockieren.
+- `X-Frame-Options: SAMEORIGIN` kann den externen Partner nicht ausdrücken. Moderne Browser mit `frame-ancestors` ignorieren den Header; ältere Browser, die X-Frame-Options verwenden, können die gewünschte Einbettung blockieren. Lasse ihn für diese Partnerregel weg und entscheide bewusst über die Unterstützung älterer Clients.
+
+Dies sind illustrative Header-Fragmente, keine vollständigen Produktionsregeln. Prüfe deine echte Response und autorisierte Einbettungen einschließlich verschachtelter Vorfahren und vom CDN ergänzter Header. Für diese Übung sind keine Anfragen oder Scans nötig.
+
+[Clickjacking-Überblick](/de/frontend/clickjacking/) · [MDN: frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors)

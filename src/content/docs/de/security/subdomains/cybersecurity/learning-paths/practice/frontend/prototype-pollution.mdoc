@@ -1,0 +1,83 @@
+---
+slug: de/practice/prototype-pollution
+title: "JavaScript-Übung: Prototype Pollution und ein Gadget"
+description: Führe ein lokales JavaScript-Beispiel aus, das zeigt, wie Prototype Pollution einen späteren Property-Zugriff beeinflusst.
+sidebar:
+  label: "Beispiel: Prototype Pollution"
+---
+
+{% pagemeta audience="Frontend-, Node.js- und Full-Stack-Entwickler:innen" time="8 min" level="Mittelstufe" /%}
+
+**Szenario:** Eine Anwendung führt nicht vertrauenswürdiges JSON mit Einstellungen zusammen. Später liest ein anderer Teil der Anwendung eine `debug`-Property, um über die Anzeige von Diagnoseinformationen zu entscheiden. Ein geerbter Wert kann diese Entscheidung verändern, obwohl das zweite Objekt keine eigene `debug`-Property hat.
+
+## Lokal ausprobieren
+
+Speichere den Code als `prototype-gadget.mjs` und führe `node prototype-gadget.mjs` aus. Der Merge ist **absichtlich verwundbar**. Das Beispiel verwendet einen privaten Prototyp und künstlichen Text; es verändert nicht `Object.prototype`, legt keine echten Daten offen und greift nicht auf das Netzwerk zu.
+
+```js
+import assert from 'node:assert/strict';
+
+function unsafeMerge(target, source) {
+  for (const key of Object.keys(source)) {
+    const value = source[key];
+    if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+      target[key] ??= {};
+      unsafeMerge(target[key], value);
+    } else {
+      target[key] = value;
+    }
+  }
+}
+
+function diagnostics(config) {
+  return config.debug === true ? 'Diagnostics enabled' : 'Diagnostics disabled';
+}
+
+const sharedDefaults = {};
+const settings = Object.create(sharedDefaults);
+const otherConfig = Object.create(sharedDefaults);
+const input = JSON.parse('{"__proto__":{"debug":true}}');
+
+assert.equal(diagnostics(otherConfig), 'Diagnostics disabled');
+unsafeMerge(settings, input);
+assert.equal(Object.hasOwn(otherConfig, 'debug'), false);
+assert.equal(diagnostics(otherConfig), 'Diagnostics enabled');
+assert.equal(({}).debug, undefined);
+
+function readSettings(value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new TypeError('Expected an object');
+  }
+  if (Object.keys(value).some((key) => key !== 'debug')) {
+    throw new TypeError('Unexpected setting');
+  }
+  if (Object.hasOwn(value, 'debug') && typeof value.debug !== 'boolean') {
+    throw new TypeError('Invalid debug setting');
+  }
+  return { debug: Object.hasOwn(value, 'debug') ? value.debug : false };
+}
+
+assert.throws(() => readSettings(input), /Unexpected setting/);
+assert.throws(() => readSettings(JSON.parse('{"constructor":{"prototype":{"debug":true}}}')), /Unexpected setting/);
+assert.throws(() => readSettings(JSON.parse('{"debug":"yes"}')), /Invalid debug setting/);
+assert.equal(diagnostics(readSettings(JSON.parse('{}'))), 'Diagnostics disabled');
+assert.equal(diagnostics(readSettings(Object.create({ debug: true }))), 'Diagnostics disabled');
+assert.equal(diagnostics(readSettings(JSON.parse('{"debug":true}'))), 'Diagnostics enabled');
+console.log('An inherited flag changed diagnostics; invalid settings were rejected.');
+```
+
+## Was ist passiert?
+
+1. `JSON.parse()` erzeugt einen eigenen `__proto__`-Schlüssel. Der Merge folgt dem geerbten `__proto__`-Accessor des Ziels und schreibt `debug` auf den privaten gemeinsamen Prototyp.
+2. `otherConfig` erbt `debug` von diesem Prototyp. Die Funktion `diagnostics` liest den Wert und ändert ihr Verhalten: Dieser Property-Zugriff ist das *Gadget*.
+3. `readSettings` lehnt unerwartete Schlüssel ab und erstellt ein neues Objekt mit einer bekannten eigenen Property. Dies ist ein kleines Beispiel für diese JSON-Struktur, kein allgemeiner Merge- oder Schema-Validator.
+
+`Object.keys()` schließt geerbte Schlüssel der Quelle aus, verhindert aber nicht, dass der Merge einer geerbten Property des Ziels folgt.
+
+Das Beispiel zeigt eine Verhaltensänderung, **keine** automatische Codeausführung und keinen Zugriff auf echte Diagnoseinformationen. `Object.hasOwn()` kann unbeabsichtigte geerbte Zugriffe verhindern, macht aber einen angreiferkontrollierten eigenen `debug`-Wert nicht vertrauenswürdig. Verwende niemals ein vom Client geliefertes Flag als Autorisierung; prüfe den Zugriff auf Diagnoseinformationen serverseitig.
+
+## Mehr erfahren
+
+- [Prototype-Pollution-Guide](/de/frontend/prototype-pollution/)
+- [MDN: JavaScript prototype pollution](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Prototype_pollution)
+- [MITRE: CWE-1321](https://cwe.mitre.org/data/definitions/1321.html)

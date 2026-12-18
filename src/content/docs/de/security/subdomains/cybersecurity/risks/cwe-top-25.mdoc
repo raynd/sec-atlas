@@ -1,0 +1,173 @@
+---
+slug: de/risks/cwe-top-25
+title: 2025 CWE Top 25 – die gefährlichsten Software-Schwachstellen
+description: Das Ranking der 2025 CWE Top 25 mit Scores und KEV-Zahlen, CWE vs. CVE vs. CAPEC, Schwachstellen-Familien und was davon für Webentwickler zählt.
+sidebar:
+  order: 3
+  label: CWE Top 25 (2025)
+---
+
+{% pagemeta audience="Entwickler, Architekten, Security Champions" time="15 min" level="Mittelstufe" /%}
+
+Die **CWE Top 25 Most Dangerous Software Weaknesses**, veröffentlicht vom MITRE-betriebenen CWE-Programm (gefördert von der CISA), ordnen die *ursächlichen Schwachstellentypen* hinter realen Sicherheitslücken des vergangenen Jahres. Anders als die OWASP Top 10 ist sie eine Liste **einzelner CWE-Einträge**, rein aus CVE-Daten berechnet – ohne Umfrage und nicht auf Webanwendungen beschränkt. Damit eignet sie sich hervorragend, um Secure-Coding-Schulungen und SAST-Regeln zu priorisieren – solange du sie für deinen Stack filterst.
+
+{% aside type="tip" title="TL;DR" %}
+- **CWE** = ein *Typ* von Schwachstelle, **CVE** = eine konkrete Sicherheitslücke in einem bestimmten Produkt, **CAPEC** = ein Angriffsmuster, das Schwachstellen ausnutzt.
+- Das Ranking 2025 basiert auf **39.080 CVE-Records** (veröffentlicht 1. Juni 2024 – 1. Juni 2025): Score = normalisierte Häufigkeit × normalisierter durchschnittlicher CVSS.
+- **XSS (CWE-79) liegt mit großem Abstand auf Platz 1**, SQL Injection auf 2, CSRF auf 3, Missing Authorization auf 4.
+- 7 der 25 sind **Speichersicherheits**-Schwachstellen – vor allem ein C/C++-Problem; speichersichere Sprachen beseitigen die meisten davon.
+- Webentwickler sollten sich auf die unten aufgeführten 18 Schwachstellen aus Injection, Autorisierung, Dateiverarbeitung und Ressourcen konzentrieren.
+{% /aside %}
+
+## CWE vs. CVE vs. CAPEC
+
+| | **CWE** | **CVE** | **CAPEC** |
+| --- | --- | --- | --- |
+| Vollständiger Name | Common Weakness Enumeration | Common Vulnerabilities and Exposures | Common Attack Pattern Enumeration and Classification |
+| Beschreibt | Eine Kategorie von Fehlern in Soft-/Hardware (Ursache) | Eine konkrete, öffentlich bekannte Sicherheitslücke in einem bestimmten Produkt/einer Version | Wie Angreifer Schwachstellen ausnutzen |
+| Beispiel | [CWE-89](https://cwe.mitre.org/data/definitions/89.html) SQL Injection | [CVE-2021-44228](https://www.cve.org/CVERecord?id=CVE-2021-44228) (Log4Shell) | [CAPEC-66](https://capec.mitre.org/data/definitions/66.html) SQL Injection |
+| Beantwortet die Frage | *Was für ein Bug ist das?* | *Welches Produkt ist betroffen, und gibt es einen Fix?* | *Wie würde ein Angreifer das ausnutzen?* |
+| Genutzt von | Entwicklern, SAST-Tools, Schulungen | Vulnerability Management, SCA, Patching | Threat Modeling, Pentesting, Testdesign |
+| Gepflegt von | MITRE | CVE-Programm (MITRE + CNAs) | MITRE |
+
+```mermaid
+flowchart LR
+    CAPEC["CAPEC<br/>Angriffsmuster"] -- "nutzt aus" --> CWE["CWE<br/>Schwachstellentyp"]
+    CWE -- "Instanz in einem Produkt" --> CVE["CVE<br/>konkrete Sicherheitslücke"]
+    CVE -- "Schweregrad" --> CVSS["CVSS-Score"]
+    CVE -- "aktiv ausgenutzt?" --> KEV["CISA KEV"]
+    CVE -- "Ausnutzungswahrscheinlichkeit" --> EPSS["EPSS"]
+```
+
+Beispiel: Der CVE-Record zu Log4Shell (CVE-2021-44228) nennt CWE-502 (Deserialization of Untrusted Data), CWE-400 (Uncontrolled Resource Consumption) und CWE-20 (Improper Input Validation) als Schwachstellen. Eine CVE kann mehreren CWEs zugeordnet sein, und Tausende CVEs teilen sich dieselbe CWE.
+
+{% aside type="note" title="Abstraktionsebenen von CWE" %}
+CWE-Einträge reichen von abstrakten *Pillars* und *Classes* (z. B. CWE-284 Improper Access Control) bis zu konkreten *Base*- und *Variant*-Schwachstellen (z. B. CWE-639 Authorization Bypass Through User-Controlled Key). MITRE empfiehlt, Sicherheitslücken der spezifischsten möglichen Ebene zuzuordnen – denn genau die sagt Entwicklern, wie sie den Fehler beheben.
+{% /aside %}
+
+## Methodik in Kürze
+
+{% steps %}
+1. **Datensatz:** alle CVE-Records, die zwischen dem 1. Juni 2024 und dem 1. Juni 2025 veröffentlicht wurden – **39.080** Records – mit CWE-Zuordnungen der CNAs, von CISA Vulnrichment und der NVD.
+2. **Neuzuordnung:** Records mit vagen oder verdächtigen Zuordnungen (9.468) gingen zur Prüfung an die veröffentlichenden CNAs zurück; ein LLM-Tool schlug präzisere CWEs vor. Neu 2025: Die Zuordnungen wurden **so übernommen, wie sie geliefert wurden**, und nicht mehr auf die vereinfachte View-1003 normalisiert.
+3. **Häufigkeit:** wie oft eine CWE die Ursache ist, normalisiert zwischen Minimum und Maximum im Datensatz.
+4. **Schweregrad:** durchschnittlicher CVSS-v3.x-Base-Score der CVEs dieser CWE, ebenso normalisiert.
+5. **Danger Score** = Häufigkeit × Schweregrad × 100. Seltene, aber schwere sowie häufige, aber harmlose Schwachstellen erhalten beide niedrige Werte.
+6. **KEV-Anzahl:** Anzahl der CVEs dieser CWE, die im [Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) der CISA stehen – ein Signal für reale Ausnutzung, aber kein Teil des Scores.
+{% /steps %}
+
+## Das vollständige Ranking 2025
+
+Veränderung = Rangbewegung gegenüber der Liste 2024 (▲ nach oben, ▼ nach unten, 🆕 neu in den Top 25).
+
+| Rang | CWE | Schwachstelle | Score | KEV-CVEs | Veränderung | Wo du ihr begegnest |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | [CWE-79](https://cwe.mitre.org/data/definitions/79.html) | Cross-site Scripting (XSS) | 60,38 | 7 | = 0 | Web-Frontend |
+| 2 | [CWE-89](https://cwe.mitre.org/data/definitions/89.html) | SQL Injection | 28,72 | 4 | ▲ 1 | Web-Backend |
+| 3 | [CWE-352](https://cwe.mitre.org/data/definitions/352.html) | Cross-Site Request Forgery (CSRF) | 13,64 | 0 | ▲ 1 | Web-Frontend + Backend |
+| 4 | [CWE-862](https://cwe.mitre.org/data/definitions/862.html) | Missing Authorization | 13,28 | 0 | ▲ 5 | Web-Backend |
+| 5 | [CWE-787](https://cwe.mitre.org/data/definitions/787.html) | Out-of-bounds Write | 12,68 | 12 | ▼ 3 | Nativer/speicherunsicherer Code |
+| 6 | [CWE-22](https://cwe.mitre.org/data/definitions/22.html) | Path Traversal | 8,99 | 10 | ▼ 1 | Web-Backend |
+| 7 | [CWE-416](https://cwe.mitre.org/data/definitions/416.html) | Use After Free | 8,47 | 14 | ▲ 1 | Nativer/speicherunsicherer Code |
+| 8 | [CWE-125](https://cwe.mitre.org/data/definitions/125.html) | Out-of-bounds Read | 7,88 | 3 | ▼ 2 | Nativer/speicherunsicherer Code |
+| 9 | [CWE-78](https://cwe.mitre.org/data/definitions/78.html) | OS Command Injection | 7,85 | 20 | ▼ 2 | Web-Backend |
+| 10 | [CWE-94](https://cwe.mitre.org/data/definitions/94.html) | Code Injection | 7,57 | 7 | ▲ 1 | Alle |
+| 11 | [CWE-120](https://cwe.mitre.org/data/definitions/120.html) | Classic Buffer Overflow | 6,96 | 0 | 🆕 | Nativer/speicherunsicherer Code |
+| 12 | [CWE-434](https://cwe.mitre.org/data/definitions/434.html) | Unrestricted Upload of File with Dangerous Type | 6,87 | 4 | ▼ 2 | Web-Backend |
+| 13 | [CWE-476](https://cwe.mitre.org/data/definitions/476.html) | NULL Pointer Dereference | 6,41 | 0 | ▲ 8 | Nativer/speicherunsicherer Code |
+| 14 | [CWE-121](https://cwe.mitre.org/data/definitions/121.html) | Stack-based Buffer Overflow | 5,75 | 4 | 🆕 | Nativer/speicherunsicherer Code |
+| 15 | [CWE-502](https://cwe.mitre.org/data/definitions/502.html) | Deserialization of Untrusted Data | 5,23 | 11 | ▲ 1 | Web-Backend |
+| 16 | [CWE-122](https://cwe.mitre.org/data/definitions/122.html) | Heap-based Buffer Overflow | 5,21 | 6 | 🆕 | Nativer/speicherunsicherer Code |
+| 17 | [CWE-863](https://cwe.mitre.org/data/definitions/863.html) | Incorrect Authorization | 4,14 | 4 | ▲ 1 | Web-Backend |
+| 18 | [CWE-20](https://cwe.mitre.org/data/definitions/20.html) | Improper Input Validation | 4,09 | 2 | ▼ 6 | Alle |
+| 19 | [CWE-284](https://cwe.mitre.org/data/definitions/284.html) | Improper Access Control | 4,07 | 1 | 🆕 | Alle |
+| 20 | [CWE-200](https://cwe.mitre.org/data/definitions/200.html) | Exposure of Sensitive Information to an Unauthorized Actor | 4,01 | 1 | ▼ 3 | Alle |
+| 21 | [CWE-306](https://cwe.mitre.org/data/definitions/306.html) | Missing Authentication for Critical Function | 3,47 | 11 | ▲ 4 | Web-Backend |
+| 22 | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | Server-Side Request Forgery (SSRF) | 3,36 | 0 | ▼ 3 | Web-Backend |
+| 23 | [CWE-77](https://cwe.mitre.org/data/definitions/77.html) | Command Injection | 3,15 | 2 | ▼ 10 | Web-Backend |
+| 24 | [CWE-639](https://cwe.mitre.org/data/definitions/639.html) | Authorization Bypass Through User-Controlled Key | 2,62 | 0 | ▲ 6 | Web-Backend |
+| 25 | [CWE-770](https://cwe.mitre.org/data/definitions/770.html) | Allocation of Resources Without Limits or Throttling | 2,54 | 0 | ▲ 1 | Alle |
+
+„Wo du ihr begegnest“ ist unsere redaktionelle Einordnung. CWE-476 gibt es auch in Managed-Sprachen (z. B. eine `NullPointerException` in Java), die Sicherheitsauswirkung ist aber in nativem Code am größten.
+
+{% aside type="caution" title="Score ≠ Ausnutzung" %}
+CSRF (Platz 3), Missing Authorization (Platz 4) und SSRF (Platz 22) haben in diesem Datensatz **null** KEV-Einträge, OS Command Injection (Platz 9) dagegen 20 und Use After Free (Platz 7) 14. Ein hoher Danger Score heißt „auf dem Papier häufig und schwer“; KEV zeigt, was Angreifer tatsächlich ausgenutzt haben. Nutze beides – und [EPSS](https://www.first.org/epss/) – zur Priorisierung.
+{% /aside %}
+
+## Schwachstellen-Familien
+
+```mermaid
+mindmap
+  root((CWE Top 25 2025))
+    Injection
+      79 · 89 · 78 · 94 · 77
+    Zugriffskontrolle und Authentifizierung
+      862 · 863 · 284 · 639 · 306
+    Request Forgery
+      352 · 918
+    Speichersicherheit
+      787 · 416 · 125 · 120 · 476 · 121 · 122
+    Eingabe- und Dateiverarbeitung
+      22 · 434 · 502 · 20
+    Offenlegung von Informationen
+      200
+    Ressourcenverwaltung
+      770
+```
+
+| Familie | CWEs | Summe der Scores | Anteil | KEV-CVEs |
+| --- | --- | --- | --- | --- |
+| **Injection** | 79, 89, 78, 94, 77 | 107,67 | 45,4 % | 40 |
+| **Speichersicherheit** | 787, 416, 125, 120, 476, 121, 122 | 53,36 | 22,5 % | 39 |
+| **Zugriffskontrolle & Authentifizierung** | 862, 863, 284, 639, 306 | 27,58 | 11,6 % | 16 |
+| **Eingabe- & Dateiverarbeitung** | 22, 434, 502, 20 | 25,18 | 10,6 % | 27 |
+| **Request Forgery** | 352, 918 | 17,00 | 7,2 % | 0 |
+| **Offenlegung von Informationen** | 200 | 4,01 | 1,7 % | 1 |
+| **Ressourcenverwaltung** | 770 | 2,54 | 1,1 % | 0 |
+
+Summen und Anteile sind unsere eigene Aggregation der offiziellen Scores (Gesamt 237,34; 123 KEV-CVEs über alle 25). Die Gruppierung ist redaktionell – CWE selbst ordnet Einträge in Views wie „Research Concepts“ und „Software Development“.
+
+## Was das für Webentwickler bedeutet
+
+**Speichersicherheits-Schwachstellen** (Out-of-bounds Read/Write, Use After Free, Buffer Overflows, NULL Dereference) sind ganz überwiegend ein Problem von **C und C++**. Schreibst du TypeScript, Java, C#, Go, Python oder Rust (sicheres Subset), verhindert die Laufzeitumgebung die meisten davon – sie erreichen dich aber weiterhin über native Abhängigkeiten (Bildbibliotheken, Browser, Node.js-Addons), die du patchen musst. CISA und NSA empfehlen ausdrücklich den Umstieg auf **speichersichere Sprachen** und die Veröffentlichung von Memory-Safety-Roadmaps:
+
+- [CISA u. a. – The Case for Memory Safe Roadmaps](https://www.cisa.gov/resources-tools/resources/case-memory-safe-roadmaps) (Dezember 2023)
+- [NSA & CISA – Memory Safe Languages: Reducing Vulnerabilities in Modern Software Development](https://www.cisa.gov/resources-tools/resources/memory-safe-languages-reducing-vulnerabilities-modern-software-development) (Juni 2025)
+
+Für Webanwendungen konzentrierst du dich auf diese **18 Schwachstellen**:
+
+| CWE | So zeigt sie sich in Web-Apps | Vertiefung in SecAtlas |
+| --- | --- | --- |
+| [79](https://cwe.mitre.org/data/definitions/79.html) XSS | `innerHTML`, `v-html`, `dangerouslySetInnerHTML`, nicht escapte Templates, gerenderte LLM-Ausgaben | [XSS](/de/frontend/xss/) |
+| [89](https://cwe.mitre.org/data/definitions/89.html) SQL Injection | Per String-Verkettung gebautes SQL, Raw-Queries im ORM | [Injection](/de/backend/injection/) |
+| [352](https://cwe.mitre.org/data/definitions/352.html) CSRF | Cookie-authentifizierte Zustandsänderungen ohne SameSite/Token | [CSRF & Cookies](/de/frontend/csrf-and-cookies/) |
+| [862](https://cwe.mitre.org/data/definitions/862.html) / [863](https://cwe.mitre.org/data/definitions/863.html) / [284](https://cwe.mitre.org/data/definitions/284.html) / [639](https://cwe.mitre.org/data/definitions/639.html) Autorisierung | Fehlende oder falsche Prüfungen, IDOR/BOLA, Admin-Routen ohne Rollenprüfung | [Zugriffskontrolle](/de/backend/access-control/) |
+| [306](https://cwe.mitre.org/data/definitions/306.html) Missing Authentication | Ungeschützte Admin-, Debug- oder interne Endpoints | [Authentifizierung & Sessions](/de/backend/authentication-sessions/) |
+| [22](https://cwe.mitre.org/data/definitions/22.html) Path Traversal | `../` in Dateinamen, Download-Endpoints, Entpacken von Archiven | [Dateien & Deserialisierung](/de/backend/files-and-deserialization/) |
+| [434](https://cwe.mitre.org/data/definitions/434.html) Gefährlicher Upload | Hochgeladene `.php`/`.html`/`.svg`, die ausgeliefert oder ausgeführt werden | [Dateien & Deserialisierung](/de/backend/files-and-deserialization/) |
+| [502](https://cwe.mitre.org/data/definitions/502.html) Deserialisierung | Native Serialisierung in Java/PHP/.NET, Python `pickle`, unsicheres YAML | [Dateien & Deserialisierung](/de/backend/files-and-deserialization/) |
+| [78](https://cwe.mitre.org/data/definitions/78.html) / [77](https://cwe.mitre.org/data/definitions/77.html) Command Injection | `exec()` mit Nutzereingaben, Shell-Aufrufe von ImageMagick/ffmpeg/git | [Injection](/de/backend/injection/) |
+| [94](https://cwe.mitre.org/data/definitions/94.html) Code Injection | `eval`, `new Function`, Server-Side Template Injection | [Injection](/de/backend/injection/) |
+| [918](https://cwe.mitre.org/data/definitions/918.html) SSRF | Webhooks, URL-Vorschauen, PDF-Renderer, die Angreifer-URLs abrufen | [SSRF](/de/backend/ssrf/) |
+| [20](https://cwe.mitre.org/data/definitions/20.html) Eingabevalidierung | Fehlende Schema-/Typ-/Längenprüfungen an Vertrauensgrenzen | [Injection](/de/backend/injection/) |
+| [200](https://cwe.mitre.org/data/definitions/200.html) Offenlegung von Informationen | Over-Fetching-APIs, Stacktraces, Source Maps, geschwätzige Fehler | [Fehler, Logging & Monitoring](/de/backend/errors-logging-monitoring/) |
+| [770](https://cwe.mitre.org/data/definitions/770.html) Keine Limits | Unbegrenzte Pagination, Uploads, GraphQL-Tiefe, fehlende Rate Limits | [API Top 10 – API4](/de/risks/owasp-api-top-10/#api4-unrestricted-resource-consumption) |
+
+{% cardgrid %}
+{% card title="Mach SAST-Regeln daraus" icon="magnifier" %}
+Die meisten SAST-Tools (CodeQL, Semgrep, SonarQube) versehen Findings mit CWE-IDs – filtere deine Pipeline nach den 18 web-relevanten CWEs oben oder mach sie zum Quality Gate.
+{% /card %}
+{% card title="Nutze sie für Schulungen" icon="open-book" %}
+Wähle die Top fünf für deinen Stack und halte kurze Secure-Coding-Sessions mit echten Beispielen aus deiner Codebasis.
+{% /card %}
+{% /cardgrid %}
+
+## Quellen
+
+- [2025 CWE Top 25 Most Dangerous Software Weaknesses](https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html)
+- [2025 CWE Top 25 – Methodology](https://cwe.mitre.org/top25/archive/2025/2025_methodology.html)
+- [CWE Top 25 – Überblick](https://cwe.mitre.org/top25/)
+- [Über CWE](https://cwe.mitre.org/about/index.html) · [CAPEC](https://capec.mitre.org/) · [CVE](https://www.cve.org/)
+- [CISA Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- [CISA Secure by Design](https://www.cisa.gov/securebydesign)
+- [Schwachstellendatenbanken in SecAtlas](/de/reference/vulnerability-databases/)

@@ -1,0 +1,57 @@
+---
+slug: de/technical-security/cloud-security
+title: Cloud-Sicherheit
+description: Cloud-Identitäten, Dienste, Workloads, Daten und geteilte Verantwortlichkeiten absichern.
+sidebar:
+  label: Cloud-Sicherheit
+---
+
+{% pagemeta audience="Entwicklung, Architektur, Betrieb und Security-Einsteiger:innen" time="12 min" level="Einsteiger" /%}
+
+**Cloud-Sicherheit** wendet Sicherheitspraktiken auf Dienste und Workloads an, die über Cloud-Plattformen bereitgestellt werden. Die Nutzung eines Cloud-Dienstes hebt Sicherheitsverantwortung nicht auf: Sie ist zwischen Anbieter, Kundschaft und manchmal Integratoren oder Softwareanbietern geteilt. Die genaue Grenze hängt von Servicemodell, Vertrag, Konfiguration und Architektur ab.
+
+Cloud-Dienste können verändern, wie schnell Systeme skaliert und verwaltet werden. Gleichzeitig können Risiken durch exponierte Verwaltungsschnittstellen, übermäßige Identitätsrechte, unsichere Standardwerte, Datenflüsse, Softwareabhängigkeiten und unklare Zuständigkeiten entstehen. Cloud ist weder grundsätzlich sicher noch grundsätzlich unsicher; entscheidend sind Dienst und Einsatz.
+
+## Ein praktischer Entwurf
+
+1. **Umfang und Verantwortung verstehen.** Erfasse Cloud-Konten, Abonnements, Projekte, Dienste, Daten, Identitäten und externe Abhängigkeiten. Dokumentiere für jeden Dienst, wer konfiguriert, patcht, überwacht, sichert und auf Vorfälle reagiert.
+2. **Identität und Governance etablieren.** Schütze Administrationskonten mit starker Authentifizierung, nutze individuelle Identitäten und Least Privilege und definiere Zuständigkeiten, Freigaben und Notfallzugriffe.
+3. **Sichere Konfigurationen aufbauen.** Nutze geeignete Baselines und Infrastructure as Code. Prüfe vor dem Deployment öffentliche Erreichbarkeit, Netzwerkpfade, Secrets, Logging und Dateneinstellungen; kontrolliere Änderungen und Konfigurationsabweichungen.
+4. **Workloads und Daten schützen.** Setze geeignete Isolation, Patching, Secrets-Verwaltung, Verschlüsselung und Schlüsselprozesse ein. Minimiere Daten und beschränke den Zugriff auf den vorgesehenen Zweck.
+5. **Überwachen und reagieren.** Aktiviere relevante Audit- und Workload-Logs, zentralisiere sie bei Bedarf, benenne Alert-Verantwortliche und stimme Vorfallbehandlung mit dem Anbieter und internen Teams ab.
+6. **Wiederherstellung und Ausstieg planen.** Teste Backups und Recovery, berücksichtige Anbieterabhängigkeiten und Dienstgrenzen und plane Datenexport, Schlüsselrotation und sichere Stilllegung.
+
+Diese Gliederung unterstützt Architekturprüfungen. Sie ist weder eine anbieterspezifische Konfigurationsanleitung noch eine Compliance-Garantie.
+
+## Identitäten, Konfiguration und Netzwerkgrenzen
+
+Behandle Cloud-Kontrollebenen und Identitätssysteme als kritische Sicherheitsgrenzen. Nutze individuelle Konten, starke Authentifizierung und rollenbasierte Berechtigungen; minimiere dauerhaft verfügbare Admin-Rechte und überprüfe sie. Bevorzuge, sofern die Plattform es unterstützt, Workload-Identitäten und kurzlebige Anmeldedaten statt langlebiger eingebetteter Secrets. Schütze Notfallzugänge, überwache deren Nutzung und teste Wiederherstellungsverfahren.
+
+Wähle eine Konfigurationsbaseline passend zu Workload und geltenden Anforderungen. Prüfe Speicher und Dienste auf unbeabsichtigte öffentliche Erreichbarkeit, beschränke Verwaltungsschnittstellen, segmentiere Workloads entsprechend Vertrauen und Betriebsbedarf und kontrolliere Verbindungen zwischen Umgebungen. Infrastructure as Code und Policy-Prüfungen können helfen; Freigaben, Secrets und Deployment-Zugangsdaten müssen ebenfalls geschützt sein. Automatisierte Kontrollen können eine falsche Annahme großflächig durchsetzen, wenn sie nicht geprüft werden.
+
+## Daten, Betrieb und Resilienz
+
+Kläre, wo sensible Daten erstellt, verarbeitet, gespeichert und übertragen werden, einschließlich Logs, Backups, Supportwerkzeugen und Anbieterintegrationen. Nutze Klassifizierung, Datenminimierung, Zugriffskontrolle, Verschlüsselung und Aufbewahrungsregeln passend zu Daten und Rechtsraum. Verschlüsselung ersetzt weder Autorisierung noch Schlüsselverwaltung: Kläre, wer Schlüssel kontrolliert und wie Rotation, Wiederherstellung und Widerruf funktionieren.
+
+Für kundenseitig verwaltete Komponenten müssen Images, Pakete und Dienste inventarisiert und Patch- sowie Schwachstellenzuständigkeiten festgelegt werden. Sammle notwendige Audit-Daten für Untersuchungen und begrenze zugleich Zugriff und Aufbewahrung. Stimme Anbieterbenachrichtigungen, Beweissicherung, Eskalation und Wiederherstellung mit dem Incident-Plan ab. Teste Recovery anhand realistischer Abhängigkeiten und Wiederherstellungsziele, nicht nur anhand eines erfolgreich ausgeführten Backup-Jobs.
+
+## Geteilte Verantwortung und Ausstiegsplanung
+
+Zuständigkeiten ändern sich oft zwischen Infrastruktur-, Plattform- und Softwarediensten. Ein Anbieter kann Gebäude und Basisinfrastruktur betreiben, während die Kundschaft für Identitäten, Daten, Anwendungscode oder Dienstkonfiguration verantwortlich bleibt. Das variiert. Prüfe Dokumentation und Vertrag des konkreten Dienstes statt dich auf ein allgemeines Shared-Responsibility-Diagramm zu verlassen.
+
+Berücksichtige vor der Nutzung Datenportabilität, Identitätsintegration, Audit-Zugriff, Support, Ausfallabhängigkeiten und Löschung bei Vertragsende. Pflege einen zum Geschäftsschaden passenden Ausstiegsplan. Eine Zertifizierung des Anbieters deckt nicht automatisch jede Kundenkonfiguration oder jeden Anwendungsfall ab.
+
+## Verwandte SecAtlas-Leitfäden
+
+- [Netzwerkverteidigung](/de/network/network-defense/) behandelt Netzwerkkontrollen und Zero-Trust-Konzepte.
+- [Secrets und Kryptografie](/de/backend/secrets-and-cryptography/) erläutert Schlüssel- und Secret-Verwaltung.
+- [SSRF](/de/backend/ssrf/) beschreibt ein Risiko für Cloud-Workloads.
+- [Security Operations & Engineering](/de/security-operations/overview/) verbindet Schwachstellenbehandlung, Monitoring und Incident Response.
+
+## Quellen
+
+- [NIST SP 800-144 — Guidelines on Security and Privacy in Public Cloud Computing](https://csrc.nist.gov/pubs/sp/800/144/final) behandelt Cloud-Sicherheitsaspekte. Die Veröffentlichung ist älter; prüfe daher aktuelle Dienst- und Regulierungsvorgaben.
+- [NIST SP 800-210 — General Access Control Guidance for Cloud Systems](https://csrc.nist.gov/pubs/sp/800/210/final) behandelt Zugriffskontrollen für verschiedene Cloud-Servicemodelle.
+- [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework) bietet ergebnisorientierte Leitlinien für Risikomanagement, die an Cloud-Nutzung angepasst werden können.
+
+Konkrete Verantwortlichkeiten ergeben sich aus Anbieterdokumentation, Vertrag, aktuellem Dienstverhalten und geltendem Recht. Diese Quellen ersetzen deren Prüfung nicht.

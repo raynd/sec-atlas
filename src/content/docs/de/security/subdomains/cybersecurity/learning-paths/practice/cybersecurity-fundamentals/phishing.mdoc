@@ -1,0 +1,27 @@
+---
+slug: de/practice/phishing
+title: "Phishing-Übung: dringende Nachricht beurteilen"
+description: Prüfe eine fiktive Anmeldeaufforderung und wähle eine sicherere Reaktion.
+sidebar:
+  label: "Beispiel: dringende Nachricht"
+---
+
+{% pagemeta audience="Alle Nutzenden" time="5 min" level="Einsteiger" /%}
+
+## Szenario
+
+Eine unerwartete Nachricht gibt vor, von einem fiktiven IT-Team zu stammen:
+
+> Dein Account wird in 30 Minuten deaktiviert. Melde dich auf `https://login.example-support.test` an und gib dein Passwort und deinen Einmalcode ein, um den Zugriff zu behalten.
+
+Die dir bekannte Adresse des Dienstes ist `https://login.example.test`. Diese reservierten `.test`-Adressen sind fiktiv; rufe sie nicht auf.
+
+**Deine Aufgabe:** Was sind die Warnsignale und wie würdest du reagieren?
+
+## Erwartete Überlegung
+
+Zeitdruck, eine unerwartete Aufforderung zur Eingabe von Zugangsdaten und der abweichende Hostname sind Warnsignale. `login.example-support.test` ist nicht derselbe Host wie `login.example.test`; HTTPS belegt nicht, dass er zur erwarteten Organisation gehört. Der Hostname allein erlaubt keine sichere Einordnung jeder echten Nachricht: Legitime Dienste können andere Domains nutzen und echte Accounts können kompromittiert sein.
+
+Nutze den Link nicht, gib keine Zugangsdaten ein, teile den Code nicht und bestätige keine unerwartete Anfrage. Öffne den Dienst über ein bekanntes Lesezeichen oder eine unabhängig verifizierte Adresse, prüfe die Anfrage über einen separaten bekannten Kanal und melde sie gemäß dem Verfahren deiner Organisation. Falls du bereits interagiert hast, melde dies zeitnah und befolge die Incident-Anweisungen.
+
+[Phishing-Überblick](/de/fundamentals/phishing/) · [MDN: Phishing](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Phishing)

@@ -1,0 +1,36 @@
+---
+slug: de/learning-paths/secure-backend
+title: Lernpfad Sichere Backend-Entwicklung
+description: Backend-Sicherheitspraktiken auf Dienstgrenzen, Identitäten, Datenzugriff, Secrets, Fehlerbehandlung und Verifikation anwenden.
+sidebar:
+  label: Sicheres Backend
+---
+
+{% pagemeta audience="Backend-Entwicklung und API-Architektur" time="35 min" level="Mittelstufe" /%}
+
+Dieser Pfad wendet die kanonischen [Backend-Sicherheitsleitfäden](/de/backend/injection/) auf einen eigenen Dienst oder eine fiktive API an. Voraussetzung: Grundkenntnisse in HTTP, Datenbanken und serverseitiger Programmierung.
+
+## Lernziele und Umsetzung
+
+1. Erfasse Endpunkte, Vertrauensgrenzen, Datenspeicher, Dienstidentitäten und externe Abhängigkeiten. Lege fest, auf welche Daten und Aktionen die Rollen zugreifen dürfen.
+2. Setze Authentifizierung und Autorisierung serverseitig für jede Operation durch; prüfe [Authentifizierung und Sessions](/de/backend/authentication-sessions/) und [Zugriffskontrolle](/de/backend/access-control/).
+3. Nutze parametrisierte Operationen und kontextgerechte Validierung gegen [Injection](/de/backend/injection/). Behandle Dateien und serialisierte Eingaben als nicht vertrauenswürdig; siehe [Dateien und Deserialisierung](/de/backend/files-and-deserialization/).
+4. Beschränke ausgehende Anfragen und validiere Ziele, um [SSRF](/de/backend/ssrf/) zu reduzieren.
+5. Speichere Secrets außerhalb des Quellcodes, begrenze Zugriffe und Rotationsumfang und verwende etablierte Kryptografiebibliotheken; siehe [Secrets und Kryptografie](/de/backend/secrets-and-cryptography/).
+6. Protokolliere sicherheitsrelevante Ereignisse, ohne Zugangsdaten oder sensible personenbezogene Daten offenzulegen; siehe [Fehler, Logging und Monitoring](/de/backend/errors-logging-monitoring/).
+
+## Beispiel und gute Praxis
+
+Bei einer API, die eine Rechnung zurückgibt, wird die Identität des Aufrufenden aus dem serverseitig authentifizierten Kontext bezogen und die Eigentümerschaft vor der Rückgabe geprüft. Teste autorisierte und unautorisierte Identitäten. Eine zufällige Kennung belegt keine Berechtigung.
+
+Bevorzuge standardmäßig verweigernde Autorisierung, minimale Rechte für Dienstkonten, sichere Abfrage-APIs, explizite Timeouts und begrenzten Ressourcenverbrauch. Prüfe Fehler auf Informationslecks und gestalte Security-Logs für Ermittlungen nützlich, ohne sie zu einem Speicher sensibler Daten zu machen.
+
+## Häufige Lücken
+
+Häufige Fehler sind Zugriffsprüfungen nur in der UI, uneinheitliche Checks zwischen Endpunkten, unsichere Abfrageerstellung, überprivilegierte Dienstidentitäten, Secrets in Logs und SSRF-Schutz nur über Stringvergleiche.
+
+## Übung und Verifikation
+
+Bestimme in der autorisierten [Backend-Praxisübung](/de/practice/backend/) vor der Übung die Vertrauensgrenze und erwartete Kontrolle. Ergänze Tests für verweigerten Zugriff, fehlerhafte Eingaben und Fehlerpfade. Prüfe das Verhalten an der API-Grenze und untersuche Logs auf nützliche, nicht sensible Nachweise.
+
+Der Pfad [Anwendungssicherheit](/de/learning-paths/application-security/) bietet einen umfassenderen Lebenszyklusblick; [Cybersecurity-Betrieb](/de/security-operations/overview/) behandelt Monitoring und Reaktion.

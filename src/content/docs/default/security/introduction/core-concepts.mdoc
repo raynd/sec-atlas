@@ -1,0 +1,52 @@
+---
+slug: default/introduction/core-concepts
+title: Core Security Concepts
+description: Understand assets, threats, vulnerabilities, exposure, impact, risk, controls and resilience across security domains.
+sidebar:
+  label: Core concepts
+---
+
+{% pagemeta audience="Everyone, developers, architects and security beginners" time="10 min" level="Beginner" /%}
+
+These concepts help people discuss security across physical, personnel, information, IT, OT and cybersecurity contexts. Definitions vary between standards and disciplines; use the terms defined by the relevant organization and assessment method.
+
+| Concept | Working meaning | Question to ask |
+| --- | --- | --- |
+| **Asset** | Something valuable or needed: a person, information, capability, system, service, facility or dependency. | What needs protection, and for whom? |
+| **Threat** | A potential source, condition or event that could cause harm. | What could happen, and in what context? |
+| **Vulnerability** | A weakness or condition that could contribute to harm if exercised or triggered. | What weakness could make the event more likely or damaging? |
+| **Exposure** | How an asset or weakness can be reached or affected. | Who or what can reach it, physically or digitally? |
+| **Attack** | An intentional action against a person, asset, service or process. | Is there evidence of deliberate action, or could this be a failure or accident? |
+| **Impact** | The consequences if an event affects an asset or service. | Who is affected, and what could be lost or disrupted? |
+| **Risk** | A context-dependent assessment of plausible events, uncertainty or likelihood, and impact. | Which outcomes matter most, given the assumptions and evidence? |
+| **Control** | A measure that modifies risk: it can prevent, detect, limit or help recover from harm. | What does this control change, and how will we know it works? |
+| **Resilience** | The ability to withstand disruption, continue or restore essential functions, recover and learn. | How will people and services cope if prevention fails? |
+
+## How the concepts connect
+
+A useful reasoning sequence is:
+
+```mermaid
+flowchart LR
+    Asset["Asset and context"] --> Threat["Threat or event"]
+    Threat --> Exposure["Exposure and vulnerability"]
+    Exposure --> Impact["Potential impact"]
+    Impact --> Risk["Risk assessment"]
+    Risk --> Controls["Choose and verify controls"]
+    Controls --> Resilience["Prepare, respond and recover"]
+    Resilience -. "review assumptions" .-> Asset
+```
+
+This is a thinking aid, not a universal risk formula. A threat can exist without a known vulnerability; a vulnerability does not establish that it has been exploited. Exposure, likelihood and impact depend on context and evidence. A numerical score can help compare decisions, but it does not replace judgment about affected people, safety, dependencies or uncertainty.
+
+## Controls and assurance
+
+Controls can be **preventive** (reduce the chance of an event), **detective** (identify activity or failure), **corrective** (limit consequences or restore operation), or a combination. They may be technical, physical, organizational or people-focused. Policies and training are controls only when responsibilities, usable processes and verification support them.
+
+Select controls for a defined risk and owner. Consider unintended effects, dependencies and what happens when the control fails. Verify design and operation through proportionate review, testing, monitoring or exercises. See [security principles](/default/fundamentals/security-principles/) for general design ideas and [threat modeling](/default/fundamentals/threat-modeling/) for a structured system-level method.
+
+## Further reading
+
+- [The Security Domain](/default/security-domain/overview/) and [its subdomains](/default/security-subdomains/overview/)
+- [Security risk assessment — NIST SP 800-30 Rev. 1](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+- [NIST Glossary](https://csrc.nist.gov/glossary)

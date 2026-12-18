@@ -1,0 +1,28 @@
+---
+slug: default/security-operations/overview
+title: Cybersecurity Operations
+description: Explore cybersecurity operations including vulnerability management, monitoring, threat intelligence, incident response and recovery.
+sidebar:
+  order: 1
+  label: Security Operations overview
+---
+
+{% pagemeta audience="Developers, operators, architects and security teams" time="7 min" level="Beginner" /%}
+
+**Cybersecurity Operations** covers the ongoing work of identifying and handling security conditions across digital services: monitoring, vulnerability management, threat intelligence, incident response, recovery and improvement. This is the operational part of [Cybersecurity](/default/cybersecurity-domain/overview/); secure development is covered separately in [Technical Domains](/default/technical-security/overview/). Operational guidance does not replace an organization's policies, incident plans or safety procedures.
+
+| Practice area | Existing guide |
+| --- | --- |
+| **Vulnerability management** | [Vulnerability management](/default/devsecops/vulnerability-management/) covers discovery, prioritization, remediation and verification. |
+| **Security monitoring** | [Errors, logging and monitoring](/default/backend/errors-logging-monitoring/) explains useful signals, careful logging and alerting. |
+| **Defensive security** | [Network defense](/default/network/network-defense/) covers layered network controls, monitoring and defensive operations. |
+| **Threat intelligence and risk context** | [Risks & Threat Intelligence](/default/risks/overview/) links threat modeling, vulnerability information and risk lists. |
+| **Incident response** | [Incident response & SOC](/default/devsecops/incident-response/) explains preparation, response, recovery and learning. |
+
+These activities depend on clear ownership, service context and safe change processes. Monitoring cannot guarantee detection; a response action that is appropriate for an IT service may be unsafe for an operational process. Coordinate with system owners and follow approved organizational procedures.
+
+{% cardgrid %}
+{% linkcard title="Logging and monitoring" href="/default/backend/errors-logging-monitoring/" description="Design useful security signals, careful logs and actionable alerts." /%}
+{% linkcard title="Vulnerability management" href="/default/devsecops/vulnerability-management/" description="Triage and prioritize findings through verified remediation." /%}
+{% linkcard title="Incident response & SOC" href="/default/devsecops/incident-response/" description="Prepare for, coordinate and learn from security incidents." /%}
+{% /cardgrid %}

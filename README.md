@@ -277,7 +277,23 @@ The first build downloads the Node image and project dependencies. The container
 
 ```text
 src/
-├── content/docs/       Main articles and localized counterparts
+├── content/docs/
+│   ├── default/        Default-locale documentation (/default/)
+│   │   ├── security/
+│   │   │   ├── introduction/
+│   │   │   ├── fundamentals/
+│   │   │   ├── learning-paths/
+│   │   │   └── subdomains/
+│   │   │       └── cybersecurity/
+│   │   │           ├── introduction/
+│   │   │           ├── fundamentals/
+│   │   │           ├── technical-domains/
+│   │   │           ├── non-technical/
+│   │   │           ├── operations/
+│   │   │           ├── risks/
+│   │   │           └── learning-paths/
+│   │   └── reference/  Glossary and references
+│   └── de/             German locale with the same content structure (/de/)
 ├── content/i18n/       Localized interface strings
 ├── components/         Starlight overrides and Markdoc components
 ├── styles/             Native CSS and design tokens
@@ -291,6 +307,9 @@ astro.config.mjs        Astro, Starlight, locales, sidebar, and adapter
 markdoc.config.mjs      Markdoc components and link handling
 Dockerfile, compose.yaml
 ```
+
+The sidebar arrays in `astro.config.mjs` define the curated page order. New pages are added
+explicitly; navigation is not generated or alphabetized from directory contents.
 
 ## Content quality and safety
 

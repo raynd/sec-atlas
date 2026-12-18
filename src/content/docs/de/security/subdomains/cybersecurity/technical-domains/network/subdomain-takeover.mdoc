@@ -1,0 +1,30 @@
+---
+slug: de/network/subdomain-takeover
+title: Subdomain Takeover
+description: Verstehe verwaiste DNS-Einträge und sichere Abläufe für den Lebenszyklus von Domains.
+sidebar:
+  label: Subdomain Takeover
+---
+
+{% pagemeta audience="Entwickler:innen, DevOps und Architekt:innen" time="7 min" level="Mittelstufe" /%}
+
+Ein Subdomain Takeover liegt vor, wenn Unbefugte die Kontrolle über Inhalte unter einer Subdomain einer Organisation erlangen. Eine mögliche Ursache ist ein DNS-Eintrag, der auf einen entfernten oder nicht beanspruchten Dienst zeigt, den der Provider einem anderen Account zuweisen lässt. Ein verwaister Eintrag allein beweist **keine** Übernahme: Eigentumsprüfung des Providers und Dienstkonfiguration sind entscheidend.
+
+## Warum das relevant ist
+
+Inhalte unter einer vertrauenswürdig wirkenden Subdomain können Menschen täuschen und Annahmen in Origin-Allowlists oder CSP untergraben. Welche Cookies betroffen sind, hängt unter anderem von deren Domain-Attribut ab: Host-only-Cookies eines anderen Hosts werden nicht automatisch an die übernommene Subdomain gesendet.
+
+## Vorbeugen und reagieren
+
+- Pflege ein Inventar, das DNS-Einträge, Dienste, Provider-Accounts und verantwortliche Teams verbindet.
+- Folge beim Bereitstellen dem Verfahren des Providers zur Eigentumsprüfung und vermeide öffentlich auflösbare Einträge zu unbeanspruchten Ressourcen. Manche Provider benötigen vor der Aktivierung eine DNS-Challenge.
+- Entferne oder aktualisiere beim Rückbau den DNS-Eintrag möglichst **vor** der Freigabe des Dienstes, berücksichtige DNS-Caches/TTL und stimme den Zeitpunkt mit dem Provider ab.
+- Nutze, wo passend, Host-only-Cookies und exakt definierte vertrauenswürdige Origins, statt jeder Subdomain zu vertrauen. Das begrenzt Folgen, behebt aber keine verwaiste Ressource.
+- Befolge bei Verdacht den Incident-Prozess der Organisation, koordiniere die Eindämmung über DNS und Provider und prüfe betroffene Sessions, Inhalte und Integrationen. Beanspruche keine Ressourcen anderer Teams.
+
+## Übung und Quellen
+
+Bearbeite die Offline-[DNS-Inventar-Übung](/de/practice/subdomain-takeover/). Untersuche nur eigene oder ausdrücklich freigegebene Ressourcen.
+
+- [MDN: Subdomain takeover](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Subdomain_takeover)
+- [Netzwerkgrundlagen](/de/network/network-fundamentals/) · [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/)

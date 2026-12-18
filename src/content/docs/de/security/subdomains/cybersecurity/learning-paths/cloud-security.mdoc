@@ -1,0 +1,40 @@
+---
+slug: de/learning-paths/cloud-security
+title: Lernpfad Cloud-Sicherheit
+description: Cloud-Sicherheitsprinzipien auf Zuständigkeiten, Identitäten, Konfiguration, Workload-Exposition, Monitoring und Wiederherstellung anwenden.
+sidebar:
+  label: Cloud-Sicherheit
+---
+
+{% pagemeta audience="Cloud-Engineering, Architektur und Entwicklung" time="30 min" level="Mittelstufe" /%}
+
+Dieser Pfad wendet den kanonischen Leitfaden zu [Cloud-Sicherheit](/de/technical-security/cloud-security/) auf einen abgegrenzten Dienst an. Zuständigkeiten unterscheiden sich nach Anbieter und Servicemodell; prüfe aktuelle Verträge und Organisationsrichtlinien.
+
+## Lernziele und Voraussetzungen
+
+Bestimme, wer die Sicherheitsebenen betreibt, erfasse Identitäten und Datenflüsse, reduziere unnötige Exposition und lege Nachweise für Monitoring und Wiederherstellung fest. Grundkenntnisse zu Cloud und Netzwerken sind hilfreich.
+
+## Planen und umsetzen
+
+1. Erfasse Konten, Projekte, Workloads, Daten, externe Verbindungen und Dienstabhängigkeiten.
+2. Dokumentiere geteilte Verantwortungsgrenzen und benenne Verantwortliche für jede Kontrolle.
+3. Setze minimale Rechte für menschliche und Workload-Identitäten um; schütze privilegierte Zugriffe und den Lebenszyklus von Zugangsdaten.
+4. Prüfe Netzwerkerreichbarkeit, öffentliche Endpunkte, Speicherberechtigungen und Konfigurationsabweichungen.
+5. Schütze Daten nach Sensibilität und Lebenszyklus; plane Backups und teste Wiederherstellung.
+6. Aktiviere nützliche Audit-Signale, leite Alerts an Zuständige und verbinde sie mit Incident-Verfahren.
+
+## Beispiel und gute Praxis
+
+Ermittle bei einem Cloud-Dokumentendienst, ob Speicher öffentlich sein soll, wer Zugriff vergeben darf, wie Verschlüsselung und Aufbewahrung konfiguriert sind und wie Zugriffsereignisse geprüft werden. Verifiziere Einstellungen in der bereitgestellten Umgebung und verlasse dich nicht nur auf Infrastrukturvorlagen.
+
+Bevorzuge zentral gesteuerte Identitäten, geprüfte Änderungen, minimale öffentliche Exposition, getestete Backups und dokumentierte Dienstgrenzen. Sicherheitskontrollen des Anbieters heben Kundenverantwortung nicht auf.
+
+## Häufige Lücken
+
+Typische Lücken sind verwaiste Identitäten, durch Konfigurationsabweichungen öffentliche Ressourcen, zu breite Rollen, ungeprüfte Backups, Logs ohne Zuständigkeit und die Annahme, der Anbieter übernehme Anwendungssicherheit.
+
+## Übung und Validierung
+
+Nutze ein Sandbox-Konto oder eine dokumentierte Architektur – keinen Mandanten in Produktion ohne ausdrückliche Genehmigung. Prüfe einen Workload anhand seiner Zugriffs- und Datenanforderungen, sichere Nachweise der effektiven Konfiguration und übe einen Wiederherstellungsschritt. Folge dem Leitfaden [Cloud-Sicherheit](/de/technical-security/cloud-security/) und genehmigten Änderungsverfahren.
+
+Weiter geht es zu [Cybersecurity-Betrieb](/de/security-operations/overview/) für Erkennung und Reaktion.

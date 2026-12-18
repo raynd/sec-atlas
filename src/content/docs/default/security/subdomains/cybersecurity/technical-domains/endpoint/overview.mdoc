@@ -1,0 +1,54 @@
+---
+slug: default/technical-security/endpoint-security
+title: Endpoint Security
+description: Protect and manage user and server endpoints throughout their operational lifecycle.
+sidebar:
+  label: Endpoint Security
+---
+
+{% pagemeta audience="Developers, administrators, operators and security beginners" time="11 min" level="Beginner" /%}
+
+**Endpoint Security** protects and manages devices that connect to organizational services or process organizational information. Endpoints commonly include workstations, laptops, servers and mobile devices. Some connected or embedded devices need different controls and lifecycle practices; see [IoT, connected devices and OT security](/default/network/iot-security/).
+
+Endpoints can be lost, stolen, misconfigured, unpatched or exposed to malicious software and credential theft. Their risk depends on the data and services they can reach, their users, their environment and the effect that isolation or restart would have on operations. An endpoint agent alone does not provide complete protection.
+
+## A practical blueprint
+
+1. **Know the fleet.** Maintain an inventory of device owner, type, operating system, support status, security management and business purpose.
+2. **Set a supported baseline.** Use vendor-supported software, secure configuration, timely updates, host protections and only the services required for the role.
+3. **Control access.** Use individual identities, strong authentication, least privilege and approved remote access. Protect administrative functions and credentials.
+4. **Protect data and connectivity.** Apply suitable device encryption, screen locking, network controls, backup and data-handling rules. Plan for lost devices and remote work.
+5. **Detect and respond.** Collect security-relevant signals, define who reviews alerts, and rehearse actions for suspected compromise, loss or policy violations.
+6. **Retire safely.** Remove access, revoke device credentials, transfer required business data and securely erase or dispose of equipment under approved procedures.
+
+This is a lifecycle outline, not a product recommendation or a universal baseline. Choose controls based on device capabilities, risk, law and operational requirements.
+
+## Hardening and access
+
+Use supported operating systems and applications, a documented configuration baseline, automatic security updates where they can be safely managed, and a process for exceptions. Remove unnecessary software and services; restrict local administrator privileges and protect administrative credentials. Validate that updates install and that failed updates can be recovered safely.
+
+Use endpoint protection and host firewall capabilities appropriate to the environment, with clear ownership for health status and alerts. Ensure management tools, enrollment accounts and recovery keys are protected. Do not assume security controls are active because a device appears in a management console; measure coverage, stale check-ins and policy failures.
+
+For mobile and remote devices, consider screen lock, encryption, secure enrollment, lost-device reporting and the balance between personal and organizational data. Bring-your-own-device programs need clear boundaries for monitoring, support, privacy, access and selective removal of organizational data. Avoid collecting personal data that is not needed for a defined security purpose.
+
+## Monitoring, containment and recovery
+
+Collect enough information to investigate suspicious behavior while limiting access and retention. Define what events matter, who investigates, how severity is assessed and when to involve the user, service owner, privacy team or incident responders. Endpoint detections can be incomplete or mistaken; verify context before disruptive action.
+
+If a device may be compromised, follow the approved incident plan. Consider the sensitivity of reachable data, active sessions, network dependencies and operational impact before isolating or wiping it. Preserve evidence where appropriate, revoke exposed credentials, restore from a trusted source and confirm that the underlying cause is addressed. In OT or safety-relevant environments, coordinate any shutdown or isolation with system owners.
+
+## Lifecycle and resilience
+
+Procurement should account for support dates, update mechanisms, encryption capabilities, repair processes and secure retirement. Reassess devices that cannot meet current requirements; compensating controls or replacement may be needed. Maintain backups for data and configurations where appropriate and test restoration.
+
+At transfer or retirement, remove accounts and certificates, revoke tokens, remove device management enrollment and sanitize storage using a process appropriate to the media and sensitivity. Document exceptions and verify completion. Physical disposal and data sanitization can involve both endpoint and physical security.
+
+See [vulnerability management](/default/devsecops/vulnerability-management/), [authentication and sessions](/default/backend/authentication-sessions/), [network defense](/default/network/network-defense/) and [incident response](/default/devsecops/incident-response/).
+
+## References
+
+- [NIST SP 800-124 Rev. 2 — Guidelines for Managing the Security of Mobile Devices in the Enterprise](https://csrc.nist.gov/pubs/sp/800/124/r2/final) focuses on mobile devices; apply its guidance in context rather than treating it as a complete guide for every endpoint type.
+- [NIST SP 800-40 Rev. 4 — Guide to Enterprise Patch Management Planning](https://csrc.nist.gov/pubs/sp/800/40/r4/final) discusses patch management as preventive maintenance.
+- [NIST SP 800-53 Rev. 5 — Security and Privacy Controls](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) includes controls relevant to configuration, access, system integrity and media protection.
+
+These references support planning; they do not define a universal endpoint product stack or replace organizational policy.

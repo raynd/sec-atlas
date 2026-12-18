@@ -1,0 +1,39 @@
+---
+slug: de/learning-paths/devsecops
+title: Lernpfad DevSecOps
+description: Angemessene Sicherheitsaktivitäten in Softwareauslieferung integrieren und Ergebnisse im Lebenszyklus nutzbar machen.
+sidebar:
+  label: DevSecOps
+---
+
+{% pagemeta audience="Entwicklung, Platform Engineering und Delivery-Teams" time="30 min" level="Mittelstufe" /%}
+
+DevSecOps verbindet Entwicklung, Security und Betrieb durch gemeinsame Abläufe und Rückmeldungen. Es ist weder ein Produkt noch ein Versprechen, dass Automatisierung allein Software sicher macht. Der kanonische Leitfaden [Secure SDLC & DevSecOps](/de/devsecops/secure-sdlc/) bietet den Einstieg.
+
+## Lernziele und Voraussetzungen
+
+Plane, an welchen Stellen Sicherheitsentscheidungen und Prüfungen in die Auslieferung gehören, weise Befunden Zuständigkeiten zu und prüfe, ob Kontrollen den vorgesehenen Code und das Deployment erreichen. Grundkenntnisse zu Versionsverwaltung, Builds und Release-Abläufen sind hilfreich.
+
+## Auf einen Auslieferungsablauf anwenden
+
+1. Erfasse Repositories, Build-Agenten, Artefaktspeicher, Deployment-Umgebungen, Secrets und Freigabegrenzen.
+2. Vereinbare vor zusätzlichen Prüfungen wenige Sicherheitsanforderungen und Zuständigkeiten.
+3. Schütze Quellcode und Build-Integrität, beschränke Pipeline-Berechtigungen und verwalte Zugangsdaten über genehmigte Secret-Management-Verfahren.
+4. Ergänze passende Code-, Abhängigkeits- und Konfigurationsprüfungen. Nutze [Schwachstellenmanagement](/de/devsecops/vulnerability-management/), um Befunde zu priorisieren, zu beheben und zu verifizieren.
+5. Stelle sicher, dass Logs und Alerts ein zuständiges Team erreichen; verknüpfe dies mit [Incident Response](/de/devsecops/incident-response/) und Wiederherstellungsplänen.
+
+## Beispiel und gute Praxis
+
+Für einen Webdienst kann eine Pull-Request-Prüfung ein Abhängigkeitsproblem mit Quelle, Schwerekontext, betroffener Komponente und klarer Behebung melden. Lege fest, wer ein Risiko und für welchen Zeitraum akzeptieren darf. Ein grüner Status ist nur aussagekräftig, wenn die Prüfung aktuell ist, das relevante Artefakt abdeckt und verantwortet wird.
+
+Bevorzuge umsetzbares Feedback, Automatisierung mit minimalen Rechten, reproduzierbare Artefakte, dokumentierte Ausnahmen und regelmäßige Prüfung von Fehlalarmen und Abdeckungslücken.
+
+## Häufige Lücken
+
+Typische Probleme sind zu viele ignorierte Meldungen, Zugangsdaten in nicht vertrauenswürdigen Jobs, Prüfungen ohne Bezug zu ausgelieferten Artefakten, unklare Zuständigkeit für Ausnahmen und ohne Verifikation geschlossene Befunde.
+
+## Übung und Validierung
+
+Nutze ein Trainings-Repository oder eine autorisierte Pipeline. Verfolge eine Änderung vom Review bis zum Artefakt und Deployment. Ermittle, wo eine Sicherheitsprüfung läuft, und bestätige, dass ihr Ergebnis dem richtigen Build zugeordnet ist. Prüfe Rollback und Incident-Kontakte. Installiere oder starte auf Organisationssystemen keine Security-Werkzeuge ohne Genehmigung.
+
+Der Pfad [Anwendungssicherheit](/de/learning-paths/application-security/) behandelt Entwurf und Prüfung über den Produktlebenszyklus hinweg.

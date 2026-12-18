@@ -1,0 +1,38 @@
+---
+slug: de/learning-paths/application-security
+title: Lernpfad Anwendungssicherheit
+description: Sicherheit im gesamten Anwendungslebenszyklus anwenden – von Anforderungen und Entwurf über Tests und Release bis zum Lernen.
+sidebar:
+  label: Anwendungssicherheit
+---
+
+{% pagemeta audience="Anwendungsentwicklung, Produktteams und Architektur" time="35 min" level="Mittelstufe" /%}
+
+Anwendungssicherheit verbindet Produktkontext und technische Kontrollen. Dieser Pfad verknüpft die kanonischen Leitfäden zu [Frontend](/de/frontend/xss/) und [Backend](/de/backend/injection/), ohne deren Schwachstellenerklärungen zu wiederholen.
+
+## Lernziele und Voraussetzungen
+
+Formuliere Sicherheitsanforderungen, erfasse Grenzen und sensible Daten, wähle Kontrollen für wichtige Szenarien und verifiziere sie vor und nach einem Release. Grundkenntnisse in Softwareentwicklung und Webarchitektur sind hilfreich.
+
+## Ansatz über den Lebenszyklus
+
+1. Identifiziere Nutzende, geschäftskritische Aktionen, Datenklassen, Abhängigkeiten und Dienstverantwortliche.
+2. Überführe Datenschutz-, Sicherheits-, Verfügbarkeits- und Safety-Bedürfnisse in testbare Anforderungen.
+3. Erfasse beim Entwurf Vertrauensgrenzen und priorisiere Szenarien mit [Threat Modeling](/de/fundamentals/threat-modeling/).
+4. Implementiere sichere Standardwerte für Identitäten, Autorisierung, Eingabeverarbeitung, Datenspeicherung und Fehlerverhalten. Nutze bei Bedarf die Pfade [Frontend](/de/learning-paths/secure-frontend/) und [Backend](/de/learning-paths/secure-backend/).
+5. Prüfe Abhängigkeiten und Auslieferungskontrollen mit dem [DevSecOps-Pfad](/de/learning-paths/devsecops/).
+6. Lege Monitoring, Reaktion, Wiederherstellung und Zuständigkeiten vor dem Launch fest und prüfe Annahmen nach Produktänderungen erneut.
+
+## Beispiel und gute Praxis
+
+Lege für eine Funktion zum Export von Kundendaten fest, welche Rollen welche Datensätze exportieren dürfen, wie Daten bei Übertragung und Speicherung geschützt werden, was protokolliert wird und wie Exporte aufbewahrt oder gelöscht werden. Teste erlaubte und verweigerte Fälle. Verknüpfe Anforderungen mit beobachtbarem Verhalten.
+
+## Häufige Lücken
+
+Teams betrachten einen einmaligen Review häufig als ausreichenden Nachweis, übersehen Missbrauchsszenarien, weisen Sicherheitsanforderungen niemandem zu, setzen Abhängigkeiten ungeprüft voraus oder veröffentlichen Befunde ohne Behebungsentscheidung.
+
+## Übung und Validierung
+
+Wähle eine Funktion in einem autorisierten Trainingsprojekt. Formuliere drei testbare Sicherheitsanforderungen und ein Bedrohungsszenario; verknüpfe jedes mit einer Implementierungskontrolle und einem Test. Prüfe die Release-Nachweise und notiere akzeptierte Risiken mit Zuständigkeit und Prüftermin.
+
+Übe in den lokalen [Frontend-](/de/practice/frontend/) oder [Backend-Übungen](/de/practice/backend/). Für Produktionssysteme gelten Organisationsrichtlinien und genehmigte Verfahren.

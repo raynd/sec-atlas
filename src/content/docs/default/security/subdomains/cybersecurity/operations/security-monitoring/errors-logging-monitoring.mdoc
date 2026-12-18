@@ -1,0 +1,349 @@
+---
+slug: default/backend/errors-logging-monitoring
+title: Errors, logging & monitoring – fail closed and see attacks
+description: OWASP A10:2025 Mishandling of Exceptional Conditions (fail-open, crashes, info leakage, partial transactions, race conditions) and A09:2025 Security Logging and Alerting Failures (what to log, what not to log, redaction, SIEM, alerting, incident response).
+sidebar:
+  order: 7
+  label: Errors, logging & monitoring
+---
+
+{% pagemeta audience="Backend & full-stack developers" time="16 min" level="Intermediate" /%}
+
+Two OWASP Top 10:2025 categories cover what happens when things go wrong:
+**A10 Mishandling of Exceptional Conditions** (new in 2025) – does your code stay secure when an error, timeout or unexpected input occurs?
+**A09 Security Logging and Alerting Failures** – would you even notice an attack, and could you reconstruct it afterwards?
+
+{% aside type="tip" title="TL;DR" %}
+- **Fail closed:** when a security check throws, times out or returns something unexpected, the answer is *deny*.
+- Catch errors where they occur, and have **one global error handler** that logs details internally and returns a **generic message + correlation ID** to the client.
+- Never ship stack traces, SQL errors or debug pages to production users.
+- Wrap multi-step state changes in **transactions** and roll back completely on error; make check-then-act operations **atomic**.
+- Log security events (authN, authZ failures, validation failures, admin actions) as **structured** logs with context – and **never** passwords, tokens, session IDs or full card numbers.
+- Logs are worthless without **centralisation, alerting and a response plan**.
+{% /aside %}
+
+## How it fits together
+
+```mermaid
+flowchart LR
+    E["Security event<br/>(failed login, 403, validation error, admin action)"] --> L["Structured log entry<br/>(JSON, redacted, correlation ID)"]
+    L --> C["Log shipper<br/>(agent / OpenTelemetry)"]
+    C --> S["Central store / SIEM<br/>(append-only, retention)"]
+    S --> D{"Detection rule<br/>matches?"}
+    D -- "no" --> S
+    D -- "yes" --> A["Alert<br/>(on-call, ticket)"]
+    A --> R["Incident response<br/>(triage, contain, eradicate, recover)"]
+    R --> P["Lessons learned<br/>(new rules, fixes)"]
+    P --> D
+```
+
+## Part 1 – Mishandling exceptional conditions (A10:2025)
+
+The following sections cover how code behaves when errors, timeouts and unexpected states occur.
+
+## Fail open vs. fail closed
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+async function canAccess(user: User, docId: string): Promise<boolean> {
+  try {
+    const acl = await policyService.check(user.id, docId); // network call
+    return acl.allowed;
+  } catch (err) {
+    console.warn('policy service down, allowing access', err);
+    return true;                     // fail OPEN: outage = everyone is authorized
+  }
+}
+```
+```py
+def is_admin(token: str) -> bool:
+    try:
+        claims = verify_jwt(token)
+        return "admin" in claims["roles"]
+    except Exception:
+        pass
+    return True   # any exception (expired, bad signature, missing claim) grants admin
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+async function canAccess(user: User, docId: string): Promise<boolean> {
+  try {
+    const acl = await policyService.check(user.id, docId, { timeoutMs: 500 });
+    return acl?.allowed === true;    // only an explicit "true" grants access
+  } catch (err) {
+    logger.error({ err, userId: user.id, docId, event: 'authz_check_failed' });
+    return false;                    // fail CLOSED
+  }
+}
+```
+```py
+def is_admin(token: str) -> bool:
+    try:
+        claims = verify_jwt(token)
+    except (ExpiredSignatureError, InvalidTokenError):
+        return False
+    return "admin" in claims.get("roles", [])
+```
+{% /tabitem %}
+{% /tabs %}
+
+- The secure default for **authentication, authorization, signature/MAC checks, input validation and payment verification** is to deny. Availability-critical paths (e.g. a feature flag for UI) can fail open – but decide that *consciously*.
+- Catch **specific** exceptions. A bare `except Exception: pass` or an empty `catch {}` hides both bugs and attacks ([CWE-390](https://cwe.mitre.org/data/definitions/390.html)).
+- Watch out for **truthiness bugs**: `if (result.error)` vs. `if (!result.ok)`, `undefined` treated as "no restriction", `null` role lists that skip checks.
+
+## Unhandled errors and availability
+
+Since Node.js 15, an **unhandled promise rejection terminates the process** by default (`--unhandled-rejections=throw`). One request that triggers an un-awaited rejection can therefore take down the whole server – a cheap denial of service. In Express 4, a rejected `async` handler is not passed to the error middleware at all; **Express 5** forwards rejected promises to `next(err)` automatically.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// Express 4: rejection is not caught by Express
+app.get('/report/:id', async (req, res) => {
+  const report = await buildReport(req.params.id); // throws on bad ID
+  res.json(report);
+});
+
+// Fire-and-forget promise: nobody handles the rejection
+app.post('/import', (req, res) => {
+  importCsv(req.body);           // async, not awaited, no .catch()
+  res.sendStatus(202);
+});
+
+// Error handler that leaks internals
+app.use((err, req, res, next) => {
+  res.status(500).json({ message: err.message, stack: err.stack, query: err.sql });
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import express from 'express';            // Express 5: async errors reach next(err)
+import { randomUUID } from 'node:crypto';
+
+app.post('/import', (req, res) => {
+  importCsv(req.body).catch((err) => logger.error({ err, event: 'import_failed' }));
+  res.sendStatus(202);
+});
+
+// Global error handler: 4 arguments, registered after all routes
+app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const errorId = randomUUID();
+  const status = err instanceof HttpError ? err.status : 500;
+  req.log.error({ err, errorId, path: req.path, userId: req.user?.id }, 'request_failed');
+  res.status(status).json({
+    error: status < 500 ? (err as HttpError).publicMessage : 'Internal server error',
+    errorId,                         // lets support correlate without leaking details
+  });
+});
+
+// Last line of defense: log, then exit and let the orchestrator restart cleanly
+process.on('unhandledRejection', (reason) => {
+  logger.fatal({ reason, event: 'unhandled_rejection' });
+  process.exit(1);
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Do **not** "fix" crashes by swallowing errors globally and continuing – the process may be in an inconsistent state. Log, exit, and let the process manager (Kubernetes, systemd, PM2) restart it.
+- Release resources in `finally` (DB connections, file handles, locks); leaking them on error paths leads to resource exhaustion – one of the A10 scenarios.
+- Apply **timeouts, rate limits and quotas** so that error paths cannot be abused for DoS.
+
+## Information leakage through errors
+
+| Leak | Example | Fix |
+| --- | --- | --- |
+| Stack traces | Express/Node error page with file paths and dependency versions | `NODE_ENV=production`, global handler with generic message |
+| Database errors | `ERROR: column "passwrd" does not exist` reveals schema and confirms SQLi | Map DB errors to generic 500, log the details |
+| Debug mode | Flask/Werkzeug debugger (interactive console → code execution), Django `DEBUG=True`, Spring Boot Actuator exposed | Disable in production; fail the deployment if enabled |
+| Framework banners | `X-Powered-By: Express`, server version headers | `app.disable('x-powered-by')`, strip version headers at the proxy |
+| Different errors for different states | "User not found" vs. "Wrong password" | Generic messages (see [user enumeration](/default/backend/authentication-sessions/)) |
+
+In Spring Boot, keep `server.error.include-stacktrace=never` (the default) and don't expose Actuator endpoints publicly.
+
+## Partial state: transactions
+
+An exception in the middle of a multi-step operation can leave data inconsistent – e.g. money debited but never credited, an order marked paid without a payment. A10 explicitly calls for rolling back the whole transaction.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+async function transfer(from: string, to: string, amount: number) {
+  await db.query('UPDATE accounts SET balance = balance - $1 WHERE id = $2', [amount, from]);
+  await fraudCheck(from, to, amount);   // throws → money is gone, never credited
+  await db.query('UPDATE accounts SET balance = balance + $1 WHERE id = $2', [amount, to]);
+}
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+async function transfer(from: string, to: string, amount: number) {
+  await fraudCheck(from, to, amount);   // validate before changing state
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    // Atomic check-and-debit: no separate "read balance, then write" (TOCTOU)
+    const debit = await client.query(
+      'UPDATE accounts SET balance = balance - $1 WHERE id = $2 AND balance >= $1',
+      [amount, from],
+    );
+    if (debit.rowCount !== 1) throw new HttpError(409, 'Insufficient funds');
+    await client.query('UPDATE accounts SET balance = balance + $1 WHERE id = $2', [amount, to]);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');     // fail closed: all or nothing
+    throw err;
+  } finally {
+    client.release();                    // always release the connection
+  }
+}
+```
+{% /tabitem %}
+{% /tabs %}
+
+### Race conditions / TOCTOU
+
+"Time of check to time of use" bugs ([CWE-367](https://cwe.mitre.org/data/definitions/367.html)) appear when you check a condition and act on it in separate steps: redeeming a coupon twice with parallel requests, withdrawing more than the balance, exceeding a rate limit. Defenses: atomic conditional updates (as above), `SELECT ... FOR UPDATE`, unique constraints, **idempotency keys** for payment-like endpoints, and distributed locks only where necessary. Test with parallel requests (Burp Repeater "send group in parallel", Turbo Intruder).
+
+## Part 2 – Security logging and alerting (A09:2025)
+
+The following sections cover how to record security-relevant events and turn them into detection and response.
+
+## What to log – and what not
+
+| Log ✅ | Don't log ❌ |
+| --- | --- |
+| Authentication successes and **failures** (user, source IP, method, MFA result) | Passwords (also not "wrong password was: …") |
+| **Authorization failures** (who tried what on which resource) | Session IDs, access/refresh tokens, API keys, JWTs |
+| Input validation failures on the server (possible probing) | Full card numbers (PAN), CVV, bank secrets |
+| Session events: creation, logout, invalidation, token refresh anomalies | Encryption keys, secrets, connection strings |
+| Admin and high-value actions: role changes, user creation, exports, config changes | Unnecessary personal data (health, full addresses) – GDPR data minimisation |
+| Security control events: rate limiting triggered, account locked, CSRF/CSP violations | Raw request bodies of sensitive endpoints |
+| Application errors and exceptions (with correlation ID) | Data the user is not entitled to see, copied into error logs |
+
+Each entry should answer **who, what, when, where, outcome**: timestamp (UTC, synchronised clocks), event type, user/service ID, tenant, source IP, user agent, resource, result, correlation/request ID. The [OWASP Logging Vocabulary Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html) proposes standard event names such as `authn_login_fail` and `authz_fail`.
+
+## Structured logging with redaction
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+app.post('/login', async (req, res) => {
+  console.log('Login attempt: ' + JSON.stringify(req.body));     // logs the password
+  console.log(`User ${req.body.username} failed to log in`);      // CRLF → forged log lines
+  console.log('Headers', req.headers);                            // logs Authorization + Cookie
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import pino from 'pino';
+import pinoHttp from 'pino-http';
+import { randomUUID } from 'node:crypto';
+
+export const logger = pino({
+  level: process.env.LOG_LEVEL ?? 'info',
+  redact: {
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'res.headers["set-cookie"]',
+      '*.password',
+      '*.token',
+      '*.accessToken',
+      '*.refreshToken',
+      '*.cardNumber',
+    ],
+    censor: '[REDACTED]',
+  },
+});
+
+app.use(pinoHttp({ logger, genReqId: (req) => req.headers['x-request-id'] ?? randomUUID() }));
+
+app.post('/login', async (req, res) => {
+  const ok = await authenticate(req.body.username, req.body.password);
+  // JSON output escapes CR/LF, so user input cannot forge new log lines
+  req.log.info({
+    event: ok ? 'authn_login_success' : 'authn_login_fail',
+    username: req.body.username,
+    ip: req.ip,
+  });
+  // ...
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- **Structured (JSON) logs** are machine-parseable for the SIEM and neutralise [log injection](/default/backend/injection/) because newlines in values are escaped. With plain-text logs, encode CR/LF yourself ([CWE-117](https://cwe.mitre.org/data/definitions/117.html)).
+- **Redaction** is a safety net, not a strategy: the better fix is not to pass secrets to the logger in the first place.
+- Beware of logging whole error objects that contain request configs (e.g. HTTP client errors often include the `Authorization` header).
+
+## Centralise, alert, respond
+
+- **Centralise:** ship logs off the host (agents, OpenTelemetry) to a central store or **SIEM** (e.g. Elastic, Splunk, Microsoft Sentinel, OpenSearch). Attackers who compromise a server should not be able to delete its history.
+- **Integrity:** append-only / WORM storage or a separate account with write-only permissions, restricted read access (logs contain personal data), hash chaining or signed batches for high-assurance audit trails.
+- **Retention:** long enough for investigations (breaches are often discovered months later) and compliance; short enough for data minimisation – define it per log type.
+- **Alerting:** useful starting rules:
+  - Spike in `authn_login_fail` across many accounts from one IP / ASN (credential stuffing).
+  - Many `authz_fail` events for one user (IDOR / privilege probing).
+  - Admin actions outside business hours or from new locations.
+  - Access to **honeytokens** (fake credentials or records that no legitimate user ever touches) – near-zero false positives.
+  - WAF / CSP violation spikes, new 5xx error patterns after a deployment.
+- **Respond:** alerts need an owner, a runbook and an escalation path. Use an incident response plan aligned with [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final); rehearse it (tabletop exercises). An alert nobody looks at is a logging failure too.
+
+{% aside type="note" title="Logging is a GDPR topic too" %}
+IP addresses, user IDs and email addresses are personal data. Document the purpose (security / fraud prevention), restrict access, define retention, and pseudonymise where you can. Security logging is generally a legitimate interest – but over-logging creates its own breach risk.
+{% /aside %}
+
+## Prevention checklist
+
+- Security checks fail closed; only explicit success grants access.
+- Catch specific exceptions; no empty catch blocks; release resources in `finally`.
+- One global error handler: generic client message + error ID, full details only in internal logs.
+- Production builds: debug mode off, no stack traces, `x-powered-by` disabled, Actuator/admin endpoints not public.
+- Multi-step state changes in transactions with full rollback; atomic check-and-update; idempotency keys.
+- Unhandled rejections/exceptions are logged and the process restarts cleanly; timeouts and quotas everywhere.
+- Structured logs with correlation IDs and the security events listed above; redaction of secrets; no secrets/PII passed to loggers.
+- Logs centralised, tamper-resistant, access-controlled, with defined retention.
+- Alert rules for credential stuffing, authZ probing, admin anomalies, honeytokens; tested incident response runbooks.
+
+## How to test / detect
+
+- **Fault injection:** make dependencies fail (policy service down, DB timeout, KMS error) and verify that access is *denied*, not granted.
+- **Malformed input:** send wrong types, huge payloads, invalid JSON, unexpected HTTP methods; look for stack traces, SQL errors and 500s that reveal internals.
+- **Race testing:** send parallel requests to coupon, transfer and limit endpoints (Burp Repeater parallel groups, Turbo Intruder).
+- **Log review:** trigger a failed login, a 403 and a validation error in staging – are they logged with context? Are passwords/tokens absent? Do injected `\r\n` sequences create fake entries?
+- **Detection drills:** run a small credential-stuffing simulation or touch a honeytoken – does an alert fire and reach a human?
+- **SAST:** Semgrep/CodeQL for empty catch blocks, `return true` in catch, `console.log(req.body)`, `debug=True`, `DEBUG = True`.
+
+## Mapping
+
+| Weakness | CWE | OWASP Top 10:2025 | CIA | Typical severity |
+| --- | --- | --- | --- | --- |
+| Not failing securely (fail open) | [CWE-636](https://cwe.mitre.org/data/definitions/636.html) | [A10 Mishandling of Exceptional Conditions](https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/) | C, I | {% severity level="critical" /%} |
+| Error message with sensitive information | [CWE-209](https://cwe.mitre.org/data/definitions/209.html) | A10 | C | {% severity level="medium" /%} |
+| Improper handling of exceptional conditions | [CWE-755](https://cwe.mitre.org/data/definitions/755.html), [CWE-703](https://cwe.mitre.org/data/definitions/703.html), [CWE-754](https://cwe.mitre.org/data/definitions/754.html) | A10 | I, A | {% severity level="medium" /%} |
+| Uncaught exception | [CWE-248](https://cwe.mitre.org/data/definitions/248.html) | A10 | A | {% severity level="medium" /%} |
+| Detection of error condition without action | [CWE-390](https://cwe.mitre.org/data/definitions/390.html) | A10 | I | {% severity level="medium" /%} |
+| Improper cleanup on thrown exception | [CWE-460](https://cwe.mitre.org/data/definitions/460.html) | A10 | I, A | {% severity level="medium" /%} |
+| Race condition / TOCTOU | [CWE-362](https://cwe.mitre.org/data/definitions/362.html), [CWE-367](https://cwe.mitre.org/data/definitions/367.html) | [A06 Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/) | I | {% severity level="high" /%} |
+| Insufficient logging | [CWE-778](https://cwe.mitre.org/data/definitions/778.html) | [A09 Security Logging and Alerting Failures](https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/) | C, I, A | {% severity level="medium" /%} |
+| Omission of security-relevant information | [CWE-223](https://cwe.mitre.org/data/definitions/223.html) | A09 | C, I | {% severity level="low" /%} |
+| Sensitive information in log file | [CWE-532](https://cwe.mitre.org/data/definitions/532.html) | A09 | C | {% severity level="medium" /%} |
+| Log injection | [CWE-117](https://cwe.mitre.org/data/definitions/117.html) | A09 | I | {% severity level="medium" /%} |
+
+{% linkcard title="Next: Network fundamentals" href="/default/network/network-fundamentals/" description="OSI/TCP-IP, ports, DNS, the TLS handshake and HTTP/2/3 – the layer below your application." /%}
+
+## References
+
+- [OWASP Top 10:2025 – A10 Mishandling of Exceptional Conditions](https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/)
+- [OWASP Top 10:2025 – A09 Security Logging and Alerting Failures](https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/)
+- [OWASP Error Handling Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html)
+- [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html), [OWASP Logging Vocabulary Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html)
+- [Express – Error handling](https://expressjs.com/en/guide/error-handling.html), [Moving to Express 5](https://expressjs.com/en/guide/migrating-5.html), [Node.js `process` events](https://nodejs.org/api/process.html)
+- [Pino](https://getpino.io/), [Pino redaction](https://github.com/pinojs/pino/blob/main/docs/redaction.md), [pino-http](https://github.com/pinojs/pino-http)
+- PortSwigger Web Security Academy: [Race conditions](https://portswigger.net/web-security/race-conditions), [Information disclosure](https://portswigger.net/web-security/information-disclosure)
+- NIST: [SP 800-92 (log management)](https://csrc.nist.gov/pubs/sp/800/92/final), [SP 800-61 Rev. 3 (incident response)](https://csrc.nist.gov/pubs/sp/800/61/r3/final)

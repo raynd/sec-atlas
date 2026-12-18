@@ -1,0 +1,30 @@
+---
+slug: default/network/subdomain-takeover
+title: Subdomain takeover
+description: Understand dangling DNS records and safer domain lifecycle practices.
+sidebar:
+  label: Subdomain takeover
+---
+
+{% pagemeta audience="Developers, DevOps and architects" time="7 min" level="Intermediate" /%}
+
+A subdomain takeover occurs when someone unauthorized gains control over content served under an organization's subdomain. One possible cause is a DNS record pointing to a removed or unclaimed service that the provider permits another account to claim. A dangling record alone does **not** prove a takeover: provider ownership checks and the service configuration matter.
+
+## Why it matters
+
+Content on a trusted-looking subdomain can mislead users and may undermine assumptions in origin allowlists or CSP. Exposure of cookies depends on their domain and other attributes: host-only cookies for a different host are not automatically sent to the taken-over subdomain.
+
+## Prevention and response
+
+- Maintain an ownership inventory linking DNS records, services, provider accounts and responsible teams.
+- During provisioning, follow the provider's ownership-verification process and avoid leaving a publicly resolvable record pointed at an unclaimed resource. Some providers require a DNS challenge before activation.
+- During decommissioning, remove or update the DNS record **before** releasing the service where feasible, account for cached DNS/TTL and coordinate the timing with the provider.
+- Use host-only cookies where suitable and exact trusted origins rather than trusting every subdomain. These reduce impact but do not fix a dangling resource.
+- If compromise is suspected, follow the organization's incident process, coordinate DNS and provider containment, and assess affected sessions, content and integrations. Do not attempt to claim another team's resource.
+
+## Practice and references
+
+Work through the offline [DNS inventory exercise](/default/practice/subdomain-takeover/). Inspect or test only resources you own or are explicitly authorized to assess.
+
+- [MDN: Subdomain takeover](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Subdomain_takeover)
+- [Network fundamentals](/default/network/network-fundamentals/) · [CORS & cross-origin](/default/frontend/cors-and-cross-origin/)

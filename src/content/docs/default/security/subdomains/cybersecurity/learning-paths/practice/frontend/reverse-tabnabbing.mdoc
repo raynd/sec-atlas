@@ -1,0 +1,34 @@
+---
+slug: default/practice/reverse-tabnabbing
+title: "Link review: opener and referrer"
+description: Review example links and a popup without opening any external sites.
+sidebar:
+  label: "Example: opener and referrer"
+---
+
+{% pagemeta audience="Frontend developers" time="5 min" level="Beginner" /%}
+
+## Scenario
+
+A code review finds the following independent snippets. Assume a current browser, no special response policies, and external destinations that do not need access to the original page:
+
+```html
+<a href="https://example.test/" target="_blank">Documentation</a>
+<a href="https://example.test/" target="_blank" rel="noreferrer">Partner</a>
+```
+
+```js
+window.open('https://example.test/', '_blank');
+```
+
+**Your task:** Which snippet needs special attention for opener access? Which suppresses the referrer? What would you change if older supported browsers do not provide implicit `noopener`?
+
+## Expected reasoning
+
+- The first link gets implicit `noopener` in current browsers. Explicit `rel="noopener"` also documents intent and helps older browsers that support it.
+- The second uses `noreferrer`, which suppresses `Referer` and implies `noopener`. Keep the referrer suppression only if it meets the integration's privacy and analytics requirements.
+- The JavaScript popup is not covered by the link's implicit behavior. Pass `'noopener'` as the third argument if no opener is needed. It returns `null` with that feature, so a workflow requiring a window reference needs a separate design review.
+
+These are synthetic snippets; do not open the example destinations. Named targets and deliberately opted-in `rel="opener"` require their own review. None of these measures validates a destination.
+
+[Reverse tabnabbing overview](/default/frontend/reverse-tabnabbing/) · [MDN: `Window.open()`](https://developer.mozilla.org/en-US/docs/Web/API/Window/open)

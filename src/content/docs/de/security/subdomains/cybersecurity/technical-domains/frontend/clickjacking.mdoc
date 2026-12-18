@@ -1,0 +1,35 @@
+---
+slug: de/frontend/clickjacking
+title: Clickjacking
+description: Verstehe, wie irreführendes Framing Klicks umlenken kann und wie du Einbettungen einschränkst.
+sidebar:
+  label: Clickjacking
+---
+
+{% pagemeta audience="Frontend-Entwickler:innen und Architekt:innen" time="7 min" level="Mittelstufe" /%}
+
+Beim Clickjacking werden Personen zu einer Interaktion mit einer Seite verleitet, die sie anders wahrnehmen. Beispielsweise legt ein Angreifer eine Täuschung über eine eingebettete Seite, sodass ein Klick tatsächlich ein Bedienelement der Seite auslöst. Ob die Aktion gelingt, hängt von Anwendungszustand, Berechtigungen und Browserverhalten ab.
+
+## So entsteht das Problem
+
+1. Eine Seite erlaubt einer nicht vertrauenswürdigen Website, sie in einem iframe einzubetten.
+2. Die einbettende Website positioniert oder tarnt die Seite unter einer Täuschung.
+3. Eine Person klickt vermeintlich auf die Täuschung.
+
+Anders als bei CSRF interagiert die Person mit der Zielseite selbst. Authentifizierung, CSRF-Tokens oder Bestätigungsdialoge allein verhindern diese Art von Täuschung nicht zuverlässig.
+
+## Schutzmaßnahmen
+
+- Sende den **erzwungenen HTTP-Response-Header** `Content-Security-Policy: frame-ancestors 'none'`, wenn die Seite nie eingebettet werden soll. `frame-ancestors` prüft die gesamte Kette einbettender Dokumente und wird in einem CSP-`<meta>`-Element nicht unterstützt.
+- Ist Framing im selben Origin nötig, nutze `frame-ancestors 'self'`; erlaube bei externen Einbettungen den konkreten Origin und prüfe alle nötigen Vorfahren.
+- `X-Frame-Options: DENY` oder `SAMEORIGIN` bieten für passende Regeln einen Fallback für ältere Browser. Eine originübergreifende Allowlist lässt sich damit nicht ausdrücken.
+- `SameSite`-Cookies können manche authentifizierte iframe-Anfragen von anderen Sites einschränken, sind aber nur eine zusätzliche Schutzschicht. Prüfe erlaubte Einbettungen und unterstützte Browser.
+- Prüfe Regeln in App, Reverse Proxy und CDN. Mehrere erzwungene CSPs gelten gleichzeitig; teste echte Responses und legitime Integrationen vor dem Rollout.
+
+## Übung und Quellen
+
+Bearbeite die [Übung zu Framing-Regeln](/de/practice/clickjacking/) mit künstlichen Response-Headern.
+
+- [MDN: Clickjacking](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Clickjacking)
+- [MDN: frame-ancestors](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors)
+- [Security-Header & CSP](/de/frontend/security-headers-csp/) · [CSRF & Cookies](/de/frontend/csrf-and-cookies/)

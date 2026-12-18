@@ -1,0 +1,37 @@
+---
+slug: de/technical-security/overview
+title: Technische Cybersecurity-Bereiche
+description: Spezialisierte technische Bereiche der Cybersicherheit erkunden, darunter Anwendungs-, Frontend-, Backend-, Netzwerk-, Cloud-, Endpoint- und Datensicherheit.
+sidebar:
+  order: 1
+  label: Technische Cybersecurity-Bereiche
+---
+
+{% pagemeta audience="Entwickler:innen, Architekt:innen und Einsteiger:innen" time="8 min" level="Einsteiger" /%}
+
+Dies sind **technische Bereiche innerhalb der Cybersicherheit**, einem Teilbereich der umfassenderen [Sicherheitsdomäne](/de/security-domain/overview/). Sie spezialisieren sich nach Technologie und Systemkomponente und sind nicht mit den breiten Sicherheits-Teilbereichen gleichzusetzen. Netzwerksicherheit kann zum Beispiel in IT-, OT- und Cloud-Umgebungen gelten. Der [Überblick zur Cybersicherheit](/de/cybersecurity-domain/overview/) erläutert deren Umfang und Beziehung zu anderen Bereichen.
+
+| Technischer Bereich | Schwerpunkt | SecAtlas-Inhalte |
+| --- | --- | --- |
+| **Anwendungssicherheit** | Sicherer Entwurf, sichere Umsetzung, Prüfung und Betrieb von Softwareanwendungen. | Die Leitfäden zu [Frontend](/de/frontend/xss/) und [Backend](/de/backend/injection/) sind die wichtigsten Einstiege. |
+| **Frontend-Sicherheit** | Im Browser ausgeführter Code, Webplattform-Grenzen, Client-Zustand und nutzerseitiges Verhalten. | [XSS](/de/frontend/xss/), [Security-Header und CSP](/de/frontend/security-headers-csp/), [Cookies und CSRF](/de/frontend/csrf-and-cookies/) und verwandte Themen. |
+| **Backend-Sicherheit** | Serverseitige Anwendungslogik, APIs, Datenzugriff, Identitäten und Servicegrenzen. | [Injection](/de/backend/injection/), [Zugriffskontrolle](/de/backend/access-control/), [Authentifizierung und Sessions](/de/backend/authentication-sessions/) und [SSRF](/de/backend/ssrf/). |
+| **Netzwerksicherheit** | Netzwerkarchitektur, Protokolle, Verkehrssteuerung und Monitoring. | Beginne mit [Netzwerkgrundlagen](/de/network/network-fundamentals/) und [Netzwerkangriffen](/de/network/network-attacks/). |
+| **Cloud-Sicherheit** | Sicherheit von Cloud-Diensten, Konfigurationen, Identitäten, Workloads und gemeinsamer Verantwortung. | Der Leitfaden [Cloud-Sicherheit](/de/technical-security/cloud-security/) behandelt geteilte Verantwortung, Identitäten, Konfiguration und Resilienz. |
+| **Endpoint-Sicherheit** | Schutz und Verwaltung von Nutzer- und Servergeräten sowie deren Software. | Der Leitfaden [Endpoint-Sicherheit](/de/technical-security/endpoint-security/) behandelt Gerätelebenszyklus, Härtung, Monitoring und Wiederherstellung. |
+| **Identity and Access Management (IAM)** | Identitätslebenszyklus, Authentifizierung, Autorisierung und Zugriffsverwaltung. | Siehe [Authentifizierung und Sessions](/de/backend/authentication-sessions/) sowie [Zugriffskontrolle](/de/backend/access-control/). |
+| **Datensicherheit** | Schutz von Daten während ihres Lebenszyklus, einschließlich Zugriff, Speicherung, Übertragung und Löschung. | Siehe [CIA-Triade](/de/fundamentals/cia-triad/) sowie [Secrets und Kryptografie](/de/backend/secrets-and-cryptography/). |
+
+## Verwandte Fachgebiete, gemeinsame Systeme
+
+Diese Bereiche sind verbunden und nicht isoliert. Eine Webanwendung kann von Cloud-Identitäten, einem Netzwerk, Endgeräten und sensiblen Daten abhängen. Eine Maßnahme auf einer Ebene kann sich auf Verfügbarkeit, Safety oder die Zuständigkeit eines anderen Teams auswirken.
+
+Unter [Security Operations & Engineering](/de/security-operations/overview/) findest du sichere Auslieferung, Monitoring und Reaktion. [Risiken & Threat Intelligence](/de/risks/overview/) führt zu Threat Modeling, Risikolisten und Schwachstelleninformationen. Detaillierte Leitfäden behandeln Frontend, Backend und Netzwerke. Die Leitfäden zu Cloud und Endpoints bieten einen Einstieg und praktische Grundlagen; sie decken nicht jeden Anbieter, jede Plattform oder jeden Betriebskontext ab.
+
+{% cardgrid %}
+{% linkcard title="Cloud-Sicherheit" href="/de/technical-security/cloud-security/" description="Cloud-Identitäten, Workloads, Konfiguration und Zuständigkeiten absichern." /%}
+{% linkcard title="Endpoint-Sicherheit" href="/de/technical-security/endpoint-security/" description="Endgeräte von der Inbetriebnahme bis zur Außerbetriebnahme schützen." /%}
+{% linkcard title="Frontend-Sicherheit" href="/de/frontend/xss/" description="Browsersicherheit, Webschwachstellen und sicherere clientseitige Muster." /%}
+{% linkcard title="Backend-Sicherheit" href="/de/backend/injection/" description="Serverseitige Schwachstellen, API-Grenzen, Identitäten und Datenverarbeitung." /%}
+{% linkcard title="Netzwerksicherheit" href="/de/network/network-fundamentals/" description="Netzwerkprotokolle, Angriffe und defensive Architektur." /%}
+{% /cardgrid %}

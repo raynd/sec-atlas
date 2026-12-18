@@ -1,0 +1,216 @@
+---
+slug: de/backend/ssrf
+title: Server-Side Request Forgery (SSRF)
+description: Wie SSRF deinen Server zum Proxy in interne Netze und Cloud-Metadaten macht und wie Allowlists, IP-Pinning und Egress-Kontrollen das verhindern.
+sidebar:
+  order: 4
+  label: SSRF
+---
+
+{% pagemeta audience="Backend- & Full-Stack-Entwickler" time="12 min" level="Mittelstufe" /%}
+
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Voraussetzung:** [Netzwerkgrundlagen](/de/network/network-fundamentals/) erklären Zielsysteme und Adressbereiche.
+- **Erkennung:** [Logging und Monitoring](/de/backend/errors-logging-monitoring/) helfen bei der Untersuchung unerwarteter ausgehender Requests.
+- **Abwehr:** Kombiniere Einschränkungen in der Anwendung mit [Netzwerkverteidigung](/de/network/network-defense/).
+{% /related-concepts %}
+
+**Server-Side Request Forgery (SSRF)** liegt vor, wenn ein Angreifer *deinen Server* dazu bringt, einen Request an ein Ziel seiner Wahl zu senden. Dein Server steht im vertrauenswürdigen Netz und erreicht damit Dinge, die der Angreifer nicht erreicht: Cloud-Metadaten-Endpunkte, Admin-Panels, Datenbanken und Dienste, die nur auf `localhost` lauschen.
+In den **OWASP Top 10:2025** ist SSRF (zuvor eigene Kategorie A10:2021) **in A01 Broken Access Control aufgegangen** – denn im Kern greift ein Server auf Ressourcen zu, die er nicht erreichen sollte. In den OWASP API Security Top 10 bleibt es **API7:2023**.
+
+{% aside type="tip" title="TL;DR" %}
+- Vermeide es, nutzergelieferte URLs abzurufen; falls nötig, nutze eine strikte **Allowlist** für Schemes, Hosts und Ports.
+- Prüfe die **aufgelöste IP** und **verbinde dich genau mit dieser IP** (Pinning) – sonst umgeht DNS Rebinding deine Prüfung.
+- Blockiere private, Loopback- und Link-Local-Adressen (inkl. `169.254.169.254`) sowie IPv6-Pendants; deaktiviere **Redirects** oder prüfe sie erneut.
+- Erzwinge auf AWS **IMDSv2**; ergänze überall eine **Egress-Firewall**, damit App-Server keine internen Dienste erreichen, die sie nicht brauchen.
+{% /aside %}
+
+{% aside type="caution" title="Nur in autorisierten, isolierten Umgebungen testen" %}
+SSRF-Prüfungen können interne Dienste oder Cloud-Metadaten erreichen. Nutze eine lokale Test-Fixture oder eine ausdrücklich autorisierte Sandbox mit synthetischen Daten. Sende solche Test-Requests niemals an Produktionssysteme, Dritte, echte interne Netze oder aktive Metadaten-Endpunkte. Stimme Umfang und Logging mit den Systemverantwortlichen ab.
+{% /aside %}
+
+## So funktioniert es
+
+Funktionen, die im Auftrag von Nutzern URLs abrufen, sind typische Sinks: Link-Vorschauen, Webhooks, „Import per URL“, PDF-/Bild-Renderer, OAuth-/OIDC-Discovery, XML-Parser mit externen Entities und Integrationen mit vom Nutzer konfigurierbaren Endpunkten.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor A as Angreifer
+    participant App as App-Server (Cloud-VM)
+    participant M as Metadaten-Dienst 169.254.169.254
+    participant I as Interne Admin-API
+    A->>App: POST /preview  url=http://169.254.169.254/latest/meta-data/iam/security-credentials/
+    App->>M: GET (aus der VPC heraus)
+    M-->>App: Temporäre Cloud-Credentials (IMDSv1)
+    App-->>A: Vorschau zeigt die Credentials
+    A->>App: POST /preview  url=http://10.0.3.7:8080/admin/users
+    App->>I: GET (vertrauenswürdige Quell-IP)
+    I-->>App: Nutzerliste
+    App-->>A: Interne Daten geleakt
+```
+
+## Typische Ziele
+
+| Ziel | Beispiel | Auswirkung |
+| --- | --- | --- |
+| **Cloud-Metadaten** | `http://169.254.169.254/` (AWS, Azure, GCP u. a.), `http://metadata.google.internal/` | Cloud-Credentials → Übernahme des Accounts |
+| **Localhost-Dienste** | `http://127.0.0.1:6379/` (Redis), `http://localhost:9200/` (Elasticsearch), Admin-Konsolen | Datenzugriff, teils RCE |
+| **Internes Netz** | `http://10.0.0.5/`, `http://intranet.corp/` | Dienste hinter der Firewall erreichen; Port-Scans |
+| **Andere Schemes** | `file:///etc/passwd`, `gopher://`, `dict://`, `ftp://` | Lokale Dateien lesen; `gopher://` kann in Bibliotheken, die es unterstützen, rohe TCP-Payloads bauen (z. B. an Redis/SMTP) |
+
+### Schutz für Cloud-Metadaten
+
+- **AWS IMDSv2** verlangt vor jedem `GET` ein Session-Token, das per HTTP-`PUT` mit eigenem Header geholt wird. Die meisten SSRF-Primitive können nur einfache `GET`-Requests senden und scheitern daran. Setze `HttpTokens=required` auf allen Instanzen/Launch Templates und belasse das **Hop-Limit der PUT-Antwort** bei 1, sofern Container auf dem Host keine Metadaten brauchen.
+- **GCP** verlangt den Header `Metadata-Flavor: Google`, **Azure IMDS** den Header `Metadata: true`. Diese Header helfen nur, solange der Angreifer keine Request-Header kontrolliert.
+- Gib Workloads **IAM-Rollen mit minimalen Rechten**, damit geleakte Credentials wenig wert sind.
+
+### Blinde SSRF
+
+Bei **blinder SSRF** sieht der Angreifer die Antwort nie (z. B. ein Webhook, der nur „zugestellt“ meldet). Gefährlich bleibt sie trotzdem: Angreifer erkennen sie über Out-of-Band-Callbacks (Burp Collaborator, interactsh), scannen interne Ports über Timing und lösen zustandsändernde interne Endpunkte aus, die `GET` akzeptieren.
+
+## Warum naive Filter scheitern
+
+Den String `169.254.169.254` oder `localhost` zu blocken reicht nicht. Konzeptionell können Angreifer:
+
+| Umgehung | Idee |
+| --- | --- |
+| **Alternative IP-Kodierungen** | Dezimal (`2130706433`), oktal (`0177.0.0.1`), hex (`0x7f.0.0.1`) oder Kurzformen (`127.1`) bedeuten für viele Parser 127.0.0.1 |
+| **IPv6** | `[::1]`, IPv4-mapped `[::ffff:127.0.0.1]`, Unique Local `fc00::/7`, Link-Local `fe80::/10` |
+| **DNS-Namen** | Jede Domain kann auf `127.0.0.1` oder `169.254.169.254` auflösen – eine Prüfung des *Namens* sagt nichts über die *IP* |
+| **DNS Rebinding** | Erste Auflösung (bei der Validierung) liefert eine öffentliche IP, die zweite (beim Request) eine interne – dank sehr kurzer TTL |
+| **Redirects** | Erlaubte externe URL antwortet mit `302 Location: http://169.254.169.254/`, und der HTTP-Client folgt |
+| **Parser-Differenzen** | `http://allowed.com@evil.com/`, `http://evil.com#@allowed.com` – Validator und HTTP-Client sind sich über den Host uneinig |
+
+Der robuste Ansatz: **Einmal mit einem URL-Parser parsen, den Hostnamen auflösen, jede aufgelöste IP prüfen und dann mit der geprüften IP verbinden** – und Redirects nicht blind folgen.
+
+## So entsteht es im Code
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Verwundbar" %}
+```ts
+// Link-Vorschau: ruft ab, was immer der Client schickt
+app.post('/api/preview', requireAuth, async (req, res) => {
+  const response = await fetch(req.body.url);         // jedes Scheme, jeder Host/Port, folgt Redirects
+  const html = await response.text();                 // unbegrenzte Größe
+  res.json({ title: extractTitle(html), raw: html.slice(0, 500) });
+});
+
+// „Validierung“, die nur den String prüft
+if (req.body.url.includes('169.254.169.254') || req.body.url.includes('localhost')) {
+  return res.sendStatus(400);
+}
+```
+{% /tabitem %}
+{% tabitem label="✅ Sicherer" %}
+```ts
+import dns from 'node:dns';
+import net from 'node:net';
+import { Agent, fetch } from 'undici';
+
+const ALLOWED_HOSTS = new Set(['api.partner.example', 'images.example-cdn.com']);
+
+const blocked = new net.BlockList();
+for (const [ip, prefix] of [
+  ['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8],
+  ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16],
+] as const) blocked.addSubnet(ip, prefix, 'ipv4');
+for (const [ip, prefix] of [
+  ['::', 128], ['::1', 128], ['::ffff:0:0', 96], ['fc00::', 7], ['fe80::', 10],
+] as const) blocked.addSubnet(ip, prefix, 'ipv6');
+
+const isBlocked = (address: string, family: number) =>
+  blocked.check(address, family === 6 ? 'ipv6' : 'ipv4');
+
+// Auflösen + prüfen beim Verbindungsaufbau: Die geprüfte IP ist die genutzte IP (keine Rebinding-Lücke)
+function safeLookup(hostname: string, options: dns.LookupOptions, cb: Function) {
+  dns.lookup(hostname, { all: true }, (err, addresses) => {
+    if (err) return cb(err);
+    const bad = addresses.find((a) => isBlocked(a.address, a.family));
+    if (bad) return cb(new Error(`Blocked destination ${bad.address}`));
+    if (options.all) return cb(null, addresses);
+    cb(null, addresses[0].address, addresses[0].family);
+  });
+}
+
+const ssrfSafeAgent = new Agent({ connect: { lookup: safeLookup } });
+
+export async function fetchExternal(raw: string) {
+  const url = new URL(raw);                                       // ein Parser, überall genutzt
+  if (url.protocol !== 'https:') throw new Error('Only https');
+  if (url.username || url.password) throw new Error('No credentials in URL');
+  if (url.port && url.port !== '443') throw new Error('Port not allowed');
+  if (!ALLOWED_HOSTS.has(url.hostname)) throw new Error('Host not allowed');
+
+  const res = await fetch(url, {
+    dispatcher: ssrfSafeAgent,
+    redirect: 'error',                                            // oder jeden Hop neu prüfen
+    signal: AbortSignal.timeout(5000),
+  });
+  const len = Number(res.headers.get('content-length') ?? 0);
+  if (len > 1_000_000) throw new Error('Response too large');     // auch beim Streamen begrenzen
+  return res;
+}
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Die verwundbare Variante akzeptiert jedes Scheme, jeden Host, Port und Redirect; die String-Blocklist wird von `http://2130706433/`, `http://[::1]/` oder jeder intern auflösenden Domain umgangen.
+- Die sicherere Variante kombiniert eine **Hostname-Allowlist** (Hauptkontrolle) mit **IP-Prüfung beim Verbindungsaufbau**. Weil die Prüfung im `lookup` des Sockets läuft, ist die geprüfte Adresse genau die, mit der verbunden wird – DNS Rebinding kann sich nicht dazwischenschieben.
+- Der WHATWG-`URL`-Parser normalisiert numerische IPv4-Formen (z. B. `http://2130706433/` → `127.0.0.1`), sodass die Allowlist kanonische Hostnamen vergleicht. Wenn du IP-Literale akzeptieren musst, prüfe sie gegen dieselbe `BlockList` – ein Socket, der zu einer IP-Literal-Adresse verbindet, ruft `lookup` nicht auf.
+- Redirects werden abgelehnt; braucht dein Use Case sie, folge ihnen manuell und schicke jeden Hop durch dieselbe Validierung.
+- Gib nur zurück, was das Feature braucht (z. B. den Titel) – keine rohen Response-Bodies oder Upstream-Fehlermeldungen.
+
+{% aside type="note" title="Allowlist schlägt Blocklist" %}
+Wenn die Menge der Ziele bekannt ist (Partner-APIs, dein CDN), macht eine Allowlist die meisten Umgehungen irrelevant. Private Bereiche zu blocken ist der Fallback für Features, die beliebige öffentliche URLs erreichen müssen (Webhooks, Link-Vorschauen) – dann aber IP-basiert, nach der Auflösung und mit Pinning.
+{% /aside %}
+
+## Abwehr auf Netzwerkebene
+
+Prüfungen in der Anwendung können Bugs haben; das Netzwerk sollte der Anwendung nicht vertrauen.
+
+- **Egress-Filterung:** App-Server dürfen nur die Ziele erreichen, die sie brauchen (z. B. per Security Groups, Kubernetes-`NetworkPolicy` oder einem Egress-Proxy mit Allowlist).
+- **URL-Abrufe isolieren:** Betreibe Link-Vorschauen, Webhooks und Renderer in einem **separaten Dienst/Netzsegment** ohne Route zu internen Systemen und ohne Cloud-Credentials.
+- **Metadaten-Zugriff blockieren** für Workloads, die ihn nicht brauchen (IMDSv2 mit Hop-Limit oder Firewall-Regeln zu `169.254.169.254`).
+- **Interne Dienste authentifizieren** – „nur intern erreichbar“ ist keine Authentifizierung (siehe [Zero Trust](/de/fundamentals/security-principles/)).
+
+## Präventions-Checkliste
+
+- Bevorzuge Designs, die keine beliebigen URLs abrufen (z. B. Datei hochladen statt „Import per URL“).
+- Allowlist für Schemes (`https`), Hosts und Ports; Credentials in URLs ablehnen.
+- DNS auflösen, private/Loopback-/Link-Local-/Unique-Local-/IPv4-mapped-Adressen ablehnen und die Verbindung auf die geprüfte IP **pinnen**.
+- Automatische Redirects deaktivieren oder jeden Hop neu prüfen.
+- Timeouts und Größenlimits für Antworten setzen; keine rohen Upstream-Antworten oder -Fehler zurückgeben.
+- Ungenutzte URL-Schemes in HTTP-/XML-/PDF-Bibliotheken deaktivieren (`file://`, `gopher://`, externe Entities – siehe [XXE](/de/backend/files-and-deserialization/)).
+- IMDSv2 erzwingen; Workloads IAM-Rollen mit minimalen Rechten geben.
+- Egress-Firewall / -Proxy; URL-abrufende Komponenten isolieren.
+- Ausgehende Requests der Fetcher loggen und bei internen Zielen alarmieren.
+
+## Testen / Erkennen
+
+- Finde jedes Feature, das eine URL, einen Hostnamen, eine IP oder einen Dateipfad entgegennimmt, der zur URL werden könnte (auch in JSON, XML, SVG, PDF-Generatoren und Webhooks).
+- Prüfe in einer autorisierten Test-Fixture mit kontrollierten Endpunkten und synthetischen Antworten, dass die Anwendung Loopback-, private und Link-Local-Ziele, Redirects sowie nicht unterstützte Schemes ablehnt. Prüfe keine aktiven internen Hosts, Ports oder Metadatendienste.
+- Nutze einen Out-of-Band-Listener (**Burp Collaborator**, interactsh) nur, wenn er ausdrücklich im Testumfang liegt und für den Test eingerichtet ist; damit lassen sich serverseitige Requests auch bei blinder SSRF bestätigen.
+- **SAST:** Semgrep-/CodeQL-Taint-Regeln von Request-Eingaben zu `fetch`, `axios`, `http.request`, `requests.get`, `HttpClient`, `RestTemplate`.
+- Überwache in der Cloud die Nutzung von Instanz-Credentials von unerwarteten IPs und IMDSv1-Aufrufe.
+
+## Zuordnung
+
+| Schwachstelle | CWE | OWASP | CIA | Typischer Schweregrad |
+| --- | --- | --- | --- | --- |
+| Server-Side Request Forgery | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | [A01:2025 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) · [API7:2023](https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/) | C, I, A | {% severity level="high" /%} – {% severity level="critical" /%} in der Cloud mit IMDSv1 |
+| Unzureichende Eingabevalidierung | [CWE-20](https://cwe.mitre.org/data/definitions/20.html) | A05:2025 Injection | I | {% severity level="medium" /%} |
+
+SSRF (CWE-918) steht auf **Platz 22** der [CWE Top 25 2025](/de/risks/cwe-top-25/).
+
+{% linkcard title="Weiter: Dateien & Deserialisierung" href="/de/backend/files-and-deserialization/" description="Path Traversal, Datei-Uploads, unsichere Deserialisierung und XXE." /%}
+
+## Quellen
+
+- [OWASP Top 10:2025 – A01 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/)
+- [OWASP API Security Top 10:2023 – API7 Server Side Request Forgery](https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/)
+- [OWASP Server-Side Request Forgery Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
+- [PortSwigger Web Security Academy – SSRF](https://portswigger.net/web-security/ssrf) und [Blind SSRF](https://portswigger.net/web-security/ssrf/blind)
+- [AWS – Instance Metadata Service konfigurieren (IMDSv2)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html)
+- [Node.js `net.BlockList`](https://nodejs.org/api/net.html)
+- [CWE-918](https://cwe.mitre.org/data/definitions/918.html)

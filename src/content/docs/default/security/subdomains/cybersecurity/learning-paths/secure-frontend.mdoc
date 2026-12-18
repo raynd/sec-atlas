@@ -1,0 +1,39 @@
+---
+slug: default/learning-paths/secure-frontend
+title: Secure Frontend Development Learning Path
+description: Apply browser security concepts to a web interface, from trust boundaries and data handling to focused verification.
+sidebar:
+  label: Secure frontend
+---
+
+{% pagemeta audience="Frontend developers and web architects" time="35 min" level="Intermediate" /%}
+
+This path focuses on browser-side implementation. Use the canonical [Frontend Security guides](/default/frontend/xss/) for concept detail and the [frontend practice hub](/default/practice/frontend/) for local exercises.
+
+## Objectives and prerequisites
+
+You will map browser trust boundaries, reduce unsafe handling of untrusted data, choose appropriate browser controls and test security-sensitive behavior. Prerequisites: basic HTML, JavaScript and HTTP knowledge.
+
+## Implementation sequence
+
+1. Draw the data flow from user input and URLs through client code, APIs, storage and rendered output.
+2. Treat untrusted content as data. Use context-appropriate safe rendering and review any HTML interpretation or DOM sinks; see [XSS](/default/frontend/xss/).
+3. Define session and state handling deliberately. Review [cookies and CSRF](/default/frontend/csrf-and-cookies/) and [tokens and client storage](/default/frontend/tokens-and-client-storage/); do not store long-lived secrets in browser-accessible storage without understanding the threat model.
+4. Set a restrictive, tested [Content Security Policy](/default/frontend/security-headers-csp/) and review cross-origin behavior in [CORS and cross-origin security](/default/frontend/cors-and-cross-origin/).
+5. Review dependencies, framing and browser side channels using [supply-chain security](/default/frontend/dependency-supply-chain/), [clickjacking](/default/frontend/clickjacking/) and [XS-Leaks](/default/frontend/xs-leaks/).
+
+## Example and good practice
+
+When rendering a user-supplied profile, keep the value as text and let the framework's safe default escaping apply. If rich text is required, define a narrow allowlist and use a maintained sanitizer appropriate to that use case. CSP is defense in depth, not a substitute for safe rendering.
+
+Prefer framework-safe APIs, minimal browser-held privileges, explicit cross-origin policies, reviewed dependencies and security regression tests. Avoid ad hoc string concatenation into HTML, wildcard trust rules and treating client-side checks as server authorization.
+
+## Common gaps
+
+Typical misses include untrusted data reaching a DOM sink indirectly, overbroad CORS, CSRF assumptions based on request method alone, secrets exposed to scripts, policy headers not tested in report/enforcement modes, and stale dependencies.
+
+## Exercise and validation
+
+Use the [frontend exercises](/default/practice/frontend/) only in their local learning setup. Trace one untrusted value to its output, add or identify a safe handling control, then test normal and adversarial inputs. Verify headers and cookie attributes in a controlled browser and confirm server-side authorization independently.
+
+Continue to the [Frontend Security reference articles](/default/technical-security/overview/) for related architecture, or the [Application Security path](/default/learning-paths/application-security/) for end-to-end software assurance.

@@ -1,0 +1,41 @@
+---
+slug: de/learning-paths/cybersecurity-fundamentals
+title: Lernpfad Cybersecurity-Grundlagen
+description: Cybersecurity-Konzepte auf ein kleines System anwenden – von der Asset-Karte über Threat Modeling bis zur Prüfung von Kontrollen.
+sidebar:
+  label: Cybersecurity-Grundlagen
+---
+
+{% pagemeta audience="Security-Einsteiger:innen, Entwicklung und Architektur" time="30 min" level="Einsteiger" /%}
+
+Dieser Lernpfad wendet gemeinsame Konzepte aus der [Einführung](/de/introduction/overview/) auf digitale Systeme an. Er ergänzt die kanonischen Artikel zu [Cybersecurity-Grundlagen](/de/cybersecurity-domain/fundamentals/overview/), statt sie zu wiederholen.
+
+## Lernziele und Voraussetzungen
+
+Am Ende kannst du wichtige Assets und Abhängigkeiten eines Systems beschreiben, ein plausibles Bedrohungsszenario skizzieren, angemessene Kontrollen bestimmen und erklären, wie du sie prüfen würdest. Spezialwerkzeuge sind nicht erforderlich. Erfahrung mit einem einfachen Web- oder Unternehmensdienst ist hilfreich.
+
+## Ein System durcharbeiten
+
+1. Wähle einen Dienst, für den du zuständig bist, oder ein fiktives Beispiel wie ein Team-Aufgabenboard. Lege fest, was im Umfang liegt und was ausdrücklich nicht.
+2. Liste Nutzende, Daten, Anwendungen, Identitäten, Hosting, Netzwerkverbindungen und Drittanbieterabhängigkeiten auf. Markiere Vertrauensgrenzen.
+3. Formuliere mit [Threat Modeling](/de/fundamentals/threat-modeling/) einige plausible Missbrauchs- oder Ausfallszenarien. Trenne Annahmen von Belegen.
+4. Betrachte Vertraulichkeit, Integrität und Verfügbarkeit mithilfe der [CIA-Triade](/de/fundamentals/cia-triad/). Berücksichtige bei Bedarf Datenschutz, Safety oder Kontinuität.
+5. Wähle Kontrollen für Prävention, Erkennung, Reaktion und Wiederherstellung. Weise jeder eine Verantwortung zu und bestimme Nachweise für ihre Wirksamkeit.
+6. Überarbeite das Modell, wenn sich Architektur, Abhängigkeiten oder Risikoannahmen ändern.
+
+## Praktisches Beispiel
+
+Beim Aufgabenboard könnte ein Szenario sein, dass unbefugte Personen Aufgaben eines anderen Teams sehen. Mögliche Kontrollen sind serverseitige Autorisierung für jede relevante Anfrage und Tests mit Konten verschiedener Rollen. Einen Button im Browser auszublenden reicht nicht; das ist keine Autorisierungsgrenze.
+
+## Gute Praxis und häufige Lücken
+
+- Umfang, Annahmen und Zuständigkeiten explizit halten; ein Threat-Model-Diagramm ist kein Sicherheitsnachweis.
+- Plausible Auswirkungen und Exposition priorisieren, statt eine lange ungeordnete Bedrohungsliste zu erstellen.
+- Kontrollen anhand prüfbarer Nachweise verifizieren und nach wesentlichen Änderungen erneut betrachten.
+- Häufige Lücken sind fehlende Dienstabhängigkeiten, unklare Datenverantwortung, ungeprüfte Wiederherstellung und nur dokumentierte, aber nicht ausgerollte Kontrollen.
+
+## Übung und Validierung
+
+Bearbeite die [lokalen Praxisübungen](/de/practice/frontend/) ausschließlich in der dafür vorgesehenen Umgebung. Notiere für das Beispielszenario eine Bedrohung, Kontrolle, verantwortliche Rolle und Prüfmethode. Bitte eine andere Person, die Annahmen zu hinterfragen, und prüfe, ob jede Kontrolle beobachtbare Nachweise hat. Befolge bei Organisationssystemen die genehmigten Sicherheits- und Änderungsverfahren.
+
+Weiter geht es mit [Sicherer Anwendungsentwicklung](/de/learning-paths/application-security/) oder den [technischen Leitfäden](/de/technical-security/overview/).
