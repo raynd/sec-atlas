@@ -25,6 +25,11 @@ const group = (label, translations, items, collapsed = true) => ({
 });
 export const sidebar = [
 	group('Start here', { de: 'Hier starten' }, ['start/learning-path', 'start/quick-reference'], false),
+	group('Cybersecurity domain', { de: 'Domäne der Cybersicherheit' }, [
+		group('Fundamentals', { de: 'Grundlagen' }, [
+			'cybersecurity-domain/fundamentals/overview',
+		]),
+	], false),
 	group('Fundamentals', { de: 'Grundlagen' }, [
 		group('Core concepts', { de: 'Kernkonzepte' }, ['fundamentals/cia-triad', 'fundamentals/security-principles']),
 		group('Adversaries & threats', { de: 'Angreifer & Bedrohungen' }, [
