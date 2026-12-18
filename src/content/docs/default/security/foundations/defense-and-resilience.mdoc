@@ -6,7 +6,9 @@ sidebar:
   label: Defense and resilience
 ---
 
-Security is not a single control or a one-time project. A useful cross-domain model connects risk understanding with prevention, protection, detection, response, recovery and continuous improvement. The activities overlap and should be adapted to people, services, safety needs and organizational responsibilities.
+**Prevention** makes a harmful event less likely. **Protection** can limit the damage if it occurs. **Response** addresses the immediate situation, **continuity** keeps essential work going and **recovery** restores affected operations. **Resilience** includes the ability to adapt and learn across all of these activities.
+
+Start with the [assets and objectives](/default/introduction/core-concepts/) at stake and a plausible [event](/default/introduction/attacks-and-threats/). The seven activities below are a **SecAtlas learning model**, not a prescribed sequence. They overlap and should be adapted to local responsibilities, safety needs and procedures.
 
 | Activity | Purpose | Questions to ask |
 | --- | --- | --- |
@@ -22,11 +24,13 @@ No phase guarantees success. Monitoring can miss activity; isolation can disrupt
 
 ## Resilience is shared
 
-Resilience depends on technical controls and on people, suppliers, facilities, information flows and public services. Map dependencies, agree escalation routes and rehearse plausible scenarios with relevant teams. Keep plans usable and accessible; include safety, privacy and continuity considerations.
+**Example:** a flooded warehouse cannot dispatch clinic supplies. Moving stock above floor level can limit losses. While staff assess damage, a second supplier could keep clinics supplied. Reopening the warehouse requires checking the premises and stock. If both suppliers use the same flooded road, the fallback may fail too.
+
+In an exercise, ask who can activate the alternative when the shift lead is absent and how the clinics will know when to expect delivery. Review the results with [facility staff](/default/security-subdomains/physical-security/), [personnel planners](/default/security-subdomains/personnel-security/) and [supply chain owners](/default/ot-iot-supply-chain/overview/). Their plans may group the activities differently.
 
 For cybersecurity incidents, see [Cybersecurity Operations](/default/security-operations/overview/) and the [incident response guide](/default/devsecops/incident-response/). For societal and infrastructure dependencies, see [hybrid threats and societal resilience](/default/fundamentals/hybrid-warfare/). The [Learning Paths](/default/start/learning-path/) apply these ideas to practical systems.
 
 ## References
 
-- [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework) organizes cybersecurity outcomes across governance, prevention, detection, response and recovery. It is a cybersecurity framework, not a universal operating model for every security domain.
+- [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework) groups cybersecurity outcomes into six concurrent Functions: **Govern, Identify, Protect, Detect, Respond and Recover**. These are not the seven activities above or a chronological incident checklist.
 - [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) provides incident-response recommendations in a cybersecurity risk-management context.

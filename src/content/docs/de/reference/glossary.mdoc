@@ -20,9 +20,10 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 
 ## A
 
-- **AAA** — Authentication, Authorization und Accounting (Auditing): Wer bist du, was darfst du, was hast du getan? → [Sicherheitsprinzipien](/de/fundamentals/security-principles/)
+- **AAA** — Authentication, Authorization und Accounting: Wer bist du, was darfst du, welche Aktivität wurde erfasst? → [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/)
 - **ABAC (Attribute-Based Access Control, attributbasierte Zugriffskontrolle)** — Zugriffsentscheidungen anhand von Attributen von Nutzer, Ressource, Aktion und Kontext (z. B. Abteilung, Datenklassifizierung, Uhrzeit); feingranularer als rollenbasierte Zugriffskontrolle (RBAC). → [Zugriffskontrolle](/de/backend/access-control/)
 - **APT (Advanced Persistent Threat)** — Ein gut ausgestatteter, oft staatsnaher Akteur, der sich langfristig und unbemerkt Zugang zu einem Ziel verschafft. → [Bedrohungsakteure](/de/fundamentals/threat-actors/)
+- **Asset (Schutzgut)** — Etwas, das Menschen wichtig ist oder von dem sie abhängen, etwa ein Gebäude, ein Dienst oder eine Akte. → [Zentrale Sicherheitsbegriffe](/de/introduction/core-concepts/)
 - **Attack surface (Angriffsfläche)** — Die Summe aller Stellen, an denen ein Angreifer eindringen oder Daten abziehen kann: Endpunkte, Eingaben, Third-Party-Skripte, Abhängigkeiten, Menschen. → [Threat Modeling](/de/fundamentals/threat-modeling/)
 - **Authentication (Authentifizierung, AuthN)** — Prüfen, *wer* jemand oder etwas ist (Passwort, Passkey, Zertifikat, Token). → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
 - **Authorization (Autorisierung, AuthZ)** — Entscheiden, *was* eine authentifizierte Identität tun darf. Muss für jeden Request auf dem Server durchgesetzt werden. → [Zugriffskontrolle](/de/backend/access-control/)
@@ -55,7 +56,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 
 - **DAST (Dynamic Application Security Testing)** — Testen einer *laufenden* Anwendung von außen mit präparierten Requests (z. B. OWASP ZAP, Burp-Suite-Scanner). → [Sicherer SDLC](/de/devsecops/secure-sdlc/)
 - **DDoS (Distributed Denial of Service)** — Überlasten eines Dienstes mit Traffic oder Requests aus vielen Quellen, um ihn unerreichbar zu machen. → [Netzwerkangriffe](/de/network/network-attacks/)
-- **Defense in depth (gestaffelte Verteidigung)** — Unabhängige Schutzmaßnahmen in Schichten, damit ein einzelnes Versagen nicht zur Kompromittierung führt (z. B. Output-Encoding *und* CSP *und* HttpOnly-Cookies). → [Sicherheitsprinzipien](/de/fundamentals/security-principles/)
+- **Defense in depth (gestaffelte Verteidigung)** — Schutzmaßnahmen kombinieren, die auf unterschiedliche Weise versagen können, um den Schaden bei einem Ausfall zu begrenzen. → [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/)
 - **Deserialization (unsichere Deserialisierung)** — Nicht vertrauenswürdige Daten werden so in Objekte zurückverwandelt, dass Angreifer Logik manipulieren oder Code ausführen können. → [Dateien & Deserialisierung](/de/backend/files-and-deserialization/)
 - **DMZ (demilitarisierte Zone)** — Ein Netzsegment zwischen Internet und internem Netz, in dem öffentlich erreichbare Dienste laufen. → [Netzwerkverteidigung](/de/network/network-defense/)
 - **DNSSEC** — DNS Security Extensions: kryptografische Signaturen, mit denen Resolver die Echtheit von DNS-Antworten prüfen können (verschlüsselt sie aber nicht). → [Netzwerkverteidigung](/de/network/network-defense/)
@@ -82,7 +83,8 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 - **IDOR (Insecure Direct Object Reference)** — Zugriff auf das Objekt eines anderen Nutzers, einfach indem man eine ID in URL oder Request ändert, weil der Server die Zugehörigkeit nicht prüft. → [Zugriffskontrolle](/de/backend/access-control/)
 - **IDS / IPS** — Intrusion Detection / Prevention System: überwacht Netzwerk- oder Host-Aktivität auf Angriffsmuster; ein IPS kann sie zusätzlich blockieren. → [Netzwerkverteidigung](/de/network/network-defense/)
 - **IIoT (Industrial Internet of Things)** — Vernetzte Sensoren, Anlagen und Datensysteme in der Industrie; überschneidet sich mit OT, ist aber nicht identisch. → [IoT- & OT-Sicherheit](/de/network/iot-security/)
-- **Incident Response (Reaktion auf Sicherheitsvorfälle)** — Koordinierte Tätigkeiten zur Vorbereitung auf, Erkennung und Bewältigung von Sicherheitsvorfällen sowie zur Auswertung daraus; dazu gehören Reaktion und Wiederherstellung, nicht nur technische Eindämmung. → [Incident Response & SOC](/de/devsecops/incident-response/)
+- **Incident (Vorfall)** — Ein oder mehrere Ereignisse, die die geltenden Kriterien für eine Reaktion erfüllen, nicht zwangsläufig ein Angriff. → [Bedrohungen, Angriffe und Sicherheitsereignisse](/de/introduction/attacks-and-threats/)
+- **Incident Response (Reaktion auf Sicherheitsvorfälle)** — Koordinierte Tätigkeiten zur Vorbereitung auf, Erkennung und Bewältigung von Cybervorfällen sowie zur Auswertung daraus; dazu gehören Reaktion und Wiederherstellung, nicht nur technische Eindämmung. → [Incident Response & SOC](/de/devsecops/incident-response/)
 - **Influence operation (Einflussoperation)** — Aktivität zur Beeinflussung von Wahrnehmung oder Verhalten; kann Desinformation nutzen, ist aber nicht automatisch staatlich unterstützt. → [Hybride Bedrohungen & Resilienz](/de/fundamentals/hybrid-warfare/)
 - **Injection** — Nicht vertrauenswürdige Daten werden von einem Interpreter als Code oder Befehl ausgeführt (SQL, OS-Shell, LDAP, Template-Engine, HTML). → [Injection](/de/backend/injection/)
 - **IoT (Internet of Things, Internet der Dinge)** — Vernetzte physische Geräte und die Dienste, die sie verwalten oder Daten mit ihnen austauschen. → [IoT- & OT-Sicherheit](/de/network/iot-security/)
@@ -137,6 +139,8 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 - **Ransomware (Erpressungssoftware)** — Malware, die Daten verschlüsselt (und zunehmend vorher abzieht) und Geld für die Entschlüsselung oder für die Nicht-Veröffentlichung fordert.
 - **RCE (Remote Code Execution, Codeausführung aus der Ferne)** — Eine Schwachstelle, durch die Angreifer Code auf einem entfernten System ausführen können. Die Auswirkungen hängen von Berechtigungen, erreichbaren Daten und Systemkontext ab; RCE ist nicht automatisch das schwerstmögliche Ergebnis. Beispiel: Log4Shell. → [Schwachstellen-Datenbanken](/de/reference/vulnerability-databases/)
 - **Red team** — Security-Profis, die reale Angreifer durchgängig nachahmen, um Verteidigung und Erkennung einer Organisation zu testen. → [Bedrohungsakteure](/de/fundamentals/threat-actors/)
+- **Resilience (Resilienz)** — Die Fähigkeit, Störungen standzuhalten, wesentliche Funktionen aufrechtzuerhalten oder wiederherzustellen und sich anzupassen. → [Verteidigung und Resilienz](/de/introduction/defense-and-resilience/)
+- **Risk (Risiko)** — Möglicher Schaden für ein Schutzziel unter Berücksichtigung von Wahrscheinlichkeit und Folgen. Die Risikobewertung untersucht dieses Schadenspotenzial. → [Zentrale Sicherheitsbegriffe](/de/introduction/core-concepts/)
 
 ## S
 
@@ -159,6 +163,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 
 ## T
 
+- **Threat (Bedrohung)** — Schadenspotenzial in einer bestimmten Situation. Nicht hinter jeder Bedrohung steht ein Akteur. → [Bedrohungen, Angriffe und Sicherheitsereignisse](/de/introduction/attacks-and-threats/)
 - **Threat model (Bedrohungsmodell)** — Eine strukturierte Analyse: Was bauen wir, was kann schiefgehen, was tun wir dagegen und haben wir gute Arbeit geleistet? → [Threat Modeling](/de/fundamentals/threat-modeling/)
 - **TLS (Transport Layer Security)** — Das Protokoll, das Verbindungen verschlüsselt und authentifiziert (HTTPS); nutze TLS 1.2+, bevorzugt 1.3. → [Netzwerkgrundlagen](/de/network/network-fundamentals/)
 - **Trusted Types** — Eine Browser-API, per CSP erzwungen, die DOM-XSS-Sinks wie `innerHTML` nur noch typisierte, von einer Policy erzeugte Werte statt Strings annehmen lässt. → [XSS](/de/frontend/xss/)
@@ -167,7 +172,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 ## V
 
 - **VEX (Vulnerability Exploitability eXchange)** — Eine maschinenlesbare Aussage, ob ein Produkt tatsächlich von einer bekannten Schwachstelle betroffen ist (z. B. „not affected – verwundbarer Code nicht erreichbar“). → [Schwachstellenmanagement](/de/devsecops/vulnerability-management/)
-- **Vulnerability (Schwachstelle, Sicherheitslücke)** — Eine Schwäche in Software, Hardware, Konfiguration oder Prozess, die ausgenutzt werden kann, um Vertraulichkeit, Integrität oder Verfügbarkeit zu verletzen.
+- **Vulnerability (Schwachstelle)** — Eine Schwäche, die zu Schaden beitragen kann, etwa ein unzuverlässiges Schloss oder eine fehlende Berechtigungsprüfung. → [Zentrale Sicherheitsbegriffe](/de/introduction/core-concepts/)
 
 ## W
 
@@ -180,7 +185,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 
 ## Z
 
-- **Zero trust** — Ein Sicherheitsmodell, das einem Request nie aufgrund seines Netzwerkstandorts vertraut; jeder Zugriff wird authentifiziert, autorisiert und fortlaufend bewertet. → [Sicherheitsprinzipien](/de/fundamentals/security-principles/)
+- **Zero trust** — Ein Ansatz zur Zugriffskontrolle, der weder aus dem Netzwerkstandort noch aus dem Eigentum an einem Asset allein Vertrauen ableitet. → [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/)
 
 ## Referenzen
 

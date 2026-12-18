@@ -20,9 +20,10 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 
 ## A
 
-- **AAA** — Authentication, Authorization and Accounting (auditing): who are you, what may you do, what did you do. → [Security principles](/default/fundamentals/security-principles/)
+- **AAA** — Authentication, Authorization and Accounting: who are you, what may you do, what activity was recorded? → [Cybersecurity principles](/default/fundamentals/security-principles/)
 - **ABAC (Attribute-Based Access Control)** — Access decisions based on attributes of user, resource, action and context (e.g. department, data classification, time), more fine-grained than role-based access control (RBAC). → [Access control](/default/backend/access-control/)
 - **APT (Advanced Persistent Threat)** — A well-resourced, often state-linked actor that gains long-term, stealthy access to a target. → [Threat actors](/default/fundamentals/threat-actors/)
+- **Asset** — Something people value or depend on, such as a facility, service or record. → [Core security concepts](/default/introduction/core-concepts/)
 - **Attack surface** — The sum of all points where an attacker can try to enter or extract data: endpoints, inputs, third-party scripts, dependencies, people. → [Threat modeling](/default/fundamentals/threat-modeling/)
 - **Authentication (AuthN)** — Verifying *who* someone or something is (password, passkey, certificate, token). → [Authentication & sessions](/default/backend/authentication-sessions/)
 - **Authorization (AuthZ)** — Deciding *what* an authenticated identity is allowed to do. Must be enforced on the server for every request. → [Access control](/default/backend/access-control/)
@@ -55,7 +56,7 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 
 - **DAST (Dynamic Application Security Testing)** — Testing a *running* application from the outside by sending crafted requests (e.g. OWASP ZAP, Burp Suite scanner). → [Secure SDLC](/default/devsecops/secure-sdlc/)
 - **DDoS (Distributed Denial of Service)** — Overwhelming a service with traffic or requests from many sources to make it unavailable. → [Network attacks](/default/network/network-attacks/)
-- **Defense in depth** — Layering independent controls so that one failure does not lead to compromise (e.g. output encoding *and* CSP *and* HttpOnly cookies). → [Security principles](/default/fundamentals/security-principles/)
+- **Defense in depth** — Combining safeguards with different failure modes to limit harm if one fails. → [Cybersecurity principles](/default/fundamentals/security-principles/)
 - **Deserialization (insecure)** — Turning untrusted data back into objects in a way that lets attackers manipulate logic or execute code. → [Files & deserialization](/default/backend/files-and-deserialization/)
 - **DMZ (demilitarized zone)** — A network segment between the internet and the internal network that hosts public-facing services. → [Network defense](/default/network/network-defense/)
 - **DNSSEC** — DNS Security Extensions: cryptographic signatures that let resolvers verify DNS answers are authentic (it does not encrypt them). → [Network defense](/default/network/network-defense/)
@@ -82,6 +83,7 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 - **IDOR (Insecure Direct Object Reference)** — Accessing another user's object simply by changing an ID in a URL or request because the server does not check ownership. → [Access control](/default/backend/access-control/)
 - **IDS / IPS** — Intrusion Detection / Prevention System: monitors network or host activity for attack patterns; an IPS can also block them. → [Network defense](/default/network/network-defense/)
 - **IIoT (Industrial Internet of Things)** — Connected sensors, equipment and data systems used in industry; it overlaps with, but is not identical to, OT. → [IoT & OT security](/default/network/iot-security/)
+- **Incident** — An event or set of events meeting the applicable criteria for a response, not necessarily an attack. → [Threats, attacks and security events](/default/introduction/attacks-and-threats/)
 - **Incident response** — Coordinated activities to prepare for, detect, manage and learn from cybersecurity incidents; it includes response and recovery, not just technical containment. → [Incident response & SOC](/default/devsecops/incident-response/)
 - **Influence operation** — Activity intended to shape perceptions or behavior; it may use disinformation, but is not automatically state-sponsored. → [Hybrid threats & resilience](/default/fundamentals/hybrid-warfare/)
 - **Injection** — Untrusted data is interpreted as code or commands by an interpreter (SQL, OS shell, LDAP, template engine, HTML). → [Injection](/default/backend/injection/)
@@ -137,6 +139,8 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 - **Ransomware** — Malware that encrypts (and increasingly first exfiltrates) data and demands payment for decryption or for not publishing it.
 - **RCE (Remote Code Execution)** — A vulnerability that lets an attacker run code on a remote system. The impact depends on the privileges, reachable data and system context; RCE is not automatically the most severe possible outcome. Example: Log4Shell. → [Vulnerability databases](/default/reference/vulnerability-databases/)
 - **Red team** — Security professionals who emulate real adversaries end-to-end to test an organisation's defenses and detection. → [Threat actors](/default/fundamentals/threat-actors/)
+- **Resilience** — The ability to withstand disruption, maintain or restore essential functions and adapt. → [Defense and resilience](/default/introduction/defense-and-resilience/)
+- **Risk** — The potential for harm to an objective, considering likelihood and consequences. Risk assessment evaluates that potential. → [Core security concepts](/default/introduction/core-concepts/)
 
 ## S
 
@@ -159,6 +163,7 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 
 ## T
 
+- **Threat** — Potential harm in a given situation. Not every threat has an actor behind it. → [Threats, attacks and security events](/default/introduction/attacks-and-threats/)
 - **Threat model** — A structured analysis of what you are building, what can go wrong, what you will do about it and whether you did a good job. → [Threat modeling](/default/fundamentals/threat-modeling/)
 - **TLS (Transport Layer Security)** — The protocol that encrypts and authenticates connections (HTTPS); use TLS 1.2+ and prefer 1.3. → [Network fundamentals](/default/network/network-fundamentals/)
 - **Trusted Types** — A browser API, enforced via CSP, that makes DOM XSS sinks like `innerHTML` accept only typed, policy-created values instead of strings. → [XSS](/default/frontend/xss/)
@@ -167,7 +172,7 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 ## V
 
 - **VEX (Vulnerability Exploitability eXchange)** — A machine-readable statement whether a product is actually affected by a known vulnerability (e.g. "not affected – vulnerable code not reachable"). → [Vulnerability management](/default/devsecops/vulnerability-management/)
-- **Vulnerability** — A weakness in software, hardware, configuration or process that can be exploited to violate confidentiality, integrity or availability.
+- **Vulnerability** — A weakness that can contribute to harm, such as an unreliable lock or a missing permission check. → [Core security concepts](/default/introduction/core-concepts/)
 
 ## W
 
@@ -180,7 +185,7 @@ Security has an acronym problem. This glossary explains the terms you will hear 
 
 ## Z
 
-- **Zero trust** — A security model that never trusts a request because of its network location; every access is authenticated, authorized and continuously evaluated. → [Security principles](/default/fundamentals/security-principles/)
+- **Zero trust** — An approach to resource access that grants no implicit trust based solely on network location or asset ownership. → [Cybersecurity principles](/default/fundamentals/security-principles/)
 
 ## References
 

@@ -20,20 +20,19 @@ Wähle unten einen Pfad, folge den Links der Reihe nach und nutze die [Kurzrefer
 
 ## So nutzt du SecAtlas
 
-Jede Themenseite folgt derselben Struktur – so kannst du schnell überfliegen und direkt springen:
+Beginne mit den [bereichsübergreifenden Sicherheitsbegriffen](/de/introduction/core-concepts/). In den folgenden Leitfäden zur Cybersicherheit begegnen dir diese Elemente:
 
 | Block | Was du bekommst | Wofür du ihn nutzt |
 | --- | --- | --- |
-| **Meta-Leiste** | Zielgruppe, Lesezeit, Level | Entscheiden, ob du jetzt oder später liest |
 | **TL;DR** | 3–5 Stichpunkte | 30-Sekunden-Auffrischung vor einem Meeting oder Review |
 | **So funktioniert es** | Mermaid-Diagramme (oft Angriffsabläufe) | Den Weg des Angreifers verstehen |
 | **So entsteht es im Code** | Tabs ❌ Verwundbar vs. ✅ Sicherer | Code-Reviews – die Tabs bleiben auf der ganzen Seite synchron |
 | **Präventions-Checkliste** | Umsetzbare Stichpunkte | Definition of Done, PR-Templates, ADRs |
 | **Testen / Erkennen** | Manuelle Checks und Tools | Fixes verifizieren, Security-Tests planen |
-| **Mapping** | CWE, OWASP Top 10:2025, CIA-Säule, typische Schwere | Tickets, Risikobewertungen, Audit-Berichte |
+| **Zuordnung** | Verwandte Schwachstellen, OWASP-Kategorien und betroffene Schutzziele der Informationssicherheit | Einen Befund beschreiben, bevor du seine Auswirkungen bewertest |
 | **Referenzen** | OWASP, MDN, NIST, BSI, PortSwigger, RFCs | Zur maßgeblichen Quelle gehen |
 
-Die Schwere wird als Pill angezeigt – {% severity level="critical" /%} {% severity level="high" /%} {% severity level="medium" /%} {% severity level="low" /%} {% severity level="info" /%} – und folgt den CVSS-v4.0-Bereichen aus der [Kurzreferenz](/de/start/quick-reference/#8-schweregrade-cvss-v40).
+Schweregrade wie {% severity level="high" /%} dienen ohne angegebene Bewertungsgrundlage der Veranschaulichung. Siehe die [CVSS-v4.0-Bereiche](/de/start/quick-reference/#8-schweregrade-cvss-v40). Ein Schwachstellenwert ist keine Risikobewertung.
 Nutze die Suche in der oberen Leiste (Strg/⌘ + K) und den Sprachumschalter, um jede Seite auch auf Englisch zu lesen.
 
 ## Wähle deinen Pfad
@@ -51,7 +50,7 @@ Für die Minuten vor einem Review, einem Incident-Call oder einem Architektur-Me
 {% card title="1-Tages-Crashkurs" icon="open-book" %}
 ~7 Stunden. Lies TL;DR, Diagramme, Code-Tabs und Checklisten; überspringe die Referenzen.
 
-1. **Vormittag – Grundlagen (1,5 h):** [CIA-Triade](/de/fundamentals/cia-triad/) → [Sicherheitsprinzipien](/de/fundamentals/security-principles/) → [Bedrohungsakteure](/de/fundamentals/threat-actors/) → [Threat Modeling](/de/fundamentals/threat-modeling/)
+1. **Vormittag – Cybersecurity-Grundlagen (1,5 h):** [CIA-Triade](/de/fundamentals/cia-triad/) → [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/) → [Bedrohungsakteure](/de/fundamentals/threat-actors/) → [Threat Modeling](/de/fundamentals/threat-modeling/)
 2. **Risikolisten (1 h):** [OWASP Top 10:2025](/de/risks/owasp-top-10/) → [OWASP API Top 10](/de/risks/owasp-api-top-10/)
 3. **Frontend (2 h):** [XSS](/de/frontend/xss/) → [CSRF & Cookies](/de/frontend/csrf-and-cookies/) → [Header & CSP](/de/frontend/security-headers-csp/) → [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/) → [Tokens & Speicher](/de/frontend/tokens-and-client-storage/) → [Supply Chain](/de/frontend/dependency-supply-chain/)
 4. **Backend (1,5 h):** [Injection](/de/backend/injection/) → [Zugriffskontrolle](/de/backend/access-control/) → [Authentifizierung & Sessions](/de/backend/authentication-sessions/) → [SSRF](/de/backend/ssrf/)
@@ -61,7 +60,7 @@ Für die Minuten vor einem Review, einem Incident-Call oder einem Architektur-Me
 {% card title="4-Wochen-Deep-Dive" icon="star" %}
 ~4–5 Stunden pro Woche: alles lesen, Labs machen, auf dein eigenes Produkt anwenden.
 
-1. **Woche 1 – denk wie ein Angreifer:** alle [Grundlagen](/de/fundamentals/cia-triad/), [OWASP Top 10](/de/risks/owasp-top-10/), [API Top 10](/de/risks/owasp-api-top-10/), [CWE Top 25](/de/risks/cwe-top-25/), [LLM Top 10](/de/risks/owasp-llm-top-10/). *Praxis:* ein Feature mit STRIDE modellieren.
+1. **Woche 1 – denk wie ein Angreifer:** [Cybersecurity-Grundlagen](/de/cybersecurity-domain/fundamentals/overview/), [OWASP Top 10](/de/risks/owasp-top-10/), [API Top 10](/de/risks/owasp-api-top-10/), [CWE Top 25](/de/risks/cwe-top-25/), [LLM Top 10](/de/risks/owasp-llm-top-10/). *Praxis:* ein Feature mit STRIDE modellieren.
 2. **Woche 2 – der Browser:** alle sechs [Frontend](/de/frontend/xss/)-Seiten. *Praxis:* passende PortSwigger-Labs, deine Header und DOM-Sinks auditieren.
 3. **Woche 3 – der Server:** alle sieben [Backend](/de/backend/injection/)-Seiten. *Praxis:* OWASP Juice Shop, eine API auf BOLA/IDOR prüfen.
 4. **Woche 4 – Netzwerk, Pipeline, Referenz:** [Netzwerk-Grundlagen](/de/network/network-fundamentals/) → [Netzwerkangriffe](/de/network/network-attacks/) → [Netzwerkverteidigung](/de/network/network-defense/) → [Secure SDLC](/de/devsecops/secure-sdlc/) → [Schwachstellenmanagement](/de/devsecops/vulnerability-management/) → [Schwachstellendatenbanken](/de/reference/vulnerability-databases/) → [Standards & Regulierung](/de/reference/standards-and-regulations/) → [Glossar](/de/reference/glossary/) → [Lernressourcen](/de/reference/learning-resources/). *Praxis:* SAST, SCA und Secret-Scanning in die CI einbauen.
@@ -84,7 +83,7 @@ Wähle einen Pfad für einen bestimmten Umsetzungsbereich. Jeder Pfad verweist a
 
 ## Rollenbasierte Lernpfade
 
-Die Schätzungen umfassen Lesen und Nachdenken, aber kein produktives Security-Review. Wenn dir Begriffe fehlen, beginne mit der [CIA-Triade](/de/fundamentals/cia-triad/). Übe nur in isolierten Labs oder auf Systemen, für die du eine ausdrückliche Testerlaubnis hast.
+Die Schätzungen umfassen Lesen und Nachdenken, aber kein produktives Security-Review. Wiederhole die Schutzziele der Informationssicherheit mit der [CIA-Triade](/de/fundamentals/cia-triad/). Übe nur in isolierten Labs oder auf Systemen, für die du eine ausdrückliche Testerlaubnis hast.
 
 ### Entwicklung · etwa 3–4 Stunden
 
@@ -255,7 +254,7 @@ Beantworte ehrlich mit *Ja* oder *Nein*. Jedes *Nein* verlinkt auf die Seite, di
 
 | # | Frage | Hier lernst du es |
 | --- | --- | --- |
-| 1 | Kannst du jeden Bug der/den CIA-Säule(n) zuordnen, die er verletzt? | [CIA-Triade](/de/fundamentals/cia-triad/) |
+| 1 | Welche Schutzziele der Informationssicherheit könnte eine geänderte Rechnung betreffen? Was fehlt noch zur Risikobewertung? | [CIA-Triade](/de/fundamentals/cia-triad/) |
 | 2 | Kannst du Least Privilege, Defense in Depth und Secure by Default an einem Frontend-Beispiel erklären? | [Sicherheitsprinzipien](/de/fundamentals/security-principles/) |
 | 3 | Hast du mindestens ein Feature per Threat Modeling (z. B. STRIDE) analysiert – inklusive wer es angreifen würde und warum? | [Threat Modeling](/de/fundamentals/threat-modeling/), [Bedrohungsakteure](/de/fundamentals/threat-actors/) |
 | 4 | Kannst du die Kategorien der OWASP Top 10:2025 und die zwei neuen nennen? | [OWASP Top 10](/de/risks/owasp-top-10/) |

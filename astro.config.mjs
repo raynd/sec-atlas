@@ -31,8 +31,6 @@ export const sidebar = [
 			'introduction/overview',
 			group('Foundations', { de: 'Grundlagen' }, [
 				'introduction/core-concepts',
-				'fundamentals/cia-triad',
-				'fundamentals/security-principles',
 				'introduction/actors-and-motivations',
 				'introduction/attacks-and-threats',
 				'introduction/defense-and-resilience',
@@ -42,6 +40,8 @@ export const sidebar = [
 				group('Cybersecurity', { de: 'Cybersicherheit' }, [
 					'cybersecurity-domain/overview',
 					'cybersecurity-domain/fundamentals/overview',
+					'fundamentals/cia-triad',
+					'fundamentals/security-principles',
 					'fundamentals/phishing',
 					'fundamentals/threat-actors',
 					'fundamentals/threat-modeling',

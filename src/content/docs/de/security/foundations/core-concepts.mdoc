@@ -11,40 +11,46 @@ Diese Begriffe helfen dabei, Sicherheit in physischen, personellen, informations
 | Begriff | Arbeitsbedeutung | Leitfrage |
 | --- | --- | --- |
 | **Asset** | Etwas Wertvolles oder Benötigtes: eine Person, Information, Fähigkeit, ein System, Dienst, Gebäude oder eine Abhängigkeit. | Was muss für wen geschützt werden? |
-| **Bedrohung** | Eine mögliche Quelle, Bedingung oder ein Ereignis, das Schaden verursachen könnte. | Was könnte in welchem Kontext geschehen? |
+| **Schutzziel** | Ein Zustand, der erhalten bleiben soll, etwa der Schutz von Menschen oder die lückenlose Versorgung mit wichtigen Gütern. | Was soll auch bei einer Störung gewährleistet sein? |
+| **Bedrohung** | Das Potenzial für Schaden in einer bestimmten Situation. | Was könnte das Schutzziel gefährden? |
+| **Bedrohungsquelle** | Eine Person, ein Umstand oder ein natürlicher Vorgang, von dem ein Schaden ausgehen könnte. | Wer oder was könnte das Ereignis auslösen? |
+| **Bedrohungsereignis** | Ein konkreter Vorgang, der Schaden verursachen kann. | Was könnte geschehen oder was wurde beobachtet? |
 | **Schwachstelle** | Ein Mangel oder Zustand, der bei Ausnutzung oder Auslösung zu Schaden beitragen kann. | Welche Schwäche könnte das Ereignis wahrscheinlicher oder folgenreicher machen? |
 | **Exposition** | Wie ein Asset oder eine Schwachstelle erreicht oder beeinflusst werden kann. | Wer oder was kann physisch oder digital darauf zugreifen? |
-| **Angriff** | Eine absichtliche Handlung gegen eine Person, ein Asset, einen Dienst oder Prozess. | Gibt es Hinweise auf Absicht oder könnte es ein Fehler oder Unfall sein? |
+| **Angriff** | Ein gezielter Versuch, eine Person, ein Asset, einen Dienst oder einen Prozess zu beeinträchtigen. | Gibt es Hinweise auf Absicht oder könnte es ein Fehler oder Unfall sein? |
 | **Auswirkung** | Die Folgen, wenn ein Ereignis ein Asset oder einen Dienst betrifft. | Wer ist betroffen und was könnte verloren gehen oder ausfallen? |
-| **Risiko** | Eine kontextabhängige Einschätzung plausibler Ereignisse, ihrer Unsicherheit oder Wahrscheinlichkeit und ihrer Auswirkungen. | Welche Folgen sind angesichts von Annahmen und Belegen am wichtigsten? |
+| **Risiko** | Die Möglichkeit und das Ausmaß eines Schadens für ein Schutzziel unter Berücksichtigung von Wahrscheinlichkeit und Folgen. | Was könnten wir verlieren und wie wahrscheinlich ist das? |
+| **Risikobewertung** | Das Ermitteln und Bewerten von Risiken anhand von Belegen und offengelegten Annahmen. | Welche Risiken erfordern Maßnahmen und wie sicher sind wir uns? |
 | **Kontrolle** | Eine Maßnahme, die Risiken verändert: Sie kann Schaden verhindern, erkennen, begrenzen oder Wiederherstellung unterstützen. | Was verändert die Maßnahme und wie prüfen wir ihre Wirkung? |
 | **Resilienz** | Die Fähigkeit, Störungen standzuhalten, wesentliche Funktionen fortzusetzen oder wiederherzustellen, sich zu erholen und zu lernen. | Wie kommen Menschen und Dienste zurecht, wenn Prävention versagt? |
 
 ## Wie die Begriffe zusammenhängen
 
-Eine hilfreiche Abfolge zum Nachdenken ist:
+**Beispiel:** Ein Lager versorgt mehrere Kliniken. Ein Unwetter könnte die Laderampe überfluten. Liegen alle Vorräte auf dem Boden, sind sie dem Wasser ausgesetzt. Fehlen Ersatzbestände, kann ein örtlicher Schaden zu Lieferausfällen führen. Dieses Risiko besteht schon vor der Bewertung. Für die Bewertung lassen sich frühere Hochwasser, Lagerbestände und die Zeit bis zur Ersatzlieferung an jede Klinik vergleichen.
 
 ```mermaid
 flowchart LR
-    Asset["Asset und Kontext"] --> Threat["Bedrohung oder Ereignis"]
-    Threat --> Exposure["Exposition und Schwachstelle"]
-    Exposure --> Impact["Mögliche Auswirkung"]
-    Impact --> Risk["Risikobewertung"]
-    Risk --> Controls["Kontrollen auswählen und prüfen"]
-    Controls --> Resilience["Vorbereiten, reagieren und erholen"]
-    Resilience -. "Annahmen überprüfen" .-> Asset
+    Asset["Assets und Schutzziele"] --> Impact["Mögliche Folgen"]
+    Event["Quelle und Ereignis"] --> Impact
+    Event --> Likelihood["Wahrscheinlichkeit"]
+    Exposure["Exposition und Schwächen"] --> Likelihood
+    Exposure --> Impact
+    Likelihood --> Risk["Risiko und Unsicherheit bewerten"]
+    Impact --> Risk
+    Risk --> Controls["Maßnahmen auswählen und prüfen"]
+    Controls -. "neu bewerten" .-> Risk
 ```
 
 Das ist eine Denkstütze und keine universelle Risikogleichung. Eine Bedrohung kann auch ohne bekannte Schwachstelle bestehen; eine Schwachstelle beweist keine Ausnutzung. Exposition, Wahrscheinlichkeit und Auswirkung hängen von Kontext und Belegen ab. Ein Zahlenwert kann Entscheidungen vergleichbar machen, ersetzt aber keine Bewertung der Folgen für Menschen, Safety, Abhängigkeiten und Unsicherheit.
 
 ## Kontrollen und Wirksamkeitsprüfung
 
-Kontrollen können **präventiv** (Ereigniswahrscheinlichkeit senken), **detektiv** (Aktivität oder Fehler erkennen), **korrektiv** (Folgen begrenzen oder Betrieb wiederherstellen) oder eine Kombination sein. Sie können technisch, physisch, organisatorisch oder auf Menschen ausgerichtet sein. Richtlinien und Schulungen wirken nur dann als Kontrollen, wenn klare Zuständigkeiten, nutzbare Abläufe und Prüfungen dazugehören.
+Schutzmaßnahmen können **präventiv** (Ereigniswahrscheinlichkeit senken), **detektiv** (Aktivität oder Fehler erkennen), **korrektiv** (Folgen begrenzen oder Betrieb wiederherstellen) oder eine Kombination sein. Sie können technisch, physisch, organisatorisch oder auf Menschen ausgerichtet sein. Ein Ersatzlieferant auf dem Papier belegt nicht, dass er bei einem regionalen Hochwasser liefern kann. Das zuständige Team kann die Alternative erproben und die tatsächlichen Lieferzeiten festhalten.
 
-Wähle Kontrollen für ein definiertes Risiko und eine verantwortliche Person oder Stelle aus. Berücksichtige Nebenwirkungen, Abhängigkeiten und das Verhalten bei Ausfällen. Prüfe Entwurf und Betrieb angemessen durch Reviews, Tests, Monitoring oder Übungen. [Sicherheitsprinzipien](/de/fundamentals/security-principles/) erläutert allgemeine Entwurfsideen; [Threat Modeling](/de/fundamentals/threat-modeling/) bietet eine strukturierte Methode für Systeme.
+Betrachte zunächst [Bedrohungen und Ereignisse](/de/introduction/attacks-and-threats/). Sind Menschen beteiligt, unterscheide ihre [Rollen und Motive](/de/introduction/actors-and-motivations/). Plane bei [Verteidigung und Resilienz](/de/introduction/defense-and-resilience/) auch das Versagen von Maßnahmen ein. [Governance](/de/cybersecurity-domain/non-technical/overview/) regelt Zuständigkeiten. [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/) und [Threat Modeling](/de/fundamentals/threat-modeling/) übertragen die Konzepte auf digitale Systeme.
 
 ## Weiterlesen
 
 - [Die Sicherheitsdomäne](/de/introduction/overview/) und ihre [Teilbereiche](/de/security-subdomains/overview/)
-- [Bewertung von Sicherheitsrisiken — NIST SP 800-30 Rev. 1](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+- [NIST SP 800-30 Rev. 1](https://csrc.nist.gov/pubs/sp/800/30/r1/final) behandelt Risikobewertungen für Informationssysteme und Organisationen der US-Bundesverwaltung. Vergleiche [Risiko](https://csrc.nist.gov/glossary/term/risk) und [Risikobewertung](https://csrc.nist.gov/glossary/term/risk_assessment).
 - [NIST-Glossar](https://csrc.nist.gov/glossary)

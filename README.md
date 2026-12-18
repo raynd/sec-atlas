@@ -113,11 +113,12 @@ Cybersecurity evolves continuously as technology, threats, and organizational ne
 
 ## What you can learn
 
-SecAtlas organizes cybersecurity knowledge into interconnected topics, helping readers move from foundational concepts to more specialized subjects.
+SecAtlas starts with concepts shared across security disciplines, then shows how they apply in cybersecurity and other domains.
 
 | Area | Topics |
 | --- | --- |
-| Security fundamentals | Confidentiality, integrity, availability, security principles, threat actors, attack surfaces, and threat modeling |
+| Security foundations | Assets, protection objectives, risk, actors and motivations, threats and attacks, defense and resilience |
+| Cybersecurity fundamentals | Information security objectives (CIA triad), cybersecurity principles, cyber threat actors, attack surfaces and threat modeling |
 | Application security | OWASP, XSS, injection, CSRF, SSRF, browser security, authentication, authorization, and secure coding |
 | Network security | Network protocols, network attacks, segmentation, firewalls, secure communication, and network defense |
 | Hybrid threats and geopolitical security | [Hybrid warfare and threats](https://raynd.github.io/sec-atlas/fundamentals/hybrid-warfare/), cyber warfare and state-sponsored operations, information warfare, influence operations, and societal resilience |

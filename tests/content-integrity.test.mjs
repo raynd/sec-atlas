@@ -124,8 +124,13 @@ test('domain content follows the new source hierarchy without changing its route
 		'introduction/overview': 'security/overview.mdoc',
 		'security-subdomains/overview': 'security/domains.mdoc',
 		'introduction/core-concepts': 'security/foundations/core-concepts.mdoc',
+		'introduction/actors-and-motivations': 'security/foundations/actors-and-motivations.mdoc',
+		'introduction/attacks-and-threats': 'security/foundations/attacks-and-threats.mdoc',
+		'introduction/defense-and-resilience': 'security/foundations/defense-and-resilience.mdoc',
 		'cybersecurity-domain/overview': 'security/cybersecurity/overview.mdoc',
 		'cybersecurity-domain/fundamentals/overview': 'security/cybersecurity/fundamentals.mdoc',
+		'fundamentals/cia-triad': 'security/cybersecurity/cia-triad.mdoc',
+		'fundamentals/security-principles': 'security/cybersecurity/security-principles.mdoc',
 		'fundamentals/phishing': 'security/cybersecurity/threat-landscape/phishing.mdoc',
 		'fundamentals/threat-actors': 'security/cybersecurity/threat-landscape/threat-actors.mdoc',
 		'fundamentals/threat-modeling': 'security/cybersecurity/threat-modeling.mdoc',
@@ -266,8 +271,20 @@ test('sidebar pages follow the hand-curated order', () => {
 		security.items.map((item) => (typeof item === 'string' ? item : item.label)),
 		['introduction/overview', 'Foundations', 'Domains'],
 	);
-	const domains = findGroup(sidebar, 'Domains');
+	assert.deepEqual(findGroup(security.items, 'Foundations').items, [
+		'introduction/core-concepts',
+		'introduction/actors-and-motivations',
+		'introduction/attacks-and-threats',
+		'introduction/defense-and-resilience',
+	]);
+	const domains = findGroup(security.items, 'Domains');
 	assert.ok(domains, 'missing Domains sidebar group');
+	assert.deepEqual(findGroup(domains.items, 'Cybersecurity').items.slice(0, 4), [
+		'cybersecurity-domain/overview',
+		'cybersecurity-domain/fundamentals/overview',
+		'fundamentals/cia-triad',
+		'fundamentals/security-principles',
+	]);
 	assert.deepEqual(
 		domains.items.map((item) => (typeof item === 'string' ? item : item.label)),
 		[

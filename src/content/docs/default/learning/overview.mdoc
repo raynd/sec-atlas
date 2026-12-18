@@ -20,20 +20,19 @@ Pick a track below, follow the links in order, and use the [quick reference](/de
 
 ## How to use SecAtlas
 
-Every topic page follows the same structure, so you can skim fast and jump to what you need:
+Start with [shared security concepts](/default/introduction/core-concepts/) for the vocabulary used across disciplines. The cybersecurity guides below use these recurring elements:
 
 | Block | What you get | Use it for |
 | --- | --- | --- |
-| **Meta strip** | Audience, reading time, level | Decide whether to read now or later |
 | **TL;DR** | 3–5 bullets | 30-second refresh before a meeting or review |
 | **How it works** | Mermaid diagrams (often attack sequences) | Understanding the attacker's path |
 | **How it arises in code** | ❌ Vulnerable vs. ✅ Safer tabs | Code reviews – tabs stay in sync across the page |
 | **Prevention checklist** | Actionable bullets | Definition of done, PR templates, ADRs |
 | **How to test / detect** | Manual checks and tools | Verifying a fix, planning security tests |
-| **Mapping** | CWE, OWASP Top 10:2025, CIA pillar, typical severity | Tickets, risk ratings, audit reports |
+| **Mapping** | Related weaknesses, OWASP categories and affected information security objectives | Describe a finding before assessing its impact |
 | **References** | OWASP, MDN, NIST, BSI, PortSwigger, RFCs | Going to the authoritative source |
 
-Severity is shown as pills – {% severity level="critical" /%} {% severity level="high" /%} {% severity level="medium" /%} {% severity level="low" /%} {% severity level="info" /%} – and use the CVSS v4.0 ranges from the [quick reference](/default/start/quick-reference/#8-severity-scales-cvss-v40).
+Severity labels such as {% severity level="high" /%} are illustrative unless a scoring basis is given. See the [CVSS v4.0 ranges](/default/start/quick-reference/#8-severity-scales-cvss-v40); a vulnerability score is not a risk assessment.
 Use the search in the top bar (Ctrl/⌘ + K) and the language switcher to read any page in German.
 
 ## Choose your track
@@ -51,7 +50,7 @@ For the minutes before a review, an incident call or an architecture meeting.
 {% card title="1-day crash course" icon="open-book" %}
 ~7 hours. Read TL;DR, diagrams, code tabs and checklists; skip the references.
 
-1. **Morning – foundations (1.5 h):** [CIA triad](/default/fundamentals/cia-triad/) → [Security principles](/default/fundamentals/security-principles/) → [Threat actors](/default/fundamentals/threat-actors/) → [Threat modeling](/default/fundamentals/threat-modeling/)
+1. **Morning – cybersecurity fundamentals (1.5 h):** [CIA triad](/default/fundamentals/cia-triad/) → [Cybersecurity principles](/default/fundamentals/security-principles/) → [Threat actors](/default/fundamentals/threat-actors/) → [Threat modeling](/default/fundamentals/threat-modeling/)
 2. **Risk lists (1 h):** [OWASP Top 10:2025](/default/risks/owasp-top-10/) → [OWASP API Top 10](/default/risks/owasp-api-top-10/)
 3. **Frontend (2 h):** [XSS](/default/frontend/xss/) → [CSRF & cookies](/default/frontend/csrf-and-cookies/) → [Headers & CSP](/default/frontend/security-headers-csp/) → [CORS & cross-origin](/default/frontend/cors-and-cross-origin/) → [Tokens & storage](/default/frontend/tokens-and-client-storage/) → [Supply chain](/default/frontend/dependency-supply-chain/)
 4. **Backend (1.5 h):** [Injection](/default/backend/injection/) → [Access control](/default/backend/access-control/) → [Authentication & sessions](/default/backend/authentication-sessions/) → [SSRF](/default/backend/ssrf/)
@@ -61,7 +60,7 @@ For the minutes before a review, an incident call or an architecture meeting.
 {% card title="4-week deep dive" icon="star" %}
 ~4–5 hours per week: read everything, do labs, apply it to your own product.
 
-1. **Week 1 – think like an attacker:** all of [Fundamentals](/default/fundamentals/cia-triad/), [OWASP Top 10](/default/risks/owasp-top-10/), [API Top 10](/default/risks/owasp-api-top-10/), [CWE Top 25](/default/risks/cwe-top-25/), [LLM Top 10](/default/risks/owasp-llm-top-10/). *Practice:* threat-model one feature with STRIDE.
+1. **Week 1 – think like an attacker:** [Cybersecurity fundamentals](/default/cybersecurity-domain/fundamentals/overview/), [OWASP Top 10](/default/risks/owasp-top-10/), [API Top 10](/default/risks/owasp-api-top-10/), [CWE Top 25](/default/risks/cwe-top-25/), [LLM Top 10](/default/risks/owasp-llm-top-10/). *Practice:* threat-model one feature with STRIDE.
 2. **Week 2 – the browser:** all six [Frontend](/default/frontend/xss/) pages. *Practice:* matching PortSwigger labs, audit your headers and DOM sinks.
 3. **Week 3 – the server:** all seven [Backend](/default/backend/injection/) pages. *Practice:* OWASP Juice Shop, review one API for BOLA/IDOR.
 4. **Week 4 – network, pipeline, reference:** [Network fundamentals](/default/network/network-fundamentals/) → [Network attacks](/default/network/network-attacks/) → [Network defense](/default/network/network-defense/) → [Secure SDLC](/default/devsecops/secure-sdlc/) → [Vulnerability management](/default/devsecops/vulnerability-management/) → [Vulnerability databases](/default/reference/vulnerability-databases/) → [Standards & regulations](/default/reference/standards-and-regulations/) → [Glossary](/default/reference/glossary/) → [Learning resources](/default/reference/learning-resources/). *Practice:* add SAST, SCA and secret scanning to CI.
@@ -84,7 +83,7 @@ Choose a path for a specific implementation area. Each path points to canonical 
 
 ## Role-based routes
 
-These estimates include reading and reflection, not a production security review. Start with the [CIA triad](/default/fundamentals/cia-triad/) if the terminology is unfamiliar. Practice only in an isolated lab or on systems you are explicitly authorized to test.
+These estimates include reading and reflection, not a production security review. Review the [CIA triad](/default/fundamentals/cia-triad/) for information security objectives. Practice only in an isolated lab or on systems you are explicitly authorized to test.
 
 ### Developer · approximately 3–4 hours
 
@@ -255,7 +254,7 @@ Answer honestly with *yes* or *no*. Every *no* links to the page that closes the
 
 | # | Question | Learn it here |
 | --- | --- | --- |
-| 1 | Can you map any bug to the CIA pillar(s) it breaks? | [CIA triad](/default/fundamentals/cia-triad/) |
+| 1 | Which information security objectives could a changed invoice affect? What else would you need to assess risk? | [CIA triad](/default/fundamentals/cia-triad/) |
 | 2 | Can you explain least privilege, defense in depth and secure by default with a frontend example? | [Security principles](/default/fundamentals/security-principles/) |
 | 3 | Have you threat-modeled (e.g. STRIDE) at least one feature, including who would attack it and why? | [Threat modeling](/default/fundamentals/threat-modeling/), [Threat actors](/default/fundamentals/threat-actors/) |
 | 4 | Can you name the OWASP Top 10:2025 categories and the two new ones? | [OWASP Top 10](/default/risks/owasp-top-10/) |

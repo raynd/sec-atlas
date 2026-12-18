@@ -1,36 +1,35 @@
 ---
 slug: default/introduction/actors-and-motivations
-title: Security Actors and Motivations
-description: Distinguish actors, sponsors and executors, and understand motivations without confusing labels with attribution.
+title: Security Actors, Roles and Motivations
+description: Distinguish roles, authority, capability, opportunity and motives without mistaking a possible benefit for evidence of responsibility.
 sidebar:
-  label: Actors and motivations
+  label: Actors, roles and motivations
 ---
 
-An **actor** is a person, group or organization associated with an activity. A **sponsor** may direct, fund or benefit from it; an **executor** performs it. These roles can overlap, involve intermediaries or remain unknown. Evidence is needed before attributing an event to a person, organization or state.
+An **actor** is a person, group or organization involved in an activity. Actors can protect an [asset](/default/introduction/core-concepts/), make a mistake or cause harm deliberately. A storm is a threat source, but it has no motive.
 
-Actors relevant to security include:
+Consider a shipment redirected to another warehouse. Separate these roles before deciding what happened:
 
-| Actor category | Possible context |
+| Role or relationship | Question about the shipment |
 | --- | --- |
-| **State organizations or state-linked groups** | Intelligence gathering, strategic advantage, disruption or other state objectives. |
-| **Cybercriminals and organized crime** | Fraud, theft, extortion and monetization of access or data. |
-| **Insiders** | People with legitimate access whose actions may be intentional, negligent or mistaken. |
-| **Hacktivists and ideological groups** | Activity intended to promote a political, social or ideological cause. |
-| **Independent hackers and experimenters** | Authorized research, learning or unauthorized activity; authorization and scope matter. |
-| **Competitors and industrial espionage** | Attempts to gain commercial or technical advantage, directly or through intermediaries. |
-| **Suppliers and other intermediaries** | May introduce risk through access, dependencies or services, intentionally or unintentionally. |
+| **Sponsor** | Who funded, backed or directed the change, if anyone? |
+| **Intermediary** | Did a dispatch service relay the instruction? |
+| **Executor** | Who physically delivered the goods? Did they know the instruction was wrong? |
+| **Beneficiary** | Who gained from the change? A benefit alone does not establish sponsorship. |
+| **Responsible staff** | Who could authorize the change, verify receipt or report a discrepancy? |
+| **Internal or external party** | Which employees and contractors had access? Did it include permission to redirect deliveries? |
 
-These categories are descriptive, not proof of intent, capability, sponsorship or responsibility. The same person or group can act in different roles in different contexts.
+One person may fill several roles. A driver may be authorized to enter the [facility](/default/security-subdomains/physical-security/) but not to change the destination. [Personnel security](/default/security-subdomains/personnel-security/) connects assignments, access and oversight. An insider is not necessarily an adversary.
 
 ## Motivations
 
-Possible motivations include financial gain, espionage or intelligence collection, political influence, disruption or sabotage, warfare, business competition, experimentation, curiosity, ideology, revenge or personal objectives. Several motives may coexist; stated motives can be misleading or unknown.
+**Motivation** concerns why someone might act, **capability** what they can do and **opportunity** whether circumstances allow it. A supplier may have the means and opportunity to change an order, yet simply have copied an outdated address. Financial gain, espionage, political influence, curiosity, ideology or revenge are possible motives, not evidence of intent.
 
 Do not infer attribution from a tool, technique, language, target or timing alone. Separate observed facts from hypotheses, preserve evidence and use qualified investigation. Incorrect attribution can harm individuals and organizations and may escalate a situation.
 
 ## Why defenders consider actors
 
-Actor analysis can help teams form plausible scenarios, but it is only one input. Consider assets, exposure, threat events, controls, impact and uncertainty as well. A system exposed to automated scanning may need basic hygiene even when no specific actor is known.
+Compare the delivery record with the authorized order and confirm changes through an agreed channel. This helps detect both mistakes and deception without first attributing an [event](/default/introduction/attacks-and-threats/) to an attacker. Similarly, a system exposed to automated scanning may need protection even when no specific actor is known.
 
 For detailed cyber actor categories, authorization and adversary behavior, see [Threat actors and hacker hats](/default/fundamentals/threat-actors/). For the broader geopolitical context, see [hybrid threats and societal resilience](/default/fundamentals/hybrid-warfare/). Use [threat modeling](/default/fundamentals/threat-modeling/) to connect plausible scenarios to a particular system.
 
