@@ -1,11 +1,17 @@
-import { defineMarkdocConfig, component, Markdoc, nodes } from '@astrojs/markdoc/config';
+import { component, defineMarkdocConfig, Markdoc, nodes } from '@astrojs/markdoc/config';
 import starlightMarkdoc, { StarlightMarkdocPreset } from '@astrojs/starlight-markdoc';
 
 function transformLink(node, config) {
 	const attributes = node.transformAttributes(config);
 	const base = process.env.SECATLAS_PAGES === 'true' ? '/sec-atlas' : '';
-	if (base && typeof attributes.href === 'string' && attributes.href.startsWith('/') &&
-		!attributes.href.startsWith('//') && attributes.href !== base && !attributes.href.startsWith(`${base}/`)) {
+	if (
+		base &&
+		typeof attributes.href === 'string' &&
+		attributes.href.startsWith('/') &&
+		!attributes.href.startsWith('//') &&
+		attributes.href !== base &&
+		!attributes.href.startsWith(`${base}/`)
+	) {
 		attributes.href = `${base}${attributes.href}`;
 	}
 	const render = node.type === 'tag' ? config.tags[node.tag].render : 'a';
@@ -52,15 +58,6 @@ export default defineMarkdocConfig({
 					matches: ['critical', 'high', 'medium', 'low', 'info'],
 				},
 				label: { type: String, required: false },
-			},
-		},
-		pagemeta: {
-			render: component('./src/components/markdoc/PageMeta.astro'),
-			selfClosing: true,
-			attributes: {
-				audience: { type: String, required: false },
-				time: { type: String, required: false },
-				level: { type: String, required: false },
 			},
 		},
 	},

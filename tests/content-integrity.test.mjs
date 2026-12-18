@@ -46,59 +46,21 @@ const pagesByLocale = new Map(
 );
 const defaultPages = pagesByLocale.get('default');
 
-test('localized documentation has matching page slugs and metadata', () => {
+test('localized documentation has matching page slugs without page metadata cards', () => {
 	assert.ok(defaultPages, 'missing default-locale documentation');
 
-	const levelTranslations = {
-		de: {
-			Beginner: 'Einsteiger',
-			Intermediate: 'Mittelstufe',
-			Advanced: 'Fortgeschritten',
-		},
-	};
-
-	for (const [slug, defaultPath] of defaultPages) {
-		const defaultContent = readFileSync(defaultPath, 'utf8');
-		const defaultMeta = defaultContent.match(/\{% pagemeta\b([^%]+)%\}/)?.[1];
-		if (slug === 'index') {
-			assert.equal(defaultMeta, undefined, 'the default-locale home page omits page metadata');
-			for (const [locale, pages] of pagesByLocale) {
-				assert.equal(
-					readFileSync(pages.get(slug), 'utf8').match(/\{% pagemeta\b([^%]+)%\}/)?.[1],
-					undefined,
-					`${locale}: home page should omit page metadata`,
-				);
-			}
-			continue;
-		}
-		assert.ok(defaultMeta, `${slug}: missing default-locale page metadata`);
-		const defaultLevel = defaultMeta.match(/\blevel="([^"]+)"/)?.[1];
-		const defaultMinutes = defaultMeta.match(/\btime="(\d+)/)?.[1];
-		assert.ok(
-			['Beginner', 'Intermediate', 'Advanced'].includes(defaultLevel),
-			`${slug}: unsupported default-locale difficulty`,
+	for (const [locale, pages] of pagesByLocale) {
+		assert.deepEqual(
+			[...pages.keys()].sort(),
+			[...defaultPages.keys()].sort(),
+			`${locale}: page slugs do not match the default locale`,
 		);
-		assert.ok(defaultMinutes, `${slug}: missing default-locale reading time`);
-
-		for (const [locale, pages] of pagesByLocale) {
-			assert.deepEqual(
-				[...pages.keys()].sort(),
-				[...defaultPages.keys()].sort(),
-				`${locale}: page slugs do not match the default locale`,
+		for (const [slug, path] of pages) {
+			assert.doesNotMatch(
+				readFileSync(path, 'utf8'),
+				/\{%\s*pagemeta\b/,
+				`${locale}/${slug}: unexpected page metadata card`,
 			);
-			const localized = readFileSync(pages.get(slug), 'utf8');
-			const metadata = localized.match(/\{% pagemeta\b([^%]+)%\}/)?.[1];
-			assert.ok(metadata, `${locale}/${slug}: missing page metadata`);
-			const level = metadata.match(/\blevel="([^"]+)"/)?.[1];
-			const minutes = metadata.match(/\btime="(\d+)/)?.[1];
-			assert.ok(level, `${locale}/${slug}: missing difficulty`);
-			assert.equal(minutes, defaultMinutes, `${locale}/${slug}: reading-time mismatch`);
-			const expectedLevel =
-				levelTranslations[locale]?.[defaultLevel] ??
-				(locale === 'default' ? defaultLevel : undefined);
-			if (expectedLevel) {
-				assert.equal(level, expectedLevel, `${locale}/${slug}: translated difficulty mismatch`);
-			}
 		}
 	}
 });

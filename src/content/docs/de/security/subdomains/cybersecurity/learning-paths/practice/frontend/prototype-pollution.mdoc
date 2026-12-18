@@ -6,8 +6,6 @@ sidebar:
   label: "Beispiel: Prototype Pollution"
 ---
 
-{% pagemeta audience="Frontend-, Node.js- und Full-Stack-Entwickler:innen" time="8 min" level="Mittelstufe" /%}
-
 **Szenario:** Eine Anwendung führt nicht vertrauenswürdiges JSON mit Einstellungen zusammen. Später liest ein anderer Teil der Anwendung eine `debug`-Property, um über die Anzeige von Diagnoseinformationen zu entscheiden. Ein geerbter Wert kann diese Entscheidung verändern, obwohl das zweite Objekt keine eigene `debug`-Property hat.
 
 ## Lokal ausprobieren

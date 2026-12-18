@@ -224,7 +224,7 @@ GitHub Pages ignores `public/_headers`, and the standalone Node server does not 
 
 ## Local development
 
-Use **Node.js 24** and the pnpm version pinned in `package.json` (**11.25.0**). Git is required to clone the repository.
+Use **Node.js 26** and the pnpm version pinned in `package.json` (**11.25.0**). Git is required to clone the repository. Node.js 26 does not include Corepack; install it separately if you use it to manage pnpm.
 
 ```sh
 git clone https://github.com/raynd/sec-atlas.git

@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
-import { z } from 'astro/zod';
 import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
 import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
+import { z } from 'astro/zod';
 import { reviewSchema } from './lib/review-schema';
 
 export const collections = {
@@ -28,9 +28,6 @@ export const collections = {
 				'secatlas.graphic.enlargeImage': z.string().optional(),
 				'secatlas.graphic.title': z.string().optional(),
 				'secatlas.graphic.close': z.string().optional(),
-				'secatlas.meta.audience': z.string().optional(),
-				'secatlas.meta.time': z.string().optional(),
-				'secatlas.meta.level': z.string().optional(),
 				'secatlas.review.unreviewed': z.string().optional(),
 				'secatlas.review.reviewed': z.string().optional(),
 				'secatlas.review.by': z.string().optional(),

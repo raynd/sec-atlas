@@ -6,8 +6,6 @@ sidebar:
   label: "Example: prototype pollution"
 ---
 
-{% pagemeta audience="Frontend, Node.js and full-stack developers" time="8 min" level="Intermediate" /%}
-
 **Scenario:** An application merges untrusted JSON into settings. Later, another part of the application reads a `debug` property to decide whether to show diagnostics. An inherited value can change that decision even when the second object has no `debug` property of its own.
 
 ## Try it locally
