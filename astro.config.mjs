@@ -1,9 +1,10 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
-import starlight from '@astrojs/starlight';
+
 import markdoc from '@astrojs/markdoc';
-import mermaid from 'astro-mermaid';
 import node from '@astrojs/node';
+import starlight from '@astrojs/starlight';
+import { defineConfig } from 'astro/config';
+import mermaid from 'astro-mermaid';
 
 /**
  * The sidebar is a hand-curated hierarchy that references pages by slug, so URLs stay flat
@@ -23,119 +24,108 @@ const group = (label, translations, items, collapsed = true) => ({
 	collapsed,
 	items,
 });
+export const routeRedirects = {
+	'/cybersecurity-domain/fundamentals/overview/': '/security-domain/overview/',
+	'/de/cybersecurity-domain/fundamentals/overview/': '/de/security-domain/overview/',
+};
 export const sidebar = [
-	group('Start here', { de: 'Hier starten' }, ['start/learning-path', 'start/quick-reference'], false),
-	group('Cybersecurity domain', { de: 'Domäne der Cybersicherheit' }, [
-		group('Fundamentals', { de: 'Grundlagen' }, [
-			'cybersecurity-domain/fundamentals/overview',
+	group(
+		'Start Here',
+		{ de: 'Hier starten' },
+		['start/learning-path', 'start/quick-reference'],
+		false,
+	),
+	group(
+		'Security Domain',
+		{ de: 'Sicherheitsdomäne' },
+		['security-domain/overview', 'fundamentals/security-principles'],
+		false,
+	),
+	group('Security Subdomains', { de: 'Sicherheits-Teilbereiche' }, [
+		'security-subdomains/overview',
+		'security-subdomains/physical-security',
+		'security-subdomains/personnel-security',
+		'fundamentals/cia-triad',
+		'network/iot-security',
+	]),
+	group('Technical Security', { de: 'Technische Sicherheit' }, [
+		'technical-security/overview',
+		'technical-security/cloud-security',
+		'technical-security/endpoint-security',
+		group('Frontend Security', { de: 'Frontend-Sicherheit' }, [
+			'frontend/xss',
+			'frontend/prototype-pollution',
+			'frontend/clickjacking',
+			'frontend/xs-leaks',
+			'frontend/reverse-tabnabbing',
+			'frontend/svg-security',
+			'frontend/security-headers-csp',
+			'frontend/cors-and-cross-origin',
+			'frontend/csrf-and-cookies',
+			'frontend/tokens-and-client-storage',
+			'frontend/dependency-supply-chain',
 		]),
-	], false),
-	group('Fundamentals', { de: 'Grundlagen' }, [
-		group('Core concepts', { de: 'Kernkonzepte' }, ['fundamentals/cia-triad', 'fundamentals/security-principles']),
-		group('Adversaries & threats', { de: 'Angreifer & Bedrohungen' }, [
+		group('Backend Security', { de: 'Backend-Sicherheit' }, [
+			'backend/injection',
+			'backend/files-and-deserialization',
+			'backend/authentication-sessions',
+			'backend/access-control',
+			'backend/ssrf',
+			'backend/secrets-and-cryptography',
+		]),
+		group('Network Security', { de: 'Netzwerksicherheit' }, [
+			'network/network-fundamentals',
+			'network/network-attacks',
+			'network/subdomain-takeover',
+		]),
+	]),
+	group('Security Operations & Engineering', { de: 'Sicherheitsbetrieb & Engineering' }, [
+		'security-operations/overview',
+		'devsecops/secure-sdlc',
+		'devsecops/vulnerability-management',
+		'backend/errors-logging-monitoring',
+		'network/network-defense',
+		'devsecops/incident-response',
+	]),
+	group('Risks & Threat Intelligence', { de: 'Risiken & Threat Intelligence' }, [
+		'risks/overview',
+		group('Threats and adversaries', { de: 'Bedrohungen und Angreifer' }, [
 			'fundamentals/threat-actors',
 			'fundamentals/threat-modeling',
 			'fundamentals/hybrid-warfare',
-			group('Phishing', { de: 'Phishing' }, [
-				{ slug: 'fundamentals/phishing', label: 'Phishing overview', translations: { de: 'Phishing-Überblick' } },
-				'practice/phishing',
-			]),
+			'fundamentals/phishing',
+		]),
+		group('Risk lists', { de: 'Risikoklassifikationen' }, [
+			'risks/owasp-top-10',
+			'risks/owasp-api-top-10',
+			'risks/owasp-llm-top-10',
+			'risks/cwe-top-25',
 		]),
 	]),
-	group('Frontend', { de: 'Frontend' }, [
-		group('XSS', { de: 'XSS' }, [
-			{ slug: 'frontend/xss', label: 'XSS overview', translations: { de: 'XSS-Überblick' } },
+	group('Practice', { de: 'Praxis' }, [
+		group('Frontend exercises', { de: 'Frontend-Übungen' }, [
 			'practice/frontend',
-		]),
-		group('Prototype pollution', { de: 'Prototype Pollution' }, [
-			{
-				slug: 'frontend/prototype-pollution',
-				label: 'Prototype pollution overview',
-				translations: { de: 'Prototype-Pollution-Überblick' },
-			},
-			'practice/prototype-pollution',
-		]),
-		group('Clickjacking', { de: 'Clickjacking' }, [
-			{ slug: 'frontend/clickjacking', label: 'Clickjacking overview', translations: { de: 'Clickjacking-Überblick' } },
 			'practice/clickjacking',
-		]),
-		group('XS-Leaks', { de: 'XS-Leaks' }, [
-			{ slug: 'frontend/xs-leaks', label: 'XS-Leaks overview', translations: { de: 'XS-Leaks-Überblick' } },
+			'practice/prototype-pollution',
+			'practice/reverse-tabnabbing',
+			'practice/svg-security',
 			'practice/xs-leaks',
 		]),
-		group('Reverse tabnabbing', { de: 'Reverse Tabnabbing' }, [
-			{ slug: 'frontend/reverse-tabnabbing', label: 'Reverse tabnabbing overview', translations: { de: 'Reverse-Tabnabbing-Überblick' } },
-			'practice/reverse-tabnabbing',
-		]),
-		group('SVG security', { de: 'SVG-Sicherheit' }, [
-			{ slug: 'frontend/svg-security', label: 'SVG security overview', translations: { de: 'SVG-Sicherheit: Überblick' } },
-			'practice/svg-security',
-		]),
-		group('Browser policies', { de: 'Browser-Richtlinien' }, [
-			'frontend/security-headers-csp',
-			'frontend/cors-and-cross-origin',
-		]),
-		group('Sessions & client state', { de: 'Sessions & Client-Zustand' }, [
-			'frontend/csrf-and-cookies',
-			'frontend/tokens-and-client-storage',
-		]),
-		'frontend/dependency-supply-chain',
-	]),
-	group('Backend', { de: 'Backend' }, [
-		group('Injection & input', { de: 'Injection & Eingaben' }, ['backend/injection', 'backend/files-and-deserialization']),
-		group('Identity & access', { de: 'Identität & Zugriff' }, [
-			'backend/authentication-sessions',
-			group('Access control', { de: 'Zugriffskontrolle' }, [
-				{
-					slug: 'backend/access-control',
-					label: 'Access control overview',
-					translations: { de: 'Zugriffskontrolle: Überblick' },
-				},
-				'practice/backend',
-			]),
-		]),
-		'backend/ssrf',
-		group('Data protection & operations', { de: 'Datenschutz & Betrieb' }, [
-			'backend/secrets-and-cryptography',
-			'backend/errors-logging-monitoring',
-		]),
-	]),
-	group('Network security', { de: 'Netzwerksicherheit' }, [
-		'network/network-fundamentals',
-		'network/iot-security',
-		'network/network-attacks',
-		group('Subdomain takeover', { de: 'Subdomain Takeover' }, [
-			{ slug: 'network/subdomain-takeover', label: 'Subdomain takeover overview', translations: { de: 'Subdomain-Takeover-Überblick' } },
-			'practice/subdomain-takeover',
-		]),
-		group('Network defense', { de: 'Netzwerkverteidigung' }, [
-			{
-				slug: 'network/network-defense',
-				label: 'Network defense overview',
-				translations: { de: 'Netzwerkverteidigung: Überblick' },
-			},
-			'practice/network',
-		]),
-	]),
-	group('DevSecOps', { de: 'DevSecOps' }, [
-		'devsecops/secure-sdlc',
-		'devsecops/vulnerability-management',
-		'devsecops/incident-response',
-	]),
-	group('Top risk lists', { de: 'Top-Risiko-Listen' }, [
-		group('OWASP', { de: 'OWASP' }, ['risks/owasp-top-10', 'risks/owasp-api-top-10', 'risks/owasp-llm-top-10']),
-		'risks/cwe-top-25',
+		'practice/backend',
+		'practice/network',
+		'practice/subdomain-takeover',
+		'practice/phishing',
 	]),
 	group('Reference', { de: 'Referenz' }, [
-		group('Look up', { de: 'Nachschlagen' }, ['reference/vulnerability-databases', 'reference/glossary']),
-		group('Compliance & learning', { de: 'Compliance & Lernen' }, [
-			'reference/standards-and-regulations',
-			'reference/learning-resources',
-		]),
+		'reference/vulnerability-databases',
+		'reference/glossary',
+		'reference/standards-and-regulations',
+		'reference/learning-resources',
 	]),
 ];
 
 export default defineConfig({
+	redirects: routeRedirects,
 	...(process.env.SECATLAS_PAGES === 'true'
 		? { site: 'https://raynd.github.io', base: '/sec-atlas' }
 		: {}),
@@ -154,7 +144,7 @@ export default defineConfig({
 		starlight({
 			title: 'SecAtlas',
 			description:
-				'A bilingual (EN/DE) quick-reference dashboard for IT security: OWASP risks, CIA triad, threat actors, frontend/backend/network vulnerabilities and vulnerability databases.',
+				'A bilingual (EN/DE) guide to the Security Domain, its subdomains, technical security, risk and practical learning.',
 			logo: { src: './src/assets/logo.svg' },
 			favicon: '/favicon.svg',
 			defaultLocale: 'root',

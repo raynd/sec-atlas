@@ -1,0 +1,38 @@
+---
+title: Security Subdomains
+description: Compare physical, personnel, information, IT, OT and cybersecurity and understand how their scopes overlap.
+sidebar:
+  order: 1
+  label: Security Subdomains
+---
+
+{% pagemeta audience="Everyone, developers, architects and security beginners" time="8 min" level="Beginner" /%}
+
+Security Subdomains are useful ways to organize responsibilities and expertise within the wider [Security Domain](/security-domain/overview/). They are **not a universally fixed hierarchy**: each focuses on a different kind of asset, activity or environment, and one incident can involve several at once.
+
+| Subdomain | What it focuses on | Existing SecAtlas coverage |
+| --- | --- | --- |
+| **Physical Security** | Facilities, equipment, physical access and protection from theft, tampering or damage. | See the [Physical Security guide](/security-subdomains/physical-security/) for layered safeguards, facility access and safe operations. |
+| **Personnel Security** | People-related risks across roles and working relationships, including access, awareness and role changes. | See the [Personnel Security guide](/security-subdomains/personnel-security/) for proportionate lifecycle controls and respectful practice. |
+| **Information Security** | Information in any form or storage medium: its confidentiality, integrity, availability and appropriate handling. | Start with the [CIA triad](/fundamentals/cia-triad/) and [security principles](/fundamentals/security-principles/). |
+| **IT Security** | Information technology systems such as applications, identity, endpoints, cloud services and networks. | Explore [Technical Security](/technical-security/overview/) and its existing frontend, backend and network guides. |
+| **OT Security** | Operational technology that monitors or controls physical processes, including industrial and building systems. | See [IoT, connected devices and OT security](/network/iot-security/), which explains where IoT, IIoT and OT overlap and differ. |
+| **Cybersecurity** | Digital systems, networks and devices, including threats enabled or carried out through them. | The [Security Domain overview](/security-domain/overview/) gives the broad context; technical and operational coverage is linked from the sections below. |
+
+## How the boundaries overlap
+
+- **Information Security is medium-independent.** It applies to a paper record, a database, a conversation or an industrial control display.
+- **IT Security** protects information technology and the environments that run it. **OT Security** considers systems that monitor or control physical processes; safety and continuity can constrain technical changes.
+- **Cybersecurity** concerns digital systems and digitally enabled threats. It overlaps with IT and OT Security, but does not replace physical, personnel or broader information-security practices.
+- **Physical and Personnel Security** can affect information and digital systems: a stolen device, an unsafe visitor process or an exposed credential can cross several boundaries.
+- **Network Security** is a technical capability used across IT, OT and cloud environments. The right controls depend on the systems and operational consequences involved.
+
+These relationships are a learning model, not an assurance that every organization uses the same labels. Define responsibilities and escalation paths for the actual environment.
+
+{% cardgrid %}
+{% linkcard title="Physical Security" href="/security-subdomains/physical-security/" description="Plan proportionate protection for sites, equipment, visitors and physical access." /%}
+{% linkcard title="Personnel Security" href="/security-subdomains/personnel-security/" description="Manage access and people-related security through role changes and offboarding." /%}
+{% linkcard title="Information protection" href="/fundamentals/cia-triad/" description="Understand confidentiality, integrity and availability as protection goals." /%}
+{% linkcard title="OT and connected devices" href="/network/iot-security/" description="Review device ecosystems, lifecycle risks, industrial environments and safety considerations." /%}
+{% linkcard title="Technical Security" href="/technical-security/overview/" description="Find the existing application, frontend, backend and network learning material." /%}
+{% /cardgrid %}

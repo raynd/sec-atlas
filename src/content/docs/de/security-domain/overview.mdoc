@@ -1,0 +1,108 @@
+---
+title: Die Sicherheitsdomäne
+description: Eine Einführung in Sicherheit als breites Fachgebiet, seine Teilbereiche, Akteure, Bedrohungen, Schutzobjekte, Risiken und Resilienz.
+sidebar:
+  order: 1
+  label: Überblick zur Sicherheitsdomäne
+---
+
+{% pagemeta audience="Alle, Entwickler:innen, Architekt:innen und Einsteiger:innen" time="18 min" level="Einsteiger" /%}
+
+Die **Sicherheitsdomäne** ist das breite Fachgebiet, das Schäden von Menschen, Informationen, Systemen, Organisationen, Infrastrukturen und der Gesellschaft abwendet. Sie vereint unterschiedliche Arbeitsbereiche; **Cybersicherheit ist ein Teilbereich und kein Synonym für das gesamte Fachgebiet**.
+
+Sicherheitsarbeit fragt, was geschützt werden muss, vor welchen Gefahren oder Bedrohungen, in welchem Kontext und wie Menschen und Organisationen Schäden verhindern und sich nach dem Versagen von Schutzmaßnahmen erholen können. Keine einzelne Checkliste und keine technische Maßnahme deckt alle Aspekte ab.
+
+## Was bedeuten „Safety“ und „Security“?
+
+Die Begriffe überschneiden sich; ihre genaue Verwendung hängt vom Kontext ab. Als hilfreiche Arbeitsunterscheidung konzentriert sich **Safety** auf die Vermeidung von Schäden durch Gefahren, Fehler und Unfälle. **Security** schützt vor absichtlichen oder unbefugten Handlungen. Ein fehlerhafter Industriecontroller kann zum Beispiel ohne Angriff eine Safety-Gefahr verursachen. Eine absichtliche Änderung daran kann zugleich ein Security-Vorfall und ein Safety-Risiko sein.
+
+Verwende die Begriffe und Zuständigkeiten, die von der jeweiligen Organisation, Fachdisziplin und dem geltenden Recht festgelegt werden. Sicherheitsmaßnahmen dürfen keine unvertretbaren Safety-Risiken schaffen.
+
+## Sicherheits-Teilbereiche
+
+Sicherheit ist kein streng gegliederter Baum. Die folgenden Teilbereiche haben unterschiedliche Schwerpunkte und können sich bei denselben Menschen, Assets oder Vorfällen überschneiden:
+
+| Teilbereich | Schwerpunkt |
+| --- | --- |
+| **Physische Sicherheit** | Orte, Geräte und physischer Zugang; dazu gehören Maßnahmen gegen Diebstahl, Beschädigung und unbefugtes Betreten. |
+| **Personalsicherheit** | Risiken rund um Personen, Rollen und Arbeitsbeziehungen, etwa Eignung, Zugriff, Awareness und Offboarding. |
+| **Informationssicherheit** | Informationen unabhängig von Form und Medium: Erstellen, Zugreifen, Ändern, Speichern, Übertragen und Löschen. |
+| **IT-Sicherheit** | Informationstechnische Systeme und Umgebungen, einschließlich Endgeräten, Anwendungen, Identitäten und Netzwerken. |
+| **OT-Sicherheit** | Operational Technology, die physische Prozesse überwacht oder steuert, mit Anforderungen an Safety, Verfügbarkeit und Betriebskontinuität. |
+| **Cybersicherheit** | Digitale Systeme, Netzwerke und Geräte sowie Bedrohungen, die durch sie ermöglicht oder über sie ausgeführt werden. |
+
+Das sind hilfreiche Perspektiven, keine voneinander getrennten Kategorien. Ein Netzwerk kann Office-IT, Cloud-Dienste und industrielle OT verbinden. Ein verlorenes Gerät kann zugleich ein Thema der physischen Sicherheit, Personalsicherheit, Informationssicherheit und Cybersicherheit sein.
+
+Der Überblick [Sicherheits-Teilbereiche](/de/security-subdomains/overview/) vergleicht sie genauer.
+
+## Akteure und Motive
+
+Ein **Akteur** ist eine Person, Gruppe oder Organisation, die mit einer Aktivität in Verbindung gebracht wird. Ein **Auftraggeber** kann sie steuern, finanzieren oder davon profitieren; ein **Ausführender** setzt sie um. Diese Rollen können sich überschneiden, auf mehrere Parteien verteilt sein oder unbekannt bleiben. Für eine Attribution braucht es Belege.
+
+Zu den relevanten Akteuren gehören staatliche Organisationen, Cyberkriminalität und andere organisierte Kriminalität, unabhängige Hacker, Insider, Hacktivist:innen, Wettbewerber mit Industriespionage, Lieferanten und weitere Vermittler. Fähigkeiten und Ressourcen sind unterschiedlich; eine Bezeichnung allein belegt weder Absicht noch Verantwortung.
+
+Motive können finanzieller Gewinn, Spionage oder Informationsbeschaffung, politischer Einfluss, Störung oder Sabotage, Kriegführung, Geschäftskonkurrenz, Experimentieren oder Neugier sowie ideologische oder persönliche Ziele sein. Mehrere Motive können gleichzeitig gelten. Ein erklärtes Motiv beweist keine Attribution.
+
+Der [Überblick zu Bedrohungsakteuren](/de/fundamentals/threat-actors/) erläutert Kategorien und Autorisierung. [Hybride Bedrohungen und Resilienz](/de/fundamentals/hybrid-warfare/) behandelt den größeren geopolitischen und gesellschaftlichen Kontext.
+
+## Angriffe und Bedrohungen
+
+Ein **Angriff** ist eine absichtliche Handlung gegen eine Person, ein Asset, einen Dienst oder einen Prozess. Eine **Bedrohung** ist eine mögliche Quelle oder ein Ereignis, das Schaden verursachen könnte; sie beweist nicht, dass ein Angriff stattgefunden hat.
+
+| Bereich | Beispiele |
+| --- | --- |
+| **Digital und Cyber** | Versuche, auf Informationen und digitale Dienste zuzugreifen, sie offenzulegen, zu verändern, zu stören oder zu zerstören. |
+| **Physisch** | Unbefugtes Betreten, Diebstahl, Manipulation oder Beschädigung von Geräten und Einrichtungen. |
+| **Gegen Menschen gerichtet** | Täuschung, Nötigung oder Manipulation, darunter Phishing und andere Formen von Social Engineering. |
+| **Organisatorisch** | Störung von Entscheidungen, Abläufen, Lieferanten oder Geschäftsprozessen. |
+| **Infrastruktur** | Handlungen mit Auswirkungen auf Energie, Wasser, Gesundheit, Verkehr und Kommunikation. |
+| **Hybrid** | Aktivitäten, die Cyber-, physische, Informations-, wirtschaftliche, politische oder konventionelle Mittel kombinieren oder koordinieren. |
+
+Diese Kategorien können sich überschneiden. Ein Ausfall belegt allein weder, wer ihn verursacht hat, noch das Motiv oder eine Koordination mit anderen Ereignissen. [Hybride Bedrohungen, Kriegführung und gesellschaftliche Resilienz](/de/fundamentals/hybrid-warfare/) erläutert Begriffe und Kontext.
+
+## Ziele und Schutz
+
+Sicherheit schützt mehr als Software:
+
+- **Menschen**, darunter Mitarbeitende, Nutzer:innen, Operator:innen und Öffentlichkeit.
+- **Informationen**, unabhängig von Format, Eigentümerschaft oder Speichermedium.
+- **IT- und OT-Systeme**, Geräte, Dienste und die physischen Prozesse, die sie unterstützen.
+- **Organisationen und Unternehmen**, ihre Abläufe, Partner und Betriebsfähigkeit.
+- **Kritische Infrastrukturen und öffentliche Dienste**, einschließlich ihrer Abhängigkeiten.
+- **Öffentliche und demokratische Institutionen**, individuelle Freiheiten, Rechte und gesellschaftliches Vertrauen.
+
+Schutzziele hängen vom Kontext ab. Die [CIA-Triade](/de/fundamentals/cia-triad/) erklärt Vertraulichkeit, Integrität und Verfügbarkeit; Safety, Datenschutz, Authentizität und Kontinuität können ebenfalls wichtig sein.
+
+## Risiko, Verteidigung und Resilienz
+
+| Begriff | Arbeitsdefinition |
+| --- | --- |
+| **Schwachstelle** | Ein Mangel oder Zustand, der ausgenutzt werden oder Schaden ermöglichen könnte. |
+| **Exposition** | Wie ein Asset oder eine Schwachstelle in einem bestimmten Kontext erreicht oder beeinflusst werden kann. |
+| **Auswirkung** | Die Folgen, wenn eine Bedrohung oder ein Ereignis ein Asset oder einen Dienst betrifft. |
+| **Risiko** | Eine kontextabhängige Einschätzung plausibler Ereignisse, ihrer Wahrscheinlichkeit oder Unsicherheit und ihrer Auswirkungen. |
+| **Resilienz** | Die Fähigkeit, Störungen standzuhalten, wesentliche Funktionen fortzuführen oder wiederherzustellen, sich zu erholen und daraus zu lernen. |
+
+Risiko ist keine universelle Formel. Bewertungen hängen von Annahmen, Belegen, Prioritäten und den Folgen für Betroffene ab. [Threat Modeling](/de/fundamentals/threat-modeling/) bietet eine strukturierte Methode, ein bestimmtes System zu betrachten.
+
+```mermaid
+flowchart LR
+    Understand["Kontext und Risiko verstehen"] --> Prevent["Vorbeugen und Exposition reduzieren"]
+    Prevent --> Protect["Menschen und Assets schützen"]
+    Protect --> Detect["Erkennen und bewerten"]
+    Detect --> Respond["Reagieren und Schäden begrenzen"]
+    Respond --> Recover["Erholen und wiederherstellen"]
+    Recover --> Improve["Lernen und verbessern"]
+    Improve -. "kontinuierlich" .-> Understand
+```
+
+Dieser Zyklus dient dem Lernen und ist kein universelles Betriebsmodell. Reale Maßnahmen hängen von Zuständigkeiten, Safety, Dienstabhängigkeiten und Organisationsrichtlinien ab. Weiterführende Themen findest du unter [Security Operations & Engineering](/de/security-operations/overview/) und [Risiken & Threat Intelligence](/de/risks/overview/).
+
+## Wie geht es weiter?
+
+{% cardgrid %}
+{% linkcard title="Sicherheits-Teilbereiche" href="/de/security-subdomains/overview/" description="Physische, Personal-, Informations-, IT-, OT- und Cybersicherheit vergleichen, ohne eine strenge Hierarchie zu behaupten." /%}
+{% linkcard title="Technische Sicherheit" href="/de/technical-security/overview/" description="Anwendungs-, Frontend-, Backend-, Netzwerk- und weitere technische Bereiche entdecken." /%}
+{% linkcard title="Security Operations & Engineering" href="/de/security-operations/overview/" description="Engineering, Monitoring, Schwachstellenbehandlung und Incident Response verbinden." /%}
+{% linkcard title="Risiken & Threat Intelligence" href="/de/risks/overview/" description="Threat Modeling, Angreiferkontext, Risikolisten und Schwachstelleninformationen finden." /%}
+{% /cardgrid %}

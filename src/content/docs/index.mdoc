@@ -1,10 +1,10 @@
 ---
-title: SecAtlas – IT security, fast
-description: A bilingual dashboard to learn and refresh IT security knowledge – OWASP Top 10:2025, CIA triad, threat actors, frontend, backend and network vulnerabilities, and vulnerability databases.
+title: SecAtlas – security knowledge, at a glance
+description: A bilingual guide to the Security Domain, its subdomains, technical security, risk and practical learning.
 template: splash
 hero:
   title: Security knowledge, at a glance.
-  tagline: A fast-track knowledge base for developers and architects – from the CIA triad and hacker motivations to how vulnerabilities sneak into frontend and backend code, and where to look them up.
+  tagline: A clear, practical map of the Security Domain, its subdomains and technical disciplines – with focused learning paths for developers and architects.
   image:
     file: ../../assets/logo.svg
   actions:
@@ -25,88 +25,23 @@ SecAtlas was created with AI assistance. Its content may contain errors or outda
 
 {% security-alerts /%}
 
-## Understand the cybersecurity domain
+## Explore the Security Domain
 
-Cybersecurity begins by understanding who may act, why they act, what they can affect and how defenders can reduce harm.
-
-{% cardgrid %}
-{% linkcard title="Actors and motivations" href="/fundamentals/threat-actors/" description="Threat actors, sponsors and operators, and the goals that shape their behavior." /%}
-{% linkcard title="What is an attack?" href="/fundamentals/threat-modeling/" description="Human, information, system and infrastructure activity—and how attack paths emerge." /%}
-{% linkcard title="What are we defending?" href="/fundamentals/cia-triad/" description="People, information, services and institutions through confidentiality, integrity and availability." /%}
-{% linkcard title="Threats, risk and resilience" href="/fundamentals/threat-modeling/" description="Assess exposure and impact, then prevent, detect, respond and recover." /%}
-{% /cardgrid %}
-
-Start with the [cybersecurity-domain fundamentals →](/cybersecurity-domain/fundamentals/overview/)
-
-## Pick your pace
-
-Try the [practical examples](/practice/frontend/) for small, local exercises in frontend, backend and network security.
+Security is the broad field of protecting people, information, systems, organizations and society. **Cybersecurity is one of its subdomains**, alongside physical, personnel, information, IT and OT security.
 
 {% cardgrid %}
-{% card title="15-minute refresh" icon="rocket" %}
-Skim the [Quick reference](/start/quick-reference/) and the [OWASP Top 10:2025](/risks/owasp-top-10/). Enough for the next architecture review.
-{% /card %}
-{% card title="1-day crash course" icon="open-book" %}
-[CIA triad](/fundamentals/cia-triad/) → [Threat actors](/fundamentals/threat-actors/) → [XSS](/frontend/xss/) → [Injection](/backend/injection/) → [Access control](/backend/access-control/).
-{% /card %}
-{% card title="4-week deep dive" icon="star" %}
-Follow the full [Learning path](/start/learning-path/) including threat modeling, network security and DevSecOps.
-{% /card %}
+{% linkcard title="Security Domain" href="/security-domain/overview/" description="Understand security as a field: actors, threats, targets, risk and resilience." /%}
+{% linkcard title="Security Subdomains" href="/security-subdomains/overview/" description="Compare physical, personnel, information, IT, OT and cybersecurity and how they overlap." /%}
+{% linkcard title="Technical Security" href="/technical-security/overview/" description="Explore application, frontend, backend, network and related technical disciplines." /%}
+{% linkcard title="Security Operations & Engineering" href="/security-operations/overview/" description="Connect secure development, monitoring, vulnerability management and incident response." /%}
 {% /cardgrid %}
 
-## The three pillars
+## Choose your next step
 
-Every vulnerability breaks at least one of them. [Learn the CIA triad →](/fundamentals/cia-triad/)
+The [Learning Path](/start/learning-path/) stays a separate guided route. The [Quick Reference](/start/quick-reference/) is a compact lookup, and [Practice](/practice/frontend/) contains local exercises.
 
 {% cardgrid %}
-{% card title="Confidentiality" icon="seti:lock" %}
-Only authorized parties can **read** data. Broken by data leaks, IDOR, sniffing, injection.
-{% /card %}
-{% card title="Integrity" icon="approve-check" %}
-Data is **correct and unaltered**. Broken by tampering, CSRF, MITM, supply-chain attacks.
-{% /card %}
-{% card title="Availability" icon="random" %}
-Systems are **reachable when needed**. Broken by DDoS, ransomware, resource exhaustion.
-{% /card %}
+{% linkcard title="CIA triad" href="/fundamentals/cia-triad/" description="Review confidentiality, integrity and availability as core information-protection goals." /%}
+{% linkcard title="OWASP Top 10:2025" href="/risks/owasp-top-10/" description="Explore common web application risks and their limits as a general security checklist." /%}
+{% linkcard title="Vulnerability databases" href="/reference/vulnerability-databases/" description="Find CVE records, advisories, CISA KEV and other intelligence sources." /%}
 {% /cardgrid %}
-
-## OWASP Top 10:2025 snapshot
-
-| # | Risk | Where it bites | Deep dive |
-| --- | --- | --- | --- |
-| A01 | Broken Access Control (incl. SSRF) {% severity level="critical" /%} | Backend, APIs | [Access control](/backend/access-control/), [SSRF](/backend/ssrf/) |
-| A02 | Security Misconfiguration {% severity level="high" /%} | Infra, headers, cloud | [Security headers](/frontend/security-headers-csp/) |
-| A03 | Software Supply Chain Failures {% severity level="high" /%} | npm, CI/CD, CDNs | [Supply chain](/frontend/dependency-supply-chain/) |
-| A04 | Cryptographic Failures {% severity level="high" /%} | Storage, transport | [Secrets & crypto](/backend/secrets-and-cryptography/) |
-| A05 | Injection (incl. XSS) {% severity level="critical" /%} | Frontend + backend | [Injection](/backend/injection/), [XSS](/frontend/xss/) |
-| A06 | Insecure Design {% severity level="high" /%} | Architecture | [Threat modeling](/fundamentals/threat-modeling/) |
-| A07 | Authentication Failures {% severity level="high" /%} | Login, sessions | [Auth & sessions](/backend/authentication-sessions/) |
-| A08 | Software or Data Integrity Failures {% severity level="high" /%} | Builds, updates | [Secure SDLC](/devsecops/secure-sdlc/) |
-| A09 | Security Logging and Alerting Failures {% severity level="medium" /%} | Operations | [Errors & logging](/backend/errors-logging-monitoring/) |
-| A10 | Mishandling of Exceptional Conditions {% severity level="medium" /%} | Error paths | [Errors & logging](/backend/errors-logging-monitoring/) |
-
-The severity pills are SecAtlas' rough guidance for prioritising learning, not an official OWASP rating. Source: [owasp.org/Top10/2025](https://owasp.org/Top10/2025/).
-
-## Explore by area
-
-{% cardgrid %}
-{% linkcard title="Fundamentals" href="/fundamentals/cia-triad/" description="CIA triad, security principles, hacker hats & motivations, threat modeling." /%}
-{% linkcard title="Top risk lists" href="/risks/owasp-top-10/" description="OWASP Top 10:2025, API Top 10, CWE Top 25, LLM Top 10." /%}
-{% linkcard title="Frontend security" href="/frontend/xss/" description="XSS, CSRF & cookies, CSP & headers, CORS, token storage, npm supply chain." /%}
-{% linkcard title="Backend security" href="/backend/injection/" description="Injection, access control, auth & sessions, SSRF, uploads, crypto, logging." /%}
-{% linkcard title="Network security" href="/network/network-fundamentals/" description="OSI layers, TLS, MITM, DNS attacks, DDoS, firewalls, zero trust." /%}
-{% linkcard title="DevSecOps" href="/devsecops/secure-sdlc/" description="SAST/DAST/SCA, SBOM, CI/CD hardening, CVSS, EPSS, KEV, patching." /%}
-{% /cardgrid %}
-
-## Look up a vulnerability
-
-{% cardgrid %}
-{% linkcard title="CVE.org" href="https://www.cve.org/" description="The official CVE list – canonical IDs for public vulnerabilities." /%}
-{% linkcard title="NVD (NIST)" href="https://nvd.nist.gov/" description="CVE enrichment: CVSS scores, CWE and affected products." /%}
-{% linkcard title="EUVD (ENISA)" href="https://euvd.enisa.europa.eu/" description="European Vulnerability Database under NIS2." /%}
-{% linkcard title="CISA KEV" href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" description="Vulnerabilities known to be exploited in the wild – patch these first." /%}
-{% linkcard title="GitHub Advisory DB" href="https://github.com/advisories" description="Ecosystem advisories for npm, PyPI, Maven and more." /%}
-{% linkcard title="OSV.dev" href="https://osv.dev/" description="Open, aggregated database with a free query API." /%}
-{% /cardgrid %}
-
-{% linkbutton href="/reference/vulnerability-databases/" variant="secondary" icon="right-arrow" %}All databases and how to use them{% /linkbutton %}

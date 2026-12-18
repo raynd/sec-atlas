@@ -1,0 +1,108 @@
+---
+title: The Security Domain
+description: An introduction to security as a broad field, its subdomains, actors, threats, targets, risk and resilience.
+sidebar:
+  order: 1
+  label: Security Domain overview
+---
+
+{% pagemeta audience="Everyone, developers, architects and security beginners" time="18 min" level="Beginner" /%}
+
+The **Security Domain** is the broad field of reducing harm to people, information, systems, organizations, infrastructure and society. It brings together different areas of practice; **cybersecurity is one subdomain, not another name for the whole field**.
+
+Security work asks what needs protection, from which hazards or threats, in what context, and how people and organizations can prevent harm and recover when controls fail. No single checklist or technical control covers every part of this domain.
+
+## What do "safety" and "security" mean?
+
+The terms overlap, and their exact use depends on context. As a useful working distinction, **safety** focuses on preventing harm from hazards, failures and accidents; **security** focuses on protection from intentional or unauthorized acts. A faulty industrial controller, for example, can create a safety hazard without an attacker, while a deliberate change to that controller can be both a security incident and a safety risk.
+
+Use the language and responsibilities defined by the relevant organization, engineering discipline and applicable law. Security measures should not introduce unacceptable safety risks.
+
+## Security Subdomains
+
+Security is not a strict tree. The subdomains below have different scopes and can overlap around the same people, assets or incident:
+
+| Subdomain | Focus |
+| --- | --- |
+| **Physical Security** | Places, equipment and physical access, including safeguards against theft, damage and unauthorized entry. |
+| **Personnel Security** | People-related risks across roles and working relationships, such as suitability, access, awareness and offboarding. |
+| **Information Security** | Information in any form or medium: creating, accessing, changing, storing, transmitting and disposing of it. |
+| **IT Security** | Information technology systems and environments, including endpoints, applications, identity and networks. |
+| **OT Security** | Operational technology that monitors or controls physical processes, with safety, availability and continuity needs. |
+| **Cybersecurity** | Digital systems, networks and devices, and threats enabled or carried out through them. |
+
+These are useful perspectives, not mutually exclusive boxes. A network may connect office IT, cloud services and industrial OT. A lost device can be a physical, personnel, information and cybersecurity concern at once.
+
+See [Security Subdomains](/security-subdomains/overview/) for a closer comparison.
+
+## Actors and motivations
+
+An **actor** is a person, group or organization associated with an activity. A **sponsor** may direct, fund or benefit from it; an **executor** performs it. These roles can overlap, be distributed across several parties or remain unknown. Evidence is needed before attributing an incident.
+
+Actors relevant to security include nation-state organizations, cybercriminal groups and other organized crime, independent hackers, insiders, hacktivists, competitors engaged in industrial espionage, suppliers and other intermediaries. Their capabilities and resources vary; labels alone do not establish intent or responsibility.
+
+Motivations may include financial gain, espionage or intelligence gathering, political influence, disruption or sabotage, warfare, business competition, experimentation or curiosity, and ideological or personal aims. Several may apply to one activity, and a stated motive is not proof of attribution.
+
+The [threat actors guide](/fundamentals/threat-actors/) explains common categories and authorization; [hybrid threats and resilience](/fundamentals/hybrid-warfare/) discusses wider geopolitical and societal context.
+
+## Attacks and threats
+
+An **attack** is an intentional action against a person, asset, service or process. A **threat** is a potential source or event that could cause harm; it is not proof that an attack has occurred.
+
+| Scope | Examples |
+| --- | --- |
+| **Digital and cyber** | Attempts to access, disclose, alter, disrupt or destroy information and digital services. |
+| **Physical** | Unauthorized entry, theft, tampering or damage to equipment and facilities. |
+| **Human-targeted** | Deception, coercion or manipulation, including phishing and other social engineering. |
+| **Organizational** | Disruption of decisions, operations, suppliers or business processes. |
+| **Infrastructure** | Actions affecting services such as energy, water, healthcare, transport and communications. |
+| **Hybrid** | Activities that combine or coordinate cyber, physical, information, economic, political or conventional means. |
+
+These categories can overlap. An outage alone does not establish who caused it, why it happened or whether separate events are coordinated. For terminology and context, see [hybrid threats, warfare and societal resilience](/fundamentals/hybrid-warfare/).
+
+## Targets and protection
+
+Security protects more than software:
+
+- **People**, including staff, users, operators and the public.
+- **Information**, regardless of format, ownership or storage medium.
+- **IT and OT systems**, devices, services and the physical processes they support.
+- **Organizations and businesses**, their operations, partners and ability to continue.
+- **Critical infrastructure and public services**, including the dependencies between them.
+- **Public and democratic institutions**, individual freedoms, rights and societal trust.
+
+Protection objectives depend on context. The [CIA triad](/fundamentals/cia-triad/) explains confidentiality, integrity and availability; safety, privacy, authenticity and continuity may also matter.
+
+## Risk, defense and resilience
+
+| Term | Working meaning |
+| --- | --- |
+| **Vulnerability** | A weakness or condition that could be used or triggered to cause harm. |
+| **Exposure** | How an asset or weakness can be reached or affected in a particular context. |
+| **Impact** | The consequences if a threat or event affects an asset or service. |
+| **Risk** | A context-dependent assessment of plausible events, likelihood or uncertainty, and impact. |
+| **Resilience** | The ability to withstand disruption, continue or restore essential functions, recover and learn. |
+
+Risk is not a universal formula. Assessments depend on assumptions, evidence, priorities and the consequences for affected people. [Threat modeling](/fundamentals/threat-modeling/) offers one structured way to reason about a particular system.
+
+```mermaid
+flowchart LR
+    Understand["Understand context and risk"] --> Prevent["Prevent and reduce exposure"]
+    Prevent --> Protect["Protect people and assets"]
+    Protect --> Detect["Detect and assess"]
+    Detect --> Respond["Respond and limit harm"]
+    Respond --> Recover["Recover and restore"]
+    Recover --> Improve["Learn and improve"]
+    Improve -. "continuous" .-> Understand
+```
+
+The cycle is a learning aid, not a universal operating model. Real responses depend on ownership, safety, service dependencies and organizational policy. See [Security Operations & Engineering](/security-operations/overview/) and [Risks & Threat Intelligence](/risks/overview/) for deeper topics.
+
+## Where to go next
+
+{% cardgrid %}
+{% linkcard title="Security Subdomains" href="/security-subdomains/overview/" description="Compare physical, personnel, information, IT, OT and cybersecurity without forcing a strict hierarchy." /%}
+{% linkcard title="Technical Security" href="/technical-security/overview/" description="Explore application, frontend, backend, network and related technical disciplines." /%}
+{% linkcard title="Security Operations & Engineering" href="/security-operations/overview/" description="Connect engineering, monitoring, vulnerability handling and incident response." /%}
+{% linkcard title="Risks & Threat Intelligence" href="/risks/overview/" description="Find threat modeling, adversary context, risk lists and vulnerability information." /%}
+{% /cardgrid %}

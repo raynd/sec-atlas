@@ -1,0 +1,56 @@
+---
+title: Cloud Security
+description: Plan security for cloud identities, services, workloads, data and shared responsibilities.
+sidebar:
+  label: Cloud Security
+---
+
+{% pagemeta audience="Developers, architects, operators and security beginners" time="12 min" level="Beginner" /%}
+
+**Cloud Security** applies security practices to services and workloads delivered through cloud platforms. A cloud service does not remove the need for security ownership: responsibilities are shared among the provider, customer and, in some cases, integrators or software vendors. The exact boundary depends on the service model, contract, configuration and architecture.
+
+Cloud adoption can change how quickly systems scale and how infrastructure is managed. It can also introduce risks from exposed management interfaces, excessive identity permissions, insecure defaults, data flows, software dependencies and unclear operational ownership. Cloud is neither inherently secure nor inherently insecure; assess the specific service and use.
+
+## A practical blueprint
+
+1. **Understand scope and responsibility.** Inventory cloud accounts, subscriptions, projects, services, data, identities and external dependencies. Document which party configures, patches, monitors, backs up and responds for each service.
+2. **Establish identity and governance.** Protect administrative accounts with strong authentication, use named identities and least privilege, and define account ownership, approval and emergency access.
+3. **Build secure configurations.** Use approved baselines and infrastructure-as-code where suitable. Review public exposure, network paths, secrets, logging and data settings before deployment; control changes and drift.
+4. **Protect workloads and data.** Apply service-appropriate isolation, patching, secrets management, encryption and key lifecycle controls. Minimize data and restrict access to its intended purpose.
+5. **Monitor and respond.** Enable relevant audit and workload logs, centralize them where appropriate, define alert owners and coordinate incident handling with the provider and internal teams.
+6. **Recover and exit.** Test backups and recovery, understand provider dependencies and service limits, and plan how to export data, rotate credentials and retire services safely.
+
+This outline is a starting point for design reviews. It is not a vendor-specific configuration checklist or a guarantee of compliance.
+
+## Identity, configuration and network boundaries
+
+Treat cloud control planes and identity systems as critical security boundaries. Use individual accounts, strong authentication and role-based permissions; minimize standing administrative privileges and review them. Prefer workload identities and short-lived credentials over embedded long-lived secrets where the platform supports them. Protect emergency access, monitor its use and test recovery procedures.
+
+Choose a configuration baseline that matches the workload and applicable requirements. Review storage and services for unintended public access, restrict management interfaces, segment workloads according to trust and operational needs, and control paths between environments. Use infrastructure-as-code and policy checks where appropriate, but ensure approvals, secrets and deployment credentials are protected. Automated controls can enforce a bad assumption at scale if they are not reviewed.
+
+## Data, operations and resilience
+
+Know where sensitive data is created, processed, stored and transferred, including logs, backups, support tools and provider integrations. Apply classification, minimization, access control, encryption and retention rules appropriate to the data and jurisdiction. Encryption does not replace authorization or key management; determine who controls keys and how rotation, recovery and revocation work.
+
+For customer-managed components, maintain an inventory of images, packages and services; assign patch and vulnerability responsibilities. Collect audit records needed for investigation while limiting access and retention. Agree how provider notifications, evidence, escalation and service restoration fit into the incident plan. Test recovery against realistic dependencies and recovery objectives, not only whether a backup job completed.
+
+## Shared responsibility and exit planning
+
+Responsibility often shifts between infrastructure, platform and software services. A provider may operate physical facilities and underlying infrastructure while a customer remains responsible for identities, data, application code or service configuration; exact responsibilities vary. Verify the service's documentation and contract rather than relying on a generic shared-responsibility diagram.
+
+Before adopting a service, consider portability, data export, identity integration, audit access, support arrangements, outage dependencies and deletion at termination. Maintain an exit plan proportionate to business impact. Avoid assuming that a provider's certification covers every customer configuration or use case.
+
+## Related SecAtlas guides
+
+- [Network defense](/network/network-defense/) covers network controls and zero-trust concepts.
+- [Secrets and cryptography](/backend/secrets-and-cryptography/) discusses key and secret handling.
+- [SSRF](/backend/ssrf/) explains a risk that can affect cloud-hosted workloads.
+- [Security Operations & Engineering](/security-operations/overview/) connects vulnerability handling, monitoring and incident response.
+
+## References
+
+- [NIST SP 800-144 — Guidelines on Security and Privacy in Public Cloud Computing](https://csrc.nist.gov/pubs/sp/800/144/final) describes cloud considerations; it is an older publication, so check current service and regulatory guidance as well.
+- [NIST SP 800-210 — General Access Control Guidance for Cloud Systems](https://csrc.nist.gov/pubs/sp/800/210/final) discusses access control across cloud service models.
+- [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework) offers outcome-based risk-management guidance that can be adapted to cloud use.
+
+Provider documentation, contracts, current service behavior and applicable law determine specific responsibilities; these references are not a substitute for reviewing them.

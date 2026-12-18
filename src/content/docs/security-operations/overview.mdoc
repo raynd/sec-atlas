@@ -1,0 +1,27 @@
+---
+title: Security Operations & Engineering
+description: Connect secure development, vulnerability management, monitoring, incident response and defensive practices.
+sidebar:
+  order: 1
+  label: Security Operations overview
+---
+
+{% pagemeta audience="Developers, operators, architects and security teams" time="7 min" level="Beginner" /%}
+
+**Security Operations & Engineering** brings together the ongoing work that designs, builds, runs and improves security controls. It connects engineering decisions with operational monitoring and response; it does not replace an organization's policies, incident plans or safety procedures.
+
+| Practice area | Existing guide |
+| --- | --- |
+| **Secure development and delivery** | [Secure SDLC & DevSecOps](/devsecops/secure-sdlc/) covers security activities across development, CI/CD and deployment. |
+| **Vulnerability management** | [Vulnerability management](/devsecops/vulnerability-management/) covers discovery, prioritization, remediation and verification. |
+| **Security monitoring** | [Errors, logging and monitoring](/backend/errors-logging-monitoring/) explains useful signals, careful logging and alerting. |
+| **Defensive security** | [Network defense](/network/network-defense/) covers layered network controls, monitoring and defensive operations. |
+| **Incident response** | [Incident response & SOC](/devsecops/incident-response/) explains preparation, response, recovery and learning. |
+
+These activities depend on clear ownership, service context and safe change processes. Monitoring cannot guarantee detection; a response action that is appropriate for an IT service may be unsafe for an operational process. Coordinate with system owners and follow approved organizational procedures.
+
+{% cardgrid %}
+{% linkcard title="Secure SDLC & DevSecOps" href="/devsecops/secure-sdlc/" description="Integrate security into development, build and deployment workflows." /%}
+{% linkcard title="Vulnerability management" href="/devsecops/vulnerability-management/" description="Triage and prioritize findings through verified remediation." /%}
+{% linkcard title="Incident response & SOC" href="/devsecops/incident-response/" description="Prepare for, coordinate and learn from security incidents." /%}
+{% /cardgrid %}
