@@ -63,8 +63,8 @@ test('localized documentation has matching page slugs without page metadata card
 		);
 		for (const path of localeFiles) {
 			assert.ok(
-				relative(localeRoots.get(locale), path).split(sep).length <= 4,
-				`${path}: source path exceeds four components`,
+				relative(localeRoots.get(locale), path).split(sep).length <= 5,
+				`${path}: source path exceeds five components`,
 			);
 		}
 		assert.deepEqual(
@@ -121,18 +121,33 @@ test('Cybersecurity Fundamentals overview retains its established route in every
 
 test('domain content follows the new source hierarchy without changing its routes', () => {
 	const expectedSources = {
-		'introduction/overview': 'overview.mdoc',
-		'security-subdomains/overview': 'domains/overview.mdoc',
-		'cybersecurity-domain/overview': 'domains/cyber/overview.mdoc',
-		'cybersecurity-domain/fundamentals/overview': 'domains/cyber/fundamentals.mdoc',
-		'cybersecurity-domain/non-technical/overview': 'domains/governance-grc/overview.mdoc',
-		'technical-security/overview': 'domains/cyber/technical-domains.mdoc',
-		'security-operations/overview': 'domains/cyber/operations/overview.mdoc',
-		'network/iot-security': 'domains/ot-iot-supply-chain/iot-security.mdoc',
-		'ot-iot-supply-chain/overview': 'domains/ot-iot-supply-chain/overview.mdoc',
-		'fundamentals/hybrid-warfare': 'domains/strategic-hybrid/hybrid-warfare.mdoc',
+		'introduction/overview': 'security/overview.mdoc',
+		'security-subdomains/overview': 'security/domains.mdoc',
+		'introduction/core-concepts': 'security/foundations/core-concepts.mdoc',
+		'cybersecurity-domain/overview': 'security/cybersecurity/overview.mdoc',
+		'cybersecurity-domain/fundamentals/overview': 'security/cybersecurity/fundamentals.mdoc',
+		'fundamentals/phishing': 'security/cybersecurity/threat-landscape/phishing.mdoc',
+		'fundamentals/threat-actors': 'security/cybersecurity/threat-landscape/threat-actors.mdoc',
+		'fundamentals/threat-modeling': 'security/cybersecurity/threat-modeling.mdoc',
+		'cybersecurity-domain/non-technical/overview': 'security/governance/overview.mdoc',
+		'technical-security/overview': 'security/cybersecurity/technical/overview.mdoc',
+		'technical-security/cloud-security': 'security/cybersecurity/technical/cloud.mdoc',
+		'technical-security/endpoint-security': 'security/cybersecurity/technical/endpoint.mdoc',
+		'frontend/xss': 'security/cybersecurity/technical/frontend/xss.mdoc',
+		'backend/injection': 'security/cybersecurity/technical/backend/injection.mdoc',
+		'network/network-fundamentals':
+			'security/cybersecurity/technical/network/network-fundamentals.mdoc',
+		'devsecops/secure-sdlc': 'security/cybersecurity/secure-development/secure-sdlc.mdoc',
+		'security-operations/overview': 'security/cybersecurity/operations/overview.mdoc',
+		'security-subdomains/personnel-security': 'security/personnel/overview.mdoc',
+		'security-subdomains/physical-security': 'security/physical/overview.mdoc',
+		'network/iot-security': 'security/ot-iot-supply-chain/iot-security.mdoc',
+		'ot-iot-supply-chain/overview': 'security/ot-iot-supply-chain/overview.mdoc',
+		'fundamentals/hybrid-warfare': 'security/strategic/hybrid-warfare.mdoc',
 		'risks/owasp-top-10': 'reference/risks/owasp-top-10.mdoc',
-		'practice/clickjacking': 'guides/labs/clickjacking.mdoc',
+		'start/learning-path': 'learning/overview.mdoc',
+		'learning-paths/application-security': 'learning/paths/application-security.mdoc',
+		'practice/clickjacking': 'learning/labs/clickjacking.mdoc',
 	};
 	for (const [locale, pages] of pagesByLocale) {
 		for (const [route, source] of Object.entries(expectedSources)) {
@@ -235,7 +250,7 @@ test('legacy pages redirect to canonical pages and retain query strings and frag
 test('sidebar pages follow the hand-curated order', () => {
 	assert.deepEqual(
 		sidebar.map((item) => (typeof item === 'string' ? item : item.label)),
-		['introduction/overview', 'Principles', 'Domains', 'Guides', 'References'],
+		['Security', 'Learning', 'References'],
 	);
 	const findGroup = (items, label) => {
 		for (const item of items) {
@@ -246,6 +261,11 @@ test('sidebar pages follow the hand-curated order', () => {
 		}
 		return undefined;
 	};
+	const security = findGroup(sidebar, 'Security');
+	assert.deepEqual(
+		security.items.map((item) => (typeof item === 'string' ? item : item.label)),
+		['introduction/overview', 'Foundations', 'Domains'],
+	);
 	const domains = findGroup(sidebar, 'Domains');
 	assert.ok(domains, 'missing Domains sidebar group');
 	assert.deepEqual(
@@ -260,9 +280,9 @@ test('sidebar pages follow the hand-curated order', () => {
 			'fundamentals/hybrid-warfare',
 		],
 	);
-	const guides = findGroup(sidebar, 'Guides');
+	const learning = findGroup(sidebar, 'Learning');
 	assert.deepEqual(
-		guides.items.map((item) => item.label),
+		learning.items.map((item) => item.label),
 		['Learning Paths', 'Hands-on practice'],
 	);
 });

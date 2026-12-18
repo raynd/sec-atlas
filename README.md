@@ -279,10 +279,15 @@ The first build downloads the Node image and project dependencies. The container
 src/
 ├── content/docs/
 │   ├── default/        Default-locale documentation (/default/)
-│   │   ├── overview.mdoc
-│   │   ├── principles/
-│   │   ├── domains/    Cyber, physical, personnel, OT/IoT, governance and hybrid
-│   │   ├── guides/     Learning paths and hands-on labs
+│   │   ├── security/   Foundations, cybersecurity and other security disciplines
+│   │   │   ├── foundations/
+│   │   │   ├── cybersecurity/
+│   │   │   ├── governance/
+│   │   │   ├── personnel/
+│   │   │   ├── physical/
+│   │   │   ├── ot-iot-supply-chain/
+│   │   │   └── strategic/
+│   │   ├── learning/   Learning overview, paths and hands-on labs
 │   │   └── reference/  Glossary, risks and references
 │   └── de/             German locale with the same content structure (/de/)
 ├── content/i18n/       Localized interface strings

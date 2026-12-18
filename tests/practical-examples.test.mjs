@@ -5,11 +5,11 @@ import test from 'node:test';
 
 const docs = new URL('../src/content/docs/', import.meta.url);
 const examples = [
-	['practice/frontend', 'guides/labs/frontend'],
-	['practice/svg-security', 'guides/labs/svg-security'],
-	['practice/prototype-pollution', 'guides/labs/prototype-pollution'],
-	['practice/backend', 'guides/labs/backend'],
-	['practice/network', 'guides/labs/network'],
+	['practice/frontend', 'learning/labs/frontend'],
+	['practice/svg-security', 'learning/labs/svg-security'],
+	['practice/prototype-pollution', 'learning/labs/prototype-pollution'],
+	['practice/backend', 'learning/labs/backend'],
+	['practice/network', 'learning/labs/network'],
 ];
 
 function example(locale, sourcePath) {
