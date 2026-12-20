@@ -1,5 +1,3 @@
-@import "@secatlas/ui/theme.css";
-
 @layer secatlas.domain {
 	:root {
 		--sa-brand-accent: var(--sl-color-green-high);

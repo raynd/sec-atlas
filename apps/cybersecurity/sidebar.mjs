@@ -1,0 +1,55 @@
+import { group } from '@secatlas/config/sidebar';
+
+export const sidebar = [
+	group(
+		'Cybersecurity',
+		{ de: 'Cybersicherheit' },
+		[
+			'cybersecurity-domain/overview',
+			'cybersecurity-domain/fundamentals/overview',
+			'fundamentals/cia-triad',
+			'fundamentals/security-principles',
+			'fundamentals/phishing',
+			'fundamentals/threat-actors',
+			'fundamentals/threat-modeling',
+			'technical-security/overview',
+			'technical-security/cloud-security',
+			'technical-security/endpoint-security',
+			'devsecops/secure-sdlc',
+			group('Frontend Security', { de: 'Frontend-Sicherheit' }, [
+				'frontend/xss',
+				'frontend/csrf-and-cookies',
+				'frontend/security-headers-csp',
+				'frontend/cors-and-cross-origin',
+				'frontend/tokens-and-client-storage',
+				'frontend/dependency-supply-chain',
+				'frontend/prototype-pollution',
+				'frontend/clickjacking',
+				'frontend/xs-leaks',
+				'frontend/reverse-tabnabbing',
+				'frontend/svg-security',
+			]),
+			group('Backend Security', { de: 'Backend-Sicherheit' }, [
+				'backend/injection',
+				'backend/access-control',
+				'backend/authentication-sessions',
+				'backend/ssrf',
+				'backend/files-and-deserialization',
+				'backend/secrets-and-cryptography',
+			]),
+			group('Network Security', { de: 'Netzwerksicherheit' }, [
+				'network/network-fundamentals',
+				'network/network-attacks',
+				'network/network-defense',
+				'network/subdomain-takeover',
+			]),
+			group('Operations', { de: 'Betrieb' }, [
+				'security-operations/overview',
+				'backend/errors-logging-monitoring',
+				'devsecops/vulnerability-management',
+				'devsecops/incident-response',
+			]),
+		],
+		false,
+	),
+];

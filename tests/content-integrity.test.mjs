@@ -1,114 +1,47 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { extname, join, relative, resolve, sep } from 'node:path';
+import { globSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { sidebar } from '../astro.config.mjs';
+import { sidebar as cybersecurity } from '../apps/cybersecurity/sidebar.mjs';
+import { sidebar } from '../apps/portal/sidebar.mjs';
+import { sidebarSlugs } from '../packages/config/sidebar.mjs';
+import { inventory, internalLinks as markdownLinks } from '../packages/content-tools/inventory.mjs';
+import { legacy } from '../packages/content-tools/routes.mjs';
+import { apps, appUrl, locales } from '../packages/ui/navigation.mjs';
 
-const projectRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const docsRoot = join(projectRoot, 'src/content/docs');
-const staticRoot = join(projectRoot, 'public');
-
-function docFiles(directory) {
-	return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const path = join(directory, entry.name);
-		if (entry.isDirectory()) return docFiles(path);
-		return extname(path) === '.mdoc' ? [path] : [];
-	});
-}
-
-function pageSlug(path, localeRoot, locale) {
-	const content = readFileSync(path, 'utf8');
-	const frontmatter = content.match(/^---\r?\n([\s\S]*?)^---\s*$/m)?.[1];
-	const declaredSlug = frontmatter?.match(/^slug:\s*["']?([^"'\n]+)["']?\s*$/m)?.[1];
-	if (!declaredSlug) {
-		return relative(localeRoot, path).slice(0, -extname(path).length).split(sep).join('/');
-	}
-	assert.ok(declaredSlug.startsWith(`${locale}/`), `${path}: slug must include its locale`);
-	return declaredSlug.slice(locale.length + 1);
-}
-
-const files = docFiles(docsRoot);
-const localeRoots = new Map(
-	readdirSync(docsRoot, { withFileTypes: true })
-		.filter((entry) => entry.isDirectory())
-		.map((entry) => [entry.name, join(docsRoot, entry.name)]),
-);
+const staticRoot = 'apps/portal/public';
+const applications = await Promise.all(Object.keys(apps).map(inventory));
+const byUrl = new Map(applications.flatMap((app) => app.pages.map((page) => [page.url, page])));
+const languages = Object.keys(locales);
+// Editorial regression checks below use the pre-split slugs, not filesystem locations.
 const pagesByLocale = new Map(
-	[...localeRoots].map(([locale, root]) => [
+	languages.map((locale) => [
 		locale,
 		new Map(
-			files
-				.filter((path) => relative(docsRoot, path).split(sep)[0] === locale)
-				.map((path) => [pageSlug(path, root, locale), path]),
+			legacy
+				.filter((row) => row.locale === locale)
+				.map(({ owner, slug }) => [
+					slug || 'index',
+					byUrl.get(appUrl(owner, locale, slug ? `${slug}/` : '')).path,
+				]),
 		),
 	]),
 );
 const defaultPages = pagesByLocale.get('default');
 
 test('localized documentation has matching page slugs without page metadata cards', () => {
-	assert.ok(defaultPages, 'missing default-locale documentation');
-
-	for (const [locale, pages] of pagesByLocale) {
-		const localeFiles = files.filter((path) => path.startsWith(`${localeRoots.get(locale)}${sep}`));
-		assert.equal(pages.size, localeFiles.length, `${locale}: duplicate page slug`);
-		assert.deepEqual(
-			localeFiles.map((path) => relative(localeRoots.get(locale), path)).sort(),
-			files
-				.filter((path) => path.startsWith(`${localeRoots.get('default')}${sep}`))
-				.map((path) => relative(localeRoots.get('default'), path))
-				.sort(),
-			`${locale}: source paths do not match the default locale`,
-		);
-		for (const path of localeFiles) {
-			assert.ok(
-				relative(localeRoots.get(locale), path).split(sep).length <= 5,
-				`${path}: source path exceeds five components`,
-			);
-		}
-		assert.deepEqual(
-			[...pages.keys()].sort(),
-			[...defaultPages.keys()].sort(),
-			`${locale}: page slugs do not match the default locale`,
-		);
-		for (const [slug, path] of pages) {
-			assert.doesNotMatch(
-				readFileSync(path, 'utf8'),
-				/\{%\s*pagemeta\b/,
-				`${locale}/${slug}: unexpected page metadata card`,
-			);
-		}
+	assert.deepEqual(
+		globSync('apps/*/package.json').sort(),
+		applications.map((app) => `apps/${app.id}/package.json`).sort(),
+		'Every workspace app must be registered for deployment',
+	);
+	assert.equal(byUrl.size, applications.flatMap((app) => app.pages).length);
+	for (const { source, path } of byUrl.values()) {
+		assert.ok(source.split('/').length <= 5, `${path}: source path exceeds five components`);
+		assert.doesNotMatch(readFileSync(path, 'utf8'), /\{%\s*pagemeta\b/, path);
 	}
 });
-
-function markdownLinks(content) {
-	const withoutCode = content.replace(/^```[\s\S]*?^```\s*$/gm, '');
-	return [
-		...[...withoutCode.matchAll(/\]\((\/[^)\s]*)/g)].map((match) => match[1]),
-		...[...withoutCode.matchAll(/\bhref="(\/[^"]*)"/g)].map((match) => match[1]),
-	];
-}
-
-function localTargetExists(rawTarget) {
-	let pathname;
-	try {
-		pathname = decodeURIComponent(new URL(rawTarget, 'https://secatlas.invalid').pathname);
-	} catch {
-		return false;
-	}
-
-	const route = pathname.replace(/^\/+|\/+$/g, '');
-	const [locale, ...slugParts] = route.split('/');
-	const slug = slugParts.join('/') || 'index';
-	if (pagesByLocale.get(locale)?.has(slug)) return true;
-
-	const staticPath = resolve(join(staticRoot, route));
-	return (
-		(staticPath === staticRoot || staticPath.startsWith(`${staticRoot}${sep}`)) &&
-		existsSync(staticPath)
-	);
-}
 
 test('Cybersecurity Fundamentals overview retains its established route in every locale', () => {
 	for (const [locale, pages] of pagesByLocale) {
@@ -120,60 +53,31 @@ test('Cybersecurity Fundamentals overview retains its established route in every
 });
 
 test('domain content follows the new source hierarchy without changing its routes', () => {
-	const expectedSources = {
-		'introduction/overview': 'security/overview.mdoc',
-		'security-subdomains/overview': 'security/domains.mdoc',
-		'introduction/core-concepts': 'security/foundations/core-concepts.mdoc',
-		'introduction/actors-and-motivations': 'security/foundations/actors-and-motivations.mdoc',
-		'introduction/attacks-and-threats': 'security/foundations/attacks-and-threats.mdoc',
-		'introduction/defense-and-resilience': 'security/foundations/defense-and-resilience.mdoc',
-		'cybersecurity-domain/overview': 'security/cybersecurity/overview.mdoc',
-		'cybersecurity-domain/fundamentals/overview': 'security/cybersecurity/fundamentals.mdoc',
-		'fundamentals/cia-triad': 'security/cybersecurity/cia-triad.mdoc',
-		'fundamentals/security-principles': 'security/cybersecurity/security-principles.mdoc',
-		'fundamentals/phishing': 'security/cybersecurity/threat-landscape/phishing.mdoc',
-		'fundamentals/threat-actors': 'security/cybersecurity/threat-landscape/threat-actors.mdoc',
-		'fundamentals/threat-modeling': 'security/cybersecurity/threat-modeling.mdoc',
-		'cybersecurity-domain/non-technical/overview': 'security/governance/overview.mdoc',
-		'technical-security/overview': 'security/cybersecurity/technical/overview.mdoc',
-		'technical-security/cloud-security': 'security/cybersecurity/technical/cloud.mdoc',
-		'technical-security/endpoint-security': 'security/cybersecurity/technical/endpoint.mdoc',
-		'frontend/xss': 'security/cybersecurity/technical/frontend/xss.mdoc',
-		'backend/injection': 'security/cybersecurity/technical/backend/injection.mdoc',
-		'network/network-fundamentals':
-			'security/cybersecurity/technical/network/network-fundamentals.mdoc',
-		'devsecops/secure-sdlc': 'security/cybersecurity/secure-development/secure-sdlc.mdoc',
-		'security-operations/overview': 'security/cybersecurity/operations/overview.mdoc',
-		'security-subdomains/personnel-security': 'security/personnel/overview.mdoc',
-		'security-subdomains/physical-security': 'security/physical/overview.mdoc',
-		'network/iot-security': 'security/ot-iot-supply-chain/iot-security.mdoc',
-		'ot-iot-supply-chain/overview': 'security/ot-iot-supply-chain/overview.mdoc',
-		'fundamentals/hybrid-warfare': 'security/strategic/hybrid-warfare.mdoc',
-		'risks/owasp-top-10': 'reference/risks/owasp-top-10.mdoc',
-		'start/learning-path': 'learning/overview.mdoc',
-		'learning-paths/application-security': 'learning/paths/application-security.mdoc',
-		'practice/clickjacking': 'learning/labs/clickjacking.mdoc',
-	};
-	for (const [locale, pages] of pagesByLocale) {
-		for (const [route, source] of Object.entries(expectedSources)) {
-			assert.ok(pages.has(route), `${locale}: missing preserved route ${route}`);
-			assert.equal(
-				relative(localeRoots.get(locale), pages.get(route)).split(sep).join('/'),
-				source,
-				`${locale}/${route}: unexpected source location`,
-			);
+	for (const { owner, locale, slug, source, counterpart } of legacy) {
+		const page = byUrl.get(appUrl(owner, locale, slug ? `${slug}/` : ''));
+		assert.ok(page, `Missing ${owner}/${locale}/${slug}`);
+		assert.ok(
+			legacy.some((row) => row.url === counterpart && row.owner === owner && row.slug === slug),
+		);
+		if (owner === 'portal') {
+			assert.equal(page.source, source);
+		} else {
+			assert.doesNotMatch(page.source, /^security\/|^technical\/(frontend|backend|network)\//);
+			if (owner !== 'cybersecurity') assert.equal(page.source, source.split('/').at(-1));
+		}
+	}
+	for (const locale of languages) {
+		for (const topic of ['frontend/xss', 'backend/injection', 'network/network-fundamentals']) {
+			assert.equal(byUrl.get(appUrl('cybersecurity', locale, `${topic}/`)).source, `${topic}.mdoc`);
 		}
 	}
 });
 
 test('absolute internal documentation and static links resolve locally', () => {
 	const broken = [];
-	for (const path of files) {
-		const content = readFileSync(path, 'utf8');
-		for (const target of markdownLinks(content)) {
-			if (!localTargetExists(target)) {
-				broken.push(`${relative(docsRoot, path)} -> ${target}`);
-			}
+	for (const { path, links } of byUrl.values()) {
+		for (const target of links) {
+			if (!byUrl.has(target.split(/[?#]/)[0])) broken.push(`${path} -> ${target}`);
 		}
 	}
 	assert.deepEqual(broken, []);
@@ -197,10 +101,12 @@ test('homepages expose domain entry points, learning paths and references', () =
 	}
 });
 
-test('site root forwards visitors to the default-locale homepage', () => {
-	const rootPage = readFileSync(join(staticRoot, 'index.html'), 'utf8');
-	assert.match(rootPage, /http-equiv="refresh"[^>]+url=default\//);
-	assert.match(rootPage, /href="default\/"/);
+test('every application has a matching localized entry point and a default homepage', () => {
+	for (const app of applications) {
+		for (const locale of languages) {
+			assert.equal(byUrl.get(appUrl(app.id, locale)).source, 'index.mdoc');
+		}
+	}
 });
 
 test('legacy pages redirect to canonical pages and retain query strings and fragments', () => {
@@ -209,7 +115,7 @@ test('legacy pages redirect to canonical pages and retain query strings and frag
 		['security-domain/overview', 'introduction/overview'],
 		['domains/overview', 'security-subdomains/overview'],
 	];
-	for (const locale of localeRoots.keys()) {
+	for (const locale of languages) {
 		for (const [oldRoute, newRoute] of routes) {
 			const html = readFileSync(join(staticRoot, locale, oldRoute, 'index.html'), 'utf8');
 			const href = html.match(/<a href="([^"]+)"/)?.[1];
@@ -279,24 +185,13 @@ test('sidebar pages follow the hand-curated order', () => {
 	]);
 	const domains = findGroup(security.items, 'Domains');
 	assert.ok(domains, 'missing Domains sidebar group');
-	assert.deepEqual(findGroup(domains.items, 'Cybersecurity').items.slice(0, 4), [
+	assert.deepEqual(findGroup(cybersecurity, 'Cybersecurity').items.slice(0, 4), [
 		'cybersecurity-domain/overview',
 		'cybersecurity-domain/fundamentals/overview',
 		'fundamentals/cia-triad',
 		'fundamentals/security-principles',
 	]);
-	assert.deepEqual(
-		domains.items.map((item) => (typeof item === 'string' ? item : item.label)),
-		[
-			'security-subdomains/overview',
-			'Cybersecurity',
-			'security-subdomains/physical-security',
-			'security-subdomains/personnel-security',
-			'OT, IoT and supply chains',
-			'cybersecurity-domain/non-technical/overview',
-			'fundamentals/hybrid-warfare',
-		],
-	);
+	assert.deepEqual(domains.items, ['security-subdomains/overview']);
 	const learning = findGroup(sidebar, 'Learning');
 	assert.deepEqual(
 		learning.items.map((item) => item.label),
@@ -304,15 +199,13 @@ test('sidebar pages follow the hand-curated order', () => {
 	);
 });
 
-test('sidebar page entries are unique and resolve across supported locales', () => {
-	const slugs = [];
+test('sidebar page entries are unique and resolve across supported locales', async () => {
 	function visit(items) {
 		const labels = new Set();
 		for (const item of items) {
-			if (typeof item === 'string') slugs.push(item);
-			else {
+			if (typeof item !== 'string') {
 				if (item.label) {
-					for (const locale of localeRoots.keys()) {
+					for (const locale of languages) {
 						if (locale !== 'default') {
 							assert.ok(
 								item.translations?.[locale],
@@ -324,61 +217,34 @@ test('sidebar page entries are unique and resolve across supported locales', () 
 					labels.add(item.label);
 				}
 				if (item.items) visit(item.items);
-				else if (item.slug) slugs.push(item.slug);
 			}
 		}
 	}
-	visit(sidebar);
-	assert.equal(new Set(slugs).size, slugs.length, 'duplicate sidebar slug');
-	for (const slug of slugs) {
-		for (const [locale, pages] of pagesByLocale) {
-			assert.ok(pages.has(slug), `${slug}: missing ${locale} sidebar page`);
-		}
+	for (const app of applications) {
+		const { sidebar } = await import(`../apps/${app.id}/sidebar.mjs`);
+		visit(sidebar);
+		const order = (row) =>
+			row.sidebar.map((part) => String(parseInt(part, 10)).padStart(3, '0')).join('/');
+		const previous = legacy
+			.filter((row) => row.owner === app.id && row.locale === 'default' && row.sidebar)
+			.sort((a, b) => order(a).localeCompare(order(b)))
+			.map((row) => row.slug);
+		assert.deepEqual(
+			sidebarSlugs(sidebar).filter((slug) => previous.includes(slug)),
+			previous,
+		);
 	}
-	assert.deepEqual(
-		[...slugs].sort(),
-		[...defaultPages.keys()].filter((slug) => slug !== 'index').sort(),
-		'every documentation page must appear in the sidebar',
-	);
 });
 
 test('published sources and assets do not contain the removed organization', () => {
 	const forbidden = /dentsu/i;
-	const roots = ['src', 'public', 'README.md', 'astro.config.mjs', 'markdoc.config.mjs'];
-	function inspect(path) {
-		assert.doesNotMatch(
-			relative(projectRoot, path),
-			forbidden,
-			`removed organization in path: ${path}`,
-		);
-		const entries = readdirSync(path, { withFileTypes: true, recursive: true });
-		for (const entry of entries) {
-			const entryPath = join(entry.parentPath, entry.name);
-			assert.doesNotMatch(
-				relative(projectRoot, entryPath),
-				forbidden,
-				`removed organization in path: ${entryPath}`,
-			);
-			if (entry.isFile()) {
-				assert.doesNotMatch(
-					readFileSync(entryPath).toString('latin1'),
-					forbidden,
-					`removed organization in ${entryPath}`,
-				);
-			}
-		}
-	}
-	for (const root of roots) {
-		const path = join(projectRoot, root);
-		if (extname(root)) {
-			assert.doesNotMatch(
-				readFileSync(path).toString('latin1'),
-				forbidden,
-				`removed organization in ${path}`,
-			);
-		} else {
-			inspect(path);
-		}
+	for (const file of globSync(['README.md', 'apps/**/*', 'packages/**/*'], {
+		exclude: ['**/node_modules', '**/dist', '**/.astro'],
+		withFileTypes: true,
+	})) {
+		const path = join(file.parentPath, file.name);
+		assert.doesNotMatch(path, forbidden);
+		if (file.isFile()) assert.doesNotMatch(readFileSync(path, 'latin1'), forbidden, path);
 	}
 });
 

@@ -1,0 +1,35 @@
+@layer secatlas.components {
+	.card,
+	.sl-link-card {
+		--card-border: var(--sa-border);
+		--card-background: var(--sa-surface-raised);
+		--card-shadow: var(--sa-shadow-card);
+		background: var(--card-background);
+		border-color: var(--card-border);
+		border-radius: var(--sa-radius-md);
+		box-shadow: var(--card-shadow);
+		transition:
+			border-color var(--sa-duration-fast) var(--sa-easing-standard),
+			box-shadow var(--sa-duration-fast) var(--sa-easing-standard);
+	}
+
+	.card:hover,
+	.card:focus-within,
+	.sl-link-card:hover,
+	.sl-link-card:focus-within {
+		--card-border: var(--sa-brand-accent);
+		--card-shadow: var(--sa-shadow-card-hover);
+	}
+
+	.card:nth-child(n) {
+		--sl-card-border: var(--sa-brand-accent);
+		--sl-card-bg: var(--sa-brand-subtle);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.card,
+		.sl-link-card {
+			transition: none;
+		}
+	}
+}

@@ -5,7 +5,8 @@
   "exports": {
     "./AppLink.astro": "./AppLink.astro",
     "./navigation": "./navigation.mjs",
-    "./theme.css": "./theme.css"
+    "./theme.css": "./styles/theme.css",
+    "./components/*": "./components/*"
   },
   "peerDependencies": {
     "@astrojs/starlight": "^0.43.3",

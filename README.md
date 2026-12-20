@@ -20,7 +20,7 @@ In Abraham Maslow’s hierarchy of needs, safety is one of the fundamental human
 
 Security helps create these conditions. But safety does not come from a single protective measure or technology. It emerges from the way people, physical environments, information, technology, processes, and responsibilities work together.
 
-Protecting the ordering system is a [cybersecurity](https://raynd.github.io/sec-atlas/default/cybersecurity-domain/overview/) task. Getting the medicine to the right person also depends on accurate records, clear responsibilities, and a way to verify the handoff. **SecAtlas brings those parts of security together** so you can understand their connections and spot gaps before people are left waiting.
+Protecting the ordering system is a [cybersecurity](https://raynd.github.io/sec-atlas/cybersecurity/default/cybersecurity-domain/overview/) task. Getting the medicine to the right person also depends on accurate records, clear responsibilities, and a way to verify the handoff. **SecAtlas brings those parts of security together** so you can understand their connections and spot gaps before people are left waiting.
 
 ## What you can explore
 
@@ -28,7 +28,7 @@ Protecting the ordering system is a [cybersecurity](https://raynd.github.io/sec-
 - **[Learning](https://raynd.github.io/sec-atlas/default/start/learning-path/)** — Choose a path by role or available time. Use diagrams, worked examples, and hands-on exercises to apply cybersecurity principles to a system you know.
 - **[References](https://raynd.github.io/sec-atlas/default/start/quick-reference/)** — Look up a term in the [glossary](https://raynd.github.io/sec-atlas/default/reference/glossary/), compare [standards and regulations](https://raynd.github.io/sec-atlas/default/reference/standards-and-regulations/), or follow a topic back to its primary sources.
 
-You can also explore how [governance](https://raynd.github.io/sec-atlas/default/cybersecurity-domain/non-technical/overview/) shapes responsibility, how [connected devices depend on suppliers](https://raynd.github.io/sec-atlas/default/ot-iot-supply-chain/overview/), and how [hybrid threats](https://raynd.github.io/sec-atlas/default/fundamentals/hybrid-warfare/) can affect society.
+You can also explore how [governance](https://raynd.github.io/sec-atlas/governance/default/cybersecurity-domain/non-technical/overview/) shapes responsibility, how [connected devices depend on suppliers](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/default/ot-iot-supply-chain/overview/) affect security, and how [hybrid threats](https://raynd.github.io/sec-atlas/strategic-security/default/fundamentals/hybrid-warfare/) can affect society.
 
 [Contributing](#contributing) · [Code of Conduct](#code-of-conduct) · [Technology](#technology) · [Local development](#local-development) · [Deployment](#hosting-and-deployment)
 
@@ -44,7 +44,7 @@ Corrections, translations, worked examples, and code contributions are welcome. 
 
 1. Keep each pull request focused. Explain what changed, why, and how you checked it.
 2. Cite primary sources for security claims. Distinguish requirements from recommendations and label illustrative examples.
-3. Keep English and German articles aligned in meaning and relative path. Preserve existing public slugs and add new sidebar entries to [`astro.config.mjs`](astro.config.mjs).
+3. Keep English and German articles aligned in meaning and relative path. Preserve public slugs and add entries to the owning app's `sidebar.mjs`. See [adding an article](docs/architecture.md#adding-an-article).
 4. Run `pnpm lint`, `pnpm test`, and `pnpm build` before submitting. The [pull request workflow](.github/workflows/pull-request.yml) also checks the Pages build, links, and anchors.
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) for commits and PR titles, for example `docs: clarify risk assessment` or `fix: correct a broken link`. Git hooks run Biome on staged code through lint-staged and validate commit messages with commitlint.
@@ -57,3 +57,53 @@ Only record a review after a person has checked the entire localized article aga
 review:
   reviewer: "Example reviewer"
   date: "2026-01-15"
+```
+
+## Code of Conduct
+
+Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Technology
+
+SecAtlas is a pnpm workspace with a portal and six independent Astro Starlight applications.
+Each app owns its bilingual Markdoc articles, sidebar, theme extension and Pagefind index.
+**Search covers the current app**, not all seven. The [architecture and migration report](docs/architecture.md)
+describes ownership, routes, shared packages, compatibility and how to add a domain.
+
+## Local development
+
+Use Node.js 26 (as in CI), pnpm 11.25.0 and Python 3.9+ (standard library only).
+Run these commands from the repository root:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev:portal                 # http://localhost:4322/sec-atlas/
+pnpm dev cybersecurity          # http://localhost:4323/sec-atlas/cybersecurity/
+pnpm status cybersecurity
+pnpm logs cybersecurity
+pnpm stop cybersecurity
+pnpm stop portal
+pnpm dev:all                    # Start all apps for cross-app navigation
+pnpm stop all
+
+pnpm test:app cybersecurity     # Localized content and sidebar checks
+pnpm build:app cybersecurity    # apps/cybersecurity/dist/
+pnpm build                      # Build, compose and check dist/pages/ offline
+pnpm preview --background       # http://localhost:4321/sec-atlas/
+pnpm preview stop
+pnpm validate                   # Lint, tests, standalone and static verification
+```
+
+Replace `cybersecurity` with any [registered app ID](packages/ui/navigation.mjs).
+An individual dev server does not serve other apps. Start the destination app before following a cross-app link.
+
+## Hosting and deployment
+
+The [Pages workflow](.github/workflows/pages.yml) publishes one static artifact from `dist/pages/`
+on pushes to `main`, hourly and on manual runs. The portal displays a validated CISA alert snapshot;
+an offline build shows the unavailable state unless a snapshot is supplied. Do not publish test fixtures.
+GitHub Pages needs no Node server.
+
+For self-hosting with the live alerts API, run `pnpm build:node` then `pnpm start`,
+or use `pnpm docker:start` and `pnpm docker:stop`. See [build and deployment](docs/architecture.md#build-and-deployment)
+for the separate output formats and validation commands.

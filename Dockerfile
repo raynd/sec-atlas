@@ -5,11 +5,10 @@ ENV PATH=$PNPM_HOME:$PATH
 ENV ASTRO_TELEMETRY_DISABLED=1
 WORKDIR /app
 
-RUN npm install --global corepack@0.36.0 && corepack enable
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+RUN apt-get update && apt-get install -y --no-install-recommends python3 \
+    && npm install --global corepack@0.36.0 && corepack enable
 COPY . .
-RUN pnpm build
+RUN pnpm install --frozen-lockfile && pnpm build:node
 
 FROM node:26-bookworm-slim AS runtime
 

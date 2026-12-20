@@ -1,6 +1,6 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatAlertTimestamp } from '../src/scripts/format-alert-timestamp.ts';
+import test from 'node:test';
+import { formatAlertTimestamp } from '../packages/ui/scripts/format-alert-timestamp.ts';
 
 test('formats alert timestamps in the page language and viewer time zone', () => {
 	const previous = process.env.TZ;

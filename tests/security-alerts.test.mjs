@@ -1,6 +1,6 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAlertService } from '../src/lib/security-alerts.ts';
+import test from 'node:test';
+import { createAlertService } from '../apps/portal/src/lib/security-alerts.ts';
 
 const entry = (cveID, dateAdded) => ({
 	cveID,
@@ -24,10 +24,13 @@ const catalog = {
 
 test('sorts recent entries, limits output and deduplicates concurrent fetches', async () => {
 	let requests = 0;
-	const getAlerts = createAlertService(async () => {
-		requests++;
-		return Response.json(catalog);
-	}, () => Date.parse('2026-12-15T12:00:00Z'));
+	const getAlerts = createAlertService(
+		async () => {
+			requests++;
+			return Response.json(catalog);
+		},
+		() => Date.parse('2026-12-15T12:00:00Z'),
+	);
 	const [first, second] = await Promise.all([getAlerts(), getAlerts()]);
 	assert.equal(requests, 1);
 	assert.deepEqual(first, second);
@@ -42,10 +45,13 @@ test('sorts recent entries, limits output and deduplicates concurrent fetches', 
 test('marks stale data after a failed refresh, then rejects data older than 24 hours', async () => {
 	let now = Date.parse('2026-12-15T12:00:00Z');
 	let requests = 0;
-	const getAlerts = createAlertService(async () => {
-		requests++;
-		return requests === 1 ? Response.json(catalog) : new Response(null, { status: 503 });
-	}, () => now);
+	const getAlerts = createAlertService(
+		async () => {
+			requests++;
+			return requests === 1 ? Response.json(catalog) : new Response(null, { status: 503 });
+		},
+		() => now,
+	);
 	await getAlerts();
 	now += 60 * 60 * 1000;
 	assert.equal((await getAlerts()).stale, true);
@@ -58,10 +64,13 @@ test('marks stale data after a failed refresh, then rejects data older than 24 h
 test('rejects malformed or unavailable upstream data and retries after backoff', async () => {
 	let now = Date.parse('2026-12-15T12:00:00Z');
 	let requests = 0;
-	const getAlerts = createAlertService(async () => {
-		requests++;
-		return Response.json(requests === 1 ? { ...catalog, vulnerabilities: [{}] } : catalog);
-	}, () => now);
+	const getAlerts = createAlertService(
+		async () => {
+			requests++;
+			return Response.json(requests === 1 ? { ...catalog, vulnerabilities: [{}] } : catalog);
+		},
+		() => now,
+	);
 	await assert.rejects(getAlerts(), /unavailable/);
 	await assert.rejects(getAlerts(), /unavailable/);
 	assert.equal(requests, 1);

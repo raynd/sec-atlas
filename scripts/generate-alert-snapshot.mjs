@@ -1,11 +1,13 @@
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { getAlerts, parseAlertSnapshot } from '../src/lib/security-alerts.ts';
+import { getAlerts, parseAlertSnapshot } from '../apps/portal/src/lib/security-alerts.ts';
+
+const snapshotPath = 'dist/pages/security-alerts.json';
 
 export async function generateSnapshot({
 	fetchAlerts = getAlerts,
-	output = 'dist/client/security-alerts.json',
+	output = snapshotPath,
 	cache = '.cache/kev/security-alerts.json',
 	now,
 } = {}) {
@@ -50,5 +52,9 @@ export async function generateSnapshot({
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-	await generateSnapshot();
+	if (process.argv[2] === '--check') {
+		parseAlertSnapshot(JSON.parse(await readFile(snapshotPath, 'utf8')));
+	} else {
+		await generateSnapshot();
+	}
 }

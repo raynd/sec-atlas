@@ -9,6 +9,7 @@
     "ignoreUnknown": true,
     "includes": [
       "**/*.{js,jsx,cjs,mjs,ts,tsx,json,jsonc,css}",
+      "!!docs/migration.json",
       "!!**/dist",
       "!!**/node_modules",
       "!!**/.astro",

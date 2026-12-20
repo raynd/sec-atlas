@@ -1,5 +1,5 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import test from 'node:test';
 
 function fixture(storage, current = false) {
 	const listeners = new Map();
@@ -29,7 +29,10 @@ function fixture(storage, current = false) {
 	const active = makeGroup('nav-0', true, true);
 	const reference = makeGroup('nav-1', true, current);
 	const scroller = { scrollTop: 0 };
-	const nav = { dataset: { locale: 'en' }, querySelectorAll: () => [active.group, reference.group] };
+	const nav = {
+		dataset: { locale: 'en', base: '/portal/' },
+		querySelectorAll: () => [active.group, reference.group],
+	};
 	const globals = {
 		document: {
 			querySelector: () => nav,
@@ -46,7 +49,7 @@ async function runWithGlobals(globals, action) {
 	const previous = new Map(Object.keys(globals).map((key) => [key, globalThis[key]]));
 	Object.assign(globalThis, globals);
 	try {
-		await import(`../src/scripts/sidebar.ts?test=${Math.random()}`);
+		await import(`../packages/ui/scripts/sidebar.ts?test=${Math.random()}`);
 		await action();
 	} finally {
 		for (const [key, value] of previous) {
@@ -90,12 +93,21 @@ test('sidebar opens the active path and persists user disclosure and scroll stat
 		assert.equal(third.reference.button.getAttribute('aria-expanded'), 'true');
 		assert.equal(third.reference.children.hidden, false);
 	});
+	const domain = fixture(storage);
+	domain.globals.document.querySelector().dataset.base = '/other/';
+	await runWithGlobals(domain.globals, () => {
+		assert.equal(domain.scroller.scrollTop, 0);
+	});
 });
 
 test('sidebar remains usable if session storage is unavailable', async () => {
 	const storage = {
-		getItem: () => { throw new Error('Storage unavailable'); },
-		setItem: () => { throw new Error('Storage unavailable'); },
+		getItem: () => {
+			throw new Error('Storage unavailable');
+		},
+		setItem: () => {
+			throw new Error('Storage unavailable');
+		},
 	};
 	const page = fixture(storage);
 	const originalWarn = console.warn;

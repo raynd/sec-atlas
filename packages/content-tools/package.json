@@ -1,0 +1,20 @@
+{
+  "name": "@secatlas/content-tools",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./collections": "./collections.ts",
+    "./markdoc": "./markdoc.mjs",
+    "./inventory": "./inventory.mjs",
+    "./routes": "./routes.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdoc": "^2.1.7",
+    "@astrojs/starlight": "^0.43.3",
+    "@astrojs/starlight-markdoc": "^0.7.0",
+    "@secatlas/config": "workspace:*",
+    "@secatlas/ui": "workspace:*",
+    "astro": "^7.5.1",
+    "yaml": "2.9.1"
+  }
+}

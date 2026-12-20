@@ -1,0 +1,123 @@
+# SecAtlas architecture and migration
+
+The [application registry](../packages/ui/navigation.mjs) is the source of truth for URL prefixes,
+local ports, labels, locales, visibility and composition destinations. The public origin is
+`https://raynd.github.io`. Append `default/` (English) or `de/` (German) to each prefix. The bare
+entry point of each app redirects to English. All article URLs end in `/`.
+
+| App ID | Pages prefix | Dev port | Ownership | Original pages (EN + DE) |
+| --- | --- | ---: | --- | ---: |
+| `portal` | `/sec-atlas/` | 4322 | Homepage, security overview, domains, foundations, learning, labs, reference and alerts | 70 |
+| `cybersecurity` | `/sec-atlas/cybersecurity/` | 4323 | Fundamentals, threats, frontend, backend, networks, cloud, endpoints, development and operations | 72 |
+| `governance` | `/sec-atlas/governance/` | 4324 | Governance overview | 2 |
+| `physical-security` | `/sec-atlas/physical-security/` | 4325 | Physical protection overview | 2 |
+| `personnel-security` | `/sec-atlas/personnel-security/` | 4326 | Personnel security overview | 2 |
+| `ot-iot-supply-chain` | `/sec-atlas/ot-iot-supply-chain/` | 4327 | OT, IoT, suppliers and connected devices | 4 |
+| `strategic-security` | `/sec-atlas/strategic-security/` | 4328 | Hybrid threats and resilience | 2 |
+
+```text
+apps/<id>/
+  package.json, astro.config.mjs, markdoc.config.mjs, sidebar.mjs
+  src/content.config.ts, src/content/docs/{default,de}/, src/styles/theme.css
+  dist/                         independent build
+packages/
+  ui/                           navigation, tokens, themes, components, scripts, logo and favicon
+  config/                       shared Astro/Starlight factory and sidebar helpers
+  content-tools/                collections, translations, review schema, Markdoc, link and inventory checks
+docs/migration.json             pre-split source and route inventory
+scripts/                        workspace runner, composition, alerts and validation
+tests/                          source, component and service regressions
+dist/pages/                     sole GitHub Pages upload directory
+```
+
+Each app imports the shared factory and supplies its own ID and curated sidebar. The factory
+registers Mermaid in strict mode before Starlight, the custom sidebar and Markdown renderer,
+heading levels 2–3, Markdoc and the per-app CSS extension. Shared UI includes the original review
+status, diagram viewer, disclosure state, severity, related concepts and knowledge checks.
+Sidebar state is scoped by app base and language. A domain build does not load another app's articles.
+
+## Migration audit
+
+Baseline: `c68349224046ece1373b4d067197bde40aa9648c`. The [frozen inventory](migration.json) records the
+old source relative to `src/content/docs/<locale>/`, URL, counterpart, owner, frontmatter, sidebar
+position, internal links, rendered IDs, images, diagram count, custom tags and SHA-256 for each original.
+The old sidebar contained 76 destinations per language; only the two splash pages were intentionally
+outside it. No missing translations, orphaned articles, duplicate routes or unresolved internal links
+were found. None of the original pages had a recorded human review. Explicit slugs often differed
+from source paths; those slugs, including historical names such as `cybersecurity-domain/non-technical/overview`,
+remain authoritative.
+
+All 154 original sources (77 pairs) moved byte-for-byte. `pnpm check:migration` verifies those hashes
+at migration time; it is not a permanent ban on editing articles. Do not regenerate the historical
+inventory for routine edits. Twelve new localized domain landing pages bring the total to 166.
+The temporary demonstration landings and CIA examples were replaced by the real material.
+The temporary `fundamentals/backups/` URL in each Cybersecurity locale now leads to the CIA article,
+not a separate backup lesson. The example-only heading IDs are not part of the original knowledge base.
+
+The 70 portal routes are unchanged. For each of the 84 moved domain URLs, the composer creates
+a static page at the original path that links directly to the canonical destination. For example,
+`/sec-atlas/de/frontend/xss/` leads to `/sec-atlas/cybersecurity/de/frontend/xss/`.
+The script preserves query strings and fragments; a no-script refresh and ordinary link provide a
+fallback without guaranteed fragment forwarding. The older `security-domain/overview/` and
+`domains/overview/` aliases in both languages remain in the portal, including the original heading mappings.
+Compatibility pages are not search results or sitemap entries. They are HTML redirects, not HTTP 3xx responses.
+
+## Adding an article
+
+1. Choose the owner in the table. Create matching `.mdoc` paths in both `apps/<id>/src/content/docs/default/`
+   and `de/`. Use a localized title and description. If specifying `slug`, include the locale, e.g.
+   `default/frontend/xss` and `de/frontend/xss`. Keep actual review records per language; omit `review`
+   if none exists. Do not fabricate translations or reviews.
+2. Add the locale-free slug to `apps/<id>/sidebar.mjs` in editorial order. Translate group labels.
+   The localized `index.mdoc` files are entry points, not sidebar topics.
+3. For new cross-app Markdoc links, use `/<id>/<locale>/<slug>/`, e.g.
+   `/cybersecurity/de/frontend/xss/` or `/portal/default/reference/glossary/`. Do not embed ports or
+   `/sec-atlas/`. Old `/<locale>/<slug>/` links are resolved using the inventory. Relative links
+   resolve against the **public route**, not the folder holding the source. Use `AppLink` or `appUrl`
+   for Astro UI. Navigation is by ordinary links; both the language and the target app's dev port matter.
+4. Run `pnpm test:app <id>`, `pnpm build:app <id>` and `pnpm validate`. For a move, record the
+   previous URL and fragments first, provide a direct compatibility target, and verify it before retiring
+   the former route. Use the registry's `aliases` for same-app slug changes outside the frozen inventory.
+
+## Adding a domain
+
+Register a unique kebab-case ID, free port, English and German names and visibility in
+`packages/ui/navigation.mjs`. Follow the structure of `apps/governance` for the `@secatlas/<id>`
+workspace package, matching `siteConfig()` ID, collection, Markdoc re-export, curated sidebar and theme.
+Use shared semantic tokens in `src/styles/theme.css` and check both themes. Add real localized
+entry points and topic pages; avoid copying other apps' content. Run `pnpm install` to update the
+workspace lockfile and verify it with `pnpm install --frozen-lockfile`. The portal cards, dev runner,
+composer and validator discover the registration automatically. No extra Pages workflow is needed.
+
+## Build and deployment
+
+After a frozen install, `pnpm build:all` runs the same per-package builds as `pnpm build:app <id>`.
+`pnpm compose` stages those outputs in a fresh directory, rejects missing builds, occupied prefixes,
+symlinks, accidental server bundles and nested sitemap indexes, then replaces `dist/pages/`.
+Astro `base` affects URLs, **not** filesystem placement. The portal mounts at the artifact root; each
+domain mounts at `<id>/`. Never add a `sec-atlas/` wrapper. Every mount has its own `_astro/`,
+`pagefind/`, favicon and leaf sitemap. The root index lists all leaf sitemaps directly.
+The root bilingual `404.html` serves missing paths across the project.
+
+`pnpm build` builds, composes and verifies the offline artifact. `pnpm check:pages` also requires a valid
+`dist/pages/security-alerts.json`; pass `--allow-missing-snapshot` only for an unavailable feed.
+The checker compares links, rendered anchors, locale selectors, canonicals, alternates, assets, Markdoc,
+Mermaid, review state and sitemaps against the source manifest. It starts a temporary loopback preview,
+requests all article URLs directly, checks 404 responses and runs real Pagefind searches against every
+locale index. Search is application-local. `pnpm preview --background` serves the composed build on
+port 4321; use `pnpm preview status`, `pnpm preview logs` and `pnpm preview stop`.
+
+Only the portal owns the alert panel and feed. In development and optional Node hosting,
+`/api/security-alerts` under the portal base is the only live endpoint. It caches for one hour,
+backs off after failures and can serve stale data for up to 24 hours. `pnpm build:node` builds
+at `/` for self-hosting, composing the static mounts into `dist/client/` alongside `dist/server/`.
+Run `pnpm check:node` to exercise the compiled API with a synthetic upstream. Node and Pages builds
+reuse the apps' local `dist/` directories, so run `pnpm build` again before publishing Pages.
+
+On pushes to `main`, manual runs and the hourly schedule, [Pages CI](../.github/workflows/pages.yml)
+installs the frozen workspace, lints, tests, builds and composes. It restores `.cache/kev`, runs
+`node scripts/generate-alert-snapshot.mjs` (contacts CISA), validates the artifact and saves valid
+data to the cache. On refresh failure a validated previous snapshot is marked stale; without valid data
+CI warns and the panel shows its localized fallback. One upload and one deployment serve every app.
+[PR CI](../.github/workflows/pull-request.yml) also checks the Node build and uses a synthetic snapshot
+for strict Pages validation, never for publication. No live API or server bundle is uploaded.

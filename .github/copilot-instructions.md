@@ -1,7 +1,7 @@
 # SecAtlas project guidance
 
 - Use pnpm and Astro Starlight. Keep localized pages aligned by slug and update
-  `astro.config.mjs` when adding a sidebar page.
+  the owning application's `apps/<id>/sidebar.mjs` when adding a sidebar page.
 - Preserve existing routes, sidebar structure, search, Markdoc components, Mermaid diagrams,
   and all supported locales. Consult the relevant [Astro guides](https://docs.astro.build/) for
   routing, components, content collections, styling, and internationalization.
@@ -12,7 +12,7 @@
 - Do not send project data, credentials, or internal content to external services.
   Ask before automatically checking external URLs, crawling websites, installing or running
   security tools, or running scans.
-- Use native CSS, not Tailwind or Sass. Build on `src/styles/tokens.css`: primitives feed
+- Use native CSS, not Tailwind or Sass. Build on `packages/ui/styles/tokens.css`: primitives feed
   semantic brand tokens and component-local custom properties. Keep light and dark themes.
 - Keep each component's styles in its own file or Astro component. Use cascade layers
   and `@scope` as progressive enhancement; essential styles must work without `@scope`.

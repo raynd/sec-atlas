@@ -1,9 +1,9 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
+import test from 'node:test';
 
 const originalDocument = globalThis.document;
 globalThis.document = { querySelector: () => null };
-const { moveDiagramToViewer } = await import('../src/scripts/graphic-viewer.ts');
+const { moveDiagramToViewer } = await import('../packages/ui/scripts/graphic-viewer.ts');
 if (originalDocument === undefined) delete globalThis.document;
 else globalThis.document = originalDocument;
 
@@ -16,24 +16,40 @@ function fixture(originalStyle = 'max-width: 400px;') {
 		isConnected: true,
 		style: {},
 		setAttribute() {},
-		replaceWith(node) { parentChild = node; stageChild = undefined; },
+		replaceWith(node) {
+			parentChild = node;
+			stageChild = undefined;
+		},
 	};
 	const svg = {
 		style: {},
 		getAttribute: () => currentStyle,
-		setAttribute: (_name, value) => { currentStyle = value; },
-		removeAttribute: () => { currentStyle = null; },
+		setAttribute: (_name, value) => {
+			currentStyle = value;
+		},
+		removeAttribute: () => {
+			currentStyle = null;
+		},
 		getBoundingClientRect: () => ({ width: 400, height: 600 }),
-		replaceWith(node) { parentChild = node; },
-		remove() { removed = true; stageChild = undefined; },
+		replaceWith(node) {
+			parentChild = node;
+		},
+		remove() {
+			removed = true;
+			stageChild = undefined;
+		},
 	};
 	parentChild = svg;
 	const stage = {
 		style: { setProperty() {} },
-		replaceChildren(node) { stageChild = node; },
+		replaceChildren(node) {
+			stageChild = node;
+		},
 	};
 	return {
-		svg, stage, placeholder,
+		svg,
+		stage,
+		placeholder,
 		document: { createElement: () => placeholder },
 		state: () => ({ parentChild, stageChild, currentStyle, removed }),
 	};

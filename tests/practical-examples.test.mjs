@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const docs = new URL('../src/content/docs/', import.meta.url);
+const docs = new URL('../apps/portal/src/content/docs/', import.meta.url);
 const examples = [
 	['practice/frontend', 'learning/labs/frontend'],
 	['practice/svg-security', 'learning/labs/svg-security'],

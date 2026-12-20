@@ -23,10 +23,9 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
       - run: pnpm test
-      - run: pnpm build
-      - run: pnpm build
-        env:
-          SECATLAS_PAGES: 'true'
+      - run: pnpm build:node
+      - run: pnpm check:node
+      - run: pnpm build:all
+      - run: pnpm compose
       - run: node tests/fixtures/build-test-snapshot.mjs
-      - run: python3 scripts/check-pages-build.py
-      - run: pnpm run assemble:poc
+      - run: pnpm check:pages

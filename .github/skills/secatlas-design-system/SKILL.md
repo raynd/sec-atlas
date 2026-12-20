@@ -5,7 +5,7 @@ description: Create or update SecAtlas frontend components and token-driven ligh
 
 # SecAtlas design system
 
-1. Read `src/styles/tokens.css`, the affected component, and the relevant Starlight styles.
+1. Read `packages/ui/styles/tokens.css`, the affected component, and the relevant Starlight styles.
 2. Consult modern-web-guidance for the relevant UI pattern before implementing it.
 3. Compose existing Astro or Starlight components before creating new ones. Keep markup,
    behavior, and component-specific styling cohesive; avoid unrelated global selectors.

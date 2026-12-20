@@ -1,0 +1,5 @@
+@layer secatlas.domain {
+	:root {
+		--sl-color-text-accent: var(--sa-brand-accent);
+	}
+}

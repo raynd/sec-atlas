@@ -1,7 +1,8 @@
 node_modules
-apps
-packages
-pnpm-workspace.yaml
+**/node_modules
+**/dist
+**/.astro
+.cache
 dist
 .astro
 .git

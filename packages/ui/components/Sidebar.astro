@@ -1,0 +1,27 @@
+---
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import { apps, appUrl } from '../navigation.mjs';
+import SidebarList from './SidebarList.astro';
+
+const { sidebar, lang, locale } = Astro.locals.starlightRoute;
+const portal = import.meta.env.BASE_URL === apps.portal.base;
+const destinations = portal ? Object.values(apps).filter((app) => app.visible) : [apps.portal];
+---
+
+<div class="sa-nav" data-sidebar-nav data-locale={lang} data-base={import.meta.env.BASE_URL}>
+	<SidebarList entries={sidebar} />
+	<ul class="sa-nav__list sa-nav__list--root">
+		{destinations.map((app) => (
+			<li class="sa-nav__item">
+				<a href={appUrl(app.id, locale, '', import.meta.env.DEV)}>
+					{portal ? app.labels[locale] : locale === 'de' ? 'SecAtlas-Portal' : 'SecAtlas portal'}
+				</a>
+			</li>
+		))}
+	</ul>
+</div>
+<div class="md:sl-hidden"><MobileMenuFooter /></div>
+
+<script>
+	import '../scripts/sidebar';
+</script>

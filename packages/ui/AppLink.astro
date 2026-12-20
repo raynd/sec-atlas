@@ -1,17 +1,15 @@
 ---
 import { LinkButton } from '@astrojs/starlight/components';
-import { apps } from './navigation.mjs';
+import { appUrl, type apps } from './navigation.mjs';
 
 interface Props {
 	to: keyof typeof apps;
 }
 
-const destination = apps[Astro.props.to];
 const { locale } = Astro.locals.starlightRoute;
-const url = new URL(`${destination.base}${locale}/`, Astro.url);
-if (import.meta.env.DEV) url.port = String(destination.port);
+const url = appUrl(Astro.props.to, locale, '', import.meta.env.DEV);
 ---
 
-<LinkButton href={import.meta.env.DEV ? url : url.pathname} icon="right-arrow">
+<LinkButton href={url} icon="right-arrow">
 	<slot />
 </LinkButton>

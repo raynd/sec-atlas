@@ -1,6 +1,6 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isSnapshotStale } from '../src/scripts/snapshot-freshness.ts';
+import test from 'node:test';
+import { isSnapshotStale } from '../packages/ui/scripts/snapshot-freshness.ts';
 
 test('snapshot freshness handles age, invalid dates and future timestamps', () => {
 	const now = Date.parse('2026-12-16T12:00:00Z');

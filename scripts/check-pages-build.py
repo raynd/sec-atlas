@@ -1,20 +1,29 @@
 import argparse
 import json
+import re
+import subprocess
+from collections import Counter
 from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
+from sites import APPS, BASE, LEGACY, NODE, ORIGIN, ROOT, manifest, redirects
 
-ORIGIN = "https://raynd.github.io"
-BASE = "/sec-atlas/"
 errors = []
 parser = argparse.ArgumentParser()
 parser.add_argument("--allow-missing-snapshot", action="store_true")
-parser.add_argument("--poc", action="store_true", help="Check the combined static workspace build")
 args = parser.parse_args()
-ROOT = Path("dist/pages" if args.poc else "dist/client").resolve()
+if NODE:
+    raise SystemExit("The Pages validator requires static application builds")
+
+site = ORIGIN + BASE
+prefixes = sorted((app["base"] for app in APPS.values()), key=len, reverse=True)
+
+
+def owner(url):
+    return next((prefix for prefix in prefixes if url.startswith(ORIGIN + prefix)), None)
 
 
 class AnchorCollector(HTMLParser):
@@ -47,13 +56,13 @@ class LinkChecker(HTMLParser):
         self.url = f"{ORIGIN}{BASE}{route}"
 
     def handle_starttag(self, tag, attrs):
-        if self.path.name == "404.html" and tag == "link" and dict(attrs).get("rel") in ("canonical", "alternate"):
-            return
         for name, value in attrs:
             if name not in ("href", "src", "action") or not value:
                 continue
             url = urlsplit(urljoin(self.url, value))
-            if url.scheme not in ("http", "https") or url.netloc != "raynd.github.io":
+            if url.hostname in ("localhost", "127.0.0.1"):
+                errors.append(f"{self.path}: development URL: {value}")
+            if url.scheme not in ("http", "https") or url.netloc != urlsplit(ORIGIN).netloc:
                 continue
             if not url.path.startswith(BASE):
                 errors.append(f"{self.path}: outside base path: {value}")
@@ -73,7 +82,7 @@ class LinkChecker(HTMLParser):
                     errors.append(f"{self.path}: missing anchor: {value}")
 
 
-class PocChecker(LinkChecker):
+class Page(LinkChecker):
     def __init__(self, path):
         super().__init__(path)
         self.lang = None
@@ -82,11 +91,24 @@ class PocChecker(LinkChecker):
         self.languages = set()
         self.links = set()
         self.refresh = None
+        self.classes = Counter()
+        self.scripts = set()
+        self.styles = set()
+        self.images = set()
+        self.icon = None
+        self.sitemap = None
+        self.sidebar = False
+        self.viewer = False
+        self.tabs = False
 
     def handle_starttag(self, tag, attrs):
         super().handle_starttag(tag, attrs)
         data = dict(attrs)
         href = data.get("href")
+        self.classes.update(data.get("class", "").split())
+        self.sidebar |= "data-sidebar-nav" in data
+        self.viewer |= "data-graphic-viewer" in data
+        self.tabs |= tag == "starlight-tabs"
         if tag == "html":
             self.lang = data.get("lang")
         elif tag == "a" and href:
@@ -96,111 +118,203 @@ class PocChecker(LinkChecker):
         elif tag == "link" and data.get("rel") == "canonical":
             self.canonicals.append(href)
         elif tag == "link" and data.get("rel") == "alternate":
+            if data.get("hreflang") in self.alternates:
+                errors.append(f"{self.path}: duplicate hreflang {data.get('hreflang')}")
             self.alternates[data.get("hreflang")] = href
+        elif tag == "link" and data.get("rel") == "sitemap":
+            self.sitemap = href
+        elif tag == "link" and data.get("rel") == "shortcut icon":
+            self.icon = href
+        elif tag == "link" and data.get("rel") == "stylesheet":
+            self.styles.add(href)
+        elif tag == "script" and data.get("src"):
+            self.scripts.add(data["src"])
+        elif tag == "img":
+            self.images.add(data.get("src"))
         elif tag == "option" and data.get("value", "").startswith("/"):
             self.languages.add(data["value"])
 
         is_asset_link = tag == "link" and data.get("rel") in ("stylesheet", "shortcut icon")
         asset = href if is_asset_link else data.get("src")
-        if asset:
+        if asset and not asset.startswith("data:"):
             url = urljoin(self.url, asset)
-            domain = ORIGIN + BASE + "cybersecurity/"
-            if not url.startswith(ORIGIN + BASE) or url.startswith(domain) != self.url.startswith(domain):
+            if owner(url) != owner(self.url) and asset != BASE + "legacy-redirect.js":
                 errors.append(f"{self.path}: asset outside application: {asset}")
 
 
-def sitemap_locations(path):
-    return sorted(node.text for node in ET.parse(path).findall("./{*}*/{*}loc"))
+def sitemap_locations(path, kind):
+    tree = ET.parse(path)
+    if tree.getroot().tag != "{http://www.sitemaps.org/schemas/sitemap/0.9}" + kind:
+        errors.append(f"{path}: expected {kind}")
+    return [node.text for node in tree.findall("./{*}*/{*}loc")]
 
 
-def check_poc(pages):
-    locales = {"default": "en", "de": "de"}
-    domains = {"": [""], "cybersecurity/": ["", "fundamentals/cia-triad/", "fundamentals/backups/"]}
-    site = ORIGIN + BASE
-    not_found = pages.get(ROOT / "404.html")
-    if not not_found or not {site + locale + "/" for locale in locales} <= not_found.links:
-        errors.append("Expected project-wide 404.html with links to both portal languages")
-    for prefix, slugs in domains.items():
-        root = ROOT / prefix
-        base = BASE + prefix
+def check_redirect(path, destination, legacy=False):
+    page = pages.get(path)
+    if (not page or page.refresh != f"0;url={destination}"
+            or page.canonicals != [ORIGIN + destination] or ORIGIN + destination not in page.links):
+        errors.append(f"{path}: expected direct redirect and fallback link to {destination}")
+    if legacy and (not page or BASE + "legacy-redirect.js" not in page.scripts):
+        errors.append(f"{path}: missing fragment-preserving script")
+
+
+def check_search(app, root):
+    search = root / "pagefind"
+    languages = json.loads((search / "pagefind-entry.json").read_text(encoding="utf-8"))["languages"]
+    expected = Counter(app["locales"][p["locale"]]["lang"] for p in app["pages"])
+    if {lang: meta["page_count"] for lang, meta in languages.items()} != expected:
+        errors.append(f"{root}: Pagefind languages or counts differ from {expected}")
+    for meta in languages.values():
+        for name in ("pagefind.js", f'pagefind.{meta["hash"]}.pf_meta', f'wasm.{meta["wasm"]}.pagefind'):
+            if not (search / name).is_file():
+                errors.append(f"{root}: missing Pagefind asset {name}")
+    scripts = list((root / "_astro").glob("Search*.js"))
+    if not scripts or not all(
+        all(re.search(rf'{key}:\s*["`]{re.escape(app["base"])}["`]', s.read_text(encoding="utf-8"))
+            for key in ("baseUrl", "bundlePath")) for s in scripts
+    ):
+        errors.append(f"{root}: missing or misplaced search bootstrap")
+
+
+def check_article(app, article):
+    path = ROOT / article["url"].removeprefix(BASE) / "index.html"
+    page = pages.get(path)
+    if not page:
+        errors.append(f"Missing static route: {path}")
+        return
+    locale = article["locale"]
+    lang = app["locales"][locale]["lang"]
+    base = app["base"]
+    suffix = article["slug"] + "/" if article["slug"] else ""
+    if page.lang != lang or page.canonicals != [ORIGIN + article["url"]] or page.refresh:
+        errors.append(f"{path}: incorrect language, canonical or unexpected redirect")
+    translations = {item["lang"]: base + key + "/" + suffix for key, item in app["locales"].items()}
+    if page.languages != set(translations.values()):
+        errors.append(f"{path}: incorrect language selector")
+    translations["x-default"] = translations["en"]
+    if page.alternates != {key: ORIGIN + url for key, url in translations.items()}:
+        errors.append(f"{path}: incorrect hreflang alternates")
+    if page.sitemap != base + "sitemap-index.xml" or page.icon != base + "favicon.svg":
+        errors.append(f"{path}: incorrect favicon or sitemap link")
+    if not page.styles or not page.scripts or not page.images or not page.viewer:
+        errors.append(f"{path}: missing styles, scripts, image or graphic viewer")
+    if article["metadata"].get("template") != "splash":
+        topics = {ORIGIN + p["url"] for p in app["pages"] if p["locale"] == locale and p["slug"]}
+        if not page.sidebar or not topics <= page.links:
+            errors.append(f"{path}: missing sidebar or topic links: {topics - page.links}")
+    if not page.classes["review-status"] or bool(page.classes["review-status__badge--reviewed"]) != (
+        "review" in article["metadata"]
+    ):
+        errors.append(f"{path}: missing or incorrect review status")
+    if page.classes["mermaid"] != article["diagrams"]:
+        errors.append(f"{path}: incorrect Mermaid diagram count")
+    if "tabs" in article["tags"] and not page.tabs:
+        errors.append(f"{path}: missing rendered tabs")
+    markers = {"related-concepts": "related-concepts", "knowledge-answer": "knowledge-answer",
+               "severity": "sev", "cardgrid": "card-grid", "steps": "sl-steps", "aside": "starlight-aside",
+               "security-alerts": "security-alerts", "badge": "sl-badge"}
+    for tag, marker in markers.items():
+        if tag in article["tags"] and not page.classes[marker]:
+            errors.append(f"{path}: missing rendered {tag}")
+    required = {ORIGIN + link for link in article["links"]}
+    if app["id"] != "portal":
+        required.add(site + locale + "/")
+    elif not suffix:
+        required.update(ORIGIN + a["base"] + locale + "/" for a in APPS.values() if a["visible"])
+    if not required <= page.links:
+        errors.append(f"{path}: missing localized links: {required - page.links}")
+    for link in page.links:
+        prefix = owner(link)
+        if prefix and not link.startswith(ORIGIN + prefix + locale + "/"):
+            errors.append(f"{path}: unexpected locale or cross-app route: {link}")
+
+
+def check_workspace():
+    all_maps = []
+    expected = {ROOT / "404.html"}
+    public = Path("apps/portal/public")
+    for static in public.rglob("*.html"):
+        expected.add(ROOT / static.relative_to(public))
+    for app in APPS.values():
+        root = ROOT / app["destination"]
+        expected.add(root / "index.html")
         for name in ("client", "server", "api", "sec-atlas"):
             if (root / name).exists():
                 errors.append(f"{root}: unexpected output directory: {name}")
-        if not any((root / "_astro").glob("*.css")):
-            errors.append(f"{root}: missing bundled styles")
-        for name in ("pagefind/pagefind.js", "favicon.svg"):
-            if not (root / name).is_file():
-                errors.append(f"{root}: missing asset: {name}")
-        search = json.loads((root / "pagefind/pagefind-entry.json").read_text(encoding="utf-8"))["languages"]
-        for lang in locales.values():
-            if search.get(lang, {}).get("page_count") != len(slugs):
-                errors.append(f"{root}: incorrect {lang} search index")
-
-        entry = pages.get(root / "index.html")
-        destination = ORIGIN + base + "default/"
-        if (
-            not entry or entry.refresh != f"0;url={base}default/"
-            or entry.canonicals != [destination] or destination not in entry.links
+        check_redirect(root / "index.html", app["base"] + "default/")
+        check_search(app, root)
+        if any(p["diagrams"] for p in app["pages"]) and not any(
+            re.search(r'securityLevel:\s*["`]strict["`]', script.read_text(encoding="utf-8"))
+            for script in (root / "_astro").glob("page.*.js")
         ):
-            errors.append(f"{root}: expected redirect and fallback link to {base}default/")
-
-        expected = []
-        for locale, lang in locales.items():
-            home = ORIGIN + base + locale + "/"
-            for slug in slugs:
-                path = root / locale / slug / "index.html"
-                expected.append(home + slug)
-                page = pages.get(path)
-                if not page:
-                    errors.append(f"Missing static route: {path}")
+            errors.append(f"{root}: missing strict Mermaid bootstrap")
+        for css in (root / "_astro").glob("*.css"):
+            url = ORIGIN + app["base"] + "_astro/" + css.name
+            for name in re.findall(r"""url\(\s*['"]?([^'")\s]+)""", css.read_text(encoding="utf-8")):
+                if name.startswith(("data:", "#")):
                     continue
-                if page.lang != lang or page.canonicals != [home + slug] or page.refresh:
-                    errors.append(f"{path}: incorrect language, canonical or unexpected redirect")
-                translations = {code: base + key + "/" + slug for key, code in locales.items()}
-                if page.languages != set(translations.values()):
-                    errors.append(f"{path}: incorrect language selector")
-                translations["x-default"] = translations["en"]
-                if page.alternates != {key: ORIGIN + url for key, url in translations.items()}:
-                    errors.append(f"{path}: incorrect language alternates")
-                if not slug:
-                    other = "" if prefix else "cybersecurity/"
-                    if site + other + locale + "/" not in page.links:
-                        errors.append(f"{path}: missing localized cross-app link")
-                    for topic in slugs[1:]:
-                        if home + topic not in page.links:
-                            errors.append(f"{path}: missing link to {topic}")
-
-        if sitemap_locations(root / "sitemap-0.xml") != sorted(expected):
+                asset = urljoin(url, name)
+                path = ROOT / unquote(urlsplit(asset).path.removeprefix(BASE))
+                if owner(asset) != app["base"] or not path.is_file():
+                    errors.append(f"{css}: missing or non-local CSS asset: {name}")
+        locations = []
+        leaves = sorted(root.glob("sitemap-[0-9]*.xml"))
+        for leaf in leaves:
+            locations.extend(sitemap_locations(leaf, "urlset"))
+        if sorted(locations) != sorted(ORIGIN + article["url"] for article in app["pages"]):
             errors.append(f"{root}: sitemap does not match canonical routes")
-        indexes = domains if not prefix else [prefix]
-        expected_index = sorted(site + p + "sitemap-0.xml" for p in indexes)
-        if sitemap_locations(root / "sitemap-index.xml") != expected_index:
+        maps = [ORIGIN + app["base"] + leaf.name for leaf in leaves]
+        if root != ROOT and sorted(sitemap_locations(root / "sitemap-index.xml", "sitemapindex")) != maps:
             errors.append(f"{root}: incorrect sitemap index")
+        all_maps.extend(maps)
+        for article in app["pages"]:
+            expected.add(ROOT / article["url"].removeprefix(BASE) / "index.html")
+            check_article(app, article)
+    if sorted(sitemap_locations(ROOT / "sitemap-index.xml", "sitemapindex")) != sorted(all_maps):
+        errors.append("The combined index must contain every leaf sitemap exactly once")
+    not_found = pages.get(ROOT / "404.html")
+    if not not_found or not {site + key + "/" for key in APPS["portal"]["locales"]} <= not_found.links:
+        errors.append("Missing project-wide 404 with both portal links")
+    for old, new, locale in redirects():
+        path = ROOT / old / "index.html"
+        expected.add(path)
+        check_redirect(path, new, legacy=True)
+        if path in pages and pages[path].lang != APPS["portal"]["locales"][locale]["lang"]:
+            errors.append(f"{path}: wrong compatibility page language")
+    for path in expected.symmetric_difference(pages):
+        errors.append(f"{path}: unexpected or missing HTML route")
+    for row in LEGACY:
+        original = site + row["locale"] + "/" + (row["slug"] + "/" if row["slug"] else "")
+        if original != row["url"]:
+            errors.append(f"{row['url']}: missing original URL mapping")
+        path = ROOT / APPS[row["owner"]]["destination"] / row["locale"] / row["slug"] / "index.html"
+        if path.is_file():
+            missing = set(row["fragments"]) - page_anchors(path)
+            if missing:
+                errors.append(f"{path}: lost legacy fragments {missing}")
 
 
 pages = {}
 for page in ROOT.rglob("*.html"):
-    checker = PocChecker(page) if args.poc else LinkChecker(page)
+    checker = Page(page)
     checker.feed(page.read_text(encoding="utf-8"))
-    if args.poc:
-        pages[page] = checker
+    pages[page] = checker
 
 # The removed name is retained only as a regression check, never in published output.
 for path in ROOT.rglob("*"):
+    if path.is_symlink() or path.suffix == ".mjs":
+        errors.append(f"{path}: symlink or server module in Pages artifact")
     if "dentsu" in path.relative_to(ROOT).as_posix().lower():
         errors.append(f"{path}: removed organization in published path")
     if path.is_file() and b"dentsu" in path.read_bytes().lower():
         errors.append(f"{path}: removed organization in published content")
 
-if args.poc:
-    check_poc(pages)
-    if errors:
-        raise SystemExit("\n".join(errors))
-    print("Combined Pages routes, links, assets, search, locales, canonicals and sitemaps verified.")
-    raise SystemExit(0)
+check_workspace()
 
-for page in (ROOT / "default/index.html", ROOT / "de/index.html"):
-    if "data-snapshot=" not in page.read_text(encoding="utf-8"):
+for locale in APPS["portal"]["locales"]:
+    page = ROOT / locale / "index.html"
+    html = page.read_text(encoding="utf-8")
+    if "data-snapshot=" not in html or "security-alerts.json" not in html:
         errors.append(f"{page}: missing snapshot mode")
 
 # Headings previously published on merged pages must still be valid redirect targets.
@@ -220,14 +334,15 @@ for page, anchors in legacy_anchors.items():
     if missing:
         errors.append(f"{path}: missing legacy redirect anchors: {', '.join(sorted(missing))}")
 
-if "https://raynd.github.io/sec-atlas/" not in (ROOT / "sitemap-0.xml").read_text(encoding="utf-8"):
-    errors.append("Sitemap is missing the Pages canonical URL")
-if not (ROOT / "security-alerts.json").is_file() and not args.allow_missing_snapshot:
+if (ROOT / "security-alerts.json").is_file():
+    subprocess.run(["node", "scripts/generate-alert-snapshot.mjs", "--check"], check=True)
+elif not args.allow_missing_snapshot:
     errors.append("Missing alert snapshot")
 
 if errors:
     raise SystemExit("\n".join(errors))
-print("GitHub Pages links and sitemap verified." + (
+subprocess.run(["node", "scripts/check-runtime.mjs"], input=json.dumps(manifest), text=True, check=True)
+print(f"Verified {len(APPS)} apps, {len(pages)} HTML files, links, assets, search and sitemaps." + (
     " Alert snapshot present." if (ROOT / "security-alerts.json").is_file()
     else " Alert snapshot unavailable."
 ))
