@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.1.1...sec-atlas-v0.2.0) (2026-12-20)
+
+
+### Features
+
+* add opt-in multi-app Starlight proof of concept for Pages ([c683492](https://github.com/raynd/sec-atlas/commit/c68349224046ece1373b4d067197bde40aa9648c))
+* migrate SecAtlas to seven Starlight apps on GitHub Pages ([8957991](https://github.com/raynd/sec-atlas/commit/895799137a4aea46c3a9aa8465b22a3d33854289))
+* redesign SecAtlas landing pages and enforce square edges across all seven apps ([c21cc94](https://github.com/raynd/sec-atlas/commit/c21cc94583f61f362c72c15df547f70055c95fa1))
+* roll out the SecAtlas design system across seven apps ([cf8e074](https://github.com/raynd/sec-atlas/commit/cf8e074658b959a85dfb5f8adffa194abc5c42ff))
+* unify typography across all seven SecAtlas apps ([2d0469e](https://github.com/raynd/sec-atlas/commit/2d0469e4e95fd0d2d6e761238c6634b8cc1ba632))
+
 ## [0.1.1](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.1.0...sec-atlas-v0.1.1) (2026-12-18)
 
 
