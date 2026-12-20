@@ -1,0 +1,46 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+interface Props {
+	do: string;
+	avoid: string;
+}
+const de = Astro.locals.starlightRoute.locale === 'de';
+---
+
+<dl class="comparison" data-pattern="do-dont">
+	<div>
+		<dt><Icon name="approve-check" />{de ? 'Empfohlen' : 'Do'}</dt>
+		<dd>{Astro.props.do}</dd>
+	</div>
+	<div>
+		<dt><Icon name="close" />{de ? 'Vermeiden' : 'Don’t'}</dt>
+		<dd>{Astro.props.avoid}</dd>
+	</div>
+</dl>
+
+<style>
+	@layer secatlas.components {
+		.comparison {
+			display: grid;
+			gap: var(--sa-space-3);
+			overflow-wrap: anywhere;
+		}
+		.comparison div {
+			margin: 0;
+			padding: var(--sa-space-4);
+			background: var(--sa-surface-subtle);
+			border-radius: var(--sa-radius-sm);
+		}
+		dt {
+			display: flex;
+			align-items: center;
+			gap: var(--sa-space-2);
+			color: var(--sa-status-success);
+		}
+		div + div dt { color: var(--sa-status-danger); }
+		.comparison dd { padding: 0; }
+		@media (min-width: 40rem) {
+			.comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		}
+	}
+</style>

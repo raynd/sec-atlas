@@ -1,0 +1,197 @@
+---
+title: SecAtlas-Designsystem
+description: Wähle semantische Komponenten, vergleiche die sieben Farbpaletten und schreibe barrierearme Markdoc-Inhalte.
+sidebar:
+  label: Designsystem
+---
+
+Die Bereichsfarbe beantwortet die Frage **Wo bin ich?** Wörter und Symbole erklären **Was bedeutet das?** Erkläre den Sachverhalt im Fließtext. Nutze einen Kasten nur, wenn er die Entscheidung, den Vergleich oder den nächsten Schritt erleichtert.
+
+## Identität und Darstellung
+
+Der Kopfbereich zeigt den aktuellen Bereich. Sein Titel öffnet die lokale Übersicht. **Zurück zum SecAtlas-Portal** behält die Sprache bei, auch auf kleinen Geräten. Die Suche bleibt im jeweiligen Bereich. Vergleiche die Beispiele in der hellen, dunklen und systemabhängigen Darstellung.
+
+Jedes Farbmuster zeigt die aktive Darstellung und die Primärfarben für **hell / dunkel**. Die Werte stammen direkt aus dem Anwendungsverzeichnis.
+
+{% palette-guide /%}
+
+## Design-Tokens
+
+`packages/ui/navigation.mjs` wählt eine Skala aus `styles/palettes.mjs`. Die gemeinsame Konfiguration setzt beide Wertesätze am Wurzelelement. `styles/tokens.css` ordnet sie Rollen zu. `styles/theme.css` legt vor den Komponentenregeln die Reihenfolge der Ebenen fest. Kopiere keine Farbwerte in Komponenten.
+
+| Zweck | Gemeinsame CSS-Eigenschaften |
+| --- | --- |
+| Texthierarchie | `--sa-text-primary`, `--sa-text-secondary` |
+| Seite, ruhiger Abschnitt, hervorgehobene Karte | `--sa-surface`, `--sa-surface-subtle`, `--sa-surface-raised` |
+| Trennlinien und Fokus | `--sa-border`, `--sa-focus-ring` |
+| Links und gefüllte Schaltflächen | `--sa-interactive-primary`, `--sa-brand-primary-hover`, `--sa-brand-foreground` |
+| Bereichsidentität | `--sa-brand-primary`, `--sa-brand-subtle`, `--sa-brand-border` |
+| Bereichsunabhängiger Status | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
+
+Nutze die serifenlose Systemschrift mit 1rem und 1,65-facher Zeilenhöhe. Metadaten stehen in 0,875rem, Code und Kennungen in Festbreitenschrift. Überschriften verwenden eine Zeilenhöhe von 1,3. Stelle Starlight-Symbole neben Text und vermeide unbeschriftete Bedienelemente.
+
+Abstände folgen Schritten von 0,25rem: `--sa-space-2` in einer Beschriftung, `--sa-space-4` in einer Karte und `--sa-space-6` zwischen Abschnitten. Verwende feine Rahmen und `--sa-radius-sm` oder `--sa-radius-md`. Starke Rundungen sind kurzen Kennzeichnungen vorbehalten. Für erhöhte Flächen reicht meist `--sa-shadow-card`.
+
+Die Textbreite beträgt 46rem. Das Verzeichnis nutzt Spalten ab 24rem und wechselt bei Platzmangel auf eine Spalte. Vergleiche teilen sich ab 40rem, die Seitenleiste wird ab 50rem und das Inhaltsverzeichnis ab 72rem eingeblendet. Medienabfragen verwenden feste Grenzwerte, da ihre Bedingungen keine CSS-Variablen akzeptieren.
+
+## Komponenten schreiben
+
+Die Beispiele zeigen die echten Komponenten. Textkästen akzeptieren optional `title` und `description`. Zwischen den Tags stehen Markdown, Listen oder Quellen. Die übersetzte Kennzeichnung bleibt auch mit eigenem Titel sichtbar.
+
+```md {% process=false meta="wrap" %}
+{% key-takeaway title="Umfang" %}
+Beginne mit **einem Dienst** und benenne die zuständige Person.
+{% /key-takeaway %}
+
+{% do-dont do="Datum dokumentieren." avoid="Datum erraten." /%}
+```
+
+### Informationen
+
+Nutze `info-box` für Kontext, `tip-box` für Tipps, `warning-box` für Vorsichtsmaßnahmen, `danger-box` für ernste Folgen, `success-box` für bestätigte Ergebnisse und `note-box` für Einschränkungen. Bestehende `aside`-Blöcke mit `note`, `tip`, `caution` oder `danger` bleiben gültig.
+
+{% info-box %}
+Das Inventar nennt die betrachteten Dienste.
+{% /info-box %}
+
+{% tip-box %}
+Gruppiere die Einträge nach Zuständigkeit, um die Prüfung zu erleichtern.
+{% /tip-box %}
+
+{% warning-box %}
+Prüfe zuerst, wie aktuell das Inventar ist.
+{% /warning-box %}
+
+{% danger-box %}
+Wer die einzige Sicherung löscht, kann Daten dauerhaft verlieren.
+{% /danger-box %}
+
+{% success-box %}
+Beispielergebnis: Die Wiederherstellung gelang und die zuständige Person hat die Dateien geprüft.
+{% /success-box %}
+
+{% note-box %}
+Diese Beispiele zeigen die Darstellung und sind keine Organisationsrichtlinie.
+{% /note-box %}
+
+## Wissen
+
+`key-takeaway` fasst eine Erkenntnis zusammen, `definition-card` erklärt einen Begriff und `terminology-card` grenzt Begriffe voneinander ab.
+
+{% key-takeaway %}
+Eine ungeprüfte Sicherung belegt keine erfolgreiche Wiederherstellung.
+{% /key-takeaway %}
+
+{% definition-card title="Wiederherstellungspunkt" %}
+Der Zeitpunkt, auf dessen Stand sich Daten zurücksetzen lassen.
+{% /definition-card %}
+
+{% terminology-card %}
+Die **Wiederherstellungszeit** betrifft die Dauer. Der **Wiederherstellungspunkt** betrifft das Alter der wiederhergestellten Daten.
+{% /terminology-card %}
+
+`best-practice` gibt eine Empfehlung, `do-dont` stellt Alternativen gegenüber, `checklist-card` strukturiert Prüfschritte, `example-card` zeigt ein Beispiel und `further-reading` bietet Vertiefung.
+
+{% best-practice %}
+Vereinbare vor einer Wiederherstellungsübung mit der zuständigen Person, wie ihr den Erfolg prüft.
+{% /best-practice %}
+
+{% do-dont do="Beobachtetes Ergebnis dokumentieren." avoid="Eine ungeprüfte Annahme als Tatsache darstellen." /%}
+
+{% checklist-card %}
+- Dienst und Zuständigkeit benennen.
+- Testdatum und Ergebnis dokumentieren.
+{% /checklist-card %}
+
+{% example-card title="Wiederherstellungsprotokoll" description="Fiktive Übung" %}
+Das Team stellte das Übungsverzeichnis in 25 Minuten wieder her.
+{% /example-card %}
+
+{% further-reading %}
+Vergleiche [Abwehr und Resilienz](/de/introduction/defense-and-resilience/) mit den [Grundbegriffen](/de/introduction/core-concepts/).
+{% /further-reading %}
+
+## Sicherheit
+
+`security-alert` kennzeichnet einen datierten redaktionellen Hinweis, **nicht** den automatischen Feed `security-alerts`. `vulnerability-card` beschreibt die betroffene Komponente, `risk-summary` die Auswirkungen und Exposition, `mitigation-card` eine Gegenmaßnahme. Verwende `severity` mit einem benannten `level`. Der Schweregrad ersetzt keine Risikobewertung.
+
+{% severity level="critical" /%} {% severity level="high" /%} {% severity level="medium" /%} {% severity level="low" /%} {% severity level="info" /%}
+
+{% security-alert title="Übungshinweis · 15.01.2026" %}
+Nur zur Übung: Prüfe, welche Dienste vom Beispielspeicher abhängen.
+{% /security-alert %}
+
+{% vulnerability-card title="Beispielspeicher" %}
+Beispielhafter Schweregrad: {% severity level="high" /%}. Ein Berechtigungsfehler macht Übungsdateien für andere Teams sichtbar.
+{% /vulnerability-card %}
+
+{% risk-summary %}
+Die Inhalte sind fiktiv. Bei echten personenbezogenen Daten wären die Auswirkungen anders zu beurteilen.
+{% /risk-summary %}
+
+{% mitigation-card %}
+Prüfe die Zugriffe mit der zuständigen Person und kontrolliere nach der Korrektur die Berechtigungen.
+{% /mitigation-card %}
+
+### Vorfallsübersicht und Zeitachse
+
+`incident-reference` gruppiert `title`, `category`, `organisation`, `sector` und `impact`. Ein datierter `evidence`-Block bildet einen Eintrag der Zeitachse. Verwende ein ISO-Datum, belege jede Aussage und gib bei Zuschreibungen die Konfidenz an. Kennzeichne Wissenslücken ausdrücklich. Diese fiktive Übung ist keine Nachricht.
+
+```md {% process=false meta="wrap" %}
+{% incident-reference title="Beispiel" category="Verfügbarkeit" organisation="Fiktiver Betreiber" sector="Energie" impact="Kurzer Ausfall" %}
+{% severity level="medium" /%}
+
+{% evidence kind="assessment" date="2026-01-16" confidence="Gering" %}
+Die Belege lassen keine Zuschreibung zu.
+{% /evidence %}
+
+Quelle: fiktives Übungsprotokoll.
+{% /incident-reference %}
+```
+
+{% incident-reference title="Übung: Dienstausfall" category="Verfügbarkeit" organisation="Fiktiver Betreiber" sector="Energie" impact="Kundenportal 20 Minuten nicht verfügbar" %}
+Schweregrad der Übung: {% severity level="medium" /%}
+
+{% evidence kind="fact" date="2026-01-15" %}
+Das Übungsprotokoll verzeichnet einen Ausfall von 20 Minuten.
+{% /evidence %}
+
+{% evidence kind="allegation" date="2026-01-16" %}
+Ein Teilnehmer vermutete eine externe Ursache. Das Protokoll belegt sie nicht.
+{% /evidence %}
+
+{% evidence kind="assessment" confidence="Gering" %}
+Die Belege reichen nicht aus, um den Ausfall jemandem zuzuschreiben.
+{% /evidence %}
+
+{% evidence kind="question" %}
+Welche Abhängigkeit fiel zuerst aus?
+{% /evidence %}
+
+Quelle: obiges fiktives Übungsprotokoll. Siehe auch [Vorfallsreaktion](/de/devsecops/incident-response/).
+{% /incident-reference %}
+
+## Navigation
+
+Verwende `app-card` mit einer registrierten `id` für einen Bereich, die bestehende `linkcard` für einen Schnellzugriff, `related-concepts` für verwandte Artikel und `external-resource` für eine geprüfte HTTPS-Quelle. Nutze aussagekräftige Linktexte. Verschachtele keine Bedienelemente in Links.
+
+Platziere eine Bereichskarte unter einer Überschrift zweiter Ebene. Sie enthält selbst eine Überschrift dritter Ebene. Die Linkauflösung ergänzt das Bereichspräfix. Schreibe den Basispfad der Bereitstellung nicht in den Link.
+
+```md {% process=false meta="wrap" %}
+{% app-card id="cybersecurity" /%}
+{% linkcard title="Lernpfade" href="/de/start/learning-path/" /%}
+```
+
+{% app-card id="cybersecurity" /%}
+
+{% linkcard title="Lernpfade" href="/de/start/learning-path/" description="Wähle deinen Einstieg." /%}
+
+{% related-concepts title="Verwandte Inhalte" %}
+[Grundbegriffe der Sicherheit](/de/introduction/core-concepts/) · [Glossar](/de/reference/glossary/)
+{% /related-concepts %}
+
+{% external-resource title="CISA Cybersecurity Advisories" href="https://www.cisa.gov/news-events/cybersecurity-advisories" description="Originalmeldungen auf Englisch." /%}
+
+## Vor der Veröffentlichung
+
+Verwende nur eine Seitenüberschrift und ordne Unterüberschriften hierarchisch. Gib informativen Bildern Textalternativen. Unterstütze Tastaturbedienung, sichtbaren Fokus, reduzierte Bewegung, erzwungene Farben und 200 % Zoom. Prüfe beide Sprachen bei 320 CSS-Pixeln. Ziel ist WCAG 2.2 AA: Kontrast von 4,5:1 für normalen Text und 3:1 für große Schrift und wesentliche Bedienelementgrenzen sowie mindestens 24 × 24 CSS-Pixel für eigenständige Ziele. Prüfe Seitenbereiche, Links und dynamische Hinweise mit einem Screenreader. Automatische Tests allein belegen keine Konformität.

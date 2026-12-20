@@ -4,6 +4,7 @@ import markdoc from '@astrojs/markdoc';
 import node from '@astrojs/node';
 import starlight from '@astrojs/starlight';
 import { apps, origin } from '@secatlas/ui/navigation';
+import { paletteStyle } from '@secatlas/ui/palettes';
 import { defineConfig } from 'astro/config';
 import mermaid from 'astro-mermaid';
 
@@ -71,11 +72,15 @@ export function siteConfig(id, sidebar) {
 				locales: app.locales,
 				disable404Route: true,
 				head: [
+					{ tag: 'style', content: `:root{${paletteStyle(app.palette)}}` },
 					{ tag: 'meta', attrs: { name: 'color-scheme', content: 'light dark' } },
 					{ tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' } },
 				],
-				customCss: ['@secatlas/ui/theme.css', './src/styles/theme.css'],
+				customCss: ['@secatlas/ui/theme.css'],
 				components: {
+					Header: '@secatlas/ui/components/Header.astro',
+					PageTitle: '@secatlas/ui/components/PageTitle.astro',
+					Footer: '@secatlas/ui/components/Footer.astro',
 					Sidebar: '@secatlas/ui/components/Sidebar.astro',
 					MarkdownContent: '@secatlas/ui/components/MarkdownContent.astro',
 				},

@@ -1,0 +1,65 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { localeKey } from '../../navigation.mjs';
+import { patterns } from '../../patterns.mjs';
+
+interface Props {
+	kind: keyof typeof patterns;
+	title?: string;
+	description?: string;
+}
+
+const { kind, title, description } = Astro.props;
+const { icon, tone, labels } = patterns[kind];
+const label = labels[localeKey(Astro.locals.starlightRoute.locale)];
+---
+
+<div class:list={['panel', { box: kind.endsWith('-box') }]} role="group"
+	aria-label={title ? `${label}: ${title}` : label} data-pattern={kind} data-tone={tone}>
+	<p class="heading">
+		<Icon name={icon} size="1.25em" />
+		<strong>{label}{title && <>: <span>{title}</span></>}</strong>
+	</p>
+	{description && <p class="description">{description}</p>}
+	<div class="body"><slot /></div>
+</div>
+
+<style>
+	@layer secatlas.components {
+		.panel {
+			--panel-ink: var(--sa-text-secondary);
+			--panel-surface: var(--sa-surface-raised);
+			border: var(--sa-border-width) solid var(--sa-border);
+			border-inline-start: var(--sa-accent-width) solid var(--panel-ink);
+			border-radius: var(--sa-radius-sm);
+			padding: var(--sa-space-4);
+			background: var(--panel-surface);
+			color: var(--sa-text-primary);
+			overflow-wrap: anywhere;
+		}
+		.box {
+			--panel-surface: var(--sa-surface-subtle);
+			border-block: none;
+			border-inline-end: none;
+		}
+		[data-tone="info"] { --panel-ink: var(--sa-status-info); }
+		[data-tone="success"] { --panel-ink: var(--sa-status-success); }
+		[data-tone="warning"] { --panel-ink: var(--sa-status-warning); }
+		[data-tone="danger"] { --panel-ink: var(--sa-status-danger); }
+		.heading {
+			display: flex;
+			gap: var(--sa-space-2);
+			align-items: flex-start;
+			color: var(--panel-ink);
+			line-height: var(--sa-leading-tight);
+		}
+		.heading :global(svg) { flex-shrink: 0; }
+		.heading span { color: var(--sa-text-primary); }
+		.description {
+			color: var(--sa-text-secondary);
+			font-size: var(--sa-size-sm);
+		}
+		.panel > :is(.body, .description) { margin-block-start: var(--sa-space-2); }
+		.body:empty { display: none; }
+	}
+</style>

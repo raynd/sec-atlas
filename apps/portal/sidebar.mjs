@@ -46,6 +46,7 @@ export const sidebar = [
 		'reference/standards-and-regulations',
 		'reference/learning-resources',
 		'reference/vulnerability-databases',
+		'reference/design-system',
 		group('Risks', { de: 'Risiken' }, [
 			'risks/overview',
 			'risks/owasp-top-10',

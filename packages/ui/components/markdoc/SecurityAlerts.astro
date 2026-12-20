@@ -1,4 +1,6 @@
 ---
+import { cisaCatalog } from '../../navigation.mjs';
+
 const t = Astro.locals.t;
 const text = {
 	description: t('secatlas.alerts.description'),
@@ -23,7 +25,7 @@ const text = {
 	<p class="security-alerts__status" data-alert-status aria-live="polite">{text.fallback}</p>
 	<ol data-alert-list></ol>
 	<p class="security-alerts__meta" data-alert-meta aria-live="polite" hidden></p>
-	<p><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">{text.source}</a></p>
+	<p><a href={cisaCatalog}>{text.source}</a></p>
 </div>
 
 <script>
@@ -35,7 +37,8 @@ const text = {
 		.security-alerts {
 			--alerts-border: var(--sa-border);
 			--alerts-background: var(--sa-surface-subtle);
-			--alerts-accent: var(--sa-brand-accent);
+			--alerts-accent: var(--sa-status-info);
+			overflow-wrap: anywhere;
 			padding: var(--sa-space-6);
 			border: var(--sa-border-width) solid var(--alerts-border);
 			border-inline-start: var(--sa-accent-width) solid var(--alerts-accent);

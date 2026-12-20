@@ -1,32 +1,33 @@
 ---
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
-import AppLink from '../AppLink.astro';
-import { apps, appUrl } from '../navigation.mjs';
+import { apps, appUrl, localeKey } from '../navigation.mjs';
+import AppCard from './AppCard.astro';
 import ReviewStatus from './ReviewStatus.astro';
 
 const t = Astro.locals.t;
-const { locale, entry } = Astro.locals.starlightRoute;
+const { entry } = Astro.locals.starlightRoute;
+const locale = localeKey(Astro.locals.starlightRoute.locale);
 const portal = import.meta.env.BASE_URL === apps.portal.base;
 ---
 
+{portal && entry.data.template === 'splash' && (
+	<section aria-labelledby="domains">
+		<nav aria-label={locale === 'de' ? 'Schnelleinstieg' : 'Start here'}>
+			<a href={locale === 'de' ? '#security-hinweise' : '#security-heads-up'}>
+				{locale === 'de' ? 'Security-Hinweise' : 'Security heads-up'}
+			</a>
+			{apps.portal.topics.map(({ labels, paths }) => (
+				<a href={appUrl('portal', locale, paths[locale], import.meta.env.DEV)}>{labels[locale]}</a>
+			))}
+		</nav>
+		<h2 id="domains">{locale === 'de' ? 'Sicherheitsbereiche' : 'Security domains'}</h2>
+		<div class="directory">
+			{Object.values(apps).filter((app) => app.visible).map((app) => <AppCard id={app.id} />)}
+		</div>
+	</section>
+)}
 <ReviewStatus />
-<Default>
-	<slot />
-	{portal && entry.data.template === 'splash' && (
-		<section aria-labelledby="domains">
-			<h2 id="domains">{locale === 'de' ? 'Sicherheitsbereiche' : 'Security domains'}</h2>
-			<CardGrid>
-				{Object.values(apps).filter((app) => app.visible).map((app) => (
-					<LinkCard title={app.labels[locale]} href={appUrl(app.id, locale, '', import.meta.env.DEV)} />
-				))}
-			</CardGrid>
-		</section>
-	)}
-	{!portal && (
-		<AppLink to="portal">{locale === 'de' ? 'Zurück zum SecAtlas-Portal' : 'Back to the SecAtlas portal'}</AppLink>
-	)}
-</Default>
+<Default><slot /></Default>
 
 <dialog
 	class="graphic-viewer"
@@ -37,7 +38,7 @@ const portal = import.meta.env.BASE_URL === apps.portal.base;
 	data-enlarge-image={t('secatlas.graphic.enlargeImage')}
 >
 	<div class="graphic-viewer__header">
-		<h1 id="graphic-viewer-title">{t('secatlas.graphic.title')}</h1>
+		<h2 id="graphic-viewer-title">{t('secatlas.graphic.title')}</h2>
 		<form method="dialog">
 			<button class="graphic-viewer__close" type="submit" autofocus>{t('secatlas.graphic.close')}</button>
 		</form>
@@ -48,3 +49,28 @@ const portal = import.meta.env.BASE_URL === apps.portal.base;
 <script>
 	import '../scripts/graphic-viewer';
 </script>
+
+<style>
+	@layer secatlas.components {
+		nav {
+			display: flex;
+			gap: var(--sa-space-2) var(--sa-space-6);
+			flex-wrap: wrap;
+			font-weight: var(--sa-weight-medium);
+		}
+		nav a {
+			color: var(--sa-interactive-primary);
+			min-height: var(--sa-target);
+		}
+		h2#domains {
+			margin-block: var(--sa-space-6) var(--sa-space-4);
+			font-size: var(--sl-text-h2);
+			letter-spacing: var(--sa-tracking-tight);
+		}
+		.directory {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sa-card-min)), 1fr));
+			gap: var(--sa-space-4);
+		}
+	}
+</style>

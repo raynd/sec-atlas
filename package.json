@@ -19,7 +19,8 @@
     "check:migration": "node scripts/apps.mjs audit all",
     "check:node": "node scripts/check-node.mjs",
     "check:pages": "python3 scripts/check-pages-build.py",
-    "validate": "pnpm lint && pnpm test && pnpm build:node && pnpm check:node && pnpm build",
+    "typecheck": "astro check --minimumSeverity warning",
+    "validate": "pnpm typecheck && pnpm lint && pnpm test && pnpm build:node && pnpm check:node && pnpm build",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
     "format": "biome format --write .",
@@ -42,11 +43,13 @@
   },
   "packageManager": "pnpm@11.25.0",
   "devDependencies": {
+    "@astrojs/check": "0.9.12",
     "@biomejs/biome": "^2.6.11",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.7.0"
+    "lint-staged": "^17.7.0",
+    "typescript": "5.9.3"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,jsx,ts,tsx,json,jsonc,css}": "biome check --write"

@@ -100,6 +100,15 @@ class Page(LinkChecker):
         self.sidebar = False
         self.viewer = False
         self.tabs = False
+        self.brands = []
+        self.cards = []
+        self.portal_returns = []
+        self.in_header = False
+        self.headings = 0
+
+    def handle_endtag(self, tag):
+        if tag == "header":
+            self.in_header = False
 
     def handle_starttag(self, tag, attrs):
         super().handle_starttag(tag, attrs)
@@ -109,6 +118,16 @@ class Page(LinkChecker):
         self.sidebar |= "data-sidebar-nav" in data
         self.viewer |= "data-graphic-viewer" in data
         self.tabs |= tag == "starlight-tabs"
+        if tag == "header":
+            self.in_header = True
+        if self.in_header and "data-application" in data:
+            self.brands.append((data["data-application"], data.get("data-brand")))
+        if self.in_header and tag == "a" and "data-portal-return" in data:
+            self.portal_returns.append(href)
+        if "data-app-card" in data:
+            self.cards.append((data["data-app-card"], data.get("data-palette")))
+        if tag == "h1":
+            self.headings += 1
         if tag == "html":
             self.lang = data.get("lang")
         elif tag == "a" and href:
@@ -212,15 +231,30 @@ def check_article(app, article):
         errors.append(f"{path}: missing rendered tabs")
     markers = {"related-concepts": "related-concepts", "knowledge-answer": "knowledge-answer",
                "severity": "sev", "cardgrid": "card-grid", "steps": "sl-steps", "aside": "starlight-aside",
-               "security-alerts": "security-alerts", "badge": "sl-badge"}
+               "security-alerts": "security-alerts", "badge": "sl-badge", "linkcard": "sl-link-card",
+               "app-card": "app-card", "palette-guide": "swatches"}
     for tag, marker in markers.items():
         if tag in article["tags"] and not page.classes[marker]:
             errors.append(f"{path}: missing rendered {tag}")
     required = {ORIGIN + link for link in article["links"]}
+    if page.brands != [(app["id"], app["palette"])] or page.headings != 1:
+        errors.append(f"{path}: incorrect header identity or page heading count")
+    returns = [] if app["id"] == "portal" else [BASE + locale + "/"]
+    if page.portal_returns != returns:
+        errors.append(f"{path}: incorrect header return link {page.portal_returns}")
     if app["id"] != "portal":
         required.add(site + locale + "/")
     elif not suffix:
-        required.update(ORIGIN + a["base"] + locale + "/" for a in APPS.values() if a["visible"])
+        domains = [a for a in APPS.values() if a["visible"]]
+        if page.cards != [(a["id"], a["palette"]) for a in domains]:
+            errors.append(f"{path}: incorrect domain cards or palettes")
+        for domain in domains:
+            home = ORIGIN + domain["base"] + locale + "/"
+            required.add(home)
+            required.update(home + t["paths"][locale] for t in domain["topics"])
+            required.update(r["href"] for r in domain.get("resources", []))
+            if not 2 <= len(domain["topics"]) <= 3:
+                errors.append(f"{path}: expected 2–3 topics for {domain['id']}")
     if not required <= page.links:
         errors.append(f"{path}: missing localized links: {required - page.links}")
     for link in page.links:

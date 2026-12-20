@@ -1,0 +1,36 @@
+---
+import SemanticCard from './SemanticCard.astro';
+
+interface Props {
+	title: string;
+	category: string;
+	organisation: string;
+	sector: string;
+	impact: string;
+}
+const { title, category, organisation, sector, impact } = Astro.props;
+const de = Astro.locals.starlightRoute.locale === 'de';
+---
+
+<SemanticCard kind="incident-reference" title={title}>
+	<dl>
+		<dt>{de ? 'Kategorie' : 'Category'}</dt><dd><strong>{category}</strong></dd>
+		<dt>Organisation</dt><dd>{organisation}</dd>
+		<dt>{de ? 'Sektor' : 'Sector'}</dt><dd>{sector}</dd>
+		<dt>{de ? 'Auswirkung' : 'Impact'}</dt><dd>{impact}</dd>
+	</dl>
+	<slot />
+</SemanticCard>
+
+<style>
+	@layer secatlas.components {
+		dl {
+			display: grid;
+			grid-template-columns: fit-content(42%) minmax(0, 1fr);
+			gap: var(--sa-space-2) var(--sa-space-4);
+			font-size: var(--sa-size-sm);
+		}
+		dl :is(dt, dd) { padding: 0; margin: 0; }
+		dt { color: var(--sa-text-secondary); }
+	}
+</style>

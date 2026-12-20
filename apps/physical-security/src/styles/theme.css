@@ -1,7 +1,0 @@
-@layer secatlas.domain {
-	:root {
-		--sa-brand-accent: var(--sl-color-blue-high);
-		--sa-brand-subtle: var(--sl-color-blue-low);
-		--sa-brand-strong: var(--sl-color-blue-high);
-	}
-}

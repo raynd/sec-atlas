@@ -1,5 +1,5 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": ["packages/**/*", "scripts/**/*", "tests/**/*"],
+  "include": ["apps/*/src/**/*.ts", "packages/**/*", "scripts/**/*", "tests/**/*"],
   "exclude": ["dist"]
 }

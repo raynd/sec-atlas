@@ -1,5 +1,7 @@
 import { component, defineMarkdocConfig, Markdoc, nodes } from '@astrojs/markdoc/config';
 import starlightMarkdoc, { StarlightMarkdocPreset } from '@astrojs/starlight-markdoc';
+import { apps } from '@secatlas/ui/navigation';
+import { evidence, patterns } from '@secatlas/ui/patterns';
 import { resolveLink } from './routes.mjs';
 
 function transformLink(node, config) {
@@ -10,6 +12,27 @@ function transformLink(node, config) {
 	const render = node.type === 'tag' ? config.tags[node.tag].render : 'a';
 	return new Markdoc.Tag(render, attributes, node.transformChildren(config));
 }
+
+const requiredText = { type: String, required: true };
+const optionalText = { type: String, required: false };
+const panels = Object.fromEntries(
+	Object.keys(patterns)
+		.filter((kind) => kind !== 'incident-reference')
+		.map((kind) => [
+			kind,
+			{
+				render: component('@secatlas/ui/components/markdoc/SemanticCard.astro'),
+				attributes: { title: optionalText, description: optionalText },
+				transform(node, config) {
+					return new Markdoc.Tag(
+						config.tags[node.tag].render,
+						{ ...node.transformAttributes(config), kind: node.tag },
+						node.transformChildren(config),
+					);
+				},
+			},
+		]),
+);
 
 export default defineMarkdocConfig({
 	extends: [starlightMarkdoc()],
@@ -27,6 +50,51 @@ export default defineMarkdocConfig({
 		},
 	},
 	tags: {
+		...panels,
+		'do-dont': {
+			render: component('@secatlas/ui/components/markdoc/DoAndDont.astro'),
+			attributes: { do: requiredText, avoid: requiredText },
+			selfClosing: true,
+		},
+		'incident-reference': {
+			render: component('@secatlas/ui/components/markdoc/IncidentReference.astro'),
+			attributes: {
+				title: requiredText,
+				category: requiredText,
+				organisation: requiredText,
+				sector: requiredText,
+				impact: requiredText,
+			},
+		},
+		evidence: {
+			render: component('@secatlas/ui/components/markdoc/Evidence.astro'),
+			attributes: {
+				kind: { ...requiredText, matches: Object.keys(evidence) },
+				date: optionalText,
+				confidence: optionalText,
+			},
+		},
+		'app-card': {
+			render: component('@secatlas/ui/components/AppCard.astro'),
+			attributes: {
+				id: {
+					...requiredText,
+					matches: Object.values(apps)
+						.filter((app) => app.visible)
+						.map((app) => app.id),
+				},
+			},
+			selfClosing: true,
+		},
+		'external-resource': {
+			render: component('@secatlas/ui/components/markdoc/ExternalResourceCard.astro'),
+			attributes: { href: requiredText, title: requiredText, description: optionalText },
+			selfClosing: true,
+		},
+		'palette-guide': {
+			render: component('@secatlas/ui/components/markdoc/PaletteGuide.astro'),
+			selfClosing: true,
+		},
 		linkbutton: { ...StarlightMarkdocPreset.tags.linkbutton, transform: transformLink },
 		linkcard: { ...StarlightMarkdocPreset.tags.linkcard, transform: transformLink },
 		'related-concepts': {

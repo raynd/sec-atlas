@@ -1,0 +1,120 @@
+---
+import LanguageSelect from '@astrojs/starlight/components/LanguageSelect.astro';
+import Search from '@astrojs/starlight/components/Search.astro';
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { Icon } from '@astrojs/starlight/components';
+import logo from '../logo.svg';
+import { activeApp, appUrl, localeKey } from '../navigation.mjs';
+
+const app = activeApp(import.meta.env.BASE_URL);
+const { siteTitleHref, hasSidebar } = Astro.locals.starlightRoute;
+const locale = localeKey(Astro.locals.starlightRoute.locale);
+---
+
+<div class="sa-header" data-application={app.id} data-brand={app.palette}>
+	{app.id === 'portal' ? <SiteTitle /> : (
+		<div class="identity">
+			<img src={logo.src} width="32" height="32" alt="" />
+			<a class="domain" href={siteTitleHref}>{app.labels[locale]}</a>
+			<a class="portal" data-portal-return href={appUrl('portal', locale, '', import.meta.env.DEV)}>
+				<Icon name="left-arrow" />
+				{locale === 'de' ? 'Zurück zum SecAtlas-Portal' : 'Back to SecAtlas Portal'}
+			</a>
+		</div>
+	)}
+	<Search />
+	<div class:list={['preferences', 'print:hidden', hasSidebar ? 'sl-hidden md:sl-flex' : 'sl-flex']}>
+		<ThemeSelect />
+		<LanguageSelect />
+	</div>
+</div>
+
+<style>
+	@layer secatlas.components {
+		:global(header.header) {
+			border-block-end: var(--sa-accent-width) solid var(--sa-brand-border);
+		}
+		.sa-header {
+			--identity-ink: var(--sa-brand-primary);
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+			height: 100%;
+			column-gap: var(--sa-space-2);
+		}
+		.sa-header :global(.site-title img) {
+			height: var(--sa-space-8);
+		}
+		.identity {
+			display: grid;
+			justify-items: start;
+			align-items: center;
+			line-height: var(--sa-leading-tight);
+			font-size: var(--sa-size-sm);
+		}
+		.identity img {
+			display: none;
+		}
+		.domain {
+			color: var(--identity-ink);
+			font-weight: var(--sa-weight-bold);
+			text-decoration: none;
+			overflow-wrap: anywhere;
+			min-block-size: var(--sa-space-6);
+		}
+		.portal {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--sa-space-1);
+			font-weight: var(--sa-weight-medium);
+			color: var(--sa-text-primary);
+			min-block-size: var(--sa-space-6);
+			text-underline-offset: var(--sa-space-1);
+		}
+		.identity a:hover {
+			color: var(--sa-brand-primary-hover);
+			text-decoration: underline;
+		}
+		.preferences {
+			grid-column: 1 / -1;
+			justify-content: space-between;
+		}
+		@media (width < 50rem) {
+			:global(:root:not([data-has-sidebar])) {
+				--sl-nav-height: var(--sa-header-compact);
+			}
+			.sa-header :global(site-search button[data-open-modal]) {
+				min-width: var(--sa-target);
+				min-height: var(--sa-target);
+				height: var(--sa-target);
+			}
+			.preferences :global(select) {
+				padding-block: var(--sa-space-1);
+			}
+		}
+		@media (min-width: 40rem) {
+			.identity {
+				grid-template-columns: auto 1fr;
+				column-gap: var(--sa-space-3);
+			}
+			.identity img {
+				display: block;
+				grid-row: span 2;
+			}
+			.domain {
+				font-size: var(--sa-size-base);
+			}
+		}
+		@media (min-width: 50rem) {
+			.sa-header {
+				grid-template-columns: minmax(var(--sl-sidebar-width), 1fr) 1fr auto;
+				column-gap: var(--sa-space-4);
+			}
+			.preferences {
+				grid-column: auto;
+				gap: var(--sa-space-6);
+			}
+		}
+	}
+</style>

@@ -55,7 +55,7 @@
 		margin-block-end: var(--sa-space-4);
 	}
 
-	.graphic-viewer__header h1 {
+	.graphic-viewer__header h2 {
 		margin: 0;
 		font-size: var(--sl-text-lg);
 	}

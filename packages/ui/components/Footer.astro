@@ -1,0 +1,32 @@
+---
+import Footer from '@astrojs/starlight/components/Footer.astro';
+import { apps, appUrl, localeKey } from '../navigation.mjs';
+
+const locale = localeKey(Astro.locals.starlightRoute.locale);
+---
+
+<Footer />
+<nav aria-label={locale === 'de' ? 'SecAtlas-Ressourcen' : 'SecAtlas resources'} data-pagefind-ignore>
+	<strong>SecAtlas</strong>
+	{apps.portal.topics.map(({ paths, labels }) => (
+		<a href={appUrl('portal', locale, paths[locale], import.meta.env.DEV)}>{labels[locale]}</a>
+	))}
+</nav>
+
+<style>
+	@layer secatlas.components {
+		nav {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--sa-space-2) var(--sa-space-4);
+			padding-block: var(--sa-space-4);
+			border-block-start: var(--sa-border-width) solid var(--sa-border);
+			font-size: var(--sa-size-sm);
+		}
+		a {
+			color: var(--sa-brand-primary);
+			padding-block: var(--sa-space-1);
+		}
+	}
+</style>

@@ -69,18 +69,201 @@ export function registry(entries) {
 	return Object.fromEntries(entries.map((app) => [app.id, app]));
 }
 
-export const apps = registry([
-	application('portal', 4322, 'SecAtlas', 'SecAtlas', false),
+function topic(path, en, de, fragment = '', germanFragment = '') {
+	return {
+		labels: { default: en, de },
+		paths: {
+			default: `${path}/${fragment ? `#${fragment}` : ''}`,
+			de: `${path}/${germanFragment ? `#${germanFragment}` : ''}`,
+		},
+	};
+}
+
+export const cisaCatalog = 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog';
+
+/**
+ * @typedef {ReturnType<typeof application> & {
+ *   palette: keyof typeof import('./styles/palettes.mjs').palettes,
+ *   icon: import('@astrojs/starlight/types').StarlightIcon,
+ *   aliases?: Record<string, string>,
+ *   description?: { default: string, de: string },
+ *   topics: ReturnType<typeof topic>[],
+ *   resources?: { href: string, labels: { default: string, de: string } }[]
+ * }} Application
+ */
+
+/** @type {Application[]} */
+const entries = [
+	{
+		...application('portal', 4322, 'SecAtlas', 'SecAtlas', false),
+		palette: 'indigo',
+		icon: 'open-book',
+		topics: [
+			topic('introduction/core-concepts', 'Foundations', 'Grundlagen'),
+			topic('start/learning-path', 'Learning paths', 'Lernpfade'),
+			topic('reference/glossary', 'Glossary', 'Glossar'),
+			topic('reference/design-system', 'Design system', 'Designsystem'),
+		],
+	},
 	{
 		...application('cybersecurity', 4323, 'Cybersecurity', 'Cybersicherheit'),
 		aliases: { 'fundamentals/backups': 'fundamentals/cia-triad' },
+		palette: 'teal',
+		icon: 'padlock',
+		description: {
+			default: 'Protect data, applications and networks throughout their lifecycle.',
+			de: 'Schütze Daten, Anwendungen und Netzwerke über ihren gesamten Lebenszyklus.',
+		},
+		topics: [
+			topic(
+				'cybersecurity-domain/fundamentals/overview',
+				'Security fundamentals',
+				'Sicherheitsgrundlagen',
+			),
+			topic('devsecops/secure-sdlc', 'Application security', 'Anwendungssicherheit'),
+			topic('technical-security/overview', 'Infrastructure security', 'Infrastruktursicherheit'),
+		],
+		resources: [
+			{
+				href: cisaCatalog,
+				labels: {
+					default: 'CISA Known Exploited Vulnerabilities Catalog',
+					de: 'CISA-Katalog ausgenutzter Schwachstellen',
+				},
+			},
+			{
+				href: 'https://www.cisa.gov/news-events/cybersecurity-advisories',
+				labels: { default: 'CISA Cybersecurity Advisories', de: 'CISA-Sicherheitshinweise' },
+			},
+		],
 	},
-	application('governance', 4324, 'Governance', 'Governance'),
-	application('physical-security', 4325, 'Physical Security', 'Physische Sicherheit'),
-	application('personnel-security', 4326, 'Personnel Security', 'Personalsicherheit'),
-	application('ot-iot-supply-chain', 4327, 'OT, IoT and supply chains', 'OT, IoT und Lieferketten'),
-	application('strategic-security', 4328, 'Strategic Security', 'Strategische Sicherheit'),
-]);
+	{
+		...application('governance', 4324, 'Governance', 'Governance'),
+		palette: 'violet',
+		icon: 'list-format',
+		description: {
+			default: 'Decide who owns risk, how decisions are made and what evidence to keep.',
+			de: 'Kläre, wer Risiken verantwortet, wie Entscheidungen fallen und welche Nachweise zählen.',
+		},
+		topics: [
+			topic(
+				'cybersecurity-domain/non-technical/overview',
+				'Privacy and continuity',
+				'Datenschutz und Kontinuität',
+			),
+			topic(
+				'cybersecurity-domain/non-technical/overview',
+				'Ownership and evidence',
+				'Zuständigkeiten und Nachweise',
+				'establish-ownership-and-evidence',
+				'zuständigkeiten-und-nachweise',
+			),
+		],
+	},
+	{
+		...application('physical-security', 4325, 'Physical Security', 'Physische Sicherheit'),
+		palette: 'amber',
+		icon: 'setting',
+		description: {
+			default: 'Plan for safe access to facilities and protect the equipment inside.',
+			de: 'Plane den sicheren Zutritt zu Standorten und schütze die Geräte vor Ort.',
+		},
+		topics: [
+			topic(
+				'security-subdomains/physical-security',
+				'Visitors and access',
+				'Besuche und Zutritt',
+				'access-visitors-and-equipment',
+				'zutritt-besuchende-und-geräte',
+			),
+			topic(
+				'security-subdomains/physical-security',
+				'Environmental resilience',
+				'Resilienz und Vorfälle',
+				'environmental-resilience-and-incidents',
+				'resilienz-und-vorfälle',
+			),
+		],
+	},
+	{
+		...application('personnel-security', 4326, 'Personnel Security', 'Personalsicherheit'),
+		palette: 'rose',
+		icon: 'comment',
+		description: {
+			default: 'Manage access as roles change and build a culture of safe reporting.',
+			de: 'Passe Zugriffe bei Rollenwechseln an und fördere eine offene Meldekultur.',
+		},
+		topics: [
+			topic(
+				'security-subdomains/personnel-security',
+				'Workforce lifecycle',
+				'Beschäftigungslebenszyklus',
+				'access-and-workforce-lifecycle',
+				'zugriff-und-beschäftigungslebenszyklus',
+			),
+			topic(
+				'security-subdomains/personnel-security',
+				'Reporting and insider risk',
+				'Meldekultur und Insider-Risiken',
+				'culture-reporting-and-insider-risk-controls',
+				'sicherheitskultur-und-risiken-durch-insider',
+			),
+		],
+	},
+	{
+		...application(
+			'ot-iot-supply-chain',
+			4327,
+			'OT, IoT and supply chains',
+			'OT, IoT und Lieferketten',
+		),
+		palette: 'green',
+		icon: 'server',
+		description: {
+			default: 'Trace dependencies between industrial systems, connected devices and suppliers.',
+			de: 'Verfolge Abhängigkeiten zwischen Industrieanlagen, vernetzten Geräten und Lieferanten.',
+		},
+		topics: [
+			topic('ot-iot-supply-chain/overview', 'Supplier dependencies', 'Lieferantenabhängigkeiten'),
+			topic('network/iot-security', 'Connected devices', 'Vernetzte Geräte'),
+		],
+	},
+	{
+		...application('strategic-security', 4328, 'Strategic Security', 'Strategische Sicherheit'),
+		palette: 'slate-blue',
+		icon: 'analytics',
+		description: {
+			default: 'Understand hybrid threats and how societies can prepare for disruption.',
+			de: 'Verstehe hybride Bedrohungen und wie sich Gesellschaften auf Störungen vorbereiten.',
+		},
+		topics: [
+			topic('fundamentals/hybrid-warfare', 'Hybrid threats', 'Hybride Bedrohungen'),
+			topic(
+				'fundamentals/hybrid-warfare',
+				'From assessment to resilience',
+				'Von der Bewertung zur Resilienz',
+				'lifecycle-from-assessment-to-resilience',
+				'lebenszyklus-von-der-bewertung-zur-resilienz',
+			),
+		],
+	},
+];
+
+/** @type {Record<string, Application>} */
+export const apps = registry(entries);
+
+export function activeApp(base) {
+	const app = entries.find((entry) => entry.base === base);
+	if (!app) throw new Error(`Unregistered base: ${base}`);
+	return app;
+}
+
+/** @param {string | undefined} locale @returns {keyof typeof locales} */
+export function localeKey(locale) {
+	if (locale === 'de') return 'de';
+	if (locale === 'default') return 'default';
+	throw new Error(`Unknown locale: ${locale}`);
+}
 
 export function appUrl(id, locale, suffix = '', dev = false) {
 	if (!Object.hasOwn(apps, id) || !Object.hasOwn(locales, locale)) {

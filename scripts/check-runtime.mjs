@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { json } from 'node:stream/consumers';
 import { preview } from 'astro';
+import { evidence, patterns } from '../packages/ui/patterns.mjs';
 
 const { applications, projectBase, origin } = await json(process.stdin);
 const server = await preview({
@@ -58,6 +59,18 @@ try {
 		for (const page of app.pages) {
 			const html = await get(page.url);
 			assert.ok(html.includes(`href="${origin}${page.url}"`), `Wrong document for ${page.url}`);
+			if (app.id === 'portal' && page.slug === 'reference/design-system') {
+				for (const name of [...Object.keys(patterns), 'do-dont', 'external-resource']) {
+					assert.ok(html.includes(`data-pattern="${name}"`), `Missing ${name} on ${page.url}`);
+				}
+				for (const [kind, labels] of Object.entries(evidence)) {
+					assert.ok(html.includes(`data-evidence="${kind}"`), `Missing ${kind} on ${page.url}`);
+					assert.ok(
+						html.includes(`>${labels[page.locale]}</strong>`),
+						`Wrong ${kind} label on ${page.url}`,
+					);
+				}
+			}
 		}
 		for (const [locale, { lang }] of Object.entries(app.locales)) {
 			await checkSearch(app, locale, lang);

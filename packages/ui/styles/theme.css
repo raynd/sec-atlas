@@ -1,4 +1,4 @@
-@layer starlight, secatlas.tokens, secatlas.base, secatlas.domain, secatlas.components;
+@layer starlight, secatlas.tokens, secatlas.base, secatlas.components;
 
 @import "./tokens.css";
 @import "./components/hero.css";
@@ -18,5 +18,16 @@
 	::selection {
 		background-color: var(--sa-brand-subtle);
 		color: var(--sa-text-primary);
+	}
+
+	:focus-visible {
+		outline: var(--sa-accent-width) solid var(--sa-focus-ring);
+		outline-offset: var(--sa-space-1);
+	}
+
+	@media (forced-colors: active) {
+		:focus-visible {
+			outline-color: Highlight;
+		}
 	}
 }

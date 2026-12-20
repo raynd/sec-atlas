@@ -9,6 +9,7 @@ import { sidebarSlugs } from '../packages/config/sidebar.mjs';
 import { inventory, internalLinks as markdownLinks } from '../packages/content-tools/inventory.mjs';
 import { legacy } from '../packages/content-tools/routes.mjs';
 import { apps, appUrl, locales } from '../packages/ui/navigation.mjs';
+import { evidence, patterns } from '../packages/ui/patterns.mjs';
 
 const staticRoot = 'apps/portal/public';
 const applications = await Promise.all(Object.keys(apps).map(inventory));
@@ -29,6 +30,27 @@ const pagesByLocale = new Map(
 	]),
 );
 const defaultPages = pagesByLocale.get('default');
+
+test('both design references demonstrate every panel and evidence distinction', () => {
+	for (const locale of languages) {
+		const page = byUrl.get(appUrl('portal', locale, 'reference/design-system/'));
+		const examples = readFileSync(page.path, 'utf8').replace(/^```[\s\S]*?^```\s*$/gm, '');
+		for (const kind of [
+			...Object.keys(patterns),
+			'do-dont',
+			'severity',
+			'linkcard',
+			'related-concepts',
+			'app-card',
+			'external-resource',
+		]) {
+			assert.ok(page.tags.includes(kind), `${locale} example for ${kind}`);
+		}
+		for (const kind of Object.keys(evidence)) {
+			assert.ok(examples.includes(`{% evidence kind="${kind}"`), `${locale} example for ${kind}`);
+		}
+	}
+});
 
 test('localized documentation has matching page slugs without page metadata cards', () => {
 	assert.deepEqual(

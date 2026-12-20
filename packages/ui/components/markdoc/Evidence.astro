@@ -1,0 +1,42 @@
+---
+import { z } from 'astro/zod';
+import { localeKey } from '../../navigation.mjs';
+import { evidence } from '../../patterns.mjs';
+
+interface Props {
+	kind: keyof typeof evidence;
+	date?: string;
+	confidence?: string;
+}
+const { kind, date, confidence } = Astro.props;
+const { lang, locale } = Astro.locals.starlightRoute;
+const label = evidence[kind][localeKey(locale)];
+const day = date && z.iso.date().parse(date);
+if (kind === 'assessment' && !confidence?.trim()) {
+	throw new Error('An attribution assessment requires a confidence statement.');
+}
+---
+
+<div class="evidence" data-evidence={kind}>
+	{day && <time datetime={day}>{new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(day))}</time>}
+	<strong>{label}</strong>
+	{confidence && <span> · {locale === 'de' ? 'Konfidenz' : 'Confidence'}: {confidence}</span>}
+	<slot />
+</div>
+
+<style>
+	@layer secatlas.components {
+		.evidence {
+			overflow-wrap: anywhere;
+			border-inline-start: var(--sa-border-width) solid var(--sa-border);
+			padding-inline-start: var(--sa-space-3);
+		}
+		.evidence time {
+			display: block;
+			color: var(--sa-text-secondary);
+			font-size: var(--sa-size-sm);
+			font-variant-numeric: tabular-nums;
+		}
+		.evidence > :global(p) { margin-block-start: var(--sa-space-1); }
+	}
+</style>

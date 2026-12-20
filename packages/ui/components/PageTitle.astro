@@ -1,0 +1,54 @@
+---
+import Title from '@astrojs/starlight/components/PageTitle.astro';
+import { Icon } from '@astrojs/starlight/components';
+import { activeApp, appUrl, localeKey } from '../navigation.mjs';
+
+const { entry, siteTitleHref } = Astro.locals.starlightRoute;
+const locale = localeKey(Astro.locals.starlightRoute.locale);
+const app = activeApp(import.meta.env.BASE_URL);
+const home = Astro.url.pathname === siteTitleHref;
+---
+
+<nav aria-label={locale === 'de' ? 'Brotkrumennavigation' : 'Breadcrumbs'} data-pagefind-ignore>
+	<ol>
+		{app.id !== 'portal' && <li><a href={appUrl('portal', locale, '', import.meta.env.DEV)}>SecAtlas</a></li>}
+		<li>
+			<Icon name={app.icon} />
+			{home ? <span aria-current="page">{app.labels[locale]}</span> : <a href={siteTitleHref}>{app.labels[locale]}</a>}
+		</li>
+		{!home && <li aria-current="page">{entry.data.sidebar?.label ?? entry.data.title}</li>}
+	</ol>
+</nav>
+<Title />
+
+<style>
+	@layer secatlas.components {
+		ol, li {
+			display: flex;
+			align-items: center;
+			gap: var(--sa-space-2);
+		}
+		ol {
+			flex-wrap: wrap;
+			list-style: none;
+			padding: 0;
+			font-size: var(--sa-size-sm);
+			color: var(--sa-text-secondary);
+			overflow-wrap: anywhere;
+		}
+		li + li::before {
+			content: "";
+			height: var(--sa-space-3);
+			border-inline-start: var(--sa-border-width) solid var(--sa-border);
+			transform: skew(-20deg);
+		}
+		a, li :global(svg) {
+			color: var(--sa-brand-primary);
+		}
+		nav + :global(h1) {
+			letter-spacing: var(--sa-tracking-tight);
+			overflow-wrap: anywhere;
+			text-wrap: balance;
+		}
+	}
+</style>

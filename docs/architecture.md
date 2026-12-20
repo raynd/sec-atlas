@@ -18,7 +18,7 @@ entry point of each app redirects to English. All article URLs end in `/`.
 ```text
 apps/<id>/
   package.json, astro.config.mjs, markdoc.config.mjs, sidebar.mjs
-  src/content.config.ts, src/content/docs/{default,de}/, src/styles/theme.css
+  src/content.config.ts, src/content/docs/{default,de}/
   dist/                         independent build
 packages/
   ui/                           navigation, tokens, themes, components, scripts, logo and favicon
@@ -30,11 +30,48 @@ tests/                          source, component and service regressions
 dist/pages/                     sole GitHub Pages upload directory
 ```
 
+## Design system boundaries
+
+The original per-app styles overrode only three accent properties. Two apps shared purple, while
+hover, focus and button foregrounds still came from the portal. The registry now selects a named
+palette, icon and localized navigation data. The shared factory emits the active palette on `:root`;
+cards can select a different palette without changing status, severity or the reader's theme.
+Raw values live in `packages/ui/styles/`, not application CSS. The bilingual **Design system**
+page under Portal → References is the component and token reference.
+
+The original splash pages are checksum-protected and include the alert panel and legacy anchors.
+The shared renderer inserts the domain directory before that content instead of rewriting it.
+Starlight owns the fixed page frame, mobile sidebar, search dialog, theme and language selectors,
+skip link and pagination. Shared overrides compose these controls rather than cloning their scripts.
+The permanent domain return link lives outside the collapsible sidebar. Header height, sidebar
+offset and anchor scroll padding must agree at Starlight's 50rem navigation breakpoint.
+
 Each app imports the shared factory and supplies its own ID and curated sidebar. The factory
 registers Mermaid in strict mode before Starlight, the custom sidebar and Markdown renderer,
-heading levels 2–3, Markdoc and the per-app CSS extension. Shared UI includes the original review
+heading levels 2–3, Markdoc and the platform theme. Shared UI includes the original review
 status, diagram viewer, disclosure state, severity, related concepts and knowledge checks.
 Sidebar state is scoped by app base and language. A domain build does not load another app's articles.
+
+### Extending the catalogue
+
+Use a new tag only for a new meaning. `packages/ui/patterns.mjs` pairs the public name with a
+Starlight icon, two labels and a status role. `packages/content-tools/markdoc.mjs` passes the tag
+name to `SemanticCard.astro`; authors cannot override its tone. Reserve dedicated renderers for a
+different structure (comparison, evidence, resource link or metadata list). Use at most one
+hyphen in a tag: the installed Markdoc integration replaces only the first in its generated import.
+
+| Family | Public Markdoc API |
+| --- | --- |
+| InfoBox, TipBox, WarningBox, DangerBox, SuccessBox, NoteBox | `info-box`, `tip-box`, `warning-box`, `danger-box`, `success-box`, `note-box`; original Starlight `aside` remains supported |
+| KeyTakeaway, DefinitionCard, TerminologyCard, BestPracticeCard | `key-takeaway`, `definition-card`, `terminology-card`, `best-practice` |
+| DoAndDont, ChecklistCard, ExampleCard, FurtherReadingCard | `do-dont`, `checklist-card`, `example-card`, `further-reading` |
+| SecurityAlert, VulnerabilityCard, SeverityIndicator, RiskSummary, MitigationCard | `security-alert`, `vulnerability-card`, existing `severity`, `risk-summary`, `mitigation-card` |
+| IncidentReferenceCard and timeline | `incident-reference`, `evidence` with optional date and required confidence for assessments |
+| AppCard, QuickLinkCard, RelatedContentCard, ExternalResourceCard | `app-card`, Starlight `linkcard`, existing `related-concepts`, `external-resource` |
+
+Keep an editorial `security-alert` separate from the live/snapshot `security-alerts` integration.
+Incident examples are presentation patterns only: no archive routes, news collection or ingestion.
+Add a rendered example in both references. Test the actual built output, not just the tag schema.
 
 ## Migration audit
 
@@ -49,7 +86,8 @@ remain authoritative.
 
 All 154 original sources (77 pairs) moved byte-for-byte. `pnpm check:migration` verifies those hashes
 at migration time; it is not a permanent ban on editing articles. Do not regenerate the historical
-inventory for routine edits. Twelve new localized domain landing pages bring the total to 166.
+inventory for routine edits. Twelve localized domain landing pages and the two design system
+references bring the total to 168.
 The temporary demonstration landings and CIA examples were replaced by the real material.
 The temporary `fundamentals/backups/` URL in each Cybersecurity locale now leads to the CIA article,
 not a separate backup lesson. The example-only heading IDs are not part of the original knowledge base.
@@ -81,10 +119,11 @@ Compatibility pages are not search results or sitemap entries. They are HTML red
 
 ## Adding a domain
 
-Register a unique kebab-case ID, free port, English and German names and visibility in
+Register a unique kebab-case ID, free port, English and German names, visibility, palette, icon,
+localized summary and two or three quicklinks in
 `packages/ui/navigation.mjs`. Follow the structure of `apps/governance` for the `@secatlas/<id>`
-workspace package, matching `siteConfig()` ID, collection, Markdoc re-export, curated sidebar and theme.
-Use shared semantic tokens in `src/styles/theme.css` and check both themes. Add real localized
+workspace package, matching `siteConfig()` ID, collection, Markdoc re-export and curated sidebar.
+Use shared semantic tokens and check both themes. Add real localized
 entry points and topic pages; avoid copying other apps' content. Run `pnpm install` to update the
 workspace lockfile and verify it with `pnpm install --frozen-lockfile`. The portal cards, dev runner,
 composer and validator discover the registration automatically. No extra Pages workflow is needed.
@@ -101,7 +140,8 @@ The root bilingual `404.html` serves missing paths across the project.
 
 `pnpm build` builds, composes and verifies the offline artifact. `pnpm check:pages` also requires a valid
 `dist/pages/security-alerts.json`; pass `--allow-missing-snapshot` only for an unavailable feed.
-The checker compares links, rendered anchors, locale selectors, canonicals, alternates, assets, Markdoc,
+The checker compares app identities, header return links, directory cards and their quicklinks,
+rendered catalogue examples, anchors, locale selectors, canonicals, alternates, assets, Markdoc,
 Mermaid, review state and sitemaps against the source manifest. It starts a temporary loopback preview,
 requests all article URLs directly, checks 404 responses and runs real Pagefind searches against every
 locale index. Search is application-local. `pnpm preview --background` serves the composed build on

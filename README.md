@@ -45,7 +45,7 @@ Corrections, translations, worked examples, and code contributions are welcome. 
 1. Keep each pull request focused. Explain what changed, why, and how you checked it.
 2. Cite primary sources for security claims. Distinguish requirements from recommendations and label illustrative examples.
 3. Keep English and German articles aligned in meaning and relative path. Preserve public slugs and add entries to the owning app's `sidebar.mjs`. See [adding an article](docs/architecture.md#adding-an-article).
-4. Run `pnpm lint`, `pnpm test`, and `pnpm build` before submitting. The [pull request workflow](.github/workflows/pull-request.yml) also checks the Pages build, links, and anchors.
+4. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before submitting. The [pull request workflow](.github/workflows/pull-request.yml) also checks the Pages build, links, and anchors.
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) for commits and PR titles, for example `docs: clarify risk assessment` or `fix: correct a broken link`. Git hooks run Biome on staged code through lint-staged and validate commit messages with commitlint.
 
@@ -66,9 +66,14 @@ Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Technology
 
 SecAtlas is a pnpm workspace with a portal and six independent Astro Starlight applications.
-Each app owns its bilingual Markdoc articles, sidebar, theme extension and Pagefind index.
+Each app owns its bilingual Markdoc articles, sidebar and Pagefind index.
 **Search covers the current app**, not all seven. The [architecture and migration report](docs/architecture.md)
 describes ownership, routes, shared packages, compatibility and how to add a domain.
+
+Use **Portal → References → Design system** for live palettes, layout guidance and Markdoc
+examples ([English](apps/portal/src/content/docs/default/reference/design-system.mdoc) ·
+[Deutsch](apps/portal/src/content/docs/de/reference/design-system.mdoc)). The [shared architecture](docs/architecture.md#design-system-boundaries)
+explains how to extend the registry, shell and tokens.
 
 ## Local development
 
@@ -91,7 +96,7 @@ pnpm build:app cybersecurity    # apps/cybersecurity/dist/
 pnpm build                      # Build, compose and check dist/pages/ offline
 pnpm preview --background       # http://localhost:4321/sec-atlas/
 pnpm preview stop
-pnpm validate                   # Lint, tests, standalone and static verification
+pnpm validate                   # Type checks, lint, tests, standalone and static verification
 ```
 
 Replace `cybersecurity` with any [registered app ID](packages/ui/navigation.mjs).

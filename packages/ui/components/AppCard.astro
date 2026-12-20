@@ -1,0 +1,101 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { apps, appUrl, localeKey } from '../navigation.mjs';
+import { paletteStyle } from '../styles/palettes.mjs';
+
+interface Props {
+	id: string;
+}
+const app = apps[Astro.props.id];
+if (!app?.visible) throw new Error(`Unknown domain card: ${Astro.props.id}`);
+const locale = localeKey(Astro.locals.starlightRoute.locale);
+const label = app.labels[locale];
+const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
+---
+
+<article class="app-card not-content" data-app-card={app.id} data-palette={app.palette} style={paletteStyle(app.palette)}>
+	<h3>
+		<a href={href()}>
+			<span class="symbol"><Icon name={app.icon} size="1.25em" /></span>
+			<span>{label}<span class="sr-only">{locale === 'de' ? ' – Übersicht' : ' overview'}</span></span>
+			<Icon name="right-arrow" />
+		</a>
+	</h3>
+	{app.description && <p>{app.description[locale]}</p>}
+	<ul>
+		{app.topics.map(({ paths, labels }) => (
+			<li><a href={href(paths[locale])}>{labels[locale]}</a></li>
+		))}
+	</ul>
+	{app.resources && (
+		<ul class="sources">
+			{app.resources.map(({ href, labels }) => (
+				<li><a href={href}><Icon name="external" />{labels[locale]}</a></li>
+			))}
+		</ul>
+	)}
+</article>
+
+<style>
+	@layer secatlas.components {
+		.app-card {
+			--card-ink: var(--sa-brand-primary);
+			display: flex;
+			flex-direction: column;
+			gap: var(--sa-space-3);
+			padding: var(--sa-space-4);
+			border: var(--sa-border-width) solid var(--sa-border);
+			border-block-start: var(--sa-accent-width) solid var(--sa-brand-border);
+			border-radius: var(--sa-radius-md);
+			background: var(--sa-surface-raised);
+			overflow-wrap: anywhere;
+			color: var(--sa-text-secondary);
+		}
+		h3 {
+			font-size: var(--sa-title-size);
+			line-height: var(--sa-leading-tight);
+		}
+		a {
+			display: inline-flex;
+			gap: var(--sa-space-2);
+			align-items: center;
+			color: var(--card-ink);
+			min-height: var(--sa-target);
+			text-underline-offset: var(--sa-space-1);
+		}
+		h3 a {
+			display: grid;
+			grid-template-columns: auto 1fr auto;
+			text-decoration: none;
+			gap: var(--sa-space-3);
+		}
+		a:hover {
+			color: var(--sa-brand-primary-hover);
+			text-decoration: underline;
+		}
+		.symbol {
+			display: grid;
+			place-items: center;
+			padding: var(--sa-space-2);
+			background: var(--sa-brand-subtle);
+			border-radius: var(--sa-radius-sm);
+		}
+		ul {
+			list-style: none;
+			padding: 0;
+			font-size: var(--sa-size-sm);
+		}
+		.sources {
+			border-block-start: var(--sa-border-width) solid var(--sa-border);
+			padding-block-start: var(--sa-space-2);
+		}
+		.sources a {
+			color: var(--sa-text-secondary);
+		}
+		@scope (.app-card) {
+			:scope:focus-within {
+				border-color: var(--card-ink);
+			}
+		}
+	}
+</style>

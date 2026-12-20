@@ -1,0 +1,41 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+interface Props {
+	href: string;
+	title: string;
+	description?: string;
+}
+const { href, title, description } = Astro.props;
+const url = new URL(href);
+if (url.protocol !== 'https:') throw new Error(`External resources require HTTPS: ${href}`);
+---
+
+<div class="resource" data-pattern="external-resource">
+	<a href={href}><Icon name="external" />{title}</a>
+	<span>{url.hostname}</span>
+	{description && <p>{description}</p>}
+</div>
+
+<style>
+	@layer secatlas.components {
+		.resource {
+			padding: var(--sa-space-4);
+			background: var(--sa-surface-raised);
+			border: var(--sa-border-width) solid var(--sa-border);
+			border-radius: var(--sa-radius-md);
+			overflow-wrap: anywhere;
+		}
+		a {
+			display: inline-flex;
+			gap: var(--sa-space-2);
+			align-items: center;
+			font-weight: var(--sa-weight-medium);
+			min-height: var(--sa-target);
+		}
+		span {
+			display: block;
+			font-size: var(--sa-size-sm);
+			color: var(--sa-text-secondary);
+		}
+	}
+</style>
