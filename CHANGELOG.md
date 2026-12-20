@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.2.0...sec-atlas-v0.3.0) (2026-12-20)
+
+
+### Features
+
+* redesign SecAtlas landing pages and editorial layouts across all seven apps ([abd6f79](https://github.com/raynd/sec-atlas/commit/abd6f7910f3812ac596d3c236f30b4fdef8f2cda))
+
 ## [0.2.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.1.1...sec-atlas-v0.2.0) (2026-12-20)
 
 
