@@ -1,0 +1,9 @@
+@import "@secatlas/ui/theme.css";
+
+@layer secatlas.domain {
+	:root {
+		--sa-brand-accent: var(--sl-color-green-high);
+		--sa-brand-subtle: var(--sl-color-green-low);
+		--sa-brand-strong: var(--sl-color-green-high);
+	}
+}

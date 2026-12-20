@@ -49,6 +49,39 @@ importers:
         specifier: ^17.7.0
         version: 17.7.0
 
+  apps/cybersecurity:
+    dependencies:
+      '@astrojs/starlight':
+        specifier: ^0.43.3
+        version: 0.43.3(astro@7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@secatlas/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      astro:
+        specifier: ^7.5.1
+        version: 7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+
+  apps/portal:
+    dependencies:
+      '@astrojs/starlight':
+        specifier: ^0.43.3
+        version: 0.43.3(astro@7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      '@secatlas/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      astro:
+        specifier: ^7.5.1
+        version: 7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+
+  packages/ui:
+    dependencies:
+      '@astrojs/starlight':
+        specifier: ^0.43.3
+        version: 0.43.3(astro@7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+      astro:
+        specifier: ^7.5.1
+        version: 7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+
 packages:
 
   '@antfu/install-pkg@2.1.0':

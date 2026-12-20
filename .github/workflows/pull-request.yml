@@ -29,3 +29,4 @@ jobs:
           SECATLAS_PAGES: 'true'
       - run: node tests/fixtures/build-test-snapshot.mjs
       - run: python3 scripts/check-pages-build.py
+      - run: pnpm run assemble:poc
