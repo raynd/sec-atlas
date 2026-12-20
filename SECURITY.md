@@ -2,13 +2,16 @@
 
 ## Supported versions
 
-SecAtlas is actively developed on the `main` branch. The project has not yet established a version-support policy or committed to security fixes for specific versions or branches. Maintainers need to define and publish that policy.
+Development takes place on `main`. No release or branch has a guaranteed support period or
+backport policy. Include the affected tag or commit in your report, even for older versions.
 
 ## Reporting a vulnerability
 
-Report suspected vulnerabilities privately, not in public issues, discussions, pull requests or other public channels.
-
-GitHub private vulnerability reporting is enabled for this repository (verified 17 December 2026). Use [GitHub's private vulnerability reporting form](https://github.com/raynd/sec-atlas/security/advisories/new) to submit a report. You may need to sign in to GitHub. Do not report vulnerabilities through public issues, discussions, pull requests or other public channels.
+Sign in to GitHub and use [Report a vulnerability](https://github.com/raynd/sec-atlas/security/advisories/new).
+Private vulnerability reporting was enabled when checked on 20 December 2026. Do not disclose
+sensitive details in public issues, pull requests or discussions. If the form is unavailable,
+there is no published alternative private address. A public request to restore the form should
+contain **no incident details**.
 
 ## What to include
 
@@ -24,7 +27,7 @@ Use synthetic or redacted examples. Do not include real credentials, tokens, pri
 
 ## Handling and disclosure
 
-Maintainers can assess reports, investigate the affected scope, develop and validate a suitable fix or mitigation, and coordinate disclosure with the reporter where possible. Access to sensitive report details should be limited to those who need them. The project has not established response or remediation deadlines.
+Maintainers should limit access to those investigating the report, assess affected versions and deployments, validate a fix or mitigation and coordinate disclosure with the reporter. Continue the discussion in the private advisory. Maintainers have not set response or remediation deadlines, a supported-version window or a backup reporting channel.
 
 We encourage good-faith security research within explicitly authorized boundaries. Avoid accessing, modifying or disrupting systems or data beyond what is necessary to demonstrate an issue. Coordinate public disclosure with maintainers where possible, allowing time to investigate and address the issue.
 

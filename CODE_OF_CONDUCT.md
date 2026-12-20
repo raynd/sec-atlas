@@ -37,7 +37,7 @@ Depending on the circumstances, maintainers may clarify expectations, issue a fo
 
 ## Reporting
 
-**A private reporting channel for conduct concerns has not yet been configured.** Maintainers need to establish and announce a private channel they control. Until then, do not post sensitive complaints or personal information in public issues or other public project spaces.
+**There is no published private channel for conduct concerns yet.** Maintainers need to designate a monitored contact and an independent alternative for conflicts of interest. Until then, do not post sensitive complaints or personal information in public project spaces or use the vulnerability reporting form for conduct concerns.
 
 Once a channel is available, maintainers will assess reports fairly, limit access to those who need it and protect confidentiality as far as reasonably possible. Absolute confidentiality cannot be guaranteed.
 
@@ -53,4 +53,6 @@ A person affected by an enforcement decision may request reconsideration, provid
 
 ## Attribution
 
-This project-specific code was written with reference to the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/). It adds cybersecurity-specific guidance and identifies reporting channels that still need to be established.
+This code draws on the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)
+by the Contributor Covenant community ([CC BY 4.0 at the 2.1 revision](https://github.com/ethicalsource/contributor_covenant/blob/b279b64a8a749b1bea2dda7d316d3a495a597b3e/LICENSE.md)).
+SecAtlas adds security responsibilities and adapts the moderation, reporting and reconsideration guidance.

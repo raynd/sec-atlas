@@ -31,7 +31,7 @@
 
 * Update Docker images and GitHub Actions builds to Node.js 26.
 
-## [0.1.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.0.1...sec-atlas-v0.1.0) (2026-12-18)
+## [0.1.0](https://github.com/raynd/sec-atlas/releases/tag/sec-atlas-v0.1.0) (2026-12-18)
 
 
 ### Features

@@ -9,6 +9,7 @@ import { paletteStyle } from '@secatlas/ui/palettes';
 import { defineConfig, fontProviders } from 'astro/config';
 import mermaid from 'astro-mermaid';
 import { monoLisa } from './monolisa.mjs';
+import { writeNotices } from './notices.mjs';
 
 /** @param {string} id @param {Parameters<typeof starlight>[0]['sidebar']} sidebar */
 export function siteConfig(id, sidebar) {
@@ -21,7 +22,10 @@ export function siteConfig(id, sidebar) {
 		site: origin,
 		base: app.base,
 		server: { port: app.port },
-		vite: { server: { strictPort: true } },
+		vite: {
+			server: { strictPort: true },
+			build: { license: { fileName: 'bundled-licenses.json' } },
+		},
 		output: 'static',
 		outDir: './dist',
 		publicDir: portal ? './public' : '../../packages/ui/public',
@@ -89,6 +93,7 @@ export function siteConfig(id, sidebar) {
 				name: 'secatlas:font-licenses',
 				hooks: {
 					'astro:build:done': async ({ dir }) => {
+						await writeNotices(dir);
 						for (const family of ['ibm-plex-sans', 'fira-code']) {
 							await copyFile(
 								new URL(import.meta.resolve(`@fontsource-variable/${family}/LICENSE`)),

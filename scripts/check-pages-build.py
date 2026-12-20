@@ -308,6 +308,28 @@ def check_article(app, article):
             errors.append(f"{path}: unexpected locale or cross-app route: {link}")
 
 
+def check_notices(root):
+    for family in ("ibm-plex-sans", "fira-code"):
+        notice = root / f"{family}-OFL.txt"
+        original = Path("packages/config/node_modules/@fontsource-variable", family, "LICENSE")
+        if not notice.is_file() or notice.read_bytes() != original.read_bytes():
+            errors.append(f"{notice}: missing or altered font license")
+    notices = root / "third-party-notices.txt"
+    text = notices.read_text(encoding="utf-8") if notices.is_file() else ""
+    for source in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+        if Path(source).read_text(encoding="utf-8") not in text:
+            errors.append(f"{notices}: missing or outdated {source}")
+    for name in ("mermaid/THIRD_PARTY_NOTICES", "pagefind/LICENSE/LICENSE", "es-toolkit/NOTICE"):
+        if name not in text:
+            errors.append(f"{notices}: missing {name}")
+    licenses = root / "bundled-licenses.json"
+    if not licenses.is_file() or not any(
+        entry.get("name") == "@astrojs/starlight" and entry.get("text")
+        for entry in json.loads(licenses.read_text(encoding="utf-8"))
+    ):
+        errors.append(f"{licenses}: missing bundled license texts")
+
+
 def check_workspace():
     all_maps = []
     expected = {ROOT / "404.html"}
@@ -322,9 +344,7 @@ def check_workspace():
                 errors.append(f"{root}: unexpected output directory: {name}")
         check_redirect(root / "index.html", app["base"] + "default/")
         check_search(app, root)
-        for name in ("ibm-plex-sans-OFL.txt", "fira-code-OFL.txt"):
-            if not (root / name).is_file():
-                errors.append(f"{root}: missing font license: {name}")
+        check_notices(root)
         if any(p["diagrams"] for p in app["pages"]) and not any(
             re.search(r'securityLevel:\s*["`]strict["`]', script.read_text(encoding="utf-8"))
             for script in (root / "_astro").glob("page.*.js")

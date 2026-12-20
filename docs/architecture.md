@@ -1,4 +1,11 @@
-# SecAtlas architecture and migration
+# SecAtlas architecture
+
+Use the [local setup](../README.md#run-locally) first. This guide covers
+[app commands](#working-with-apps), [the design system](#design-system-boundaries),
+[optional MonoLisa](#optional-monolisa), [content migration](#migration-audit),
+[adding articles](#adding-an-article) and [deployment](#build-and-deployment).
+
+## Applications and routes
 
 The [application registry](../packages/ui/navigation.mjs) is the source of truth for URL prefixes,
 local ports, labels, locales, visibility and composition destinations. The public origin is
@@ -28,12 +35,34 @@ docs/migration.json             pre-split source and route inventory
 scripts/                        workspace runner, composition, alerts and validation
 tests/                          source, component and service regressions
 dist/pages/                     sole GitHub Pages upload directory
+dist/client/, dist/server/      optional standalone Node build
 ```
+
+## Working with apps
+
+Run these from the repository root after `pnpm install --frozen-lockfile`. Use the ID
+from the table, not the display name. For example:
+
+```sh
+pnpm dev cybersecurity
+pnpm status cybersecurity
+pnpm logs cybersecurity
+pnpm stop cybersecurity
+```
+
+The runner starts Astro in the background on a fixed port. Open
+`http://localhost:4323/sec-atlas/cybersecurity/de/` while Cybersecurity is running.
+Omit the ID for the portal. Use `all` instead of an ID for all seven apps. In development,
+cross-app links target the destination server; start it too, or use `pnpm dev:all`.
+For production search and compatibility redirects, use the combined preview instead.
+
+`pnpm test:app all` checks the bilingual source inventory. `pnpm build:app governance`
+builds only `apps/governance/dist/`; it doesn't update the combined site.
+See [contributing](../CONTRIBUTING.md) for the full verification sequence.
 
 ## Design system boundaries
 
-The original per-app styles overrode only three accent properties. Two apps shared purple, while
-hover, focus and button foregrounds still came from the portal. The registry now selects a named
+The registry selects a named
 palette, icon and localized navigation data. The shared factory emits the active palette on `:root`;
 cards can select a different palette without changing status, severity or the reader's theme.
 Raw values live in `packages/ui/styles/`, not application CSS. The bilingual **Design system**
@@ -117,34 +146,35 @@ numerals for dates and comparisons.
 
 The shared `Head.astro` preloads only upright Plex. Astro generates local hashed WOFF2 URLs,
 `swap` faces and metric-adjusted fallbacks from Fontsource in each app. Plex italic and Fira
-download only when used. Each build includes both OFL notices. There are no CDN requests;
+download only when used. Each build includes [both OFL notices](../THIRD_PARTY_NOTICES.md#fonts).
+The font configuration makes no CDN requests;
 the isolated app prefixes mean the first visit to another app has a separate font cache key.
 
-#### Optional licensed MonoLisa (Mona Lisa Variable)
+#### Optional MonoLisa
 
-The inspected MonoLisa Variable 2.008 desktop and WOFF2 files have separate upright and italic
-designs. All expose only `wght` (100–1000, default 400); none has a width or optical-size axis.
-The webfonts cover English and German. The two desktop faces support `calt` and `liga` but
-have different stylistic sets, so the system keeps the vendor defaults.
+**Leave `SECATLAS_MONOLISA` unset for normal builds.** The [CSS font stack](../packages/ui/styles/tokens.css)
+can use a reader’s locally installed MonoLisa before Fira Code. This does not embed the desktop
+files. The repository supplies neither the commercial font nor a license to use it.
 
-For desktop-only licensing, install the regular and italic faces through the operating system.
-The default CSS tries installed families before Fira Code; no licensed files enter the build.
-For **licensed web embedding only**, copy the original files from the vendor's `woff2/` folder
-into `packages/ui/fonts/monolisa/`, which is excluded from Git and Docker. Never put the files
-under `public/`.
+`SECATLAS_MONOLISA=true` is a separate **web embedding** mode, not a desktop preference.
+The [font loader](../packages/config/monolisa.mjs) expects the following private inputs:
 
-| Vendor file | Local name |
+| Path relative to the workspace | Expected face |
 | --- | --- |
-| `MonoLisaVariableNormal.woff2` | `normal.woff2` |
-| `MonoLisaVariableItalic.woff2` | `italic.woff2` |
+| `packages/ui/fonts/monolisa/normal.woff2` | Upright MonoLisa Variable |
+| `packages/ui/fonts/monolisa/italic.woff2` | Italic MonoLisa Variable |
 
-Run `SECATLAS_MONOLISA=true pnpm dev portal` or `SECATLAS_MONOLISA=true pnpm build:app portal`
-from the workspace root. Restart after changing files. The shared config reads each face's family,
-style and `wght` bounds, requires coverage of 400–500, and uses the actual range. It does not set
-unverified optical or stylistic axes. Missing or incompatible files fail an opted-in build.
-Check the rendered fonts for upright code and the italic placeholder on the design system page.
-**Opting in copies the fonts into the served output**, even for static hosting. Keep the flag off
-for public builds unless the license explicitly covers that domain and distribution method.
+It checks WOFF2 format, family, style and a variable `wght` range covering 400–500.
+Missing or incompatible faces fail the opt-in configuration. Passing those checks says
+nothing about permission. [Git](../.gitignore) and [Docker](../.dockerignore) ignore the
+input directory, not every possible copy of the files.
+
+With the flag enabled, the dev server can serve the fonts and a build can emit them under
+hashed filenames. Never use `public/` for these inputs. Do not share a preview, upload a
+build, cache its output or package a container from an opted-in workspace without specific
+authorization. Restart with the flag unset and rebuild **all** apps before staging a normal
+deployment. See the [rights checklist](../THIRD_PARTY_NOTICES.md#monolisa) for the separate
+permissions the maintainer must confirm.
 
 ### Extending the catalogue
 
@@ -178,9 +208,10 @@ were found. None of the original pages had a recorded human review. Explicit slu
 from source paths; those slugs, including historical names such as `cybersecurity-domain/non-technical/overview`,
 remain authoritative.
 
-All 154 original sources (77 pairs) moved byte-for-byte. `pnpm check:migration` verifies those hashes
-at migration time; it is not a permanent ban on editing articles. Do not regenerate the historical
-inventory for routine edits. Twelve localized domain landing pages and the two design system
+All 154 original sources (77 pairs) moved byte-for-byte. `pnpm check:migration` compares the
+current sources with those historical hashes. It is a migration-time audit, not a routine check:
+even subsequent corrections to external links make it fail. Run `pnpm validate` for current
+content and do not regenerate the historical inventory. Twelve localized domain landing pages and the two design system
 references bring the total to 168.
 The temporary demonstration landings and CIA examples were replaced by the real material.
 The temporary `fundamentals/backups/` URL in each Cybersecurity locale now leads to the CIA article,
@@ -225,31 +256,66 @@ composer and validator discover the registration automatically. No extra Pages w
 
 ## Build and deployment
 
+### Static hosting
+
+`pnpm build` is the normal entry point. It runs `pnpm build:all`, `pnpm compose` and
+`pnpm check:pages --allow-missing-snapshot` in order. It does not install dependencies
+or fetch CISA data. Run the commands from a clean checkout with Node.js 26, pnpm 11.25.0
+and Python 3.9+ available as `python3`. The Python scripts use the standard library.
+
 After a frozen install, `pnpm build:all` runs the same per-package builds as `pnpm build:app <id>`.
 `pnpm compose` stages those outputs in a fresh directory, rejects missing builds, occupied prefixes,
 symlinks, accidental server bundles and nested sitemap indexes, then replaces `dist/pages/`.
 Astro `base` affects URLs, **not** filesystem placement. The portal mounts at the artifact root; each
 domain mounts at `<id>/`. Never add a `sec-atlas/` wrapper. Every mount has its own `_astro/`,
 `pagefind/`, favicon and leaf sitemap. The root index lists all leaf sitemaps directly.
-The root bilingual `404.html` serves missing paths across the project.
+The root bilingual `404.html` serves missing paths across the project. Publish the contents
+of `dist/pages/` at `/sec-atlas/` with directory indexes enabled. Preserve the
+[distribution notices](../THIRD_PARTY_NOTICES.md#what-ships). GitHub Pages does not
+configure HTTP response headers from the portal’s `_headers` file.
 
-`pnpm build` builds, composes and verifies the offline artifact. `pnpm check:pages` also requires a valid
-`dist/pages/security-alerts.json`; pass `--allow-missing-snapshot` only for an unavailable feed.
+`pnpm check:pages` without the flag also requires a valid `dist/pages/security-alerts.json`.
+The flag permits absence, not an invalid snapshot.
 The checker compares app identities, landing motifs, header return links, directory cards,
 related links and their destination palettes, topics and resources,
 rendered catalogue examples, anchors, locale selectors, canonicals, alternates, assets, Markdoc,
 Mermaid, review state and sitemaps against the source manifest. It starts a temporary loopback preview,
 requests all article URLs directly, checks 404 responses and runs real Pagefind searches against every
 locale index. Search is application-local. `pnpm preview --background` serves the composed build on
-port 4321; use `pnpm preview status`, `pnpm preview logs` and `pnpm preview stop`.
+port 4321 at `/sec-atlas/`; use `pnpm preview status`, `pnpm preview logs` and `pnpm preview stop`.
+
+### Standalone Node and Docker
+
+In a POSIX shell, run:
+
+```sh
+pnpm build:node
+pnpm check:node
+HOST=127.0.0.1 PORT=4321 pnpm start
+```
+
+Open `http://127.0.0.1:4321/` and stop the foreground server with Ctrl+C. Unlike Pages,
+this build uses `/` as its base. It does not change the configured canonical **origin**.
+Before deploying on another hostname, review `origin` in the registry, canonical URLs,
+alternate links and sitemap locations.
 
 Only the portal owns the alert panel and feed. In development and optional Node hosting,
-`/api/security-alerts` under the portal base is the only live endpoint. It caches for one hour,
+`api/security-alerts` under the portal base is the only live application endpoint. It caches for one hour,
 backs off after failures and can serve stale data for up to 24 hours. `pnpm build:node` builds
 at `/` for self-hosting, composing the static mounts into `dist/client/` alongside `dist/server/`.
 Run `pnpm check:node` to exercise the compiled API with a synthetic upstream. Node and Pages builds
 reuse the apps' local `dist/` directories, so run `pnpm build` again before publishing Pages.
 
+With Docker Engine and the Compose plugin running, `pnpm docker:start --no-open` builds
+the [image](../Dockerfile), starts the [service](../compose.yaml) and waits for its health
+check. The default host address is `127.0.0.1:4321`. Set `SECATLAS_PORT` to change the host
+port if the preview already uses it. `pnpm docker:stop` stops the service. The image is a
+Node deployment, **not** the Pages artifact.
+
+### GitHub automation
+
+Set the repository’s Pages source to **GitHub Actions**. The deploy job targets the
+`github-pages` environment and needs `pages: write` and `id-token: write`.
 On pushes to `main`, manual runs and the hourly schedule, [Pages CI](../.github/workflows/pages.yml)
 installs the frozen workspace, lints, tests, builds and composes. It restores `.cache/kev`, runs
 `node scripts/generate-alert-snapshot.mjs` (contacts CISA), validates the artifact and saves valid
@@ -257,3 +323,8 @@ data to the cache. On refresh failure a validated previous snapshot is marked st
 CI warns and the panel shows its localized fallback. One upload and one deployment serve every app.
 [PR CI](../.github/workflows/pull-request.yml) also checks the Node build and uses a synthetic snapshot
 for strict Pages validation, never for publication. No live API or server bundle is uploaded.
+
+[Release Please](../.github/workflows/release-please.yml) runs separately on pushes to `main`.
+It prepares version and [changelog](../CHANGELOG.md) changes in a release pull request.
+Merging that PR lets the next run publish the tag and GitHub release. Deploying Pages does
+not require a new tag.

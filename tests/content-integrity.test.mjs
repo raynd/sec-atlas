@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { sidebar as cybersecurity } from '../apps/cybersecurity/sidebar.mjs';
 import { sidebar } from '../apps/portal/sidebar.mjs';
 import { sidebarSlugs } from '../packages/config/sidebar.mjs';
+import { packageIds } from '../packages/content-tools/dependencies.mjs';
 import { inventory, internalLinks as markdownLinks } from '../packages/content-tools/inventory.mjs';
 import { legacy } from '../packages/content-tools/routes.mjs';
 import { apps, appUrl, locales } from '../packages/ui/navigation.mjs';
@@ -30,6 +31,12 @@ const pagesByLocale = new Map(
 	]),
 );
 const defaultPages = pagesByLocale.get('default');
+
+test('third-party inventory covers every locked version exactly once', () => {
+	const index = readFileSync('docs/dependencies.md', 'utf8');
+	const listed = [...index.matchAll(/^\| \[`([^`]+)`\]/gm)].map((match) => match[1]);
+	assert.deepEqual(listed.sort(), packageIds);
+});
 
 test('both design references demonstrate every panel and evidence distinction', () => {
 	for (const locale of languages) {

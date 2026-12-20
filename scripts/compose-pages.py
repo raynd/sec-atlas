@@ -20,6 +20,8 @@ def mount(app, stage, index, seen):
     if target.exists():
         raise SystemExit(f'{app["id"]}: occupied output prefix {target}')
     required = ["favicon.svg", "pagefind/pagefind.js", "pagefind/pagefind-entry.json",
+                "bundled-licenses.json", "third-party-notices.txt",
+                "ibm-plex-sans-OFL.txt", "fira-code-OFL.txt",
                 "sitemap-index.xml", *(f'{locale}/index.html' for locale in app["locales"])]
     # Standalone Astro serves the portal root redirect from its server manifest.
     if not (NODE and app["id"] == "portal"):
@@ -87,6 +89,8 @@ with TemporaryDirectory(dir=ROOT.parent) as temp:
     ET.ElementTree(index).write(stage / "sitemap-index.xml", encoding="utf-8", xml_declaration=True)
     if NODE:
         server = ROOT.parent / "server"
+        if not Path("apps/portal/dist/server/bundled-licenses.json").is_file():
+            raise SystemExit("Missing standalone server license records")
         copytree("apps/portal/dist/server", Path(temp) / "server")
         if server.exists():
             rmtree(server)
