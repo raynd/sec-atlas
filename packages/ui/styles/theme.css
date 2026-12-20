@@ -26,6 +26,28 @@
 	:root {
 		accent-color: var(--sa-brand-accent);
 		scrollbar-color: var(--sa-scrollbar-thumb) var(--sa-surface-subtle);
+		font-synthesis: none;
+	}
+
+	body {
+		font: var(--sa-type-body);
+		letter-spacing: var(--sa-track-text);
+	}
+
+	:where(strong, b) {
+		font-weight: var(--sa-weight-bold);
+	}
+
+	:where(input, textarea, select) {
+		font: var(--sa-type-input);
+	}
+
+	:where(label, legend) {
+		font: var(--sa-type-form-label);
+	}
+
+	[role="tooltip"] {
+		font: var(--sa-type-tooltip);
 	}
 
 	::selection {
@@ -39,10 +61,10 @@
 	}
 
 	.sa-label {
-		font:
-			var(--sa-weight-medium) var(--sa-label-size) / var(--sa-leading-tight) var(--sa-font-mono);
+		font: var(--sa-type-technical-label);
+		font-variant-numeric: tabular-nums;
 		text-transform: uppercase;
-		letter-spacing: var(--sa-label-spacing);
+		letter-spacing: var(--sa-track-label);
 	}
 
 	.sa-grid {

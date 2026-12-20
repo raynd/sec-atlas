@@ -63,17 +63,16 @@ const actions: Action[] = portal ? hero.actions : [
 		}
 		.sa-label, .drawing { color: var(--sa-hero-line); }
 		h1 {
-			font-size: var(--sa-hero-title-size);
-			font-weight: var(--sa-weight-bold);
-			line-height: var(--sa-hero-line-height);
-			letter-spacing: var(--sa-hero-tracking);
+			font: var(--sa-type-display-xl);
+			letter-spacing: var(--sa-track-display);
+			overflow-wrap: anywhere;
 			text-wrap: balance;
 			color: inherit;
 		}
 		h1:lang(de) { hyphens: auto; }
 		.lede {
 			max-inline-size: 52ch;
-			font-size: var(--sa-lede);
+			font: var(--sa-type-lead);
 			text-wrap: pretty;
 		}
 		.actions {
@@ -86,7 +85,7 @@ const actions: Action[] = portal ? hero.actions : [
 			border: var(--sa-border-width) solid var(--sa-hero-line);
 			color: inherit;
 			text-decoration: none;
-			font-weight: var(--sa-weight-medium);
+			font: var(--sa-type-button);
 		}
 		a:first-child {
 			color: var(--sa-hero-surface);
@@ -104,7 +103,6 @@ const actions: Action[] = portal ? hero.actions : [
 		}
 		@media (min-width: 50rem) {
 			.atlas-hero { grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); }
-			[data-hero="portal"] h1 { font-size: var(--sa-hero-headline-size); }
 			.drawing { inline-size: 100%; }
 		}
 	}

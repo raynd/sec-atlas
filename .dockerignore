@@ -8,6 +8,7 @@ dist
 .git
 .env
 .env.*
+packages/ui/fonts/monolisa
 .agents
 .github
 .zed

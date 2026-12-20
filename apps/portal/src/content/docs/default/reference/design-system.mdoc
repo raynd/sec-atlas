@@ -31,7 +31,20 @@ Each swatch shows the active treatment and the **light / dark** primary values. 
 | Hero surface, text and drawing | `--sa-hero-surface`, `--sa-hero-ink`, `--sa-hero-line` |
 | Status, independent of app | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
 
-Use the system sans stack at 1rem with 1.65 line height. Keep metadata at 0.875rem and reserve monospace for code or identifiers. Headings use a tighter 1.3 line height. Prefer Starlight icons next to text, not decorative symbols or unlabeled controls.
+## Typography
+
+IBM Plex Sans carries the reading voice and the controls. The first paragraph introduces the argument. Write it as a short summary, then use the next heading to mark a change of subject. Use *emphasis* for a distinction and **strong text** for the point a reader must not miss.
+
+| Role | Treatment |
+| --- | --- |
+| Landing title, section, card | `display-xl`, `display-l`, `display-m` scale with the viewport. Use them on landing pages, not to skip a heading level. |
+| Article | Use headings in order. Paragraphs use `body-lg` at 1.0625rem with 1.65 line height; panels use `body` at 1rem. |
+| Navigation and notes | Medium weight marks a navigation level. Use slightly condensed Plex for short labels, badges and dates only. |
+| Technical text | MonoLisa when available, otherwise Fira Code. Use backticks for exact strings, not for general emphasis. |
+
+Example: In `GET /reports/{id}`, replace *`id`* with the report identifier. Italic code marks the placeholder, not the entire command. Use a fenced block with a language tag for multiline examples. Keep sample values easy to copy.
+
+In components, pair a font role such as `--sa-type-h2` with its tracking token, here `--sa-track-heading`. Do not set a new font stack or force an italic slant. Prefer Starlight icons next to text, not decorative symbols or unlabeled controls.
 
 ## Layout and geometry
 
@@ -39,7 +52,7 @@ Every edge is square. The shared `geometry` layer enforces `--sa-radius-default:
 
 Landing pages use the full viewport width. Each app supplies its palette and drawing motif through the registry. Keep the graphic separate from the heading and introduction. The first topic is the featured entry; its question explains why to follow the link. On the Portal, keep each domain’s overview, quick links and sources independently focusable.
 
-Use `--sa-gutter` at both edges, `--sa-section-space` between sections and `--sa-card-pad` inside cards. The grid stacks in reading order below 50rem. Above that it has 12 tracks, with alternating 7/5 and 5/7 spans in the directory from 60rem. Articles retain a 46rem reading measure. Comparisons split at 40rem, the sidebar docks at 50rem and the contents rail at 72rem.
+Use `--sa-gutter` at both edges, `--sa-section-space` between sections and `--sa-card-pad` inside cards. The grid stacks in reading order below 50rem. Above that it has 12 tracks, with alternating 7/5 and 5/7 spans in the directory from 60rem. Article panels allow 46rem for tables and diagrams; prose is limited to 62ch. Comparisons split at 40rem, the sidebar docks at 50rem and the contents rail at 72rem.
 
 ## Writing components
 

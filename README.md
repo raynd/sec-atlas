@@ -75,6 +75,9 @@ examples ([English](apps/portal/src/content/docs/default/reference/design-system
 [Deutsch](apps/portal/src/content/docs/de/reference/design-system.mdoc)). The [shared architecture](docs/architecture.md#design-system-boundaries)
 explains how to extend the registry, shell and tokens.
 
+All apps self-host variable IBM Plex Sans and Fira Code. See the [typography guide](docs/architecture.md#typography)
+for the shared scale and the optional licensed MonoLisa setup. No private fonts are needed for a normal build.
+
 ## Local development
 
 Use Node.js 26 (as in CI), pnpm 11.25.0 and Python 3.9+ (standard library only).

@@ -34,7 +34,8 @@ if (kind === 'assessment' && !confidence?.trim()) {
 		.evidence time {
 			display: block;
 			color: var(--sa-text-secondary);
-			font-size: var(--sa-size-sm);
+			font: var(--sa-type-metadata);
+			letter-spacing: var(--sa-track-meta);
 			font-variant-numeric: tabular-nums;
 		}
 		.evidence > :global(p) { margin-block-start: var(--sa-space-1); }

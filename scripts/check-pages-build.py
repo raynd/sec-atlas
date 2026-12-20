@@ -94,6 +94,9 @@ class Page(LinkChecker):
         self.classes = Counter()
         self.scripts = set()
         self.styles = set()
+        self.font_preloads = []
+        self.font_urls = set()
+        self.in_style = False
         self.images = set()
         self.icon = None
         self.sitemap = None
@@ -108,9 +111,16 @@ class Page(LinkChecker):
         self.in_header = False
         self.headings = 0
 
+    def handle_data(self, data):
+        if self.in_style and "@font-face" in data:
+            for face in re.findall(r"@font-face\s*\{([^}]+)\}", data):
+                self.font_urls.update(re.findall(r"""url\(\s*['"]?([^'")\s]+)""", face))
+
     def handle_endtag(self, tag):
         if tag == "header":
             self.in_header = False
+        elif tag == "style":
+            self.in_style = False
 
     def handle_starttag(self, tag, attrs):
         super().handle_starttag(tag, attrs)
@@ -122,6 +132,8 @@ class Page(LinkChecker):
         self.tabs |= tag == "starlight-tabs"
         if tag == "header":
             self.in_header = True
+        elif tag == "style":
+            self.in_style = True
         if self.in_header and "data-application" in data:
             self.brands.append((data["data-application"], data.get("data-brand")))
         if self.in_header and tag == "a" and "data-portal-return" in data:
@@ -152,6 +164,10 @@ class Page(LinkChecker):
             self.icon = href
         elif tag == "link" and data.get("rel") == "stylesheet":
             self.styles.add(href)
+        elif tag == "link" and data.get("rel") == "preload" and data.get("as") == "font":
+            self.font_preloads.append(href)
+            if "crossorigin" not in data:
+                errors.append(f"{self.path}: font preload without crossorigin")
         elif tag == "script" and data.get("src"):
             self.scripts.add(data["src"])
         elif tag == "img":
@@ -223,6 +239,11 @@ def check_article(app, article):
         errors.append(f"{path}: incorrect favicon or sitemap link")
     if not page.styles or not page.scripts or not page.images or not page.viewer:
         errors.append(f"{path}: missing styles, scripts, image or graphic viewer")
+    if len(page.font_preloads) != 1 or page.font_preloads[0] not in page.font_urls:
+        errors.append(f"{path}: expected one preload matching a declared webfont")
+    for url in page.font_urls:
+        if not url.startswith(base + "_astro/fonts/") or not (ROOT / url.removeprefix(BASE)).is_file():
+            errors.append(f"{path}: missing or non-local webfont: {url}")
     if article["metadata"].get("template") != "splash":
         topics = {ORIGIN + p["url"] for p in app["pages"] if p["locale"] == locale and p["slug"]}
         if not page.sidebar or not topics <= page.links:
@@ -295,6 +316,9 @@ def check_workspace():
                 errors.append(f"{root}: unexpected output directory: {name}")
         check_redirect(root / "index.html", app["base"] + "default/")
         check_search(app, root)
+        for name in ("ibm-plex-sans-OFL.txt", "fira-code-OFL.txt"):
+            if not (root / name).is_file():
+                errors.append(f"{root}: missing font license: {name}")
         if any(p["diagrams"] for p in app["pages"]) and not any(
             re.search(r'securityLevel:\s*["`]strict["`]', script.read_text(encoding="utf-8"))
             for script in (root / "_astro").glob("page.*.js")

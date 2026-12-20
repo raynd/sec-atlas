@@ -46,20 +46,109 @@
 		--sa-space-6: 1.5rem;
 		--sa-space-8: 2rem;
 		--sa-space-12: 3rem;
-		--sa-size-sm: 0.875rem;
+		/* Astro supplies the self-hosted families and metric-adjusted fallbacks. */
+		--sa-font-sans: var(--sa-plex, system-ui, sans-serif);
+		--sa-font-mono:
+			var(--sa-monolisa, "MonoLisa Variable"), "Mona Lisa Variable", "MonoLisa",
+			var(--sa-fira, ui-monospace, monospace);
+		--sa-weight-regular: 400;
+		--sa-weight-medium: 500;
+		--sa-weight-semibold: 600;
+		--sa-weight-bold: 700;
+		--sa-size-fine: 0.8125rem;
+		--sa-size-caption: 0.875rem;
+		--sa-size-sm: 0.9375rem;
 		--sa-size-base: 1rem;
+		--sa-size-lg: 1.0625rem;
+		--sa-size-intro: clamp(1.125rem, 1.0625rem + 0.2vw, 1.25rem);
+		--sa-size-lead: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+		--sa-size-display-xl: clamp(2.25rem, 1.42rem + 3.55vw, 5.5rem);
+		--sa-size-display-l: clamp(1.75rem, 1.35rem + 1.45vw, 3.125rem);
+		--sa-size-display-m: clamp(1.4375rem, 1.15rem + 0.92vw, 2.25rem);
+		--sa-size-h1: clamp(2rem, 1.625rem + 1.3vw, 3rem);
+		--sa-size-h2: clamp(1.625rem, 1.375rem + 0.72vw, 2.125rem);
+		--sa-size-h3: clamp(1.3125rem, 1.175rem + 0.42vw, 1.625rem);
+		--sa-size-h4: 1.1875rem;
+		--sa-size-h5: var(--sa-size-lg);
+		--sa-size-h6: var(--sa-size-base);
+		--sa-size-code: 0.90625rem;
+		--sa-size-inline: 0.9em;
 		--sa-leading: 1.65;
-		--sa-leading-tight: 1.3;
+		--sa-leading-tight: 1.25;
+		--sa-leading-ui: 1.4;
+		--sa-leading-code: 1.6;
+		--sa-track-display: -0.035em;
+		--sa-track-heading: -0.02em;
+		--sa-track-subhead: -0.01em;
+		--sa-track-text: normal;
+		--sa-track-label: 0.055em;
+		--sa-track-meta: 0.015em;
+		--sa-track-code: normal;
+
+		/* Each font shorthand resets style and width unless the role specifies them. */
+		--sa-type-display-xl:
+			var(--sa-weight-semibold) var(--sa-size-display-xl) / 1.04 var(--sa-font-sans);
+		--sa-type-display-l:
+			var(--sa-weight-semibold) var(--sa-size-display-l) / 1.12 var(--sa-font-sans);
+		--sa-type-display-m:
+			var(--sa-weight-semibold) var(--sa-size-display-m) / 1.18 var(--sa-font-sans);
+		--sa-type-h1: var(--sa-weight-semibold) var(--sa-size-h1) / 1.12 var(--sa-font-sans);
+		--sa-type-h2: var(--sa-weight-semibold) var(--sa-size-h2) / 1.2 var(--sa-font-sans);
+		--sa-type-h3:
+			var(--sa-weight-medium) var(--sa-size-h3) / var(--sa-leading-tight) var(--sa-font-sans);
+		--sa-type-h4: var(--sa-weight-semibold) var(--sa-size-h4) / 1.3 var(--sa-font-sans);
+		--sa-type-h5: var(--sa-weight-semibold) var(--sa-size-h5) / 1.35 var(--sa-font-sans);
+		--sa-type-h6:
+			var(--sa-weight-medium) var(--sa-size-h6) / var(--sa-leading-ui) var(--sa-font-sans);
+
+		--sa-type-lead: var(--sa-weight-regular) var(--sa-size-lead) / 1.45 var(--sa-font-sans);
+		--sa-type-intro: var(--sa-weight-regular) var(--sa-size-intro) / 1.55 var(--sa-font-sans);
+		--sa-type-body-lg:
+			var(--sa-weight-regular) var(--sa-size-lg) / var(--sa-leading) var(--sa-font-sans);
+		--sa-type-body:
+			var(--sa-weight-regular) var(--sa-size-base) / var(--sa-leading) var(--sa-font-sans);
+		--sa-type-body-sm: var(--sa-weight-regular) var(--sa-size-sm) / 1.5 var(--sa-font-sans);
+		--sa-type-caption: var(--sa-weight-regular) var(--sa-size-caption) / 1.5 var(--sa-font-sans);
+		--sa-type-fine: var(--sa-weight-regular) var(--sa-size-fine) / 1.5 var(--sa-font-sans);
+
+		--sa-type-nav:
+			var(--sa-weight-medium) var(--sa-size-sm) / var(--sa-leading-ui) var(--sa-font-sans);
+		--sa-type-button:
+			var(--sa-weight-semibold) var(--sa-size-base) / var(--sa-leading-ui) var(--sa-font-sans);
+		--sa-type-input: var(--sa-weight-regular) var(--sa-size-base) / 1.5 var(--sa-font-sans);
+		--sa-type-form-label:
+			var(--sa-weight-medium) var(--sa-size-caption) / var(--sa-leading-ui) var(--sa-font-sans);
+		--sa-type-tab: var(--sa-type-nav);
+		--sa-type-badge:
+			var(--sa-weight-semibold) semi-condensed var(--sa-size-caption) / 1.5 var(--sa-font-sans);
+		--sa-type-tooltip: var(--sa-type-fine);
+		--sa-type-breadcrumb: var(--sa-type-caption);
+
+		--sa-type-code-inline:
+			var(--sa-weight-regular) var(--sa-size-inline) / var(--sa-leading-ui) var(--sa-font-mono);
+		--sa-type-code-block:
+			var(--sa-weight-regular) var(--sa-size-code) / var(--sa-leading-code) var(--sa-font-mono);
+		--sa-type-code-small: var(--sa-weight-regular) var(--sa-size-fine) / 1.5 var(--sa-font-mono);
+		--sa-type-code-accent:
+			italic var(--sa-weight-medium) var(--sa-size-inline) / var(--sa-leading-ui)
+			var(--sa-font-mono);
+		--sa-type-technical-label:
+			var(--sa-weight-semibold) semi-condensed var(--sa-size-caption) / var(--sa-leading-ui)
+			var(--sa-font-sans);
+		--sa-type-identifier: var(--sa-weight-medium) var(--sa-size-caption) / 1.5 var(--sa-font-mono);
+		--sa-type-metadata:
+			var(--sa-weight-medium) semi-condensed var(--sa-size-caption) / 1.5 var(--sa-font-sans);
+		--sa-type-terminal: var(--sa-type-code-block);
+
 		--sa-measure: 46rem;
+		--sa-prose-measure: 62ch;
+		--sa-prose-gap: 1em;
+		--sa-heading-gap: 0.625em;
+		--sa-underline-offset: 0.16em;
 		--sa-gutter: clamp(1rem, 4vw, 5rem);
 		--sa-section-space: clamp(2rem, 4vw, 5rem);
 		--sa-card-pad: clamp(1.25rem, 2.4vw, 3rem);
 		--sa-grid-gap: clamp(0.75rem, 1.3vw, 1.5rem);
-		--sa-section-title: clamp(1.75rem, 1.2rem + 1.8vw, 3.5rem);
-		--sa-display-sm: clamp(1.375rem, 1rem + 1.3vw, 2.5rem);
-		--sa-lede: clamp(1.0625rem, 0.9rem + 0.5vw, 1.5rem);
-		--sa-label-size: 0.8125rem;
-		--sa-label-spacing: 0.09em;
 		--sa-target: 2rem;
 		--sa-header: 4.75rem;
 		--sa-header-compact: 5.75rem;
@@ -70,25 +159,14 @@
 		--sa-radius-default: 0;
 		--sa-border-width: 1px;
 		--sa-accent-width: 3px;
-		--sa-weight-medium: 600;
-		--sa-weight-bold: 700;
-		--sa-tracking-tight: -0.02em;
-		--sa-line-height-badge: 1.6;
 		--sa-badge-padding-block: 0.05em;
 		--sa-badge-padding-inline: 0.6em;
 		--sa-duration-fast: 150ms;
 		--sa-easing-standard: ease;
-		--sa-hero-title-size: clamp(2.375rem, 1.4rem + 4.25vw, 6.75rem);
-		--sa-hero-headline-size: clamp(2.5rem, 5.1vw, 6.75rem);
-		--sa-hero-line-height: 1.02;
-		--sa-hero-tracking: -0.045em;
-		--sa-title-size: 1.125rem;
 		--sa-graphic-min-size: 40rem;
 		--sa-graphic-scale: 1.5;
 		--sa-graphic-dialog-max-width: 80rem;
 		--sa-dialog-backdrop: rgb(0 0 0 / 0.65);
-		--sa-font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
-		--sa-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
 		/* Dark semantic tokens; Starlight controls data-theme and color-scheme. */
 		--sa-text-primary: var(--sa-neutral-100);
@@ -120,8 +198,20 @@
 
 		--sl-font: var(--sa-font-sans);
 		--sl-font-mono: var(--sa-font-mono);
-		--sl-text-sm: var(--sa-size-sm);
+		--sl-text-2xs: var(--sa-size-fine);
+		--sl-text-xs: var(--sa-size-fine);
+		--sl-text-sm: var(--sa-size-caption);
 		--sl-text-base: var(--sa-size-base);
+		--sl-text-body: var(--sa-size-base);
+		--sl-text-body-sm: var(--sa-size-sm);
+		--sl-text-code: var(--sa-size-code);
+		--sl-text-code-sm: var(--sa-size-fine);
+		--sl-text-h1: var(--sa-size-h1);
+		--sl-text-h2: var(--sa-size-h2);
+		--sl-text-h3: var(--sa-size-h3);
+		--sl-text-h4: var(--sa-size-h4);
+		--sl-text-h5: var(--sa-size-h5);
+		--sl-text-h6: var(--sa-size-h6);
 		--sl-line-height: var(--sa-leading);
 		--sl-line-height-headings: var(--sa-leading-tight);
 		--sl-content-width: var(--sa-measure);

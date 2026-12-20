@@ -28,9 +28,13 @@ const de = Astro.locals.starlightRoute.locale === 'de';
 			display: grid;
 			grid-template-columns: fit-content(42%) minmax(0, 1fr);
 			gap: var(--sa-space-2) var(--sa-space-4);
-			font-size: var(--sa-size-sm);
+			font: var(--sa-type-body-sm);
 		}
 		dl :is(dt, dd) { padding: 0; margin: 0; }
-		dt { color: var(--sa-text-secondary); }
+		dt {
+			font: var(--sa-type-metadata);
+			letter-spacing: var(--sa-track-meta);
+			color: var(--sa-text-secondary);
+		}
 	}
 </style>

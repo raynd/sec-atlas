@@ -28,12 +28,13 @@ if (url.protocol !== 'https:') throw new Error(`External resources require HTTPS
 			display: inline-flex;
 			gap: var(--sa-space-2);
 			align-items: center;
-			font-weight: var(--sa-weight-medium);
+			font: var(--sa-type-h5);
 			min-height: var(--sa-target);
 		}
 		span {
 			display: block;
-			font-size: var(--sa-size-sm);
+			font: var(--sa-type-identifier);
+			font-variant-ligatures: none;
 			color: var(--sa-text-secondary);
 		}
 	}

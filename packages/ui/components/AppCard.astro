@@ -71,12 +71,11 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 		}
 		p {
 			max-inline-size: 54ch;
-			font-size: var(--sa-lede);
+			font: var(--sa-type-intro);
 		}
 		h3 {
-			font-size: var(--sa-display-sm);
-			line-height: var(--sa-leading-tight);
-			letter-spacing: var(--sa-tracking-tight);
+			font: var(--sa-type-display-m);
+			letter-spacing: var(--sa-track-heading);
 			color: inherit;
 			hyphens: auto;
 		}
@@ -106,13 +105,13 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 			display: flex;
 			flex-wrap: wrap;
 			gap: var(--sa-space-1) var(--sa-space-6);
-			font-weight: var(--sa-weight-medium);
+			font: var(--sa-type-nav);
 		}
 		.sources {
 			margin-block-start: auto;
 			border-block-start: var(--sa-border-width) solid currentColor;
 			padding-block-start: var(--sa-space-3);
-			font-size: var(--sa-size-sm);
+			font: var(--sa-type-body-sm);
 		}
 		a :global(svg) { flex-shrink: 0; }
 		@scope (.app-card) {

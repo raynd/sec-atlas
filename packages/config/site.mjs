@@ -1,12 +1,14 @@
 // @ts-check
+import { copyFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import markdoc from '@astrojs/markdoc';
 import node from '@astrojs/node';
 import starlight from '@astrojs/starlight';
 import { apps, origin } from '@secatlas/ui/navigation';
 import { paletteStyle } from '@secatlas/ui/palettes';
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import mermaid from 'astro-mermaid';
+import { monoLisa } from './monolisa.mjs';
 
 /** @param {string} id @param {Parameters<typeof starlight>[0]['sidebar']} sidebar */
 export function siteConfig(id, sidebar) {
@@ -27,7 +29,75 @@ export function siteConfig(id, sidebar) {
 		trailingSlash: 'always',
 		redirects: { '/': `${app.base}default/` },
 		adapter: standalone ? node({ mode: 'standalone' }) : undefined,
+		fonts: [
+			...(process.env.SECATLAS_MONOLISA === 'true' ? [monoLisa()] : []),
+			{
+				name: 'IBM Plex Sans',
+				cssVariable: '--sa-plex',
+				provider: fontProviders.local(),
+				display: 'swap',
+				weights: ['100 700'],
+				options: {
+					variants: [
+						{
+							src: [
+								import.meta.resolve(
+									'@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-standard-normal.woff2',
+								),
+							],
+							weight: '100 700',
+							stretch: '75% 100%',
+							style: 'normal',
+						},
+						{
+							src: [
+								import.meta.resolve(
+									'@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-italic.woff2',
+								),
+							],
+							weight: '100 700',
+							style: 'italic',
+						},
+					],
+				},
+			},
+			{
+				name: 'Fira Code',
+				cssVariable: '--sa-fira',
+				provider: fontProviders.local(),
+				display: 'swap',
+				weights: ['300 700'],
+				styles: ['normal'],
+				fallbacks: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
+				options: {
+					variants: [
+						{
+							src: [
+								import.meta.resolve(
+									'@fontsource-variable/fira-code/files/fira-code-latin-wght-normal.woff2',
+								),
+							],
+							weight: '300 700',
+							style: 'normal',
+						},
+					],
+				},
+			},
+		],
 		integrations: [
+			{
+				name: 'secatlas:font-licenses',
+				hooks: {
+					'astro:build:done': async ({ dir }) => {
+						for (const family of ['ibm-plex-sans', 'fira-code']) {
+							await copyFile(
+								new URL(import.meta.resolve(`@fontsource-variable/${family}/LICENSE`)),
+								new URL(`${family}-OFL.txt`, dir),
+							);
+						}
+					},
+				},
+			},
 			portal && {
 				name: 'secatlas:alerts',
 				hooks: {
@@ -74,10 +144,16 @@ export function siteConfig(id, sidebar) {
 				head: [
 					{ tag: 'style', content: `:root{${paletteStyle(app.palette)}}` },
 					{ tag: 'meta', attrs: { name: 'color-scheme', content: 'light dark' } },
+					{ tag: 'meta', attrs: { name: 'text-scale', content: 'scale' } },
 					{ tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' } },
 				],
 				customCss: ['@secatlas/ui/theme.css'],
+				expressiveCode: {
+					defaultProps: { wrap: true, overridesByLang: { text: { wrap: false } } },
+					styleOverrides: { codeLineHeight: 'var(--sa-leading-code)' },
+				},
 				components: {
+					Head: '@secatlas/ui/components/Head.astro',
 					ContentPanel: '@secatlas/ui/components/ContentPanel.astro',
 					Hero: '@secatlas/ui/components/Hero.astro',
 					Header: '@secatlas/ui/components/Header.astro',

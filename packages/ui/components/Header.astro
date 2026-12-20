@@ -61,15 +61,15 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			display: grid;
 			justify-items: start;
 			align-items: center;
-			line-height: var(--sa-leading-tight);
-			font-size: var(--sa-size-sm);
+			font: var(--sa-type-nav);
 		}
 		.identity img {
 			display: none;
 		}
 		.domain {
 			color: var(--identity-ink);
-			font-weight: var(--sa-weight-bold);
+			font-weight: var(--sa-weight-semibold);
+			letter-spacing: var(--sa-track-subhead);
 			text-decoration: none;
 			overflow-wrap: anywhere;
 			min-block-size: var(--sa-space-6);
@@ -78,7 +78,7 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			display: inline-flex;
 			align-items: center;
 			gap: var(--sa-space-1);
-			font-weight: var(--sa-weight-medium);
+			font: var(--sa-type-form-label);
 			color: var(--sa-brand-strong);
 			min-block-size: var(--sa-space-6);
 			text-underline-offset: var(--sa-space-1);
@@ -132,7 +132,7 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 				grid-template-columns: auto auto 1fr;
 			}
 			.identity img { grid-row: auto; }
-			.domain { font-size: var(--sa-title-size); }
+			.domain { font: var(--sa-type-h4); }
 			.portal {
 				padding: var(--sa-space-2) var(--sa-space-3);
 				background: var(--sa-brand-subtle);

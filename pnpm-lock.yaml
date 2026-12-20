@@ -255,6 +255,12 @@ importers:
       '@astrojs/starlight':
         specifier: ^0.43.3
         version: 0.43.3(astro@7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@5.9.3)
+      '@fontsource-variable/fira-code':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/ibm-plex-sans':
+        specifier: 5.3.1
+        version: 5.3.1
       '@secatlas/ui':
         specifier: workspace:*
         version: link:../ui
@@ -264,6 +270,9 @@ importers:
       astro-mermaid:
         specifier: ^2.2.2
         version: 2.2.2(astro@7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(mermaid@12.4.1)
+      fontkitten:
+        specifier: 1.0.3
+        version: 1.0.3
       mermaid:
         specifier: ^12.4.1
         version: 12.4.1
@@ -844,6 +853,12 @@ packages:
 
   '@expressive-code/plugin-text-markers@0.44.4':
     resolution: {integrity: sha512-cfjqsNh4oYikxFeylXKhZ0BxvrwIIztu+g5JFFObYMO3YTmHwv66DrHCh91wTgTGz0q4+Tj/iTIYkngqCpX0Cg==}
+
+  '@fontsource-variable/fira-code@5.3.1':
+    resolution: {integrity: sha512-oAo260uOuppbU9jM3fHISk7EFMiV2Rl9s1Lfd5NGVS9yJIUAjdtraTTz1iCL/glrum7T8oWOuiqj2MnoSdBIrg==}
+
+  '@fontsource-variable/ibm-plex-sans@5.3.1':
+    resolution: {integrity: sha512-q1+RXYULMId4Bi579nef8g5v1frmpfniMguOQrVzENha/xDrXlwP2WNl6hkZuNm0lLfHKHIaxVpZX85TKnaoyw==}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -3654,6 +3669,10 @@ snapshots:
   '@expressive-code/plugin-text-markers@0.44.4':
     dependencies:
       '@expressive-code/core': 0.44.4
+
+  '@fontsource-variable/fira-code@5.3.1': {}
+
+  '@fontsource-variable/ibm-plex-sans@5.3.1': {}
 
   '@iconify/types@2.0.0': {}
 

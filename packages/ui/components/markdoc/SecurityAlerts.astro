@@ -50,13 +50,22 @@ const text = {
 		.security-alerts :global(a) {
 			color: var(--alerts-accent);
 		}
-		.security-alerts li + li {
+		.security-alerts :global(li > a) {
+			font: var(--sa-type-identifier);
+			font-variant-ligatures: none;
+		}
+		.security-alerts :global(time) {
+			font: var(--sa-type-metadata);
+			letter-spacing: var(--sa-track-meta);
+			font-variant-numeric: tabular-nums;
+		}
+		.security-alerts :global(li + li) {
 			margin-block-start: var(--sa-space-3);
 		}
 		.security-alerts__status,
 		.security-alerts__meta {
 			color: var(--sa-text-secondary);
-			font-size: var(--sl-text-sm);
+			font: var(--sa-type-caption);
 		}
 	}
 </style>

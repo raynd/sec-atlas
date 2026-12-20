@@ -22,6 +22,15 @@
 		--sl-card-bg: var(--sa-brand-subtle);
 	}
 
+	:is(.card, .sl-link-card) .title {
+		font: var(--sa-type-h4);
+		letter-spacing: var(--sa-track-subhead);
+	}
+
+	.sl-link-card .description {
+		font: var(--sa-type-body-sm);
+	}
+
 	.sl-link-card .description,
 	.sl-link-card .icon {
 		color: var(--sa-text-primary);

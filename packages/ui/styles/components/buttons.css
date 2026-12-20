@@ -1,6 +1,6 @@
 @layer secatlas.components {
 	.sl-link-button {
-		font-weight: var(--sa-weight-medium);
+		font: var(--sa-type-button);
 	}
 
 	.sl-link-button.primary {

@@ -1,0 +1,9 @@
+---
+import Head from '@astrojs/starlight/components/Head.astro';
+import { Font } from 'astro:assets';
+---
+
+<Head />
+<Font cssVariable="--sa-plex" preload={[{ style: 'normal' }]} />
+{process.env.SECATLAS_MONOLISA === 'true' && <Font cssVariable="--sa-monolisa" />}
+<Font cssVariable="--sa-fira" />

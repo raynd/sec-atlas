@@ -5,8 +5,7 @@
 		border: var(--sa-border-width) solid var(--sa-border);
 		background: var(--sa-surface);
 		color: var(--sa-brand-accent);
-		font: inherit;
-		font-size: var(--sl-text-sm);
+		font: var(--sa-type-nav);
 		cursor: pointer;
 	}
 
@@ -55,7 +54,7 @@
 
 	.graphic-viewer__header h2 {
 		margin: 0;
-		font-size: var(--sl-text-lg);
+		font: var(--sa-type-h4);
 	}
 
 	.graphic-viewer__stage {

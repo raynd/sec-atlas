@@ -1,7 +1,109 @@
 @layer secatlas.components {
-	.sl-markdown-content :is(h2, h3) {
-		letter-spacing: var(--sa-tracking-tight);
+	.sl-markdown-content {
+		--sl-content-gap-y: var(--sa-prose-gap);
+	}
+
+	.sl-markdown-content > article > :is(p, ul, ol, blockquote):not(.not-content) {
+		max-inline-size: var(--sa-prose-measure);
+		font: var(--sa-type-body-lg);
+		text-wrap: pretty;
+	}
+
+	.sl-markdown-content > article > p:first-child {
+		font: var(--sa-type-intro);
+	}
+
+	.sl-markdown-content :where(.sl-heading-wrapper, h1, h2, h3, h4, h5, h6):not(.not-content *) {
+		letter-spacing: var(--sa-track-subhead);
+		overflow-wrap: anywhere;
 		text-wrap: balance;
+	}
+
+	.sl-markdown-content :is(h1, h2):not(.not-content *) {
+		letter-spacing: var(--sa-track-heading);
+	}
+
+	.sl-markdown-content h1:not(.not-content *) {
+		font: var(--sa-type-h1);
+	}
+
+	.sl-markdown-content h2:not(.not-content *) {
+		font: var(--sa-type-h2);
+	}
+
+	.sl-markdown-content h3:not(.not-content *) {
+		font: var(--sa-type-h3);
+	}
+
+	.sl-markdown-content h4:not(.not-content *) {
+		font: var(--sa-type-h4);
+	}
+
+	.sl-markdown-content h5:not(.not-content *),
+	.sl-markdown-content .starlight-aside__title {
+		font: var(--sa-type-h5);
+	}
+
+	.sl-markdown-content h6:not(.not-content *) {
+		font: var(--sa-type-h6);
+		letter-spacing: var(--sa-track-text);
+	}
+
+	.sl-markdown-content .sl-heading-wrapper + :is(p, ul, ol, blockquote) {
+		margin-block-start: var(--sa-heading-gap);
+	}
+
+	.sl-markdown-content :is(dt, dfn, summary) {
+		font-weight: var(--sa-weight-semibold);
+	}
+
+	.sl-markdown-content :is(p, li, dd, td) a:not(.not-content *) {
+		text-underline-offset: var(--sa-underline-offset);
+	}
+
+	.sl-markdown-content :is(figcaption, caption, small):not(.not-content *),
+	.sl-markdown-content .footnotes {
+		font: var(--sa-type-caption);
+		color: var(--sa-text-secondary);
+	}
+
+	.sl-markdown-content cite {
+		font-style: italic;
+	}
+
+	.sl-markdown-content .sl-badge {
+		font: var(--sa-type-badge);
+		letter-spacing: var(--sa-track-meta);
+	}
+
+	.sl-markdown-content :is(code, kbd, samp):not(pre *, .not-content *) {
+		font: var(--sa-inline-type, var(--sa-type-code-inline));
+		letter-spacing: var(--sa-track-code);
+		font-variant-ligatures: none;
+		hyphens: none;
+		overflow-wrap: anywhere;
+	}
+
+	.sl-markdown-content em > code {
+		--sa-inline-type: var(--sa-type-code-accent);
+	}
+
+	.sl-markdown-content strong > code {
+		font-weight: var(--sa-weight-semibold);
+	}
+
+	.sl-markdown-content pre:not(.mermaid),
+	.sl-markdown-content pre:not(.mermaid) > code {
+		font: var(--sa-block-type, var(--sa-type-code-block));
+		letter-spacing: var(--sa-track-code);
+	}
+
+	.expressive-code .is-terminal {
+		--sa-block-type: var(--sa-type-terminal);
+	}
+
+	.expressive-code .header .title {
+		font: var(--sa-type-identifier);
 	}
 
 	.sl-markdown-content .starlight-aside {
@@ -27,12 +129,23 @@
 	}
 
 	.sl-markdown-content table {
+		--sa-inline-type: var(--sa-type-code-small);
 		width: 100%;
-		font-size: var(--sl-text-sm);
+		font: var(--sa-type-body-sm);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.sl-markdown-content th {
+		font-weight: var(--sa-weight-semibold);
+		letter-spacing: var(--sa-track-subhead);
 	}
 
 	.sl-markdown-content :is(th, td) {
 		vertical-align: top;
+	}
+
+	.sl-markdown-content :is(th, td):lang(de) {
+		hyphens: auto;
 	}
 
 	.sl-markdown-content tbody tr:nth-child(even) {
@@ -43,6 +156,14 @@
 		.sl-markdown-content table {
 			display: block;
 			overflow-x: auto;
+		}
+
+		.sl-markdown-content :is(th, td):not(:first-child) {
+			padding-inline-start: var(--sa-space-2);
+		}
+
+		.sl-markdown-content :is(th, td):not(:last-child) {
+			padding-inline-end: var(--sa-space-2);
 		}
 	}
 }

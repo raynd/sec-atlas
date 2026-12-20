@@ -15,9 +15,8 @@ const text = label ?? Astro.locals.t(`secatlas.severity.${level}`);
 		.sev {
 			display: inline-block;
 			padding: var(--sa-badge-padding-block) var(--sa-badge-padding-inline);
-			font-size: var(--sl-text-xs);
-			font-weight: var(--sa-weight-bold);
-			line-height: var(--sa-line-height-badge);
+			font: var(--sa-type-badge);
+			letter-spacing: var(--sa-track-meta);
 			overflow-wrap: anywhere;
 			vertical-align: middle;
 			color: var(--sev-fg);

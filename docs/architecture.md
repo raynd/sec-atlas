@@ -62,6 +62,74 @@ heading levels 2–3, Markdoc and the platform theme. Shared UI includes the ori
 status, diagram viewer, disclosure state, severity, related concepts and knowledge checks.
 Sidebar state is scoped by app base and language. A domain build does not load another app's articles.
 
+### Typography
+
+Use `font: var(--sa-type-…)` and `letter-spacing: var(--sa-track-…)` in the component layer.
+The shorthand sets family, style, width, weight, size and line height. Tracking is separate because
+CSS `font` cannot set it. Body text and controls inherit `text` (normal). The shared scale in
+`packages/ui/styles/tokens.css` also feeds Starlight, Pagefind and Expressive Code. Use the following
+roles rather than adding per-app sizes. Ranges are fluid `clamp()` values in rem; other rem sizes
+follow the reader's text settings. Only inline code scales relative to its surrounding text.
+
+| `--sa-type-` suffix | Size (rem unless noted) | Weight / leading | `--sa-track-` suffix |
+| --- | --- | --- | --- |
+| `display-xl`, `display-l`, `display-m` | 2.25–5.5, 1.75–3.125, 1.4375–2.25 | 600 / 1.04, 1.12, 1.18 | display, heading, heading |
+| `h1`, `h2`, `h3` | 2–3, 1.625–2.125, 1.3125–1.625 | 600 / 1.12, 600 / 1.2, 500 / 1.25 | heading, heading, subhead |
+| `h4`, `h5`, `h6` | 1.1875, 1.0625, 1 | 600 / 1.3, 600 / 1.35, 500 / 1.4 | subhead, subhead, text |
+| `lead`, `intro` | 1.125–1.5, 1.125–1.25 | 400 / 1.45, 1.55 | text |
+| `body-lg`, `body`, `body-sm` | 1.0625, 1, 0.9375 | 400 / 1.65, 1.65, 1.5 | text |
+| `caption`, `breadcrumb`, `fine`, `tooltip` | 0.875, 0.875, 0.8125, 0.8125 | 400 / 1.5 | text |
+| `nav`, `tab`, `form-label` | 0.9375, 0.9375, 0.875 | 500 / 1.4 | text |
+| `button`, `input` | 1 | 600 / 1.4, 400 / 1.5 | text |
+| `badge`, `technical-label`, `metadata` | 0.875 | 600 / 1.5, 600 / 1.4, 500 / 1.5 | meta, label, meta |
+| `code-inline`, `code-accent` | 0.9em | 400 / 1.4, italic 500 / 1.4 | code |
+| `code-block`, `terminal`, `code-small`, `identifier` | 0.90625, 0.90625, 0.8125, 0.875 | 400 / 1.6, 400 / 1.6, 400 / 1.5, 500 / 1.5 | code |
+
+Use upright IBM Plex Sans except for actual emphasis and citations. Its Latin WOFF2 covers
+`wght` 100–700 and `wdth` 75–100. `semi-condensed` selects 87.5% for compact labels without
+another file. The separate italic has `wght` 100–700, not a width axis. Reserve 700 for strong
+emphasis. Keep body paragraphs and lists within 62ch inside the 46rem panel. Let tables, diagrams
+and code use the panel width. Landing grids remain independent of the article measure.
+
+Use monospace for code, commands, paths and identifiers. In Markdoc, use backticks for exact
+strings and wrap a code span in single asterisks for an emphasized placeholder. Do not rely on
+italics alone for meaning: the Fira Code fallback (`wght` 300–700) has only an upright face.
+Synthesis is off. Literal identifiers and inline code disable ligatures; code blocks retain
+the font's normal programming features. Expressive Code soft-wraps examples without changing
+the copied source. Use a `text` fence for column-aligned output that must not wrap. Use tabular
+numerals for dates and comparisons.
+
+The shared `Head.astro` preloads only upright Plex. Astro generates local hashed WOFF2 URLs,
+`swap` faces and metric-adjusted fallbacks from Fontsource in each app. Plex italic and Fira
+download only when used. Each build includes both OFL notices. There are no CDN requests;
+the isolated app prefixes mean the first visit to another app has a separate font cache key.
+
+#### Optional licensed MonoLisa (Mona Lisa Variable)
+
+The inspected MonoLisa Variable 2.008 desktop and WOFF2 files have separate upright and italic
+designs. All expose only `wght` (100–1000, default 400); none has a width or optical-size axis.
+The webfonts cover English and German. The two desktop faces support `calt` and `liga` but
+have different stylistic sets, so the system keeps the vendor defaults.
+
+For desktop-only licensing, install the regular and italic faces through the operating system.
+The default CSS tries installed families before Fira Code; no licensed files enter the build.
+For **licensed web embedding only**, copy the original files from the vendor's `woff2/` folder
+into `packages/ui/fonts/monolisa/`, which is excluded from Git and Docker. Never put the files
+under `public/`.
+
+| Vendor file | Local name |
+| --- | --- |
+| `MonoLisaVariableNormal.woff2` | `normal.woff2` |
+| `MonoLisaVariableItalic.woff2` | `italic.woff2` |
+
+Run `SECATLAS_MONOLISA=true pnpm dev portal` or `SECATLAS_MONOLISA=true pnpm build:app portal`
+from the workspace root. Restart after changing files. The shared config reads each face's family,
+style and `wght` bounds, requires coverage of 400–500, and uses the actual range. It does not set
+unverified optical or stylistic axes. Missing or incompatible files fail an opted-in build.
+Check the rendered fonts for upright code and the italic placeholder on the design system page.
+**Opting in copies the fonts into the served output**, even for static hosting. Keep the flag off
+for public builds unless the license explicitly covers that domain and distribution method.
+
 ### Extending the catalogue
 
 Use a new tag only for a new meaning. `packages/ui/patterns.mjs` pairs the public name with a

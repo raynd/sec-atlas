@@ -42,6 +42,9 @@ build/Release
 node_modules/
 jspm_packages/
 
+# Private webfonts (not covered by the repository license)
+/packages/ui/fonts/monolisa/
+
 # Snowpack dependency directory (https://snowpack.dev/)
 web_modules/
 
