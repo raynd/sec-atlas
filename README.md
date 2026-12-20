@@ -1,8 +1,10 @@
 # SecAtlas
 
-SecAtlas is an independent, open-source guide to **security and how its subdomains connect**.
+**An open-source knowledge platform for security, its disciplines, and the connections between them.**
 
-**[Read in English](https://raynd.github.io/sec-atlas/default/) · [Auf Deutsch lesen](https://raynd.github.io/sec-atlas/de/)**
+SecAtlas is an independent, open-source project that brings together different areas of security in one structured knowledge platform. It connects people, processes, physical environments, information, technology, governance, and strategic considerations to provide a broader understanding of security.
+
+**[Explore SecAtlas in English](https://raynd.github.io/sec-atlas/default/) · [SecAtlas auf Deutsch](https://raynd.github.io/sec-atlas/de/)**
 
 ## Why SecAtlas exists
 
@@ -22,96 +24,168 @@ Security helps create these conditions. But safety does not come from a single p
 
 Protecting the ordering system is a [cybersecurity](https://raynd.github.io/sec-atlas/cybersecurity/default/cybersecurity-domain/overview/) task. Getting the medicine to the right person also depends on accurate records, clear responsibilities, and a way to verify the handoff. **SecAtlas brings those parts of security together** so you can understand their connections and spot gaps before people are left waiting.
 
+## The scope of SecAtlas
+
+Security is not a single discipline. It is an interconnected field in which different domains address different threats, assets, responsibilities, and operational environments.
+
+SecAtlas provides a structured overview of these disciplines and explores where they overlap, depend on one another, and complement each other.
+
+The platform currently consists of six dedicated security domains, supported by a central portal.
+
+### The six security domains
+
+#### 1. [Cybersecurity](https://raynd.github.io/sec-atlas/cybersecurity/default/)
+
+Protecting digital systems, information, applications, infrastructure, and networks throughout their lifecycle.
+
+Topics include:
+
+- Security fundamentals, threats, vulnerabilities, and risk.
+- Information and data protection.
+- Application security and secure software development.
+- Network, infrastructure, cloud, and endpoint security.
+- Security operations, detection, incident response, and resilience.
+
+#### 2. [Governance](https://raynd.github.io/sec-atlas/governance/default/)
+
+Establishing the structures, responsibilities, policies, and decision-making processes that enable organizations to manage security.
+
+Topics include:
+
+- Security governance and accountability.
+- Risk ownership and management.
+- Policies, standards, and regulatory considerations.
+- Privacy and data protection.
+- Business continuity and organizational resilience.
+- Evidence, assurance, and compliance.
+
+#### 3. [Physical Security](https://raynd.github.io/sec-atlas/physical-security/default/)
+
+Protecting people, facilities, physical assets, equipment, and environments against physical threats.
+
+Topics include:
+
+- Facility and perimeter protection.
+- Access control and visitor management.
+- Protection of equipment and critical infrastructure.
+- Environmental threats and physical incidents.
+- Physical resilience and protective measures.
+
+#### 4. [Personnel Security](https://raynd.github.io/sec-atlas/personnel-security/default/)
+
+Addressing security risks and responsibilities associated with people throughout their relationship with an organization.
+
+Topics include:
+
+- Personnel lifecycle and access management.
+- Screening and trust considerations.
+- Security awareness and education.
+- Insider risks and human factors.
+- Security culture, reporting, and accountability.
+
+#### 5. [OT, IoT and Supply Chains](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/default/)
+
+Understanding the security of operational technology, connected devices, industrial environments, and the supply chains on which they depend.
+
+Topics include:
+
+- Operational Technology (OT) security.
+- Industrial Control Systems (ICS).
+- Internet of Things (IoT) security.
+- Connected infrastructure and devices.
+- Supplier dependencies and third-party risks.
+- Industrial resilience and operational continuity.
+
+#### 6. [Strategic Security](https://raynd.github.io/sec-atlas/strategic-security/default/)
+
+Examining security challenges at organizational, societal, national, and international levels.
+
+Topics include:
+
+- Hybrid threats and hybrid warfare.
+- Information manipulation and influence operations.
+- Geopolitical and strategic security considerations.
+- Cyber operations and their wider implications.
+- Critical infrastructure and societal resilience.
+- Preparedness, strategic risk, and coordinated responses.
+
+### How the domains connect
+
+These domains should not be understood as isolated areas of responsibility.
+
+A single incident can involve several disciplines at the same time:
+
+- A compromised employee account involves cybersecurity, personnel security, and governance.
+- Unauthorized access to a facility can involve physical security, personnel security, and information security.
+- A compromised industrial supplier can affect OT security, cybersecurity, supply-chain security, and operational continuity.
+- A coordinated hybrid threat can combine cyber operations, information manipulation, physical disruption, and strategic pressure.
+
+The purpose of SecAtlas is to make these relationships visible.
+
+**Security becomes more effective when its disciplines work together rather than operate in isolation.**
+
+The six domains provide dedicated areas of exploration, while the central [SecAtlas portal](https://raynd.github.io/sec-atlas/default/) provides shared foundations, domain navigation, learning resources, references, and security-related information.
+
 ## What you can explore
 
-- **[Security](https://raynd.github.io/sec-atlas/default/introduction/overview/)** — Start with shared concepts such as threats, risk, and resilience. Compare [security subdomains](https://raynd.github.io/sec-atlas/default/security-subdomains/overview/) to see how physical, personnel, and information security overlap with IT security, operational technology (OT) security, and cybersecurity.
-- **[Learning](https://raynd.github.io/sec-atlas/default/start/learning-path/)** — Choose a path by role or available time. Use diagrams, worked examples, and hands-on exercises to apply cybersecurity principles to a system you know.
-- **[References](https://raynd.github.io/sec-atlas/default/start/quick-reference/)** — Look up a term in the [glossary](https://raynd.github.io/sec-atlas/default/reference/glossary/), compare [standards and regulations](https://raynd.github.io/sec-atlas/default/reference/standards-and-regulations/), or follow a topic back to its primary sources.
+### Security foundations
 
-You can also explore how [governance](https://raynd.github.io/sec-atlas/governance/default/cybersecurity-domain/non-technical/overview/) shapes responsibility, how [connected devices depend on suppliers](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/default/ot-iot-supply-chain/overview/) affect security, and how [hybrid threats](https://raynd.github.io/sec-atlas/strategic-security/default/fundamentals/hybrid-warfare/) can affect society.
+Start with the [security introduction](https://raynd.github.io/sec-atlas/default/introduction/overview/) and explore shared concepts such as threats, assets, vulnerabilities, risk, protection, and resilience.
 
-[Contributing](#contributing) · [Code of Conduct](#code-of-conduct) · [Technology](#technology) · [Local development](#local-development) · [Deployment](#hosting-and-deployment)
+The [security subdomains overview](https://raynd.github.io/sec-atlas/default/security-subdomains/overview/) introduces the different disciplines and their relationships.
+
+### Learning and practical application
+
+Follow structured [learning paths](https://raynd.github.io/sec-atlas/default/start/learning-path/) based on your interests, role, or available time.
+
+Use diagrams, worked examples, and practical exercises to understand security concepts and apply them to systems and situations you know.
+
+### References and further reading
+
+Use the [quick reference](https://raynd.github.io/sec-atlas/default/start/quick-reference/) to find relevant material.
+
+Explore the [glossary](https://raynd.github.io/sec-atlas/default/reference/glossary/), compare [standards and regulations](https://raynd.github.io/sec-atlas/default/reference/standards-and-regulations/), and follow topics back to their primary sources.
+
+### Cross-domain perspectives
+
+Explore how [governance](https://raynd.github.io/sec-atlas/governance/default/cybersecurity-domain/non-technical/overview/) shapes responsibility, how [OT, IoT and supply-chain dependencies](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/default/ot-iot-supply-chain/overview/) influence operational security, and how [hybrid threats](https://raynd.github.io/sec-atlas/strategic-security/default/fundamentals/hybrid-warfare/) affect organizations and society.
 
 ## Using SecAtlas responsibly
 
-SecAtlas is educational. Some content is AI-assisted and may be inaccurate, incomplete, or outdated. Check guidance against current primary sources and your organization’s policies. Practice only in isolated labs or on systems you own or have explicit permission to test.
+SecAtlas is an educational knowledge resource, not a substitute for professional security assessments, legal advice, or organizational policies.
 
-Articles show whether a human review has been recorded. A review covers the written guidance in that language at the stated date, not live alerts, external sites, or subsequent changes.
+Some content is AI-assisted and may be inaccurate, incomplete, or outdated. Verify security guidance against current primary sources, applicable standards, regulations, and your organization's policies.
+
+Practice security testing only in isolated laboratories or on systems you own or have explicit permission to test.
+
+### Content review and transparency
+
+Articles indicate whether a human review has been recorded.
+
+A review means that a person has checked the written guidance in the specified language against appropriate sources on the stated date. It does not certify the accuracy of live alerts, external websites, or subsequent changes to the article.
+
+An article without review metadata should not be interpreted as independently verified.
 
 ## Contributing
 
-Corrections, translations, worked examples, and code contributions are welcome. [Open an issue](https://github.com/raynd/sec-atlas/issues) to flag outdated information, report a broken link, or discuss a substantial change before starting. For a correction, include the page, language, and a source that supports the change.
+Contributions are welcome. SecAtlas benefits from corrections, technical improvements, translations, practical examples, research, and new perspectives on security.
 
-1. Keep each pull request focused. Explain what changed, why, and how you checked it.
-2. Cite primary sources for security claims. Distinguish requirements from recommendations and label illustrative examples.
-3. Keep English and German articles aligned in meaning and relative path. Preserve public slugs and add entries to the owning app's `sidebar.mjs`. See [adding an article](docs/architecture.md#adding-an-article).
-4. Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before submitting. The [pull request workflow](.github/workflows/pull-request.yml) also checks the Pages build, links, and anchors.
+Before starting a substantial change, please [open an issue](https://github.com/raynd/sec-atlas/issues) to discuss the proposal. For corrections, include the affected page, language, and supporting source material.
 
-Use [Conventional Commits](https://www.conventionalcommits.org/) for commits and PR titles, for example `docs: clarify risk assessment` or `fix: correct a broken link`. Git hooks run Biome on staged code through lint-staged and validate commit messages with commitlint.
+### Contribution principles
 
-### Human review metadata
+1. **Accuracy and traceability:** Support security-related claims with reliable primary sources wherever possible. Distinguish mandatory requirements from recommendations and illustrative examples.
+2. **Focused changes:** Keep pull requests limited to a clear purpose. Explain what changed, why it was necessary, and how the changes were verified.
+3. **Bilingual consistency:** Maintain English and German articles with equivalent meaning and matching relative paths. Do not introduce incomplete or machine-generated translations as reviewed content.
+4. **Navigation and compatibility:** Preserve public URLs and slugs. Register new articles in the owning application's `sidebar.mjs`. See [adding an article](docs/architecture.md#adding-an-article).
+5. **Verification:** Run the relevant checks before submitting changes.
 
-Only record a review after a person has checked the entire localized article against appropriate primary sources. In the article’s frontmatter, use the reviewer’s agreed public name and actual review date. For example:
+### Development checks
 
-```yaml
-review:
-  reviewer: "Example reviewer"
-  date: "2026-01-15"
-```
-
-## Code of Conduct
-
-Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
-
-## Technology
-
-SecAtlas is a pnpm workspace with a portal and six independent Astro Starlight applications.
-Each app owns its bilingual Markdoc articles, sidebar and Pagefind index.
-**Search covers the current app**, not all seven. The [architecture and migration report](docs/architecture.md)
-describes ownership, routes, shared packages, compatibility and how to add a domain.
-
-Use **Portal → References → Design system** for live palettes, full-width landing grids, square-edge controls and Markdoc
-examples ([English](apps/portal/src/content/docs/default/reference/design-system.mdoc) ·
-[Deutsch](apps/portal/src/content/docs/de/reference/design-system.mdoc)). The [shared architecture](docs/architecture.md#design-system-boundaries)
-explains how to extend the registry, shell and tokens.
-
-All apps self-host variable IBM Plex Sans and Fira Code. See the [typography guide](docs/architecture.md#typography)
-for the shared scale and the optional licensed MonoLisa setup. No private fonts are needed for a normal build.
-
-## Local development
-
-Use Node.js 26 (as in CI), pnpm 11.25.0 and Python 3.9+ (standard library only).
-Run these commands from the repository root:
+Run the following commands from the repository root:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm dev:portal                 # http://localhost:4322/sec-atlas/
-pnpm dev cybersecurity          # http://localhost:4323/sec-atlas/cybersecurity/
-pnpm status cybersecurity
-pnpm logs cybersecurity
-pnpm stop cybersecurity
-pnpm stop portal
-pnpm dev:all                    # Start all apps for cross-app navigation
-pnpm stop all
-
-pnpm test:app cybersecurity     # Localized content and sidebar checks
-pnpm build:app cybersecurity    # apps/cybersecurity/dist/
-pnpm build                      # Build, compose and check dist/pages/ offline
-pnpm preview --background       # http://localhost:4321/sec-atlas/
-pnpm preview stop
-pnpm validate                   # Type checks, lint, tests, standalone and static verification
-```
-
-Replace `cybersecurity` with any [registered app ID](packages/ui/navigation.mjs).
-An individual dev server does not serve other apps. Start the destination app before following a cross-app link.
-
-## Hosting and deployment
-
-The [Pages workflow](.github/workflows/pages.yml) publishes one static artifact from `dist/pages/`
-on pushes to `main`, hourly and on manual runs. The portal displays a validated CISA alert snapshot;
-an offline build shows the unavailable state unless a snapshot is supplied. Do not publish test fixtures.
-GitHub Pages needs no Node server.
-
-For self-hosting with the live alerts API, run `pnpm build:node` then `pnpm start`,
-or use `pnpm docker:start` and `pnpm docker:stop`. See [build and deployment](docs/architecture.md#build-and-deployment)
-for the separate output formats and validation commands.
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
