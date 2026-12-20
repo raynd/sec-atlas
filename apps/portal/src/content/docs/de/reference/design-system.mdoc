@@ -23,7 +23,8 @@ Jedes Farbmuster zeigt die aktive Darstellung und die Primärfarben für **hell 
 | --- | --- |
 | Texthierarchie | `--sa-text-primary`, `--sa-text-secondary` |
 | Seite, ruhiger Abschnitt, hervorgehobene Karte | `--sa-surface`, `--sa-surface-subtle`, `--sa-surface-raised` |
-| Trennlinien und Fokus | `--sa-border`, `--sa-focus-ring` |
+| Abschnittslinien, feine Trennlinien und Fokus | `--sa-rule`, `--sa-hairline`, `--sa-focus-ring` |
+| Dezent getönte Flächen und Hervorhebung beim Überfahren | `--sa-surface-tint`, `--sa-surface-hover` |
 | Links und gefüllte Schaltflächen | `--sa-interactive-primary`, `--sa-brand-primary-hover`, `--sa-brand-foreground` |
 | Bereichsidentität | `--sa-brand-primary`, `--sa-brand-subtle`, `--sa-brand-border` |
 | Getönte Karten mit kontrastreichem Text | `--sa-brand-wash`, `--sa-brand-strong` |
@@ -52,7 +53,9 @@ Alle Ecken sind rechtwinklig. Die gemeinsame CSS-Ebene `geometry` setzt `--sa-ra
 
 Startseiten nutzen die volle Fensterbreite. Farbpalette und Grafikmotiv jedes Bereichs stammen aus dem Anwendungsverzeichnis. Halte die Grafik von Überschrift und Einleitung getrennt. Die Frage beim ersten Thema zeigt, was der verlinkte Artikel erklärt. Auf dem Portal müssen Übersicht, Schnellzugriffe und Quellen jeder Bereichskarte einzeln per Tastatur erreichbar sein.
 
-Nutze `--sa-gutter` an beiden Seiten, `--sa-section-space` zwischen Abschnitten und `--sa-card-pad` innerhalb der Karten. Unter 50rem stehen die Karten in Lesereihenfolge untereinander. Ab 50rem hat das Raster zwölf Spalten, die sich im Verzeichnis ab 60rem abwechselnd im Verhältnis 7:5 und 5:7 aufteilen. Für Tabellen und Diagramme stehen im Artikel 46rem zur Verfügung, für Fließtext höchstens 62ch. Vergleiche teilen sich ab 40rem, die Seitenleiste wird ab 50rem und das Inhaltsverzeichnis ab 72rem eingeblendet.
+Nutze `--sa-gutter` an beiden Seiten, `--sa-section-space` zwischen Abschnitten und `--sa-card-pad` innerhalb hervorgehobener Karten. Ab 40rem zeigt das Verzeichnis Einträge paarweise. Ab 64rem steht der erste Bereich neben zwei Kurzbeschreibungen. Darunter folgt eine Reihe von Einträgen mit Trennlinien. Auf den Bereichsseiten stehen die Überschriften ab dieser Breite neben dem Themenverzeichnis. Links zu verwandten Bereichen nutzen die Farben der Zielseiten.
+
+Für Tabellen und Diagramme stehen im Artikel 46rem zur Verfügung, für Fließtext höchstens 62ch. Nutze `--sa-chapter-gap` zwischen Hauptabschnitten und `--sa-panel-pad` innerhalb von Hinweisen. Ab einer Lesespaltenbreite von 36rem stehen kurze Bezeichnungen neben der Mitteilung. Vergleiche teilen sich ab 40rem, die Seitenleiste wird ab 50rem und das Inhaltsverzeichnis ab 72rem eingeblendet.
 
 ## Komponenten schreiben
 

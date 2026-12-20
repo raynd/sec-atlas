@@ -1,25 +1,32 @@
 @layer secatlas.components {
 	.card,
 	.sl-link-card {
-		--card-border: var(--sa-brand-border);
-		--card-background: var(--sa-brand-subtle);
+		--card-border: var(--sa-divider);
+		--card-background: var(--sa-surface-subtle);
+		padding: var(--sa-panel-pad);
 		background: var(--card-background);
-		border-color: var(--card-border);
+		border: 0;
+		border-block-start: var(--sa-border-width) solid var(--card-border);
 		box-shadow: none;
 		overflow-wrap: anywhere;
 	}
 
-	.card:hover,
-	.card:focus-within,
-	.sl-link-card:hover,
-	.sl-link-card:focus-within {
-		--card-border: var(--sa-brand-accent);
-		--card-background: var(--sa-brand-wash);
+	.sl-link-card {
+		--card-background: var(--sa-surface-tint);
+		column-gap: var(--sa-space-4);
 	}
 
-	.card:nth-child(n) {
-		--sl-card-border: var(--sa-brand-accent);
-		--sl-card-bg: var(--sa-brand-subtle);
+	.sl-link-card:hover,
+	.sl-link-card:focus-within {
+		--card-border: var(--sa-brand-primary);
+		--card-background: var(--sa-surface-hover);
+	}
+
+	.card .icon {
+		border: 0;
+		background: transparent;
+		color: var(--sa-brand-primary);
+		padding: 0;
 	}
 
 	:is(.card, .sl-link-card) .title {
@@ -29,10 +36,16 @@
 
 	.sl-link-card .description {
 		font: var(--sa-type-body-sm);
+		color: var(--sa-text-secondary);
 	}
 
-	.sl-link-card .description,
+	.sl-link-card .title,
 	.sl-link-card .icon {
-		color: var(--sa-text-primary);
+		color: var(--sa-interactive-primary);
+	}
+
+	.sl-link-card:focus-within {
+		outline: var(--sa-accent-width) solid var(--sa-focus-ring);
+		outline-offset: calc(-1 * var(--sa-accent-width));
 	}
 }

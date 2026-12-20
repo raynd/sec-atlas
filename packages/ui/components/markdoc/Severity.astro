@@ -21,32 +21,27 @@ const text = label ?? Astro.locals.t(`secatlas.severity.${level}`);
 			vertical-align: middle;
 			color: var(--sev-fg);
 			background: var(--sev-bg);
-			border: var(--sa-border-width) solid var(--sev-border);
+			border-inline-start: var(--sa-accent-width) solid currentColor;
 		}
 		.sev--critical {
 			--sev-fg: var(--sa-sev-critical-fg);
 			--sev-bg: var(--sa-sev-critical-bg);
-			--sev-border: var(--sa-sev-critical-fg);
 		}
 		.sev--high {
 			--sev-fg: var(--sa-sev-high-fg);
 			--sev-bg: var(--sa-sev-high-bg);
-			--sev-border: var(--sa-sev-high-fg);
 		}
 		.sev--medium {
 			--sev-fg: var(--sa-sev-medium-fg);
 			--sev-bg: var(--sa-sev-medium-bg);
-			--sev-border: var(--sa-sev-medium-fg);
 		}
 		.sev--low {
 			--sev-fg: var(--sa-sev-low-fg);
 			--sev-bg: var(--sa-sev-low-bg);
-			--sev-border: var(--sa-sev-low-fg);
 		}
 		.sev--info {
 			--sev-fg: var(--sa-status-info);
 			--sev-bg: var(--sa-status-info-bg);
-			--sev-border: var(--sev-fg);
 		}
 	}
 </style>

@@ -16,10 +16,8 @@ const { title } = Astro.props;
 	@layer secatlas.components {
 		.related-concepts {
 			--related-border: var(--sa-brand-accent);
-			--related-surface: var(--sa-brand-subtle);
-			border-inline-start: var(--sa-accent-width) solid var(--related-border);
-			background: var(--related-surface);
-			padding: var(--sa-space-4);
+			border-block: var(--sa-hairline);
+			padding-block: var(--sa-space-4);
 			margin-block: var(--sa-space-6);
 			overflow-wrap: anywhere;
 		}
@@ -28,6 +26,19 @@ const { title } = Astro.props;
 			align-items: center;
 			gap: var(--sa-space-2);
 			color: var(--related-border);
+			font: var(--sa-type-technical-label);
+			text-transform: uppercase;
+			letter-spacing: var(--sa-track-label);
+		}
+		@container reading (min-width: 36rem) {
+			.related-concepts {
+				display: grid;
+				grid-template-columns: var(--sa-index);
+				column-gap: var(--sa-space-4);
+				align-items: start;
+			}
+			.related-concepts > :global(:not(:first-child)) { grid-column: 2; }
+			.related-concepts > :global(:nth-child(2)) { margin-block-start: 0; }
 		}
 	}
 </style>

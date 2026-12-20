@@ -19,9 +19,13 @@ if (url.protocol !== 'https:') throw new Error(`External resources require HTTPS
 <style>
 	@layer secatlas.components {
 		.resource {
-			padding: var(--sa-space-4);
-			background: var(--sa-brand-subtle);
-			border: var(--sa-border-width) solid var(--sa-brand-border);
+			display: flex;
+			align-items: baseline;
+			flex-wrap: wrap;
+			gap: var(--sa-space-2) var(--sa-space-4);
+			padding: var(--sa-panel-pad);
+			background: var(--sa-surface-subtle);
+			border-block-start: var(--sa-hairline);
 			overflow-wrap: anywhere;
 		}
 		a {
@@ -30,12 +34,22 @@ if (url.protocol !== 'https:') throw new Error(`External resources require HTTPS
 			align-items: center;
 			font: var(--sa-type-h5);
 			min-height: var(--sa-target);
+			text-underline-offset: var(--sa-underline-offset);
 		}
+		a :global(svg) { flex-shrink: 0; }
 		span {
-			display: block;
+			margin-inline-start: auto;
 			font: var(--sa-type-identifier);
 			font-variant-ligatures: none;
 			color: var(--sa-text-secondary);
+		}
+		p {
+			flex-basis: 100%;
+			margin: 0;
+			font: var(--sa-type-body-sm);
+		}
+		@container reading (width < 36rem) {
+			span { margin-inline-start: 0; }
 		}
 	}
 </style>

@@ -43,9 +43,12 @@
 		--sa-space-2: 0.5rem;
 		--sa-space-3: 0.75rem;
 		--sa-space-4: 1rem;
+		--sa-space-5: 1.25rem;
 		--sa-space-6: 1.5rem;
 		--sa-space-8: 2rem;
 		--sa-space-12: 3rem;
+		--sa-space-16: 4rem;
+		--sa-space-24: 6rem;
 		/* Astro supplies the self-hosted families and metric-adjusted fallbacks. */
 		--sa-font-sans: var(--sa-plex, system-ui, sans-serif);
 		--sa-font-mono:
@@ -139,25 +142,36 @@
 		--sa-type-metadata:
 			var(--sa-weight-medium) semi-condensed var(--sa-size-caption) / 1.5 var(--sa-font-sans);
 		--sa-type-terminal: var(--sa-type-code-block);
+		--sa-type-index: var(--sa-weight-medium) var(--sa-size-caption) / 1.25 var(--sa-font-mono);
 
 		--sa-measure: 46rem;
 		--sa-prose-measure: 62ch;
-		--sa-prose-gap: 1em;
+		--sa-lead-measure: 46ch;
+		--sa-prose-gap: 1.125em;
 		--sa-heading-gap: 0.625em;
+		--sa-chapter-gap: clamp(var(--sa-space-8), 4vw, var(--sa-space-16));
+		--sa-panel-pad: clamp(var(--sa-space-4), 2vw, var(--sa-space-6));
+		--sa-panel-tint: 62%;
 		--sa-underline-offset: 0.16em;
-		--sa-gutter: clamp(1rem, 4vw, 5rem);
-		--sa-section-space: clamp(2rem, 4vw, 5rem);
-		--sa-card-pad: clamp(1.25rem, 2.4vw, 3rem);
-		--sa-grid-gap: clamp(0.75rem, 1.3vw, 1.5rem);
+		--sa-spread-width: 96rem;
+		--sa-gutter: max(var(--sa-space-5), 5vw, (100vw - var(--sa-spread-width)) / 2);
+		--sa-section-space: clamp(var(--sa-space-12), 5.5vw, var(--sa-space-24));
+		--sa-card-pad: clamp(var(--sa-space-5), 2.6vw, var(--sa-space-12));
+		--sa-grid-gap: clamp(var(--sa-space-4), 2vw, var(--sa-space-8));
+		--sa-pair: repeat(2, minmax(0, 1fr));
+		--sa-spread: minmax(0, 3fr) minmax(0, 2fr);
+		--sa-index: minmax(0, 1fr) minmax(0, 3fr);
 		--sa-target: 2rem;
-		--sa-header: 4.75rem;
-		--sa-header-compact: 5.75rem;
-		/* Native media queries use literal breakpoints: grid 40rem, navigation 50rem, TOC 72rem. */
+		--sa-header: 4.5rem;
+		--sa-header-compact: 6rem;
+		/* Media queries use literals: pairs 40rem, navigation 50rem, editorial rails 64rem, TOC 72rem. */
 		--sa-break-grid: 40rem;
 		--sa-break-nav: 50rem;
+		--sa-break-spread: 64rem;
 		--sa-break-toc: 72rem;
 		--sa-radius-default: 0;
 		--sa-border-width: 1px;
+		--sa-rule-width: 2px;
 		--sa-accent-width: 3px;
 		--sa-badge-padding-block: 0.05em;
 		--sa-badge-padding-inline: 0.6em;
@@ -176,6 +190,9 @@
 		--sa-surface-raised: var(--sa-neutral-850);
 		--sa-surface-nav: var(--sa-neutral-950);
 		--sa-border: var(--sa-neutral-450);
+		--sa-divider: color-mix(in srgb, var(--sa-text-primary) 18%, var(--sa-surface));
+		--sa-rule: var(--sa-rule-width) solid var(--sa-text-primary);
+		--sa-hairline: var(--sa-border-width) solid var(--sa-divider);
 		--sa-on-accent: var(--sa-neutral-975);
 		--sa-scrollbar-thumb: var(--sa-neutral-400);
 		--sa-sev-critical-fg: var(--sa-red-300);
@@ -215,6 +232,7 @@
 		--sl-line-height: var(--sa-leading);
 		--sl-line-height-headings: var(--sa-leading-tight);
 		--sl-content-width: var(--sa-measure);
+		--sl-content-pad-x: clamp(var(--sa-space-5), 2.5vw, var(--sa-space-12));
 		--sl-nav-height: var(--sa-header);
 		--sl-nav-pad-y: var(--sa-space-2);
 		--sl-color-white: var(--sa-text-primary);
@@ -276,9 +294,11 @@
 		--sa-brand-solid: var(--sa-light-primary);
 		--sa-on-solid: var(--sa-neutral-0);
 		--sa-brand-wash: color-mix(in srgb, var(--sa-brand-primary) 13%, var(--sa-brand-subtle));
+		--sa-surface-tint: color-mix(in srgb, var(--sa-brand-subtle) 58%, var(--sa-surface));
+		--sa-surface-hover: var(--sa-brand-subtle);
 		--sa-brand-deep: color-mix(in srgb, var(--sa-light-hover) 58%, var(--sa-neutral-975));
 		--sa-hero-surface: var(--sa-brand-deep);
-		--sa-hero-ink: var(--sa-on-solid);
+		--sa-hero-ink: var(--sa-brand-strong);
 		--sa-hero-line: var(--sa-dark-primary);
 		--sa-interactive-primary: var(--sa-brand-primary);
 		--sa-brand-accent: var(--sa-interactive-primary);

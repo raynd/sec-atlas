@@ -1,7 +1,8 @@
 @layer secatlas.components {
 	.site-title {
-		--site-title-color: var(--sa-text-primary);
-		color: var(--site-title-color);
+		gap: var(--sa-space-3);
+		justify-self: start;
+		color: var(--sa-brand-strong);
 		font: var(--sa-type-h4);
 		letter-spacing: var(--sa-track-heading);
 	}
@@ -13,8 +14,30 @@
 		}
 	}
 
+	site-search dialog {
+		background: var(--sa-surface-subtle);
+		border: var(--sa-hairline);
+		border-block-start: var(--sa-accent-width) solid var(--sa-brand-primary);
+		box-shadow: none;
+	}
+
+	#starlight__search {
+		--pagefind-ui-background: var(--sa-surface-raised);
+		--pagefind-ui-border: var(--sa-divider);
+		--sl-search-result-spacing: var(--sa-space-3);
+	}
+
 	#starlight__search .pagefind-ui__search-input {
 		font: var(--sa-type-input);
+	}
+
+	starlight-theme-select select {
+		--sl-select-width: 7em;
+	}
+
+	:is(starlight-theme-select, starlight-lang-select) select:hover {
+		color: var(--sa-brand-strong);
+		background: var(--sa-surface-hover);
 	}
 
 	starlight-tabs [role="tab"] {
@@ -23,10 +46,6 @@
 
 	starlight-tabs [role="tab"][aria-selected="true"] {
 		font-weight: var(--sa-weight-semibold);
-	}
-
-	starlight-theme-select select {
-		--sl-select-width: 7em;
 	}
 
 	.sl-menu-button {
@@ -46,6 +65,12 @@
 		--nav-current-color: var(--sa-brand-accent);
 	}
 
+	.sa-nav__list--root + .sa-nav__list--root {
+		margin-block-start: var(--sa-space-5);
+		padding-block-start: var(--sa-space-4);
+		border-block-start: var(--sa-hairline);
+	}
+
 	.sa-nav__list {
 		list-style: none;
 		padding: 0;
@@ -57,13 +82,13 @@
 	}
 
 	.sa-nav__list--root > .sa-nav__item + .sa-nav__item {
-		margin-block-start: var(--sa-space-2);
+		margin-block-start: var(--sa-space-1);
 	}
 
 	.sa-nav__children {
 		margin-inline-start: var(--sa-space-3);
-		padding-inline-start: var(--sa-space-2);
-		border-inline-start: var(--sa-border-width) solid var(--sa-border);
+		padding-inline-start: var(--sa-space-1);
+		border-inline-start: var(--sa-hairline);
 	}
 
 	.sa-nav a,
@@ -73,9 +98,9 @@
 		align-items: center;
 		gap: var(--sa-space-2);
 		width: 100%;
-		padding: var(--sa-space-2);
+		padding: var(--sa-space-2) var(--sa-space-3);
 		border-inline-start: var(--sa-accent-width) solid transparent;
-		font: var(--sa-type-body-sm);
+		font: var(--sa-type-caption);
 		text-align: start;
 	}
 
@@ -96,13 +121,13 @@
 		border-inline-end: 0;
 	}
 
-	.sa-nav__list--root > .sa-nav__item > a,
+	.sa-nav__list--root > :where(.sa-nav__item) > a,
 	.sa-nav__list--root
 		> .sa-nav__item
 		> .sa-nav__group
 		> :is(.sa-nav__button, .sa-nav__group-label) {
 		font: var(--sa-type-nav);
-		font-size: var(--sa-size-base);
+		font-weight: var(--sa-weight-semibold);
 	}
 
 	.sa-nav__caret {
@@ -118,16 +143,59 @@
 		transform: rotate(90deg);
 	}
 
-	.sa-nav a:hover:not([aria-current="page"]),
+	.sa-nav a:where(:hover:not([aria-current="page"])),
 	.sa-nav__button:hover {
 		color: var(--nav-hover-color);
+		background: var(--sa-surface-tint);
 	}
 
-	.sa-nav a[aria-current="page"] {
+	.sa-nav a:where([aria-current="page"]) {
 		font-weight: var(--sa-weight-semibold);
 		color: var(--nav-current-color);
 		border-inline-start-color: var(--sa-brand-accent);
-		background: var(--sa-brand-subtle);
+		background: var(--sa-surface-hover);
+	}
+
+	.right-sidebar-panel h2 {
+		font: var(--sa-type-technical-label);
+		letter-spacing: var(--sa-track-label);
+		text-transform: uppercase;
+		margin-block-end: var(--sa-space-3);
+	}
+
+	.right-sidebar-panel a {
+		border-inline-start: var(--sa-hairline);
+		font: var(--sa-type-caption);
+		color: var(--sa-text-secondary);
+	}
+
+	.right-sidebar-panel a:where([aria-current="true"]) {
+		border-inline-start-color: currentColor;
+		color: var(--sa-brand-primary);
+		font-weight: var(--sa-weight-semibold);
+	}
+
+	.right-sidebar-panel a:where(:hover) {
+		text-decoration: underline;
+		text-underline-offset: var(--sa-underline-offset);
+	}
+
+	.pagination-links a {
+		padding: var(--sa-space-5) var(--sa-space-3);
+		border: 0;
+		border-block-start: var(--sa-rule-width) solid var(--sa-brand-primary);
+		box-shadow: none;
+		font: var(--sa-type-metadata);
+	}
+
+	.pagination-links .link-title {
+		font: var(--sa-type-h4);
+		color: var(--sa-brand-primary);
+	}
+
+	.pagination-links a:hover {
+		background: var(--sa-surface-hover);
+		border-color: var(--sa-brand-strong);
 	}
 
 	@media (forced-colors: active) {

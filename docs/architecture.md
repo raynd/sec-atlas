@@ -45,9 +45,24 @@ SVG, separate from the heading. `MarkdownContent` inserts the Portal directory b
 checksum-protected alert panel and legacy anchors. `DomainLanding` keeps each domain index's Markdoc
 in its foundations section. Article panels still use Starlight's 46rem reading measure and sidebars.
 
-The shared grid stacks in source order, then uses 12 tracks from 50rem. The Portal alternates
-7/5 and 5/7 spans from 60rem. Pair `--sa-brand-wash` with `--sa-brand-strong`, and
-`--sa-brand-solid` or `--sa-brand-deep` with `--sa-on-solid`. The first cascade layer, `geometry`,
+Landing surfaces extend to the viewport edges. `--sa-gutter` keeps text and drawings on a
+spread up to 96rem wide. The masthead and learning area split 3:2 (`--sa-spread`) from 50rem.
+From 64rem, `--sa-index` reserves a quarter of the space for ruled section headings. Topic one
+holds the question; one or two shorter links follow. Related links use the destination palette.
+
+The Portal reads in registry order. At 64rem the first domain spans two rows beside two
+horizontal summaries. The remaining domains share an open, ruled row. At 40–64rem the first
+entry and any unpaired last entry run across both columns. Below 40rem each stands alone.
+The directory sets `--app-columns` and `--app-padding` on the cards; the same `AppCard` works
+in an article without directory placement rules. Keep overview, topic and source links separate.
+
+Use `--sa-section-space` between landing sections, `--sa-chapter-gap` between concepts,
+`--sa-panel-pad` inside supporting material and `--sa-card-pad` for lead entries. `--sa-rule`
+marks a section; `--sa-hairline` separates records. A named `reading` container lets message
+labels and related links sit beside their text when the column itself reaches 36rem. Otherwise
+they stack, including when container queries are unavailable. Keep `--sa-status-*` independent
+of the domain. Pair `--sa-brand-wash` with `--sa-brand-strong`, and `--sa-brand-solid` or
+`--sa-brand-deep` with `--sa-on-solid`. The first cascade layer, `geometry`,
 enforces `--sa-radius-default: 0` even for third-party controls and pseudo-elements. Don't set
 component radii. Check keyboard focus against the actual surface in both themes.
 
@@ -84,6 +99,7 @@ follow the reader's text settings. Only inline code scales relative to its surro
 | `badge`, `technical-label`, `metadata` | 0.875 | 600 / 1.5, 600 / 1.4, 500 / 1.5 | meta, label, meta |
 | `code-inline`, `code-accent` | 0.9em | 400 / 1.4, italic 500 / 1.4 | code |
 | `code-block`, `terminal`, `code-small`, `identifier` | 0.90625, 0.90625, 0.8125, 0.875 | 400 / 1.6, 400 / 1.6, 400 / 1.5, 500 / 1.5 | code |
+| `index` (topic numbers and counts) | 0.875 | 500 / 1.25 | meta |
 
 Use upright IBM Plex Sans except for actual emphasis and citations. Its Latin WOFF2 covers
 `wght` 100–700 and `wdth` 75–100. `semi-condensed` selects 87.5% for compact labels without
@@ -219,7 +235,8 @@ The root bilingual `404.html` serves missing paths across the project.
 
 `pnpm build` builds, composes and verifies the offline artifact. `pnpm check:pages` also requires a valid
 `dist/pages/security-alerts.json`; pass `--allow-missing-snapshot` only for an unavailable feed.
-The checker compares app identities, landing motifs, header return links, directory cards, topics and resources,
+The checker compares app identities, landing motifs, header return links, directory cards,
+related links and their destination palettes, topics and resources,
 rendered catalogue examples, anchors, locale selectors, canonicals, alternates, assets, Markdoc,
 Mermaid, review state and sitemaps against the source manifest. It starts a temporary loopback preview,
 requests all article URLs directly, checks 404 responses and runs real Pagefind searches against every

@@ -28,12 +28,12 @@ if (kind === 'assessment' && !confidence?.trim()) {
 	@layer secatlas.components {
 		.evidence {
 			overflow-wrap: anywhere;
-			border-inline-start: var(--sa-border-width) solid var(--sa-border);
-			padding-inline-start: var(--sa-space-3);
+			border-block-start: var(--sa-hairline);
+			padding-block-start: var(--sa-space-3);
 		}
 		.evidence time {
 			display: block;
-			color: var(--sa-text-secondary);
+			color: var(--sa-brand-primary);
 			font: var(--sa-type-metadata);
 			letter-spacing: var(--sa-track-meta);
 			font-variant-numeric: tabular-nums;

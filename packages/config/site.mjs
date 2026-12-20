@@ -150,7 +150,12 @@ export function siteConfig(id, sidebar) {
 				customCss: ['@secatlas/ui/theme.css'],
 				expressiveCode: {
 					defaultProps: { wrap: true, overridesByLang: { text: { wrap: false } } },
-					styleOverrides: { codeLineHeight: 'var(--sa-leading-code)' },
+					styleOverrides: {
+						codeLineHeight: 'var(--sa-leading-code)',
+						codePaddingBlock: 'var(--sa-space-4)',
+						codePaddingInline: 'var(--sa-panel-pad)',
+						frames: { frameBoxShadowCssValue: 'none' },
+					},
 				},
 				components: {
 					Head: '@secatlas/ui/components/Head.astro',

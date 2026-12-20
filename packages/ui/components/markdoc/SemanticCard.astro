@@ -18,24 +18,32 @@ const label = labels[localeKey(Astro.locals.starlightRoute.locale)];
 	aria-label={title ? `${label}: ${title}` : label} data-pattern={kind} data-tone={tone}>
 	<p class="heading">
 		<Icon name={icon} size="1.25em" />
-		<strong>{label}{title && <>: <span>{title}</span></>}</strong>
+		<strong>{label}</strong>
 	</p>
-	{description && <p class="description">{description}</p>}
-	<div class="body"><slot /></div>
+	<div class="message">
+		{title && <p class="title">{title}</p>}
+		{description && <p class="description">{description}</p>}
+		<div class="body"><slot /></div>
+	</div>
 </div>
 
 <style>
 	@layer secatlas.components {
 		.panel {
 			--panel-ink: var(--sa-brand-primary);
-			--panel-surface: var(--sa-brand-subtle);
-			border-inline-start: var(--sa-accent-width) solid var(--panel-ink);
-			padding: var(--sa-space-4);
-			background: var(--panel-surface);
+			--panel-surface: var(--sa-surface-subtle);
+			--sl-content-gap-y: var(--sa-space-3);
+			border-block-start: var(--sa-rule-width) solid var(--panel-ink);
+			padding: var(--sa-panel-pad);
+			background: color-mix(in srgb, var(--panel-surface) var(--sa-panel-tint), var(--sa-surface));
 			color: var(--sa-text-primary);
 			overflow-wrap: anywhere;
 		}
-		.panel:not(.box) { padding: var(--sa-space-6); }
+		.box {
+			border-block-start: 0;
+			border-inline-start: var(--sa-accent-width) solid var(--panel-ink);
+			padding-block: var(--sa-space-4);
+		}
 		[data-tone="info"] {
 			--panel-ink: var(--sa-status-info);
 			--panel-surface: var(--sa-status-info-bg);
@@ -52,25 +60,43 @@ const label = labels[localeKey(Astro.locals.starlightRoute.locale)];
 			--panel-ink: var(--sa-status-danger);
 			--panel-surface: var(--sa-status-danger-bg);
 		}
+		[data-pattern="key-takeaway"] { font: var(--sa-type-intro); }
+		[data-pattern="incident-reference"] {
+			background: var(--sa-surface-subtle);
+		}
 		.body :global(a) { color: var(--panel-ink); }
 		.heading {
 			display: flex;
 			gap: var(--sa-space-2);
-			align-items: flex-start;
+			align-items: center;
 			color: var(--panel-ink);
-			font: var(--sa-type-h5);
-			letter-spacing: var(--sa-track-subhead);
+			font: var(--sa-type-technical-label);
+			letter-spacing: var(--sa-track-label);
+			text-transform: uppercase;
 			overflow-wrap: anywhere;
 		}
 		.heading:lang(de) { hyphens: auto; }
 		.heading strong { font-weight: inherit; }
 		.heading :global(svg) { flex-shrink: 0; }
-		.heading span { color: var(--sa-text-primary); }
+		.title {
+			font: var(--sa-type-h3);
+			letter-spacing: var(--sa-track-heading);
+			text-wrap: balance;
+		}
 		.description {
+			margin-block-start: var(--sa-space-1);
 			color: var(--sa-text-secondary);
 			font: var(--sa-type-body-sm);
 		}
-		.panel > :is(.body, .description) { margin-block-start: var(--sa-space-2); }
 		.body:empty { display: none; }
+		@container reading (min-width: 36rem) {
+			.box {
+				display: grid;
+				grid-template-columns: var(--sa-index);
+				gap: var(--sa-space-4);
+				align-items: first baseline;
+			}
+			.box .message { margin: 0; }
+		}
 	}
 </style>

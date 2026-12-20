@@ -107,6 +107,7 @@ class Page(LinkChecker):
         self.heroes = []
         self.motifs = []
         self.cards = []
+        self.domain_links = []
         self.portal_returns = []
         self.in_header = False
         self.headings = 0
@@ -150,6 +151,8 @@ class Page(LinkChecker):
             self.lang = data.get("lang")
         elif tag == "a" and href:
             self.links.add(urljoin(self.url, href))
+            if "data-palette" in data:
+                self.domain_links.append((urljoin(self.url, href), data["data-palette"]))
         elif tag == "meta" and data.get("http-equiv") == "refresh":
             self.refresh = data.get("content")
         elif tag == "link" and data.get("rel") == "canonical":
@@ -282,7 +285,10 @@ def check_article(app, article):
                 errors.append(f"{path}: missing topic, resource or related domain section")
             required.update(page.url + t["paths"][locale] for t in app["topics"])
             required.update(r["href"] for r in app["resources"])
-            required.update(ORIGIN + APPS[key]["base"] + locale + "/" for key in app["related"])
+            destinations = [APPS[key] for key in app["related"]]
+            expected = [(ORIGIN + dest["base"] + locale + "/", dest["palette"]) for dest in destinations]
+            if page.domain_links != expected:
+                errors.append(f"{path}: incorrect related domain links or destination palettes")
     elif not suffix:
         domains = [a for a in APPS.values() if a["visible"]]
         if page.cards != [(a["id"], a["palette"]) for a in domains]:

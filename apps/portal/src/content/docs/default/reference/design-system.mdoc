@@ -23,7 +23,8 @@ Each swatch shows the active treatment and the **light / dark** primary values. 
 | --- | --- |
 | Readable hierarchy | `--sa-text-primary`, `--sa-text-secondary` |
 | Page, quiet section, raised card | `--sa-surface`, `--sa-surface-subtle`, `--sa-surface-raised` |
-| Dividers and focus | `--sa-border`, `--sa-focus-ring` |
+| Section rules, record dividers and focus | `--sa-rule`, `--sa-hairline`, `--sa-focus-ring` |
+| Quiet panels and hover state | `--sa-surface-tint`, `--sa-surface-hover` |
 | Links and filled actions | `--sa-interactive-primary`, `--sa-brand-primary-hover`, `--sa-brand-foreground` |
 | App identity | `--sa-brand-primary`, `--sa-brand-subtle`, `--sa-brand-border` |
 | Tinted cards with strong text | `--sa-brand-wash`, `--sa-brand-strong` |
@@ -52,7 +53,9 @@ Every edge is square. The shared `geometry` layer enforces `--sa-radius-default:
 
 Landing pages use the full viewport width. Each app supplies its palette and drawing motif through the registry. Keep the graphic separate from the heading and introduction. The first topic is the featured entry; its question explains why to follow the link. On the Portal, keep each domain’s overview, quick links and sources independently focusable.
 
-Use `--sa-gutter` at both edges, `--sa-section-space` between sections and `--sa-card-pad` inside cards. The grid stacks in reading order below 50rem. Above that it has 12 tracks, with alternating 7/5 and 5/7 spans in the directory from 60rem. Article panels allow 46rem for tables and diagrams; prose is limited to 62ch. Comparisons split at 40rem, the sidebar docks at 50rem and the contents rail at 72rem.
+Use `--sa-gutter` at both edges, `--sa-section-space` between sections and `--sa-card-pad` inside featured cards. At 40rem the directory pairs entries. At 64rem the first domain sits beside two shorter summaries, followed by a row of entries separated by rules. Domain pages place headings beside the topic index at this width. Related links use the colours of their destinations.
+
+Article panels allow 46rem for tables and diagrams; prose is limited to 62ch. Use `--sa-chapter-gap` between major sections and `--sa-panel-pad` inside notes. When the reading column reaches 36rem, short labels sit beside the message. Comparisons split at 40rem, the sidebar docks at 50rem and the contents rail at 72rem.
 
 ## Writing components
 

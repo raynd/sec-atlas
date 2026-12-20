@@ -33,7 +33,7 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 <style>
 	@layer secatlas.components {
 		:global(header.header) {
-			border-block-end: var(--sa-accent-width) solid var(--sa-brand-primary);
+			border-block-end: var(--sa-hairline);
 		}
 		:global(:root:not([data-has-sidebar]) header.header) {
 			padding-inline: var(--sa-gutter);
@@ -50,11 +50,12 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			height: var(--sa-space-8);
 		}
 		.sa-header :global(site-search button[data-open-modal]) {
-			background: var(--sa-brand-subtle);
-			color: var(--sa-brand-strong);
-			border: var(--sa-border-width) solid var(--sa-brand-border);
+			background: var(--sa-surface-subtle);
+			color: var(--sa-text-secondary);
+			border: var(--sa-hairline);
 		}
 		.sa-header :global(site-search button[data-open-modal]:hover) {
+			color: var(--sa-brand-primary);
 			border-color: var(--sa-brand-primary);
 		}
 		.identity {
@@ -80,6 +81,7 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			gap: var(--sa-space-1);
 			font: var(--sa-type-form-label);
 			color: var(--sa-brand-strong);
+			text-decoration: none;
 			min-block-size: var(--sa-space-6);
 			text-underline-offset: var(--sa-space-1);
 		}
@@ -92,6 +94,9 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			justify-content: space-between;
 		}
 		@media (width < 50rem) {
+			:global(:root[data-has-sidebar]) {
+				--sl-nav-gap: var(--sa-space-2);
+			}
 			:global(:root:not([data-has-sidebar])) {
 				--sl-nav-height: var(--sa-header-compact);
 			}
@@ -103,6 +108,7 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			.preferences :global(select) {
 				padding-block: var(--sa-space-1);
 			}
+			.preferences { border-block-start: var(--sa-hairline); }
 		}
 		@media (min-width: 40rem) {
 			.identity {
@@ -134,8 +140,9 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			.identity img { grid-row: auto; }
 			.domain { font: var(--sa-type-h4); }
 			.portal {
-				padding: var(--sa-space-2) var(--sa-space-3);
-				background: var(--sa-brand-subtle);
+				padding-inline-start: var(--sa-space-4);
+				border-inline-start: var(--sa-hairline);
+				color: var(--sa-text-secondary);
 			}
 		}
 	}

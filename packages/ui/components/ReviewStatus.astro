@@ -26,7 +26,7 @@ const formattedDate = review
 <style>
 	@layer secatlas.components {
 		.review-status {
-			margin-block-end: var(--sa-space-4);
+			margin-block-end: var(--sa-space-5);
 			font: var(--sa-type-caption);
 		}
 
@@ -35,18 +35,14 @@ const formattedDate = review
 			align-items: center;
 			gap: var(--sa-space-2);
 			margin: 0;
-			padding: var(--sa-space-1) var(--sa-space-3);
-			border: var(--sa-border-width) solid var(--sa-border);
-			background: var(--sa-surface);
-			color: var(--sa-text-primary);
+			color: var(--sa-text-secondary);
 			font: var(--sa-type-metadata);
 			letter-spacing: var(--sa-track-meta);
 			font-variant-numeric: tabular-nums;
 		}
 
 		.review-status__badge--reviewed {
-			background: var(--sa-sev-low-bg);
-			color: var(--sa-sev-low-fg);
+			color: var(--sa-status-success);
 		}
 
 		.review-status__note {
