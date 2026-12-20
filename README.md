@@ -1,3 +1,4 @@
+
 # SecAtlas
 
 **An open-source knowledge platform for security, its disciplines, and the connections between them.**
@@ -189,3 +190,140 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
+```
+
+### Pull requests
+
+When submitting a pull request:
+
+- Describe the purpose and scope of the change.
+- Reference any related issue.
+- Identify affected applications, pages, and languages.
+- Include sources for factual or technical changes.
+- Explain relevant testing and verification.
+- Highlight any known limitations or follow-up work.
+
+Pull requests may be reviewed for technical correctness, clarity, consistency, accessibility, maintainability, and alignment with the project's scope.
+
+## Code of Conduct
+
+Participation in SecAtlas is expected to be respectful, constructive, and inclusive.
+
+Contributors should:
+
+- Treat others with respect and professionalism.
+- Welcome different perspectives and constructive disagreement.
+- Provide actionable feedback focused on ideas and work, not individuals.
+- Avoid harassment, discrimination, intimidation, and personal attacks.
+- Respect privacy and avoid sharing personal or confidential information without permission.
+- Act in good faith when reporting issues or participating in discussions.
+
+Project maintainers are responsible for clarifying and enforcing these expectations. Behavior that violates this Code of Conduct may result in moderation or other appropriate action.
+
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for the full policy.
+
+## Security
+
+The security of SecAtlas and its users matters.
+
+If you discover a potential vulnerability in the project, please follow the reporting instructions in [SECURITY.md](SECURITY.md).
+
+Please do not disclose exploitable vulnerabilities publicly before maintainers have had a reasonable opportunity to investigate and address them.
+
+Security reports should include enough information to understand and reproduce the issue, while avoiding unnecessary exposure of personal data, credentials, or sensitive information.
+
+## Technology and architecture
+
+SecAtlas is built as a multi-application knowledge platform. A central portal and six domain applications share a common technical foundation while maintaining their own content and navigation.
+
+The architecture is designed to support:
+
+- Independent domain content and navigation.
+- Shared design tokens and reusable UI components.
+- Consistent multilingual content structures.
+- Static site generation and deployment.
+- Search within the individual applications.
+- Maintainable development and verification workflows.
+
+For more information about the project structure, design system, and development approach, see the [architecture documentation](docs/architecture.md).
+
+## Running locally
+
+SecAtlas uses `pnpm` for package management and workspace commands.
+
+Clone the repository and install dependencies:
+
+```sh
+git clone https://github.com/raynd/sec-atlas.git
+cd sec-atlas
+pnpm install
+```
+
+Start the local development environment:
+
+```sh
+pnpm dev
+```
+
+Run the checks before submitting changes:
+
+```sh
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+```
+
+Refer to the project documentation for application-specific development and deployment details.
+
+## Deployment and hosting
+
+SecAtlas is designed for static hosting. The published applications are deployed through GitHub Pages.
+
+The repository contains the configuration and workflows required to build and publish the platform.
+
+When self-hosting or redistributing SecAtlas, review the project license and all applicable third-party license and attribution requirements.
+
+## Licensing and third-party notices
+
+SecAtlas is licensed under the MIT License.
+
+The MIT License applies to the original SecAtlas software and project materials, except where separate licensing terms or third-party rights apply.
+
+SecAtlas uses third-party open-source software, fonts, and other resources. These components remain subject to their respective licenses and copyright notices. Their use does not change the licensing terms of the original SecAtlas project.
+
+Third-party license information and notices are provided with the relevant components and distributions. In particular:
+
+- Software dependencies and their versions are documented in [`package.json`](package.json) and [`pnpm-lock.yaml`](pnpm-lock.yaml).
+- Font licenses, including the SIL Open Font License notices for IBM Plex Sans and Fira Code, are included in the generated application output.
+- Vendored third-party resources retain their own license files and attribution requirements.
+
+Please review the applicable license and attribution requirements before redistributing third-party components or materials.
+
+For additional information, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), where third-party components and their applicable notices are documented.
+
+---
+
+## MIT License
+
+Copyright (c) 2026 SecAtlas contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
