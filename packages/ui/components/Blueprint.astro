@@ -1,0 +1,90 @@
+---
+import type { apps } from '../navigation.mjs';
+
+interface Props {
+	motif: (typeof apps)[string]['motif'];
+}
+const { motif } = Astro.props;
+
+// Each block is an isometric top centre, half-width and extrusion depth, back to front.
+type Block = [x: number, y: number, halfWidth: number, depth: number];
+const blocks: Record<Props['motif'], Block[]> = {
+	atlas: Array.from({ length: 6 }, (_, i) => [280, 239 - i * 29, 158, 7]),
+	network: [
+		[280, 51, 36, 17], [106, 133, 39, 20], [454, 133, 39, 20],
+		[280, 131, 78, 65], [160, 235, 32, 18], [400, 235, 32, 18], [280, 287, 32, 15],
+	],
+	framework: [
+		[280, 218, 196, 8], [280, 158, 150, 12], [280, 100, 106, 12], [280, 49, 59, 14],
+	],
+	perimeter: [
+		[280, 178, 232, 16], [280, 163, 178, 12], [280, 143, 123, 22],
+		[236, 86, 54, 70], [338, 109, 45, 48], [280, 98, 52, 105],
+	],
+	roles: [
+		[280, 57, 40, 15], [126, 139, 32, 13], [280, 139, 32, 13], [434, 139, 32, 13],
+		[82, 241, 28, 12], [170, 241, 28, 12], [236, 241, 28, 12],
+		[324, 241, 28, 12], [390, 241, 28, 12], [478, 241, 28, 12],
+	],
+	chain: [
+		[97, 99, 58, 58], [272, 78, 50, 70], [460, 120, 56, 48],
+		[191, 195, 61, 49], [365, 215, 72, 61],
+	],
+	terrain: [],
+};
+const traces = {
+	atlas: 'M122 94V239 M438 94V239 M280 15V318',
+	network: 'M106 153 280 66 454 153 280 240Z M160 253 280 193 400 253 280 313Z M280 66V313',
+	framework: 'M84 218 221 49 M476 218 339 49 M280 79V316',
+	perimeter: 'M48 178V107L280 0 512 107V178 M48 107 280 223 512 107 M280 223V295',
+	roles: 'M280 70V139 M126 139V98H434V139 M126 152V194 M82 241V194H170V241 M280 152V194 M236 241V194H324V241 M434 152V194 M390 241V194H478V241',
+	chain: 'M0 110 97 157 97 197 191 244 191 190 272 148 365 195 365 276 460 229 460 168 560 118',
+	terrain: 'M70 238H490 M280 29V310',
+};
+function ridge(row: number) {
+	return Array.from({ length: 21 }, (_, i) => {
+		const rise = Math.max(
+			0,
+			130 - 20 * Math.abs(i - 7) - 8 * Math.abs(row - 4),
+			155 - 29 * Math.abs(i - 14) - 10 * Math.abs(row - 10),
+		);
+		return `${46 + i * 19 + row * 5},${161 + row * 9 - rise}`;
+	}).join(' ');
+}
+---
+
+<svg aria-hidden="true" focusable="false" viewBox="0 0 560 340" fill="none"
+	stroke="currentColor" stroke-width="1.5" data-motif={motif}>
+	<g opacity=".28" stroke-width="1">
+		{Array.from({ length: 15 }, (_, i) => (
+			<path d={`M0 ${i * 40 - 280}l560 280 M560 ${i * 40 - 280}l-560 280`} />
+		))}
+	</g>
+	<path d="M16 24h16m-8-8v16 M528 24h16m-8-8v16 M16 316h16m-8-8v16 M528 316h16m-8-8v16" />
+	<path d={traces[motif]} stroke-dasharray={motif === 'chain' || motif === 'roles' ? undefined : '5 5'} stroke-width="2" />
+	{motif === 'terrain' && Array.from({ length: 17 }, (_, i) => (
+		<polyline points={ridge(i)} fill="var(--drawing-base)" fill-opacity=".55" />
+	))}
+	{blocks[motif].map(([x, y, r, depth], i) => (
+		<g transform={`translate(${x} ${y})`}>
+			<path d={`M${-r} 0L0 ${r/2} ${r} 0v${depth}L0 ${r/2 + depth} ${-r} ${depth}Z`}
+				fill="var(--drawing-base)" />
+			<path d={`M0 ${r/2}l${r} ${-r/2}v${depth}l${-r} ${r/2}Z`} fill="currentColor" fill-opacity=".38" />
+			<path d={`M${-r} 0 0 ${-r/2} ${r} 0 0 ${r/2}Z`} fill="var(--drawing-base)" fill-opacity=".8" />
+			<path d={`M${-r} 0 0 ${-r/2} ${r} 0 0 ${r/2}Z`} fill="currentColor" fill-opacity={i % 2 ? '.24' : '.08'} />
+			{r > 48 && <path d={`M${-r/2} 0 0 ${-r/4} ${r/2} 0 0 ${r/4}Z M${-r} 0H${r} M0 ${-r/2}V${r/2}`} opacity=".65" />}
+			<rect x="-4" y="-4" width="8" height="8" fill="currentColor" />
+		</g>
+	))}
+</svg>
+
+<style>
+	@layer secatlas.components {
+		svg {
+			display: block;
+			inline-size: 100%;
+			block-size: auto;
+			pointer-events: none;
+		}
+	}
+</style>

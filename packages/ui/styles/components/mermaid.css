@@ -4,7 +4,6 @@
 		--diagram-border: var(--sa-border);
 		padding: var(--sa-space-4);
 		border: var(--sa-border-width) solid var(--diagram-border);
-		border-radius: var(--sa-radius-md);
 		background: var(--diagram-background);
 		overflow-x: auto;
 	}

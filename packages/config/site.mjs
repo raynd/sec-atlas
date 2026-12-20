@@ -78,6 +78,8 @@ export function siteConfig(id, sidebar) {
 				],
 				customCss: ['@secatlas/ui/theme.css'],
 				components: {
+					ContentPanel: '@secatlas/ui/components/ContentPanel.astro',
+					Hero: '@secatlas/ui/components/Hero.astro',
 					Header: '@secatlas/ui/components/Header.astro',
 					PageTitle: '@secatlas/ui/components/PageTitle.astro',
 					Footer: '@secatlas/ui/components/Footer.astro',

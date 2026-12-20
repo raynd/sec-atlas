@@ -3,7 +3,6 @@
 	.graphic-viewer__close {
 		padding: var(--sa-space-2) var(--sa-space-3);
 		border: var(--sa-border-width) solid var(--sa-border);
-		border-radius: var(--sa-radius-sm);
 		background: var(--sa-surface);
 		color: var(--sa-brand-accent);
 		font: inherit;
@@ -32,7 +31,6 @@
 		margin: auto;
 		padding: var(--sa-space-4);
 		border: var(--sa-border-width) solid var(--sa-border);
-		border-radius: var(--sa-radius-md);
 		background: var(--sa-surface);
 		color: var(--sa-text-primary);
 	}
@@ -64,15 +62,6 @@
 		max-block-size: 75dvh;
 		overflow: auto;
 		overscroll-behavior: contain;
-		border-radius: var(--sa-radius-sm);
-		background: var(--sa-surface-subtle);
-	}
-
-	.graphic-viewer__stage {
-		max-block-size: 75dvh;
-		overflow: auto;
-		overscroll-behavior: contain;
-		border-radius: var(--sa-radius-sm);
 		background: var(--sa-surface-subtle);
 	}
 

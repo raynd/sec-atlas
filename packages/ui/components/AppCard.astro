@@ -1,6 +1,6 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
-import { apps, appUrl, localeKey } from '../navigation.mjs';
+import { apps, appUrl, domainLabel, localeKey } from '../navigation.mjs';
 import { paletteStyle } from '../styles/palettes.mjs';
 
 interface Props {
@@ -14,15 +14,18 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 ---
 
 <article class="app-card not-content" data-app-card={app.id} data-palette={app.palette} style={paletteStyle(app.palette)}>
+	<div class="sa-label">
+		<Icon name={app.icon} size="1.4rem" />
+		{domainLabel(app, locale)}
+	</div>
 	<h3>
 		<a href={href()}>
-			<span class="symbol"><Icon name={app.icon} size="1.25em" /></span>
 			<span>{label}<span class="sr-only">{locale === 'de' ? ' – Übersicht' : ' overview'}</span></span>
 			<Icon name="right-arrow" />
 		</a>
 	</h3>
 	{app.description && <p>{app.description[locale]}</p>}
-	<ul>
+	<ul class="quicklinks">
 		{app.topics.map(({ paths, labels }) => (
 			<li><a href={href(paths[locale])}>{labels[locale]}</a></li>
 		))}
@@ -39,63 +42,81 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 <style>
 	@layer secatlas.components {
 		.app-card {
-			--card-ink: var(--sa-brand-primary);
+			--card-ink: var(--sa-brand-strong);
+			--card-surface: var(--sa-brand-wash);
+			--sa-focus-ring: var(--card-ink);
 			display: flex;
 			flex-direction: column;
-			gap: var(--sa-space-3);
-			padding: var(--sa-space-4);
-			border: var(--sa-border-width) solid var(--sa-border);
-			border-block-start: var(--sa-accent-width) solid var(--sa-brand-border);
-			border-radius: var(--sa-radius-md);
-			background: var(--sa-surface-raised);
+			gap: var(--sa-space-4);
+			padding: var(--sa-card-pad);
+			background: var(--card-surface);
 			overflow-wrap: anywhere;
-			color: var(--sa-text-secondary);
+			color: var(--card-ink);
+		}
+		:global(.directory) .app-card:nth-child(4n + 1) {
+			--card-ink: var(--sa-on-solid);
+			--card-surface: var(--sa-brand-solid);
+		}
+		:global(.directory) .app-card:nth-child(4n + 3) {
+			--card-surface: var(--sa-brand-subtle);
+		}
+		:global(.directory) .app-card:nth-child(4n) {
+			--card-ink: var(--sa-on-solid);
+			--card-surface: var(--sa-brand-deep);
+		}
+		.sa-label {
+			display: flex;
+			align-items: center;
+			gap: var(--sa-space-3);
+		}
+		p {
+			max-inline-size: 54ch;
+			font-size: var(--sa-lede);
 		}
 		h3 {
-			font-size: var(--sa-title-size);
+			font-size: var(--sa-display-sm);
 			line-height: var(--sa-leading-tight);
+			letter-spacing: var(--sa-tracking-tight);
+			color: inherit;
+			hyphens: auto;
 		}
 		a {
 			display: inline-flex;
 			gap: var(--sa-space-2);
 			align-items: center;
 			color: var(--card-ink);
-			min-height: var(--sa-target);
+			min-block-size: var(--sa-target);
 			text-underline-offset: var(--sa-space-1);
 		}
 		h3 a {
 			display: grid;
-			grid-template-columns: auto 1fr auto;
+			grid-template-columns: minmax(0, 1fr) auto;
 			text-decoration: none;
 			gap: var(--sa-space-3);
 		}
 		a:hover {
-			color: var(--sa-brand-primary-hover);
 			text-decoration: underline;
-		}
-		.symbol {
-			display: grid;
-			place-items: center;
-			padding: var(--sa-space-2);
-			background: var(--sa-brand-subtle);
-			border-radius: var(--sa-radius-sm);
+			text-decoration-thickness: 0.13em;
 		}
 		ul {
 			list-style: none;
 			padding: 0;
-			font-size: var(--sa-size-sm);
+		}
+		.quicklinks {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--sa-space-1) var(--sa-space-6);
+			font-weight: var(--sa-weight-medium);
 		}
 		.sources {
-			border-block-start: var(--sa-border-width) solid var(--sa-border);
-			padding-block-start: var(--sa-space-2);
+			margin-block-start: auto;
+			border-block-start: var(--sa-border-width) solid currentColor;
+			padding-block-start: var(--sa-space-3);
+			font-size: var(--sa-size-sm);
 		}
-		.sources a {
-			color: var(--sa-text-secondary);
-		}
+		a :global(svg) { flex-shrink: 0; }
 		@scope (.app-card) {
-			:scope:focus-within {
-				border-color: var(--card-ink);
-			}
+			:scope:focus-within h3 a { text-decoration: underline; }
 		}
 	}
 </style>

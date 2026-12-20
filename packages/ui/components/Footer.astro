@@ -20,12 +20,23 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			flex-wrap: wrap;
 			align-items: center;
 			gap: var(--sa-space-2) var(--sa-space-4);
-			padding-block: var(--sa-space-4);
-			border-block-start: var(--sa-border-width) solid var(--sa-border);
+			padding: var(--sa-space-4);
+			border-block-start: var(--sa-border-width) solid var(--sa-brand-border);
+			background: var(--sa-brand-subtle);
+			color: var(--sa-brand-strong);
 			font-size: var(--sa-size-sm);
+		}
+		:global(.sa-landing) nav {
+			padding: var(--sa-space-6) var(--sa-gutter);
+			column-gap: var(--sa-space-8);
+		}
+		:global(.sa-landing) strong {
+			margin-inline-end: auto;
+			font-size: var(--sa-title-size);
 		}
 		a {
 			color: var(--sa-brand-primary);
+			text-underline-offset: var(--sa-space-1);
 			padding-block: var(--sa-space-1);
 		}
 	}

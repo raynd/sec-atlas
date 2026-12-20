@@ -1,12 +1,12 @@
 ---
 import MobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro';
-import { apps, appUrl, localeKey } from '../navigation.mjs';
+import { apps, appUrl, domains, localeKey } from '../navigation.mjs';
 import SidebarList from './SidebarList.astro';
 
 const { sidebar, lang } = Astro.locals.starlightRoute;
 const locale = localeKey(Astro.locals.starlightRoute.locale);
 const portal = import.meta.env.BASE_URL === apps.portal.base;
-const destinations = portal ? Object.values(apps).filter((app) => app.visible) : [apps.portal];
+const destinations = portal ? domains : [apps.portal];
 ---
 
 <div class="sa-nav" data-sidebar-nav data-locale={lang} data-base={import.meta.env.BASE_URL}>

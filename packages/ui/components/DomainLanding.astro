@@ -1,0 +1,135 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { activeApp, apps, appUrl, learningPaths, localeKey } from '../navigation.mjs';
+
+const app = activeApp(import.meta.env.BASE_URL);
+const locale = localeKey(Astro.locals.starlightRoute.locale);
+const de = locale === 'de';
+---
+
+<div class="domain-content">
+	<section aria-labelledby="topics">
+		<h2 id="topics" class="section-heading">{de ? 'Themen entdecken' : 'Explore topics'}</h2>
+		<div class="sa-grid topics">
+			{app.topics.map(({ paths, labels }, index) => (
+				<a href={appUrl(app.id, locale, paths[locale], import.meta.env.DEV)}>
+					<span class="sa-label" aria-hidden="true">{String(index + 1).padStart(2, '0')} / {String(app.topics.length).padStart(2, '0')}</span>
+					<Icon name="right-arrow" />
+					<span class="topic">
+						{labels[locale]}
+						{index === 0 && app.featureQuestion && <small>{app.featureQuestion[locale]}</small>}
+					</span>
+				</a>
+			))}
+		</div>
+	</section>
+	<div class="sa-grid learning">
+		<section aria-labelledby="foundations">
+			<h2 id="foundations" class="section-heading">{de ? 'Grundlagen' : 'Foundations'}</h2>
+			<slot />
+		</section>
+		<section class="references" aria-labelledby="resources">
+			<h2 id="resources" class="section-heading">{de ? 'Quellen' : 'Resources'}</h2>
+			{app.resources?.map(({ href, labels }) => (
+				<a href={href}><Icon name="external" />{labels[locale]}</a>
+			))}
+			<a href={appUrl('portal', locale, learningPaths.paths[locale], import.meta.env.DEV)}>
+				<Icon name="open-book" />SecAtlas · {learningPaths.labels[locale]}
+			</a>
+		</section>
+	</div>
+	<section aria-labelledby="related">
+		<h2 id="related" class="section-heading">{de ? 'Verwandte Bereiche' : 'Related domains'}</h2>
+		<div class="sa-grid related">
+			{app.related?.map((id) => (
+				<a href={appUrl(id, locale, '', import.meta.env.DEV)}>
+					<Icon name={apps[id].icon} />
+					{apps[id].labels[locale]}
+					<Icon name="right-arrow" />
+				</a>
+			))}
+		</div>
+	</section>
+</div>
+
+<style>
+	@layer secatlas.components {
+		.domain-content {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--sa-section-space);
+			padding: var(--sa-section-space) var(--sa-gutter) 0;
+		}
+		a {
+			display: flex;
+			align-items: center;
+			gap: var(--sa-space-3);
+			font-weight: var(--sa-weight-medium);
+			font-size: var(--sa-lede);
+			color: inherit;
+			line-height: var(--sa-leading-tight);
+			text-underline-offset: var(--sa-space-1);
+		}
+		a :global(svg) { flex-shrink: 0; }
+		.sa-grid > a, .learning section {
+			padding: var(--sa-card-pad);
+			background: var(--sa-brand-subtle);
+			color: var(--sa-brand-strong);
+		}
+		.sa-grid > a {
+			text-decoration: none;
+			hyphens: auto;
+		}
+		.sa-grid > a:hover { text-decoration: underline; }
+		.topics a {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			align-content: space-between;
+			row-gap: var(--sa-space-8);
+			background: var(--sa-brand-wash);
+			font-size: var(--sa-display-sm);
+			letter-spacing: var(--sa-tracking-tight);
+		}
+		.topics a:first-child {
+			background: var(--sa-brand-solid);
+			color: var(--sa-on-solid);
+			font-size: var(--sa-section-title);
+		}
+		.topics a:nth-child(3) { background: var(--sa-brand-subtle); }
+		.topic {
+			grid-column: 1 / -1;
+			text-wrap: balance;
+		}
+		.topic small {
+			display: block;
+			margin-block-start: var(--sa-space-3);
+			max-inline-size: 46ch;
+			font-size: var(--sa-lede);
+			font-weight: normal;
+			letter-spacing: normal;
+			line-height: var(--sa-leading);
+			text-wrap: pretty;
+		}
+		.learning section { color: var(--sa-text-primary); }
+		.learning :global(.sl-markdown-content) { max-inline-size: var(--sa-measure); }
+		.learning .references {
+			background: var(--sa-brand-deep);
+			color: var(--sa-on-solid);
+			--sa-focus-ring: var(--sa-on-solid);
+		}
+		.references h2 { color: inherit; }
+		.references a {
+			padding-block: var(--sa-space-4);
+			border-block-start: var(--sa-border-width) solid currentColor;
+		}
+		.related a { border-inline-start: var(--sa-accent-width) solid var(--sa-brand-primary); }
+		.related a :global(svg:last-child) { margin-inline-start: auto; }
+		@media (min-width: 50rem) {
+			.topics a:first-child { grid-column: span 7; }
+			.topics a:first-child:nth-last-child(3) { grid-row: span 2; }
+			.topics a:not(:first-child) { grid-column: span 5; }
+			.learning section:first-child { grid-column: span 7; }
+			.learning .references { grid-column: span 5; }
+		}
+	}
+</style>

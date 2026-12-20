@@ -33,7 +33,10 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 <style>
 	@layer secatlas.components {
 		:global(header.header) {
-			border-block-end: var(--sa-accent-width) solid var(--sa-brand-border);
+			border-block-end: var(--sa-accent-width) solid var(--sa-brand-primary);
+		}
+		:global(:root:not([data-has-sidebar]) header.header) {
+			padding-inline: var(--sa-gutter);
 		}
 		.sa-header {
 			--identity-ink: var(--sa-brand-primary);
@@ -45,6 +48,14 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 		}
 		.sa-header :global(.site-title img) {
 			height: var(--sa-space-8);
+		}
+		.sa-header :global(site-search button[data-open-modal]) {
+			background: var(--sa-brand-subtle);
+			color: var(--sa-brand-strong);
+			border: var(--sa-border-width) solid var(--sa-brand-border);
+		}
+		.sa-header :global(site-search button[data-open-modal]:hover) {
+			border-color: var(--sa-brand-primary);
 		}
 		.identity {
 			display: grid;
@@ -68,7 +79,7 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			align-items: center;
 			gap: var(--sa-space-1);
 			font-weight: var(--sa-weight-medium);
-			color: var(--sa-text-primary);
+			color: var(--sa-brand-strong);
 			min-block-size: var(--sa-space-6);
 			text-underline-offset: var(--sa-space-1);
 		}
@@ -114,6 +125,17 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			.preferences {
 				grid-column: auto;
 				gap: var(--sa-space-6);
+			}
+		}
+		@media (min-width: 72rem) {
+			.identity {
+				grid-template-columns: auto auto 1fr;
+			}
+			.identity img { grid-row: auto; }
+			.domain { font-size: var(--sa-title-size); }
+			.portal {
+				padding: var(--sa-space-2) var(--sa-space-3);
+				background: var(--sa-brand-subtle);
 			}
 		}
 	}

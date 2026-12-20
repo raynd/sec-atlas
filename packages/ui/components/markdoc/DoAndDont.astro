@@ -28,9 +28,9 @@ const de = Astro.locals.starlightRoute.locale === 'de';
 		.comparison div {
 			margin: 0;
 			padding: var(--sa-space-4);
-			background: var(--sa-surface-subtle);
-			border-radius: var(--sa-radius-sm);
+			background: var(--sa-status-success-bg);
 		}
+		.comparison div + div { background: var(--sa-status-danger-bg); }
 		dt {
 			display: flex;
 			align-items: center;

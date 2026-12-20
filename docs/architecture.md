@@ -39,8 +39,18 @@ cards can select a different palette without changing status, severity or the re
 Raw values live in `packages/ui/styles/`, not application CSS. The bilingual **Design system**
 page under Portal → References is the component and token reference.
 
-The original splash pages are checksum-protected and include the alert panel and legacy anchors.
-The shared renderer inserts the domain directory before that content instead of rewriting it.
+Only localized app roots use the full-width `ContentPanel` and `Hero` overrides. Set `template: splash`
+and `hero: {}` on both domain indexes. `Blueprint` renders the registry motif as decorative inline
+SVG, separate from the heading. `MarkdownContent` inserts the Portal directory before the original
+checksum-protected alert panel and legacy anchors. `DomainLanding` keeps each domain index's Markdoc
+in its foundations section. Article panels still use Starlight's 46rem reading measure and sidebars.
+
+The shared grid stacks in source order, then uses 12 tracks from 50rem. The Portal alternates
+7/5 and 5/7 spans from 60rem. Pair `--sa-brand-wash` with `--sa-brand-strong`, and
+`--sa-brand-solid` or `--sa-brand-deep` with `--sa-on-solid`. The first cascade layer, `geometry`,
+enforces `--sa-radius-default: 0` even for third-party controls and pseudo-elements. Don't set
+component radii. Check keyboard focus against the actual surface in both themes.
+
 Starlight owns the fixed page frame, mobile sidebar, search dialog, theme and language selectors,
 skip link and pagination. Shared overrides compose these controls rather than cloning their scripts.
 The permanent domain return link lives outside the collapsible sidebar. Header height, sidebar
@@ -120,7 +130,8 @@ Compatibility pages are not search results or sitemap entries. They are HTML red
 ## Adding a domain
 
 Register a unique kebab-case ID, free port, English and German names, visibility, palette, icon,
-localized summary and two or three quicklinks in
+motif, localized summary, two or three topics, a question for the first topic, verified resources
+and related domain IDs in
 `packages/ui/navigation.mjs`. Follow the structure of `apps/governance` for the `@secatlas/<id>`
 workspace package, matching `siteConfig()` ID, collection, Markdoc re-export and curated sidebar.
 Use shared semantic tokens and check both themes. Add real localized
@@ -140,7 +151,7 @@ The root bilingual `404.html` serves missing paths across the project.
 
 `pnpm build` builds, composes and verifies the offline artifact. `pnpm check:pages` also requires a valid
 `dist/pages/security-alerts.json`; pass `--allow-missing-snapshot` only for an unavailable feed.
-The checker compares app identities, header return links, directory cards and their quicklinks,
+The checker compares app identities, landing motifs, header return links, directory cards, topics and resources,
 rendered catalogue examples, anchors, locale selectors, canonicals, alternates, assets, Markdoc,
 Mermaid, review state and sitemaps against the source manifest. It starts a temporary loopback preview,
 requests all article URLs directly, checks 404 responses and runs real Pagefind searches against every

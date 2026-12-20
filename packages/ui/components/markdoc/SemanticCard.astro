@@ -27,25 +27,32 @@ const label = labels[localeKey(Astro.locals.starlightRoute.locale)];
 <style>
 	@layer secatlas.components {
 		.panel {
-			--panel-ink: var(--sa-text-secondary);
-			--panel-surface: var(--sa-surface-raised);
-			border: var(--sa-border-width) solid var(--sa-border);
+			--panel-ink: var(--sa-brand-primary);
+			--panel-surface: var(--sa-brand-subtle);
 			border-inline-start: var(--sa-accent-width) solid var(--panel-ink);
-			border-radius: var(--sa-radius-sm);
 			padding: var(--sa-space-4);
 			background: var(--panel-surface);
 			color: var(--sa-text-primary);
 			overflow-wrap: anywhere;
 		}
-		.box {
-			--panel-surface: var(--sa-surface-subtle);
-			border-block: none;
-			border-inline-end: none;
+		.panel:not(.box) { padding: var(--sa-space-6); }
+		[data-tone="info"] {
+			--panel-ink: var(--sa-status-info);
+			--panel-surface: var(--sa-status-info-bg);
 		}
-		[data-tone="info"] { --panel-ink: var(--sa-status-info); }
-		[data-tone="success"] { --panel-ink: var(--sa-status-success); }
-		[data-tone="warning"] { --panel-ink: var(--sa-status-warning); }
-		[data-tone="danger"] { --panel-ink: var(--sa-status-danger); }
+		[data-tone="success"] {
+			--panel-ink: var(--sa-status-success);
+			--panel-surface: var(--sa-status-success-bg);
+		}
+		[data-tone="warning"] {
+			--panel-ink: var(--sa-status-warning);
+			--panel-surface: var(--sa-status-warning-bg);
+		}
+		[data-tone="danger"] {
+			--panel-ink: var(--sa-status-danger);
+			--panel-surface: var(--sa-status-danger-bg);
+		}
+		.body :global(a) { color: var(--panel-ink); }
 		.heading {
 			display: flex;
 			gap: var(--sa-space-2);

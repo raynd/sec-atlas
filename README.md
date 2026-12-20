@@ -70,7 +70,7 @@ Each app owns its bilingual Markdoc articles, sidebar and Pagefind index.
 **Search covers the current app**, not all seven. The [architecture and migration report](docs/architecture.md)
 describes ownership, routes, shared packages, compatibility and how to add a domain.
 
-Use **Portal → References → Design system** for live palettes, layout guidance and Markdoc
+Use **Portal → References → Design system** for live palettes, full-width landing grids, square-edge controls and Markdoc
 examples ([English](apps/portal/src/content/docs/default/reference/design-system.mdoc) ·
 [Deutsch](apps/portal/src/content/docs/de/reference/design-system.mdoc)). The [shared architecture](docs/architecture.md#design-system-boundaries)
 explains how to extend the registry, shell and tokens.

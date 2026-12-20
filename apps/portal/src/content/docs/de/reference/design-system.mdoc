@@ -26,13 +26,20 @@ Jedes Farbmuster zeigt die aktive Darstellung und die Primärfarben für **hell 
 | Trennlinien und Fokus | `--sa-border`, `--sa-focus-ring` |
 | Links und gefüllte Schaltflächen | `--sa-interactive-primary`, `--sa-brand-primary-hover`, `--sa-brand-foreground` |
 | Bereichsidentität | `--sa-brand-primary`, `--sa-brand-subtle`, `--sa-brand-border` |
+| Getönte Karten mit kontrastreichem Text | `--sa-brand-wash`, `--sa-brand-strong` |
+| Kräftige und dunkle Karten mit hellem Text | `--sa-brand-solid`, `--sa-brand-deep`, `--sa-on-solid` |
+| Hintergrund, Text und Grafik im Kopfbereich | `--sa-hero-surface`, `--sa-hero-ink`, `--sa-hero-line` |
 | Bereichsunabhängiger Status | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
 
 Nutze die serifenlose Systemschrift mit 1rem und 1,65-facher Zeilenhöhe. Metadaten stehen in 0,875rem, Code und Kennungen in Festbreitenschrift. Überschriften verwenden eine Zeilenhöhe von 1,3. Stelle Starlight-Symbole neben Text und vermeide unbeschriftete Bedienelemente.
 
-Abstände folgen Schritten von 0,25rem: `--sa-space-2` in einer Beschriftung, `--sa-space-4` in einer Karte und `--sa-space-6` zwischen Abschnitten. Verwende feine Rahmen und `--sa-radius-sm` oder `--sa-radius-md`. Starke Rundungen sind kurzen Kennzeichnungen vorbehalten. Für erhöhte Flächen reicht meist `--sa-shadow-card`.
+## Layout und Geometrie
 
-Die Textbreite beträgt 46rem. Das Verzeichnis nutzt Spalten ab 24rem und wechselt bei Platzmangel auf eine Spalte. Vergleiche teilen sich ab 40rem, die Seitenleiste wird ab 50rem und das Inhaltsverzeichnis ab 72rem eingeblendet. Medienabfragen verwenden feste Grenzwerte, da ihre Bedingungen keine CSS-Variablen akzeptieren.
+Alle Ecken sind rechtwinklig. Die gemeinsame CSS-Ebene `geometry` setzt `--sa-radius-default: 0` auch bei Kennzeichnungen, Dialogen, Bildern und Suchfeldern durch. Definiere keine lokalen Radien. Trenne Bedienelemente durch Rahmen oder unterschiedliche Flächen und halte den Fokusrahmen frei.
+
+Startseiten nutzen die volle Fensterbreite. Farbpalette und Grafikmotiv jedes Bereichs stammen aus dem Anwendungsverzeichnis. Halte die Grafik von Überschrift und Einleitung getrennt. Die Frage beim ersten Thema zeigt, was der verlinkte Artikel erklärt. Auf dem Portal müssen Übersicht, Schnellzugriffe und Quellen jeder Bereichskarte einzeln per Tastatur erreichbar sein.
+
+Nutze `--sa-gutter` an beiden Seiten, `--sa-section-space` zwischen Abschnitten und `--sa-card-pad` innerhalb der Karten. Unter 50rem stehen die Karten in Lesereihenfolge untereinander. Ab 50rem hat das Raster zwölf Spalten, die sich im Verzeichnis ab 60rem abwechselnd im Verhältnis 7:5 und 5:7 aufteilen. Artikel behalten eine Textbreite von 46rem. Vergleiche teilen sich ab 40rem, die Seitenleiste wird ab 50rem und das Inhaltsverzeichnis ab 72rem eingeblendet.
 
 ## Komponenten schreiben
 

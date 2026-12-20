@@ -1,13 +1,26 @@
-@layer starlight, secatlas.tokens, secatlas.base, secatlas.components;
+@layer geometry, starlight, secatlas.tokens, secatlas.base, secatlas.components;
 
 @import "./tokens.css";
-@import "./components/hero.css";
 @import "./components/cards.css";
 @import "./components/navigation.css";
 @import "./components/buttons.css";
 @import "./components/content.css";
 @import "./components/mermaid.css";
 @import "./components/graphic-viewer.css";
+
+@layer geometry {
+	*,
+	*::before,
+	*::after,
+	*::backdrop {
+		/* biome-ignore lint/complexity/noImportantStyles: enforce square edges before third-party and inline component styles. */
+		border-radius: var(--sa-radius-default, 0) !important;
+	}
+
+	::picker(select) {
+		border-radius: var(--sa-radius-default, 0);
+	}
+}
 
 @layer secatlas.base {
 	:root {
@@ -23,6 +36,28 @@
 	:focus-visible {
 		outline: var(--sa-accent-width) solid var(--sa-focus-ring);
 		outline-offset: var(--sa-space-1);
+	}
+
+	.sa-label {
+		font:
+			var(--sa-weight-medium) var(--sa-label-size) / var(--sa-leading-tight) var(--sa-font-mono);
+		text-transform: uppercase;
+		letter-spacing: var(--sa-label-spacing);
+	}
+
+	.sa-grid {
+		display: grid;
+		gap: var(--sa-grid-gap);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	@media (min-width: 50rem) {
+		.sa-grid {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+		.sa-grid > * {
+			grid-column: span 6;
+		}
 	}
 
 	@media (forced-colors: active) {

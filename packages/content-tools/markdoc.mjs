@@ -1,6 +1,6 @@
 import { component, defineMarkdocConfig, Markdoc, nodes } from '@astrojs/markdoc/config';
 import starlightMarkdoc, { StarlightMarkdocPreset } from '@astrojs/starlight-markdoc';
-import { apps } from '@secatlas/ui/navigation';
+import { domains } from '@secatlas/ui/navigation';
 import { evidence, patterns } from '@secatlas/ui/patterns';
 import { resolveLink } from './routes.mjs';
 
@@ -79,9 +79,7 @@ export default defineMarkdocConfig({
 			attributes: {
 				id: {
 					...requiredText,
-					matches: Object.values(apps)
-						.filter((app) => app.visible)
-						.map((app) => app.id),
+					matches: domains.map((app) => app.id),
 				},
 			},
 			selfClosing: true,

@@ -5,22 +5,24 @@
 	}
 
 	.sl-markdown-content .starlight-aside {
-		--aside-surface: var(--sa-surface-subtle);
+		--aside-surface: var(--sa-status-info-bg);
 		--sl-color-asides-text-accent: var(--sa-status-info);
 		--sl-color-asides-border: var(--sl-color-asides-text-accent);
 		background: var(--aside-surface);
-		border-radius: var(--sa-radius-sm);
 	}
 
 	.sl-markdown-content .starlight-aside--tip {
+		--aside-surface: var(--sa-status-success-bg);
 		--sl-color-asides-text-accent: var(--sa-status-success);
 	}
 
 	.sl-markdown-content .starlight-aside--caution {
+		--aside-surface: var(--sa-status-warning-bg);
 		--sl-color-asides-text-accent: var(--sa-status-warning);
 	}
 
 	.sl-markdown-content .starlight-aside--danger {
+		--aside-surface: var(--sa-status-danger-bg);
 		--sl-color-asides-text-accent: var(--sa-status-danger);
 	}
 

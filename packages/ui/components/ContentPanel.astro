@@ -1,0 +1,28 @@
+---
+import Panel from '@astrojs/starlight/components/ContentPanel.astro';
+
+const { siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+{Astro.url.pathname === siteTitleHref ? (
+	<div class="sa-landing"><slot /></div>
+) : (
+	<Panel><slot /></Panel>
+)}
+
+<style>
+	@layer secatlas.components {
+		.sa-landing {
+			overflow-wrap: anywhere;
+			color: var(--sa-text-primary);
+		}
+		.sa-landing :global(.section-heading) {
+			font-size: var(--sa-section-title);
+			font-weight: var(--sa-weight-bold);
+			letter-spacing: var(--sa-tracking-tight);
+			line-height: var(--sa-leading-tight);
+			margin-block-end: var(--sa-space-6);
+			text-wrap: balance;
+		}
+	}
+</style>

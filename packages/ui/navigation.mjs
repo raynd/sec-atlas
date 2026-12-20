@@ -80,10 +80,14 @@ function topic(path, en, de, fragment = '', germanFragment = '') {
 }
 
 export const cisaCatalog = 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog';
+export const learningPaths = topic('start/learning-path', 'Learning paths', 'Lernpfade');
 
 /**
  * @typedef {ReturnType<typeof application> & {
  *   palette: keyof typeof import('./styles/palettes.mjs').palettes,
+ *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain',
+ *   related?: string[],
+ *   featureQuestion?: { default: string, de: string },
  *   icon: import('@astrojs/starlight/types').StarlightIcon,
  *   aliases?: Record<string, string>,
  *   description?: { default: string, de: string },
@@ -97,10 +101,11 @@ const entries = [
 	{
 		...application('portal', 4322, 'SecAtlas', 'SecAtlas', false),
 		palette: 'indigo',
+		motif: 'atlas',
 		icon: 'open-book',
 		topics: [
 			topic('introduction/core-concepts', 'Foundations', 'Grundlagen'),
-			topic('start/learning-path', 'Learning paths', 'Lernpfade'),
+			learningPaths,
 			topic('reference/glossary', 'Glossary', 'Glossar'),
 			topic('reference/design-system', 'Design system', 'Designsystem'),
 		],
@@ -109,6 +114,12 @@ const entries = [
 		...application('cybersecurity', 4323, 'Cybersecurity', 'Cybersicherheit'),
 		aliases: { 'fundamentals/backups': 'fundamentals/cia-triad' },
 		palette: 'teal',
+		motif: 'network',
+		related: ['governance', 'ot-iot-supply-chain'],
+		featureQuestion: {
+			default: 'Which assets does a service depend on, and what could put them at risk?',
+			de: 'Von welchen Werten hängt ein Dienst ab und was könnte sie gefährden?',
+		},
 		icon: 'padlock',
 		description: {
 			default: 'Protect data, applications and networks throughout their lifecycle.',
@@ -118,7 +129,7 @@ const entries = [
 			topic(
 				'cybersecurity-domain/fundamentals/overview',
 				'Security fundamentals',
-				'Sicherheitsgrundlagen',
+				'Grundlagen der Sicherheit',
 			),
 			topic('devsecops/secure-sdlc', 'Application security', 'Anwendungssicherheit'),
 			topic('technical-security/overview', 'Infrastructure security', 'Infrastruktursicherheit'),
@@ -140,6 +151,18 @@ const entries = [
 	{
 		...application('governance', 4324, 'Governance', 'Governance'),
 		palette: 'violet',
+		motif: 'framework',
+		related: ['personnel-security', 'strategic-security'],
+		featureQuestion: {
+			default: 'Who is responsible for protecting personal data and keeping services running?',
+			de: 'Wer ist für den Schutz personenbezogener Daten und den laufenden Betrieb zuständig?',
+		},
+		resources: [
+			{
+				href: 'https://www.nist.gov/cyberframework',
+				labels: { default: 'NIST Cybersecurity Framework', de: 'NIST Cybersecurity Framework' },
+			},
+		],
 		icon: 'list-format',
 		description: {
 			default: 'Decide who owns risk, how decisions are made and what evidence to keep.',
@@ -163,6 +186,18 @@ const entries = [
 	{
 		...application('physical-security', 4325, 'Physical Security', 'Physische Sicherheit'),
 		palette: 'amber',
+		motif: 'perimeter',
+		related: ['personnel-security', 'ot-iot-supply-chain'],
+		featureQuestion: {
+			default: 'How do you decide who can enter a restricted area?',
+			de: 'Wie entscheidest du, wer einen geschützten Bereich betreten darf?',
+		},
+		resources: [
+			{
+				href: 'https://csrc.nist.gov/pubs/sp/800/116/r1/final',
+				labels: { default: 'NIST · Facility access', de: 'NIST · Gebäudezutritt' },
+			},
+		],
 		icon: 'setting',
 		description: {
 			default: 'Plan for safe access to facilities and protect the equipment inside.',
@@ -188,6 +223,21 @@ const entries = [
 	{
 		...application('personnel-security', 4326, 'Personnel Security', 'Personalsicherheit'),
 		palette: 'rose',
+		motif: 'roles',
+		related: ['physical-security', 'governance'],
+		featureQuestion: {
+			default: 'What should happen to access rights when someone changes roles or leaves?',
+			de: 'Was passiert mit Zugriffsrechten bei einem Rollenwechsel oder Austritt?',
+		},
+		resources: [
+			{
+				href: 'https://csrc.nist.gov/pubs/sp/800/50/r1/final',
+				labels: {
+					default: 'NIST · Security and privacy training',
+					de: 'NIST · Sicherheits- und Datenschutzschulungen',
+				},
+			},
+		],
 		icon: 'comment',
 		description: {
 			default: 'Manage access as roles change and build a culture of safe reporting.',
@@ -197,7 +247,7 @@ const entries = [
 			topic(
 				'security-subdomains/personnel-security',
 				'Workforce lifecycle',
-				'Beschäftigungslebenszyklus',
+				'Eintritt, Wechsel und Austritt',
 				'access-and-workforce-lifecycle',
 				'zugriff-und-beschäftigungslebenszyklus',
 			),
@@ -218,19 +268,53 @@ const entries = [
 			'OT, IoT und Lieferketten',
 		),
 		palette: 'green',
+		motif: 'chain',
+		related: ['cybersecurity', 'physical-security'],
+		featureQuestion: {
+			default: 'How do suppliers and connected devices affect industrial operations?',
+			de: 'Wie beeinflussen Lieferanten und vernetzte Geräte den Betrieb einer Anlage?',
+		},
+		resources: [
+			{
+				href: 'https://csrc.nist.gov/pubs/sp/800/82/r3/final',
+				labels: {
+					default: 'NIST · Guide to OT Security',
+					de: 'NIST · Leitfaden zur OT-Sicherheit',
+				},
+			},
+		],
 		icon: 'server',
 		description: {
 			default: 'Trace dependencies between industrial systems, connected devices and suppliers.',
 			de: 'Verfolge Abhängigkeiten zwischen Industrieanlagen, vernetzten Geräten und Lieferanten.',
 		},
 		topics: [
-			topic('ot-iot-supply-chain/overview', 'Supplier dependencies', 'Lieferantenabhängigkeiten'),
+			topic(
+				'ot-iot-supply-chain/overview',
+				'Supplier dependencies',
+				'Abhängigkeiten von Lieferanten',
+			),
 			topic('network/iot-security', 'Connected devices', 'Vernetzte Geräte'),
 		],
 	},
 	{
 		...application('strategic-security', 4328, 'Strategic Security', 'Strategische Sicherheit'),
 		palette: 'slate-blue',
+		motif: 'terrain',
+		related: ['governance', 'cybersecurity'],
+		featureQuestion: {
+			default: 'How can cyber operations and information manipulation reinforce each other?',
+			de: 'Wie können sich Cyberoperationen und Informationsmanipulation gegenseitig verstärken?',
+		},
+		resources: [
+			{
+				href: 'https://www.nato.int/en/what-we-do/deterrence-and-defence/countering-hybrid-threats',
+				labels: {
+					default: 'NATO · Countering hybrid threats',
+					de: 'NATO · Abwehr hybrider Bedrohungen',
+				},
+			},
+		],
 		icon: 'analytics',
 		description: {
 			default: 'Understand hybrid threats and how societies can prepare for disruption.',
@@ -251,6 +335,14 @@ const entries = [
 
 /** @type {Record<string, Application>} */
 export const apps = registry(entries);
+export const domains = entries.filter((app) => app.visible);
+
+/** @param {Application} app @param {keyof typeof locales} locale */
+export function domainLabel(app, locale) {
+	const index = domains.indexOf(app);
+	if (index === -1) throw new Error(`Not a directory domain: ${app.id}`);
+	return `${locale === 'de' ? 'Bereich' : 'Domain'} ${String(index + 1).padStart(2, '0')}`;
+}
 
 export function activeApp(base) {
 	const app = entries.find((entry) => entry.base === base);

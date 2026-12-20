@@ -36,17 +36,19 @@ const text = {
 	@layer secatlas.components {
 		.security-alerts {
 			--alerts-border: var(--sa-border);
-			--alerts-background: var(--sa-surface-subtle);
+			--alerts-background: var(--sa-status-info-bg);
 			--alerts-accent: var(--sa-status-info);
 			overflow-wrap: anywhere;
 			padding: var(--sa-space-6);
 			border: var(--sa-border-width) solid var(--alerts-border);
 			border-inline-start: var(--sa-accent-width) solid var(--alerts-accent);
-			border-radius: var(--sa-radius-md);
 			background: var(--alerts-background);
 		}
 		.security-alerts ol {
 			padding-inline-start: var(--sa-space-6);
+		}
+		.security-alerts :global(a) {
+			color: var(--alerts-accent);
 		}
 		.security-alerts li + li {
 			margin-block-start: var(--sa-space-3);

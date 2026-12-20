@@ -1,7 +1,5 @@
 @layer secatlas.components {
 	.sl-link-button {
-		--button-radius: var(--sa-radius-sm);
-		border-radius: var(--button-radius);
 		font-weight: var(--sa-weight-medium);
 	}
 

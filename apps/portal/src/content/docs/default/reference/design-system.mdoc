@@ -26,13 +26,20 @@ Each swatch shows the active treatment and the **light / dark** primary values. 
 | Dividers and focus | `--sa-border`, `--sa-focus-ring` |
 | Links and filled actions | `--sa-interactive-primary`, `--sa-brand-primary-hover`, `--sa-brand-foreground` |
 | App identity | `--sa-brand-primary`, `--sa-brand-subtle`, `--sa-brand-border` |
+| Tinted cards with strong text | `--sa-brand-wash`, `--sa-brand-strong` |
+| Filled and dark cards with light text | `--sa-brand-solid`, `--sa-brand-deep`, `--sa-on-solid` |
+| Hero surface, text and drawing | `--sa-hero-surface`, `--sa-hero-ink`, `--sa-hero-line` |
 | Status, independent of app | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
 
 Use the system sans stack at 1rem with 1.65 line height. Keep metadata at 0.875rem and reserve monospace for code or identifiers. Headings use a tighter 1.3 line height. Prefer Starlight icons next to text, not decorative symbols or unlabeled controls.
 
-Space uses 0.25rem units: `--sa-space-2` inside a label, `--sa-space-4` in a card, `--sa-space-6` between sections. Use a fine border and `--sa-radius-sm` or `--sa-radius-md`; reserve pills for short labels. A raised surface rarely needs more than `--sa-shadow-card`.
+## Layout and geometry
 
-Articles use a 46rem measure. The directory fits as many 24rem columns as space permits, down to one full-width column. Comparisons split at 40rem, the sidebar docks at 50rem and the contents rail at 72rem. Media queries use literal breakpoints because CSS variables cannot supply their conditions.
+Every edge is square. The shared `geometry` layer enforces `--sa-radius-default: 0`, including on badges, dialogs, images and search controls. Do not add local radii. Use a border or a different surface to separate controls and keep the focus outline clear.
+
+Landing pages use the full viewport width. Each app supplies its palette and drawing motif through the registry. Keep the graphic separate from the heading and introduction. The first topic is the featured entry; its question explains why to follow the link. On the Portal, keep each domain’s overview, quick links and sources independently focusable.
+
+Use `--sa-gutter` at both edges, `--sa-section-space` between sections and `--sa-card-pad` inside cards. The grid stacks in reading order below 50rem. Above that it has 12 tracks, with alternating 7/5 and 5/7 spans in the directory from 60rem. Articles retain a 46rem reading measure. Comparisons split at 40rem, the sidebar docks at 50rem and the contents rail at 72rem.
 
 ## Writing components
 

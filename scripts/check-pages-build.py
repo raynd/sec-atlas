@@ -101,6 +101,8 @@ class Page(LinkChecker):
         self.viewer = False
         self.tabs = False
         self.brands = []
+        self.heroes = []
+        self.motifs = []
         self.cards = []
         self.portal_returns = []
         self.in_header = False
@@ -124,6 +126,10 @@ class Page(LinkChecker):
             self.brands.append((data["data-application"], data.get("data-brand")))
         if self.in_header and tag == "a" and "data-portal-return" in data:
             self.portal_returns.append(href)
+        if "data-hero" in data:
+            self.heroes.append(data["data-hero"])
+        if tag == "svg" and "data-motif" in data:
+            self.motifs.append((data["data-motif"], data.get("aria-hidden")))
         if "data-app-card" in data:
             self.cards.append((data["data-app-card"], data.get("data-palette")))
         if tag == "h1":
@@ -242,8 +248,20 @@ def check_article(app, article):
     returns = [] if app["id"] == "portal" else [BASE + locale + "/"]
     if page.portal_returns != returns:
         errors.append(f"{path}: incorrect header return link {page.portal_returns}")
+    if suffix:
+        if page.heroes or page.motifs or page.classes["sa-landing"]:
+            errors.append(f"{path}: landing layout on an article")
+    elif (page.heroes != [app["id"]] or page.motifs != [(app["motif"], "true")]
+          or page.classes["sa-landing"] != 1 or not page.classes["sa-grid"] or page.sidebar):
+        errors.append(f"{path}: missing landing layout or incorrect hero identity")
     if app["id"] != "portal":
         required.add(site + locale + "/")
+        if not suffix:
+            if not all(page.classes[name] for name in ("topics", "references", "related")):
+                errors.append(f"{path}: missing topic, resource or related domain section")
+            required.update(page.url + t["paths"][locale] for t in app["topics"])
+            required.update(r["href"] for r in app["resources"])
+            required.update(ORIGIN + APPS[key]["base"] + locale + "/" for key in app["related"])
     elif not suffix:
         domains = [a for a in APPS.values() if a["visible"]]
         if page.cards != [(a["id"], a["palette"]) for a in domains]:

@@ -1,17 +1,20 @@
 ---
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
-import { apps, appUrl, localeKey } from '../navigation.mjs';
+import { activeApp, apps, appUrl, domains, localeKey } from '../navigation.mjs';
 import AppCard from './AppCard.astro';
+import DomainLanding from './DomainLanding.astro';
 import ReviewStatus from './ReviewStatus.astro';
 
 const t = Astro.locals.t;
-const { entry } = Astro.locals.starlightRoute;
-const locale = localeKey(Astro.locals.starlightRoute.locale);
-const portal = import.meta.env.BASE_URL === apps.portal.base;
+const { siteTitleHref, locale: routeLocale } = Astro.locals.starlightRoute;
+const locale = localeKey(routeLocale);
+const home = Astro.url.pathname === siteTitleHref;
+const portal = activeApp(import.meta.env.BASE_URL).id === 'portal';
+const Body = home && !portal ? DomainLanding : 'div';
 ---
 
-{portal && entry.data.template === 'splash' && (
-	<section aria-labelledby="domains">
+{home && portal && (
+	<section class="directory-section" aria-labelledby="domains">
 		<nav aria-label={locale === 'de' ? 'Schnelleinstieg' : 'Start here'}>
 			<a href={locale === 'de' ? '#security-hinweise' : '#security-heads-up'}>
 				{locale === 'de' ? 'Security-Hinweise' : 'Security heads-up'}
@@ -20,14 +23,16 @@ const portal = import.meta.env.BASE_URL === apps.portal.base;
 				<a href={appUrl('portal', locale, paths[locale], import.meta.env.DEV)}>{labels[locale]}</a>
 			))}
 		</nav>
-		<h2 id="domains">{locale === 'de' ? 'Sicherheitsbereiche' : 'Security domains'}</h2>
-		<div class="directory">
-			{Object.values(apps).filter((app) => app.visible).map((app) => <AppCard id={app.id} />)}
+		<h2 class="section-heading" id="domains">{locale === 'de' ? 'Sicherheitsbereiche' : 'Security domains'}</h2>
+		<div class="sa-grid directory">
+			{domains.map((app) => <AppCard id={app.id} />)}
 		</div>
 	</section>
 )}
-<ReviewStatus />
-<Default><slot /></Default>
+<Body class:list={{ 'portal-content': home && portal }}>
+	<ReviewStatus />
+	<Default><slot /></Default>
+</Body>
 
 <dialog
 	class="graphic-viewer"
@@ -52,25 +57,43 @@ const portal = import.meta.env.BASE_URL === apps.portal.base;
 
 <style>
 	@layer secatlas.components {
+		.directory-section, .portal-content {
+			padding-inline: var(--sa-gutter);
+		}
+		.directory-section {
+			padding-block-end: var(--sa-section-space);
+		}
 		nav {
 			display: flex;
-			gap: var(--sa-space-2) var(--sa-space-6);
+			gap: var(--sa-space-1) var(--sa-space-6);
 			flex-wrap: wrap;
 			font-weight: var(--sa-weight-medium);
+			padding-block: var(--sa-space-4);
+			border-block-end: var(--sa-border-width) solid var(--sa-brand-border);
+			margin-block-end: var(--sa-section-space);
 		}
 		nav a {
+			display: inline-flex;
+			align-items: center;
 			color: var(--sa-interactive-primary);
 			min-height: var(--sa-target);
+			text-underline-offset: var(--sa-space-1);
 		}
-		h2#domains {
-			margin-block: var(--sa-space-6) var(--sa-space-4);
-			font-size: var(--sl-text-h2);
-			letter-spacing: var(--sa-tracking-tight);
+		.portal-content :global(p) {
+			max-inline-size: var(--sa-measure);
 		}
-		.directory {
-			display: grid;
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sa-card-min)), 1fr));
-			gap: var(--sa-space-4);
+		.portal-content :global(.card-grid) {
+			gap: var(--sa-grid-gap);
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.portal-content :global(.sl-link-card) {
+			padding: var(--sa-card-pad);
+		}
+		@media (min-width: 60rem) {
+			.directory > :global(:is(:nth-child(4n + 1), :nth-child(4n))) { grid-column: span 7; }
+			.directory > :global(:is(:nth-child(4n + 2), :nth-child(4n + 3))) { grid-column: span 5; }
+			.directory > :global(:last-child:nth-child(odd)) { grid-column: 1 / -1; }
+			.portal-content :global(.card-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 		}
 	}
 </style>

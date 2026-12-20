@@ -7,6 +7,22 @@
 		letter-spacing: var(--sa-tracking-tight);
 	}
 
+	starlight-theme-select select {
+		--sl-select-width: 7em;
+	}
+
+	.sl-menu-button {
+		background: var(--sa-brand-subtle);
+		color: var(--sa-brand-strong);
+		border: var(--sa-border-width) solid var(--sa-brand-border);
+		box-shadow: none;
+	}
+
+	.sl-menu-button:has(~ :popover-open) {
+		color: var(--sa-on-solid);
+		background: var(--sa-brand-solid);
+	}
+
 	.sa-nav {
 		--nav-hover-color: var(--sa-brand-accent-hover);
 		--nav-current-color: var(--sa-brand-accent);
@@ -41,7 +57,6 @@
 		width: 100%;
 		padding: var(--sa-space-2);
 		border-inline-start: var(--sa-accent-width) solid transparent;
-		border-radius: var(--sa-radius-sm);
 		line-height: 1.4;
 		text-align: start;
 	}
@@ -102,7 +117,7 @@
 	.sa-nav a[aria-current="page"] {
 		color: var(--nav-current-color);
 		border-inline-start-color: var(--sa-brand-accent);
-		border-radius: 0;
+		background: var(--sa-brand-subtle);
 	}
 
 	@media (forced-colors: active) {
