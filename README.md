@@ -102,5 +102,4 @@ are stated. Third-party software, fonts, data and agent skills retain their own 
 
 Read the [third-party notices and open rights questions](THIRD_PARTY_NOTICES.md) and
 [dependency inventory](docs/dependencies.md) before redistribution. IBM Plex Sans and
-Fira Code ship with their OFL notices. **MonoLisa is commercial, optional and not supplied.**
-An installed desktop font is not permission to embed it on a website.
+Fira Code ship with their OFL notices. No proprietary fonts are bundled or required.
