@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.3.0...sec-atlas-v0.4.0) (2026-12-21)
+
+
+### Features
+
+* **cybersecurity:** add AI security knowledge domain ([ccbb3ab](https://github.com/raynd/sec-atlas/commit/ccbb3ab55408ce494955bbf6f963e1c15899746e))
+
 ## [0.3.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.2.0...sec-atlas-v0.3.0) (2026-12-20)
 
 

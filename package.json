@@ -1,7 +1,7 @@
 {
   "name": "sec-atlas",
   "type": "module",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "scripts": {
     "dev": "node scripts/apps.mjs dev",
     "dev:portal": "pnpm dev portal",
