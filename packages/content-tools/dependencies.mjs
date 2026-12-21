@@ -76,19 +76,20 @@ function credits(text) {
 			/^\s*(?:MIT License )?(?:Copyright (?:\([cC]\)|©|\d|[A-Z][A-Za-z]+ [A-Z])|© )/.test(line),
 		)
 		.map((line) =>
-			line
-				.trim()
-				.replace(/^(?:MIT License )?(?:Copyright )?(?:\(c\)|©)?\s*/i, '')
-				.replace(
-					/\[these people\]\(https:\/\/github.com\/([^/]+\/[^/]+)\/graphs\/contributors\)/g,
-					'$1 contributors',
-				)
-				.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-				.replace(/\s*(?:<[^>]+>|\(https?:\/\/[^)]+\))/g, '')
-				.replace(/\s*[<(]?[\w.+-]+@[\w.-]+\.\w+[>)]?/g, '')
-				.replace(/ All rights reserved\..*$/i, '')
-				.replace(/\. This software .*/, '.')
-				.trim(),
+			escapeMarkdownTableCell(
+				line
+					.trim()
+					.replace(/^(?:MIT License )?(?:Copyright )?(?:\(c\)|©)?\s*/i, '')
+					.replace(
+						/\[these people\]\(https:\/\/github.com\/([^/]+\/[^/]+)\/graphs\/contributors\)/g,
+						'$1 contributors',
+					)
+					.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+					.replace(/\s*(?:<[^>]+>|\(https?:\/\/[^)]+\))/g, '')
+					.replace(/\s*[<(]?[\w.+-]+@[\w.-]+\.\w+[>)]?/g, '')
+					.replace(/ All rights reserved\..*$/i, '')
+					.replace(/\. This software .*/, '.'),
+			).trim(),
 		)
 		.filter(Boolean);
 }
@@ -203,3 +204,11 @@ secondary notices and source requirements described in the [redistribution notes
 }
 
 if (import.meta.main) await generate();
+
+export function escapeMarkdownTableCell(value) {
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/\|/g, '\\|');
+}
