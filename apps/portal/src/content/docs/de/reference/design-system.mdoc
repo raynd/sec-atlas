@@ -1,6 +1,6 @@
 ---
 title: SecAtlas-Designsystem
-description: Wähle semantische Komponenten, vergleiche die sieben Farbpaletten und schreibe barrierearme Markdoc-Inhalte.
+description: Wähle semantische Komponenten, vergleiche die Bereichsfarben und schreibe barrierearme Markdoc-Inhalte.
 sidebar:
   label: Designsystem
 ---
@@ -11,13 +11,13 @@ Die Bereichsfarbe beantwortet die Frage **Wo bin ich?** Wörter und Symbole erkl
 
 Der Kopfbereich zeigt den aktuellen Bereich. Sein Titel öffnet die lokale Übersicht. **Zurück zum SecAtlas-Portal** behält die Sprache bei, auch auf kleinen Geräten. Die Suche bleibt im jeweiligen Bereich. Vergleiche die Beispiele in der hellen, dunklen und systemabhängigen Darstellung.
 
-Jedes Farbmuster zeigt die aktive Darstellung und die Primärfarben für **hell / dunkel**. Die Werte stammen direkt aus dem Anwendungsverzeichnis.
+Jedes Farbmuster zeigt die Primärfarben für **hell / dunkel**. Das Anwendungsverzeichnis wählt eine Farbkennung; die gemeinsamen CSS-Tokens enthalten die Farbwerte.
 
 {% palette-guide /%}
 
 ## Design-Tokens
 
-`packages/ui/navigation.mjs` wählt eine Skala aus `styles/palettes.mjs`. Die gemeinsame Konfiguration setzt beide Wertesätze am Wurzelelement. `styles/tokens.css` ordnet sie Rollen zu. `styles/theme.css` legt vor den Komponentenregeln die Reihenfolge der Ebenen fest. Kopiere keine Farbwerte in Komponenten.
+`packages/ui/navigation.mjs` enthält nur eine Farbkennung, keine Farbwerte. `styles/tokens.css` definiert die Paletten als OKLCH-Custom-Properties und ordnet sie den semantischen Rollen beider Themes zu. Die gemeinsame Konfiguration gibt die Kennung als Metadatum aus; `data-palette` begrenzt dieselben Tokens auf Verzeichniskarten und verwandte Links. `styles/theme.css` legt die Ebenenreihenfolge vor den Komponentenregeln fest. Komponenten sollten semantische Rollen in lokale Properties wie `--button-background-color: var(--sa-interactive-primary)` übertragen, statt Farbwerte direkt festzulegen.
 
 | Zweck | Gemeinsame CSS-Eigenschaften |
 | --- | --- |
@@ -41,7 +41,7 @@ IBM Plex Sans verbindet Lesetext und Bedienelemente. Fasse im ersten Absatz den 
 | Titel, Abschnitt, Karte | `display-xl`, `display-l` und `display-m` passen sich der Fensterbreite an. Nutze sie auf Startseiten, nicht zum Überspringen einer Überschriftenebene. |
 | Artikel | Ordne Überschriften der Reihe nach. Absätze nutzen `body-lg` mit 1,0625rem und 1,65-facher Zeilenhöhe, Kästen `body` mit 1rem. |
 | Navigation und Hinweise | Mittlere Schriftstärke kennzeichnet eine Navigationsebene. Nutze die schmalere Plex nur für kurze Beschriftungen, Kennzeichnungen und Datumsangaben. |
-| Technische Angaben | MonoLisa, falls verfügbar, sonst Fira Code. Setze exakte Zeichenfolgen zwischen Backticks, nicht allgemeine Hervorhebungen. |
+| Technische Angaben | Code-Rollen bevorzugen MonoLisa, danach Fira Code. Für die Einbindung der lizenzierten Schrift müssen die normalen und kursiven variablen WOFF2-Dateien unter `packages/ui/fonts/monolisa/normal.woff2` und `italic.woff2` liegen und `SECATLAS_MONOLISA=true` gesetzt sein. Andernfalls bleibt die vorhandene Ersatzschrift aktiv. Setze exakte Zeichenfolgen zwischen Backticks, nicht allgemeine Hervorhebungen. |
 
 Beispiel: Ersetze in `GET /reports/{id}` den Platzhalter *`id`* durch die Berichtskennung. Nur der Platzhalter steht kursiv, nicht der gesamte Befehl. Nutze für mehrzeilige Beispiele einen Codeblock mit Sprachangabe. Beispielwerte sollten sich einfach kopieren lassen.
 

@@ -1,7 +1,6 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
 import { activeApp, apps, appUrl, learningPaths, localeKey } from '../navigation.mjs';
-import { paletteStyle } from '../styles/palettes.mjs';
 
 const app = activeApp(import.meta.env.BASE_URL);
 const locale = localeKey(Astro.locals.starlightRoute.locale);
@@ -44,7 +43,7 @@ const de = locale === 'de';
 		<div class="sa-grid related">
 			{app.related?.map((id) => (
 				<a href={appUrl(id, locale, '', import.meta.env.DEV)}
-					data-palette={apps[id].palette} style={paletteStyle(apps[id].palette)}>
+					data-palette={apps[id].palette}>
 					<Icon name={apps[id].icon} />
 					{apps[id].labels[locale]}
 					<Icon name="right-arrow" />

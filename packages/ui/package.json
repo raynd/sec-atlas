@@ -5,7 +5,6 @@
   "exports": {
     "./AppLink.astro": "./AppLink.astro",
     "./navigation": "./navigation.mjs",
-    "./palettes": "./styles/palettes.mjs",
     "./patterns": "./patterns.mjs",
     "./theme.css": "./styles/theme.css",
     "./components/*": "./components/*"

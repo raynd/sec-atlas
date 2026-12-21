@@ -5,7 +5,6 @@ import markdoc from '@astrojs/markdoc';
 import node from '@astrojs/node';
 import starlight from '@astrojs/starlight';
 import { apps, origin } from '@secatlas/ui/navigation';
-import { paletteStyle } from '@secatlas/ui/palettes';
 import { defineConfig, fontProviders } from 'astro/config';
 import mermaid from 'astro-mermaid';
 import { monoLisa } from './monolisa.mjs';
@@ -147,7 +146,7 @@ export function siteConfig(id, sidebar) {
 				locales: app.locales,
 				disable404Route: true,
 				head: [
-					{ tag: 'style', content: `:root{${paletteStyle(app.palette)}}` },
+					{ tag: 'meta', attrs: { name: 'secatlas-palette', content: app.palette } },
 					{ tag: 'meta', attrs: { name: 'color-scheme', content: 'light dark' } },
 					{ tag: 'meta', attrs: { name: 'text-scale', content: 'scale' } },
 					{ tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' } },

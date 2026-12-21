@@ -1,185 +1,265 @@
 ---
-import Default from '@astrojs/starlight/components/MarkdownContent.astro';
-import { Icon } from '@astrojs/starlight/components';
-import { activeApp, apps, appUrl, domains, localeKey } from '../navigation.mjs';
-import AppCard from './AppCard.astro';
-import DomainLanding from './DomainLanding.astro';
-import ReviewStatus from './ReviewStatus.astro';
+import Default from "@astrojs/starlight/components/MarkdownContent.astro";
+import { Icon } from "@astrojs/starlight/components";
+import { activeApp, apps, appUrl, domains, localeKey } from "../navigation.mjs";
+import AppCard from "./AppCard.astro";
+import DomainCard from "./DomainCard.astro";
+import DomainLanding from "./DomainLanding.astro";
+import ReviewStatus from "./ReviewStatus.astro";
 
 const t = Astro.locals.t;
 const { siteTitleHref, locale: routeLocale } = Astro.locals.starlightRoute;
 const locale = localeKey(routeLocale);
 const home = Astro.url.pathname === siteTitleHref;
-const portal = activeApp(import.meta.env.BASE_URL).id === 'portal';
-const Body = home && !portal ? DomainLanding : 'div';
-const start = locale === 'de' ? 'Schnelleinstieg' : 'Start here';
+const portal = activeApp(import.meta.env.BASE_URL).id === "portal";
+const Body = home && !portal ? DomainLanding : "div";
+const start = locale === "de" ? "Schnelleinstieg" : "Start here";
 ---
 
 {home && portal && (
-	<section class="directory-section" aria-labelledby="domains">
-		<nav aria-label={start}>
-			<span class="sa-label">{start}</span>
-			<a href={locale === 'de' ? '#security-hinweise' : '#security-heads-up'}>
-				{locale === 'de' ? 'Security-Hinweise' : 'Security heads-up'}
-				<Icon name="down-arrow" />
-			</a>
-			{apps.portal.topics.map(({ appId, labels, paths }) => (
-				<a href={appUrl(appId ?? 'portal', locale, paths[locale], import.meta.env.DEV)}>
-					{labels[locale]}<Icon name="right-arrow" />
-				</a>
-			))}
-		</nav>
-		<div class="directory-title">
-			<h2 id="domains">{locale === 'de' ? 'Sicherheitsbereiche' : 'Security domains'}</h2>
-			<span aria-hidden="true" data-pagefind-ignore>{String(domains.length).padStart(2, '0')}</span>
-		</div>
-		<div class="sa-grid directory">
-			{domains.map((app) => <AppCard id={app.id} />)}
-		</div>
-	</section>
+    <>
+        <section class="directory-section" aria-labelledby="domains">
+            <nav aria-label={start}>
+                <span class="sa-label">{start}</span>
+                <a
+                    href={
+                        locale === "de"
+                            ? "#security-hinweise"
+                            : "#security-heads-up"
+                    }
+                >
+                    {locale === "de"
+                        ? "Security-Hinweise"
+                        : "Security heads-up"}
+                    <Icon name="down-arrow" />
+                </a>
+                {apps.portal.topics.map(({ appId, labels, paths }) => (
+                    <a
+                        href={appUrl(
+                            appId ?? "portal",
+                            locale,
+                            paths[locale],
+                            import.meta.env.DEV,
+                        )}
+                    >
+                        {labels[locale]}
+                        <Icon name="right-arrow" />
+                    </a>
+                ))}
+            </nav>
+            <div class="directory-title">
+                <h2 id="domains">
+                    {locale === "de"
+                        ? "Sicherheitsbereiche"
+                        : "Security domains"}
+                </h2>
+            </div>
+            <div class="sa-grid directory">
+                {domains
+                    .filter((app) => app.id !== "incident-archive")
+                    .map((app) => (
+                        <DomainCard id={app.id} />
+                    ))}
+            </div>
+            <div class="directory incident-archive">
+                {domains
+                    .filter((app) => app.id === "incident-archive")
+                    .map((app) => (
+                        <AppCard id={app.id} />
+                    ))}
+            </div>
+        </section>
+    </>
 )}
-<Body class:list={{ 'portal-content': home && portal, 'article-content': !home }}>
-	<ReviewStatus />
-	<Default><slot /></Default>
+<Body
+    class:list={{ "portal-content": home && portal, "article-content": !home }}
+>
+    <ReviewStatus />
+    <Default>
+        <slot />
+    </Default>
 </Body>
 
 <dialog
-	class="graphic-viewer"
-	aria-labelledby="graphic-viewer-title"
-	closedby="any"
-	data-graphic-viewer
-	data-enlarge-diagram={t('secatlas.graphic.enlargeDiagram')}
-	data-enlarge-image={t('secatlas.graphic.enlargeImage')}
+    class="graphic-viewer"
+    aria-labelledby="graphic-viewer-title"
+    closedby="any"
+    data-graphic-viewer
+    data-enlarge-diagram={t("secatlas.graphic.enlargeDiagram")}
+    data-enlarge-image={t("secatlas.graphic.enlargeImage")}
 >
-	<div class="graphic-viewer__header">
-		<h2 id="graphic-viewer-title">{t('secatlas.graphic.title')}</h2>
-		<form method="dialog">
-			<button class="graphic-viewer__close" type="submit" autofocus>{t('secatlas.graphic.close')}</button>
-		</form>
-	</div>
-	<div class="graphic-viewer__stage" role="region" aria-label={t('secatlas.graphic.title')} tabindex="0" data-graphic-stage></div>
+    <div class="graphic-viewer__header">
+        <h2 id="graphic-viewer-title">{t("secatlas.graphic.title")}</h2>
+        <form method="dialog">
+            <button class="graphic-viewer__close" type="submit" autofocus>
+                {t("secatlas.graphic.close")}
+            </button>
+        </form>
+    </div>
+    <div
+        class="graphic-viewer__stage"
+        role="region"
+        aria-label={t("secatlas.graphic.title")}
+        tabindex="0"
+        data-graphic-stage
+    ></div>
 </dialog>
 
 <script>
-	import '../scripts/graphic-viewer';
+    import "../scripts/graphic-viewer";
 </script>
 
 <style>
-	@layer secatlas.components {
-		.article-content { margin-block-start: 0; }
-		.directory-section, .portal-content {
-			padding-inline: var(--sa-gutter);
-		}
-		nav {
-			display: grid;
-			grid-template-columns: var(--sa-pair);
-			align-items: center;
-			gap: var(--sa-space-1) var(--sa-grid-gap);
-			font: var(--sa-type-nav);
-			padding-block: var(--sa-space-3);
-			border-block: var(--sa-hairline);
-			margin-block-end: var(--sa-section-space);
-		}
-		nav span {
-			color: var(--sa-text-secondary);
-		}
-		nav a {
-			display: inline-flex;
-			align-items: center;
-			gap: var(--sa-space-2);
-			color: inherit;
-			text-decoration: none;
-			min-height: var(--sa-target);
-			text-underline-offset: var(--sa-space-1);
-		}
-		nav :global(svg), nav a:hover { color: var(--sa-brand-primary); }
-		nav :global(svg) { flex-shrink: 0; }
-		nav a:hover { text-decoration: underline; }
-		.directory-title {
-			display: flex;
-			gap: var(--sa-space-3);
-			margin-block-end: var(--sa-grid-gap);
-		}
-		h2 {
-			font: var(--sa-type-display-l);
-			letter-spacing: var(--sa-track-heading);
-			hyphens: auto;
-		}
-		.directory-title span {
-			font: var(--sa-type-index);
-			color: var(--sa-brand-primary);
-			margin-block-start: var(--sa-space-1);
-		}
-		.portal-content {
-			margin-block-start: var(--sa-section-space);
-		}
-		.portal-content :global(article) {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr);
-			gap: var(--sa-space-5) var(--sa-grid-gap);
-			align-items: start;
-		}
-		.portal-content :global(article > *) { margin: 0; }
-		.portal-content :global(article > .level-h2) {
-			margin-block-start: var(--sa-chapter-gap);
-			padding-block-start: var(--sa-space-4);
-			border-block-start: var(--sa-rule);
-		}
-		.portal-content :global(.starlight-aside__content) {
-			max-inline-size: var(--sa-measure);
-		}
-		.portal-content :global(.card-grid) {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 0;
-		}
-		@media (width < 40rem) {
-			nav span, nav a:first-of-type { grid-column: 1 / -1; }
-			nav a { justify-content: space-between; }
-		}
-		@media (min-width: 40rem) {
-			nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-			.directory { grid-template-columns: var(--sa-pair); }
-		}
-		@media (40rem <= width < 64rem) {
-			.directory > :global(:is(:first-child, :last-child:nth-child(even))) {
-				grid-column: 1 / -1;
-				--app-columns: var(--sa-pair);
-			}
-		}
-		@media (min-width: 64rem) {
-			nav { grid-template-columns: minmax(0, 1fr) repeat(5, auto); column-gap: var(--sa-card-pad); }
-			.directory {
-				grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 3fr));
-			}
-			.directory > :global(:first-child) { grid-row: span 2; }
-			.directory > :global(:is(:nth-child(2), :nth-child(3))) {
-				grid-column: span 2;
-				--app-columns: var(--sa-spread);
-				--app-padding: var(--sa-grid-gap);
-			}
-			.portal-content :global(article) { grid-template-columns: var(--sa-index); }
-			.portal-content :global(article > .starlight-aside) {
-				display: grid;
-				grid-column: 1 / -1;
-				grid-template-columns: var(--sa-index);
-				gap: var(--sa-grid-gap);
-				align-items: start;
-			}
-			.portal-content :global(.starlight-aside__content) { margin: 0; }
-			.portal-content :global(article > .level-h2) { grid-column: 1; }
-			.portal-content :global(article > .level-h2 + *) {
-				grid-column: 2;
-				margin-block-start: var(--sa-chapter-gap);
-			}
-			.portal-content :global(article > .level-h2 + p) {
-				padding-block-start: var(--sa-space-4);
-			}
-			.portal-content :global(.card-grid) { grid-column: 2; }
-			.portal-content :global(.sl-link-card .stack) {
-				display: grid;
-				grid-template-columns: var(--sa-index);
-				gap: var(--sa-grid-gap);
-			}
-		}
-	}
+    @layer secatlas.components {
+        .article-content {
+            margin-block-start: 0;
+        }
+        .directory-section,
+        .portal-content {
+            padding-inline: var(--sa-gutter);
+        }
+        nav {
+            display: grid;
+            grid-template-columns: var(--sa-pair);
+            align-items: center;
+            gap: var(--sa-space-1) var(--sa-grid-gap);
+            font: var(--sa-type-nav);
+            padding-block: var(--sa-space-3);
+            border-block: var(--sa-hairline);
+            margin-block-end: var(--sa-section-space);
+        }
+        nav span {
+            color: var(--sa-text-secondary);
+        }
+        nav a {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--sa-space-2);
+            color: inherit;
+            text-decoration: none;
+            min-height: var(--sa-target);
+            text-underline-offset: var(--sa-space-1);
+        }
+        nav :global(svg),
+        nav a:hover {
+            color: var(--sa-brand-primary);
+        }
+        nav :global(svg) {
+            flex-shrink: 0;
+        }
+        nav a:hover {
+            text-decoration: underline;
+        }
+        .directory-title {
+            display: flex;
+            gap: var(--sa-space-3);
+            margin-block-end: var(--sa-grid-gap);
+        }
+        h2 {
+            font: var(--sa-type-display-l);
+            letter-spacing: var(--sa-track-heading);
+            hyphens: auto;
+        }
+        .portal-content {
+            margin-block-start: var(--sa-section-space);
+        }
+        .portal-content :global(article) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--sa-space-5) var(--sa-grid-gap);
+            align-items: start;
+        }
+        .portal-content :global(article > *) {
+            margin: 0;
+        }
+        .portal-content :global(article > .level-h2) {
+            margin-block-start: var(--sa-chapter-gap);
+            padding-block-start: var(--sa-space-4);
+            border-block-start: var(--sa-rule);
+        }
+        .portal-content :global(.starlight-aside__content) {
+            max-inline-size: var(--sa-measure);
+        }
+        .portal-content :global(.card-grid) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0;
+        }
+
+        .incident-archive {
+            margin-block: var(--sa-section-space);
+        }
+
+        @media (width < 40rem) {
+            nav span,
+            nav a:first-of-type {
+                grid-column: 1 / -1;
+            }
+            nav a {
+                justify-content: space-between;
+            }
+        }
+        @media (min-width: 40rem) {
+            nav {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+            .directory {
+                grid-template-columns: var(--sa-pair);
+            }
+        }
+        @media (40rem <= width < 64rem) {
+            .directory
+                > :global(:is(:first-child, :last-child:nth-child(even))) {
+                grid-column: 1 / -1;
+                --app-columns: var(--sa-pair);
+            }
+        }
+        @media (min-width: 64rem) {
+            nav {
+                grid-template-columns: minmax(0, 1fr) repeat(5, auto);
+                column-gap: var(--sa-card-pad);
+            }
+            .directory {
+                grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 3fr));
+            }
+            .directory > :global(:first-child) {
+                grid-row: span 2;
+            }
+            .directory > :global(:is(:nth-child(2), :nth-child(3))) {
+                grid-column: span 2;
+                --app-columns: var(--sa-spread);
+                --app-padding: var(--sa-grid-gap);
+            }
+            .portal-content :global(article) {
+                grid-template-columns: var(--sa-index);
+            }
+            .portal-content :global(article > .starlight-aside) {
+                display: grid;
+                grid-column: 1 / -1;
+                grid-template-columns: var(--sa-index);
+                gap: var(--sa-grid-gap);
+                align-items: start;
+            }
+            .portal-content :global(.starlight-aside__content) {
+                margin: 0;
+            }
+            .portal-content :global(article > .level-h2) {
+                grid-column: 1;
+            }
+            .portal-content :global(article > .level-h2 + *) {
+                grid-column: 2;
+                margin-block-start: var(--sa-chapter-gap);
+            }
+            .portal-content :global(article > .level-h2 + p) {
+                padding-block-start: var(--sa-space-4);
+            }
+            .portal-content :global(.card-grid) {
+                grid-column: 2;
+            }
+            .portal-content :global(.sl-link-card .stack) {
+                display: grid;
+                grid-template-columns: var(--sa-index);
+                gap: var(--sa-grid-gap);
+            }
+        }
+    }
 </style>

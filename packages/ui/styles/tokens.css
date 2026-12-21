@@ -1,44 +1,52 @@
 @layer secatlas.tokens {
 	:root {
 		/* Primitives: values are shared by both themes and component aliases. */
-		--sa-blue-100: #e8f0fe;
-		--sa-blue-300: #a8c7fa;
-		--sa-blue-600: #0b57d0;
-		--sa-blue-800: #0842a0;
-		--sa-blue-900: #102a50;
-		--sa-red-100: #fce8e6;
-		--sa-red-300: #ffb4ab;
-		--sa-red-700: #a51f18;
-		--sa-red-900: #54201e;
-		--sa-orange-100: #fcead9;
-		--sa-orange-300: #ffbd8b;
-		--sa-orange-700: #8c3900;
-		--sa-orange-900: #512900;
-		--sa-yellow-100: #fef7df;
-		--sa-yellow-300: #f8d774;
-		--sa-yellow-700: #704e00;
-		--sa-yellow-900: #483700;
-		--sa-green-100: #e6f4ea;
-		--sa-green-300: #9ed5a5;
-		--sa-green-700: #146c2e;
-		--sa-green-900: #173c24;
-		--sa-neutral-0: #ffffff;
-		--sa-neutral-50: #f5f7fa;
-		--sa-neutral-100: #f1f3f4;
-		--sa-neutral-200: #e8eaed;
-		--sa-neutral-250: #c4c9d0;
-		--sa-neutral-300: #bdc1c6;
-		--sa-neutral-350: #a8adb1;
-		--sa-neutral-400: #9aa0a6;
-		--sa-neutral-450: #737f90;
-		--sa-neutral-500: #5f6368;
-		--sa-neutral-700: #3c4043;
-		--sa-neutral-800: #303134;
-		--sa-neutral-850: #202429;
-		--sa-neutral-900: #1f1f1f;
-		--sa-neutral-925: #1b1e22;
-		--sa-neutral-950: #181b1f;
-		--sa-neutral-975: #141619;
+		--sa-blue-100: oklch(0.9532 0.0207 261.77);
+		--sa-blue-300: oklch(0.8248 0.0797 260.26);
+		--sa-blue-600: oklch(0.4949 0.1992 260.6);
+		--sa-blue-800: oklch(0.4093 0.1626 260.6);
+		--sa-blue-900: oklch(0.2878 0.0766 258.09);
+		--sa-red-100: oklch(0.9464 0.0221 24.44);
+		--sa-red-300: oklch(0.8383 0.0891 26.76);
+		--sa-red-700: oklch(0.4692 0.1705 28.76);
+		--sa-red-900: oklch(0.3204 0.0782 24.69);
+		--sa-orange-100: oklch(0.9469 0.0299 65.84);
+		--sa-orange-300: oklch(0.8479 0.1002 58.04);
+		--sa-orange-700: oklch(0.4521 0.1268 46.12);
+		--sa-orange-900: oklch(0.3277 0.0775 59.1);
+		--sa-yellow-100: oklch(0.9753 0.0323 93.51);
+		--sa-yellow-300: oklch(0.8871 0.1241 91.32);
+		--sa-yellow-700: oklch(0.4493 0.0931 79.71);
+		--sa-yellow-900: oklch(0.3458 0.0707 89.36);
+		--sa-green-100: oklch(0.954 0.0199 154.9);
+		--sa-green-300: oklch(0.8222 0.0877 148.09);
+		--sa-green-700: oklch(0.467 0.1247 148.2);
+		--sa-green-900: oklch(0.3215 0.0605 152.98);
+		--sa-neutral-0: oklch(1 0 0);
+		--sa-neutral-50: oklch(0.9755 0.0045 258.32);
+		--sa-neutral-100: oklch(0.9629 0.0025 228.78);
+		--sa-neutral-200: oklch(0.9364 0.0046 258.33);
+		--sa-neutral-250: oklch(0.8341 0.0112 256.7);
+		--sa-neutral-300: oklch(0.8093 0.0083 253.87);
+		--sa-neutral-350: oklch(0.7448 0.0081 241.7);
+		--sa-neutral-400: oklch(0.7028 0.0111 247.99);
+		--sa-neutral-450: oklch(0.5925 0.0297 257.06);
+		--sa-neutral-500: oklch(0.4979 0.0094 253.91);
+		--sa-neutral-700: oklch(0.3688 0.0074 240.02);
+		--sa-neutral-800: oklch(0.3133 0.0055 271.24);
+		--sa-neutral-850: oklch(0.2584 0.0111 254.03);
+		--sa-neutral-900: oklch(0.2393 0 0);
+		--sa-neutral-925: oklch(0.2336 0.0089 255.6);
+		--sa-neutral-950: oklch(0.2207 0.0091 255.61);
+		--sa-neutral-975: oklch(0.1993 0.0068 258.37);
+		--sa-palette-light-subtle: var(--sa-blue-100);
+		--sa-palette-light-border: var(--sa-blue-600);
+		--sa-palette-light-primary: var(--sa-blue-600);
+		--sa-palette-light-hover: var(--sa-blue-800);
+		--sa-palette-dark-subtle: var(--sa-neutral-925);
+		--sa-palette-dark-border: var(--sa-neutral-450);
+		--sa-palette-dark-primary: var(--sa-blue-300);
+		--sa-palette-dark-hover: var(--sa-neutral-200);
 		--sa-space-1: 0.25rem;
 		--sa-space-2: 0.5rem;
 		--sa-space-3: 0.75rem;
@@ -180,7 +188,7 @@
 		--sa-graphic-min-size: 40rem;
 		--sa-graphic-scale: 1.5;
 		--sa-graphic-dialog-max-width: 80rem;
-		--sa-dialog-backdrop: rgb(0 0 0 / 0.65);
+		--sa-dialog-backdrop: oklch(0 0 0 / 65%);
 
 		/* Dark semantic tokens; Starlight controls data-theme and color-scheme. */
 		--sa-text-primary: var(--sa-neutral-100);
@@ -190,7 +198,7 @@
 		--sa-surface-raised: var(--sa-neutral-850);
 		--sa-surface-nav: var(--sa-neutral-950);
 		--sa-border: var(--sa-neutral-450);
-		--sa-divider: color-mix(in srgb, var(--sa-text-primary) 18%, var(--sa-surface));
+		--sa-divider: color-mix(in oklab, var(--sa-text-primary) 18%, var(--sa-surface));
 		--sa-rule: var(--sa-rule-width) solid var(--sa-text-primary);
 		--sa-hairline: var(--sa-border-width) solid var(--sa-divider);
 		--sa-on-accent: var(--sa-neutral-975);
@@ -283,23 +291,128 @@
 		--sl-color-gray-7: var(--sa-surface-subtle);
 	}
 
+	/* Palette values are CSS-only; the registry supplies an identifier, never color data. */
+	[data-palette="indigo"],
+	:root:has(meta[name="secatlas-palette"][content="indigo"]) {
+		--sa-palette-light-subtle: oklch(0.958 0.0202 279.94);
+		--sa-palette-light-border: oklch(0.6173 0.0953 279.04);
+		--sa-palette-light-primary: oklch(0.4529 0.1629 275.68);
+		--sa-palette-light-hover: oklch(0.3581 0.1283 275.04);
+		--sa-palette-dark-subtle: oklch(0.2869 0.0584 277.98);
+		--sa-palette-dark-border: oklch(0.6199 0.1145 278.49);
+		--sa-palette-dark-primary: oklch(0.8172 0.0931 280.09);
+		--sa-palette-dark-hover: oklch(0.9132 0.0424 279.7);
+	}
+
+	[data-palette="teal"],
+	:root:has(meta[name="secatlas-palette"][content="teal"]) {
+		--sa-palette-light-subtle: oklch(0.9569 0.0224 186.5);
+		--sa-palette-light-border: oklch(0.6219 0.0778 187.6);
+		--sa-palette-light-primary: oklch(0.4685 0.0823 185.73);
+		--sa-palette-light-hover: oklch(0.3726 0.0643 190.18);
+		--sa-palette-dark-subtle: oklch(0.3131 0.0428 190.42);
+		--sa-palette-dark-border: oklch(0.6354 0.082 185.9);
+		--sa-palette-dark-primary: oklch(0.8334 0.1054 182.42);
+		--sa-palette-dark-hover: oklch(0.9211 0.0706 182.75);
+	}
+
+	[data-palette="violet"],
+	:root:has(meta[name="secatlas-palette"][content="violet"]) {
+		--sa-palette-light-subtle: oklch(0.9579 0.0232 299.37);
+		--sa-palette-light-border: oklch(0.6149 0.1093 299.15);
+		--sa-palette-light-primary: oklch(0.4642 0.18 299.27);
+		--sa-palette-light-hover: oklch(0.3634 0.1398 298.04);
+		--sa-palette-dark-subtle: oklch(0.2951 0.0654 300.39);
+		--sa-palette-dark-border: oklch(0.6272 0.1252 303.21);
+		--sa-palette-dark-primary: oklch(0.812 0.1157 303.42);
+		--sa-palette-dark-hover: oklch(0.9042 0.0588 306.18);
+	}
+
+	[data-palette="amber"],
+	:root:has(meta[name="secatlas-palette"][content="amber"]) {
+		--sa-palette-light-subtle: oklch(0.9666 0.0376 86.89);
+		--sa-palette-light-border: oklch(0.6345 0.1091 74.84);
+		--sa-palette-light-primary: oklch(0.4743 0.1111 60.08);
+		--sa-palette-light-hover: oklch(0.373 0.086 61.8);
+		--sa-palette-dark-subtle: oklch(0.3137 0.0455 70.13);
+		--sa-palette-dark-border: oklch(0.6604 0.1119 73.81);
+		--sa-palette-dark-primary: oklch(0.8558 0.1276 76.46);
+		--sa-palette-dark-hover: oklch(0.9189 0.0815 82.84);
+	}
+
+	[data-palette="rose"],
+	:root:has(meta[name="secatlas-palette"][content="rose"]) {
+		--sa-palette-light-subtle: oklch(0.9618 0.0205 358.67);
+		--sa-palette-light-border: oklch(0.6504 0.1053 358.78);
+		--sa-palette-light-primary: oklch(0.4897 0.1545 5.89);
+		--sa-palette-light-hover: oklch(0.3883 0.1203 7.29);
+		--sa-palette-dark-subtle: oklch(0.3061 0.0513 352);
+		--sa-palette-dark-border: oklch(0.633 0.1138 359.31);
+		--sa-palette-dark-primary: oklch(0.8277 0.1044 359.75);
+		--sa-palette-dark-hover: oklch(0.912 0.0493 359.07);
+	}
+
+	[data-palette="green"],
+	:root:has(meta[name="secatlas-palette"][content="green"]) {
+		--sa-palette-light-subtle: oklch(0.9587 0.0224 151.65);
+		--sa-palette-light-border: oklch(0.6219 0.0861 146.9);
+		--sa-palette-light-primary: oklch(0.4637 0.1076 148.58);
+		--sa-palette-light-hover: oklch(0.3655 0.0807 149.4);
+		--sa-palette-dark-subtle: oklch(0.3 0.0495 153.58);
+		--sa-palette-dark-border: oklch(0.6628 0.1029 150.8);
+		--sa-palette-dark-primary: oklch(0.8473 0.1223 151.88);
+		--sa-palette-dark-hover: oklch(0.9217 0.0733 152.61);
+	}
+
+	[data-palette="slate-blue"],
+	:root:has(meta[name="secatlas-palette"][content="slate-blue"]) {
+		--sa-palette-light-subtle: oklch(0.9565 0.0149 260.73);
+		--sa-palette-light-border: oklch(0.6146 0.0629 262.1);
+		--sa-palette-light-primary: oklch(0.4476 0.0806 258.49);
+		--sa-palette-light-hover: oklch(0.3615 0.0778 259.82);
+		--sa-palette-dark-subtle: oklch(0.3064 0.0513 256.77);
+		--sa-palette-dark-border: oklch(0.6626 0.0751 256.46);
+		--sa-palette-dark-primary: oklch(0.8304 0.0776 256.38);
+		--sa-palette-dark-hover: oklch(0.9125 0.0428 255.92);
+	}
+
+	[data-palette="cobalt"],
+	:root:has(meta[name="secatlas-palette"][content="cobalt"]) {
+		--sa-palette-light-subtle: oklch(0.9569 0.0118 239.91);
+		--sa-palette-light-border: oklch(0.5977 0.0535 241.44);
+		--sa-palette-light-primary: oklch(0.4662 0.0703 239.28);
+		--sa-palette-light-hover: oklch(0.3761 0.0592 241.74);
+		--sa-palette-dark-subtle: oklch(0.2879 0.0315 240.01);
+		--sa-palette-dark-border: oklch(0.6684 0.0599 236.03);
+		--sa-palette-dark-primary: oklch(0.8599 0.0544 232.16);
+		--sa-palette-dark-hover: oklch(0.9257 0.0318 230.26);
+	}
+
 	/* Rebind aliases at each palette boundary: inherited custom properties are already resolved. */
 	:root,
 	[data-palette] {
-		--sa-brand-primary: var(--sa-dark-primary);
-		--sa-brand-primary-hover: var(--sa-dark-hover);
-		--sa-brand-subtle: var(--sa-dark-subtle);
-		--sa-brand-border: var(--sa-dark-border);
+		--sa-brand-primary: var(--sa-palette-dark-primary, var(--sa-blue-300));
+		--sa-brand-primary-hover: var(--sa-palette-dark-hover, var(--sa-neutral-200));
+		--sa-brand-subtle: var(--sa-palette-dark-subtle, var(--sa-neutral-925));
+		--sa-brand-border: var(--sa-palette-dark-border, var(--sa-neutral-450));
 		--sa-brand-foreground: var(--sa-on-accent);
-		--sa-brand-solid: var(--sa-light-primary);
+		--sa-brand-solid: color-mix(
+			in oklab,
+			var(--sa-palette-light-primary, var(--sa-blue-600)) 78%,
+			var(--sa-palette-dark-subtle, var(--sa-neutral-925))
+		);
 		--sa-on-solid: var(--sa-neutral-0);
-		--sa-brand-wash: color-mix(in srgb, var(--sa-brand-primary) 13%, var(--sa-brand-subtle));
-		--sa-surface-tint: color-mix(in srgb, var(--sa-brand-subtle) 58%, var(--sa-surface));
+		--sa-brand-wash: color-mix(in oklab, var(--sa-brand-primary) 13%, var(--sa-brand-subtle));
+		--sa-surface-tint: color-mix(in oklab, var(--sa-brand-subtle) 58%, var(--sa-surface));
 		--sa-surface-hover: var(--sa-brand-subtle);
-		--sa-brand-deep: color-mix(in srgb, var(--sa-light-hover) 58%, var(--sa-neutral-975));
+		--sa-brand-deep: color-mix(
+			in oklab,
+			var(--sa-palette-light-hover, var(--sa-blue-800)) 58%,
+			var(--sa-neutral-975)
+		);
 		--sa-hero-surface: var(--sa-brand-deep);
 		--sa-hero-ink: var(--sa-brand-strong);
-		--sa-hero-line: var(--sa-dark-primary);
+		--sa-hero-line: var(--sa-palette-dark-primary, var(--sa-blue-300));
 		--sa-interactive-primary: var(--sa-brand-primary);
 		--sa-brand-accent: var(--sa-interactive-primary);
 		--sa-brand-accent-hover: var(--sa-brand-primary-hover);
@@ -308,15 +421,23 @@
 
 	:root[data-theme="light"],
 	:root[data-theme="light"] [data-palette] {
-		--sa-brand-primary: var(--sa-light-primary);
-		--sa-brand-primary-hover: var(--sa-light-hover);
-		--sa-brand-subtle: var(--sa-light-subtle);
-		--sa-brand-border: var(--sa-light-border);
+		--sa-brand-primary: var(--sa-palette-light-primary, var(--sa-blue-600));
+		--sa-brand-primary-hover: var(--sa-palette-light-hover, var(--sa-blue-800));
+		--sa-brand-subtle: var(--sa-palette-light-subtle, var(--sa-blue-100));
+		--sa-brand-border: var(--sa-palette-light-border, var(--sa-blue-600));
+		--sa-brand-solid: var(--sa-palette-light-primary, var(--sa-blue-600));
 	}
 
 	:root[data-theme="dark"],
 	:root[data-theme="dark"] [data-palette] {
-		--sa-brand-solid: color-mix(in srgb, var(--sa-light-primary) 78%, var(--sa-dark-subtle));
-		--sa-brand-deep: color-mix(in srgb, var(--sa-dark-subtle) 75%, var(--sa-neutral-975));
+		--sa-brand-deep: color-mix(
+			in oklab,
+			var(--sa-palette-dark-subtle, var(--sa-neutral-925)) 75%,
+			var(--sa-neutral-975)
+		);
 	}
+}
+
+:root {
+	--sa-section-vertical-space: var(--sa-space-24);
 }

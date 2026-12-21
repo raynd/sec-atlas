@@ -95,7 +95,7 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
 
 /**
  * @typedef {ReturnType<typeof application> & {
- *   palette: keyof typeof import('./styles/palettes.mjs').palettes,
+ *   palette: 'indigo'|'teal'|'violet'|'amber'|'rose'|'green'|'slate-blue'|'cobalt',
  *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain'|'archive',
  *   related?: string[],
  *   featureQuestion?: { default: string, de: string },

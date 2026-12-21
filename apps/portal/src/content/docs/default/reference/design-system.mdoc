@@ -11,13 +11,13 @@ Use the application colour to answer **where am I?** Use words and icons to answ
 
 The header identifies the current application. Its title opens the local overview. **Back to SecAtlas Portal** keeps the language, even on a small screen. Search stays within the application. Use the theme selector to compare the same examples in light, dark and system modes.
 
-Each swatch shows the active treatment and the **light / dark** primary values. These are generated from the application registry, not copied into the page.
+Each swatch previews its **light / dark** primary colours. The application registry selects a palette identifier; the shared CSS tokens provide the colour values.
 
 {% palette-guide /%}
 
 ## Token contract
 
-`packages/ui/navigation.mjs` selects a scale from `styles/palettes.mjs`. The site factory writes its two sets of primitives to the root. `styles/tokens.css` maps them to roles; `styles/theme.css` orders the layers before component rules. Never paste a swatch value into a component.
+`packages/ui/navigation.mjs` stores a palette identifier, not colour values. `styles/tokens.css` defines the palettes as OKLCH custom properties and maps them to semantic roles for each theme. The site factory exposes the identifier as metadata, while `data-palette` scopes the same tokens to directory cards and related links. `styles/theme.css` orders the layers before component rules. Components should alias semantic roles into local properties, such as `--button-background-color: var(--sa-interactive-primary)`, rather than define colour values directly.
 
 | Purpose | Shared CSS properties |
 | --- | --- |
@@ -41,7 +41,7 @@ IBM Plex Sans carries the reading voice and the controls. The first paragraph in
 | Landing title, section, card | `display-xl`, `display-l`, `display-m` scale with the viewport. Use them on landing pages, not to skip a heading level. |
 | Article | Use headings in order. Paragraphs use `body-lg` at 1.0625rem with 1.65 line height; panels use `body` at 1rem. |
 | Navigation and notes | Medium weight marks a navigation level. Use slightly condensed Plex for short labels, badges and dates only. |
-| Technical text | MonoLisa when available, otherwise Fira Code. Use backticks for exact strings, not for general emphasis. |
+| Technical text | Code roles prefer MonoLisa, then Fira Code. To embed the licensed font, place its normal and italic variable WOFF2 faces at `packages/ui/fonts/monolisa/normal.woff2` and `italic.woff2` and set `SECATLAS_MONOLISA=true`; otherwise the existing fallback remains. Use backticks for exact strings, not for general emphasis. |
 
 Example: In `GET /reports/{id}`, replace *`id`* with the report identifier. Italic code marks the placeholder, not the entire command. Use a fenced block with a language tag for multiline examples. Keep sample values easy to copy.
 

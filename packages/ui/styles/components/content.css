@@ -178,7 +178,7 @@
 		--sl-color-asides-text-accent: var(--sa-status-info);
 		--sl-color-asides-border: var(--sl-color-asides-text-accent);
 		--sl-content-gap-y: var(--sa-space-3);
-		background: color-mix(in srgb, var(--aside-surface) var(--sa-panel-tint), var(--sa-surface));
+		background: color-mix(in oklab, var(--aside-surface) var(--sa-panel-tint), var(--sa-surface));
 		border-inline-start-width: var(--sa-accent-width);
 		padding: var(--sa-panel-pad);
 	}

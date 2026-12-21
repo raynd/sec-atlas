@@ -4,23 +4,23 @@
 	}
 
 	.sl-link-button.primary {
-		--button-background: var(--sa-interactive-primary);
-		--button-foreground: var(--sa-brand-foreground);
-		background: var(--button-background);
-		border-color: var(--button-background);
-		color: var(--button-foreground);
+		--button-background-color: var(--sa-interactive-primary, var(--sa-blue-600));
+		--button-foreground-color: var(--sa-brand-foreground, var(--sa-neutral-0));
+		background: var(--button-background-color);
+		border-color: var(--button-background-color);
+		color: var(--button-foreground-color);
 	}
 
 	.sl-link-button.primary:hover {
-		--button-background: var(--sa-brand-accent-hover);
-		color: var(--button-foreground);
+		--button-background-color: var(--sa-brand-accent-hover, var(--sa-blue-800));
+		color: var(--button-foreground-color);
 	}
 
 	.sl-link-button.minimal {
-		--button-background: var(--sa-surface-raised);
-		--button-border: var(--sa-brand-border);
-		background: var(--button-background);
-		border-color: var(--button-border);
+		--button-background-color: var(--sa-surface-raised);
+		--button-border-color: var(--sa-brand-border);
+		background: var(--button-background-color);
+		border-color: var(--button-border-color);
 		padding-inline: var(--sa-space-4);
 	}
 

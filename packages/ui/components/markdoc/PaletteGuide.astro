@@ -1,18 +1,21 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
 import { apps, localeKey } from '../../navigation.mjs';
-import { palettes, paletteStyle } from '../../styles/palettes.mjs';
 const locale = localeKey(Astro.locals.starlightRoute.locale);
 ---
 
 <ul class="swatches not-content">
 	{Object.values(apps).map(({ palette, labels, icon }) => (
-		<li data-palette={palette} style={paletteStyle(palette)}>
+		<li data-palette={palette}>
 			<Icon name={icon} />
 			<div>
 				<strong>{labels[locale]}</strong> · {palette}
-				<small>{palettes[palette].light.primary} / {palettes[palette].dark.primary}</small>
+				<small>{locale === 'de' ? 'Hell / dunkel' : 'Light / dark'}</small>
 			</div>
+			<span class="swatch-pair" aria-hidden="true">
+				<span class="swatch-light" />
+				<span class="swatch-dark" />
+			</span>
 		</li>
 	))}
 </ul>
@@ -36,5 +39,16 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 			overflow-wrap: anywhere;
 		}
 		small { display: block; font: var(--sa-type-code-small); }
+		.swatch-pair {
+			display: flex;
+			margin-inline-start: auto;
+			border: var(--sa-border-width) solid var(--sa-brand-border);
+		}
+		.swatch-pair > span {
+			inline-size: var(--sa-space-4);
+			block-size: var(--sa-space-4);
+		}
+		.swatch-light { background: var(--sa-palette-light-primary); }
+		.swatch-dark { background: var(--sa-palette-dark-primary); }
 	}
 </style>
