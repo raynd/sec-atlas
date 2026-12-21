@@ -267,9 +267,12 @@ const groups = [...grouped].map(([month, items]) => ({
 		.incident-archive {
 			max-inline-size: var(--sa-spread-width);
 			margin-inline: auto;
-			padding: var(--sa-section-space) var(--sa-gutter);
+			padding-block: var(--sa-section-space);
 			color: var(--sa-text-primary);
 			font: var(--sa-type-body);
+		}
+		:global(.domain-content .spread:has(.incident-archive)) {
+			grid-template-columns: minmax(0, 1fr);
 		}
 		:global(.domain-content .learning:has(.incident-archive)) {
 			grid-template-columns: minmax(0, 1fr);
@@ -441,7 +444,6 @@ const groups = [...grouped].map(([month, items]) => ({
 		@media (min-width: 40rem) {
 			.filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 			.filter-search { grid-column: 1 / -1; }
-			.featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 		}
 		@media (min-width: 64rem) {
 			.filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

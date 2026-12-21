@@ -329,9 +329,9 @@ const relatedConcepts = incident.relatedConcepts ?? [];
 <style>
 	@layer secatlas.components {
 		.incident-article {
+			container: incident-article / inline-size;
 			max-inline-size: var(--sa-measure);
 			margin-inline: auto;
-			padding-inline: var(--sa-gutter);
 			color: var(--sa-text-primary);
 			font: var(--sa-type-body);
 		}
@@ -412,7 +412,7 @@ const relatedConcepts = incident.relatedConcepts ?? [];
 		}
 		.related-list { display: flex; flex-wrap: wrap; gap: var(--sa-space-3) var(--sa-space-5); }
 		:focus-visible { outline: 3px solid var(--sa-focus-ring); outline-offset: 3px; }
-		@media (min-width: 40rem) {
+		@container incident-article (inline-size >= 40rem) {
 			.incident-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 		}
 	}

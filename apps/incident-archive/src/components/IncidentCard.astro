@@ -115,6 +115,7 @@ const incidentUrl = appUrl('incident-archive', locale, `incidents/${incident.slu
 <style>
 	@layer secatlas.components {
 		.incident-card {
+			container: incident-card / inline-size;
 			min-inline-size: 0;
 			padding: var(--sa-panel-pad);
 			border: var(--sa-hairline);
@@ -174,10 +175,10 @@ const incidentUrl = appUrl('incident-archive', locale, `incidents/${incident.slu
 			white-space: nowrap;
 		}
 		.incident-card[hidden] { display: none !important; }
-		@media (min-width: 40rem) {
+		@container incident-card (inline-size >= 40rem) {
 			.card-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 		}
-		@media (min-width: 64rem) {
+		@container incident-card (inline-size >= 64rem) {
 			.card-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 		}
 	}
