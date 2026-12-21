@@ -1,9 +1,8 @@
 # SecAtlas
 
-**A guide to security and the connections between its disciplines, in English and German.**
+SecAtlas is interdisciplinary knowledge that connects security subdomains.
 
-[Explore SecAtlas in English](https://raynd.github.io/sec-atlas/default/) ·
-[SecAtlas auf Deutsch](https://raynd.github.io/sec-atlas/de/)
+[Explore SecAtlas](https://raynd.github.io/sec-atlas/default/)
 
 ## Why SecAtlas exists
 
