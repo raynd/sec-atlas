@@ -1,6 +1,6 @@
 # SecAtlas
 
-SecAtlas is interdisciplinary knowledge that connects security subdomains.
+SecAtlas is an interdisciplinary knowledge base that connects security subdomains.
 
 [Explore SecAtlas](https://raynd.github.io/sec-atlas/default/)
 
