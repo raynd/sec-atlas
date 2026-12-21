@@ -64,6 +64,8 @@ flowchart LR
 | Sep 2025 | **chalk / debug phishing** | A maintainer was phished via a fake npm support domain; malicious versions of 18+ very popular packages (e.g. `chalk`, `debug`) contained a browser-side crypto-address swapper. They were removed within hours. |
 | Sep 2025 | **"Shai-Hulud" worm** | A self-replicating npm worm (starting with `@ctrl/tinycolor`) harvested secrets with TruffleHog, published them to public GitHub repos and used stolen npm tokens to infect further packages; 500+ packages were affected. A second wave followed in November 2025. |
 
+For a sourced case study of a compromised GitHub Action, see the [tj-actions incident in the Incident Archive](/incident-archive/default/incidents/tj-actions-supply-chain-2025/).
+
 {% aside type="note" title="Lessons" %}
 Most of these attacks were **legitimate packages** gone bad – not obscure typosquats. Auditing "known vulnerabilities" alone would not have caught them. Cooldowns, script blocking, least-privilege CI tokens and SRI/self-hosting limit the blast radius of the next one.
 {% /aside %}

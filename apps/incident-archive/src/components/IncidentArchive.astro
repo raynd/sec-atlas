@@ -1,0 +1,450 @@
+---
+import {
+	attackTypes,
+	categories,
+	industries,
+} from '../data/taxonomy.mjs';
+import { formatDate, formatMonth } from '../data/dates.mjs';
+import {
+	incidents,
+	isDefaultRecent,
+	sortByPublicationDate,
+} from '../data/incidents.mjs';
+import { appUrl, localeKey } from '@secatlas/ui/navigation';
+import IncidentCard from './IncidentCard.astro';
+import type { Incident, IncidentLocale } from '../data/types';
+
+const locale: IncidentLocale = localeKey(Astro.locals.starlightRoute.locale);
+const de = locale === 'de';
+const ui = de
+	? {
+			archive: 'Vorfallsarchiv',
+			tagline: 'Reale Sicherheitsvorfälle. Dokumentierte Angriffe. Erkenntnisse für eine bessere Verteidigung.',
+			editorial: 'Eine kuratierte, quellenbasierte Lektüre realer Vorfälle. Berichtete Fakten, spätere Offenlegungen und redaktionelle Einschätzungen werden getrennt dargestellt.',
+			featured: 'Ausgewählte Vorfälle',
+			featuredIntro: 'Redaktionell hervorgehobene Fälle aus unterschiedlichen Sicherheitsbereichen.',
+			latest: 'Aktuelle Berichterstattung',
+			filters: 'Archiv durchsuchen',
+			search: 'Freitext',
+			searchHint: 'Suche in Überschriften, Zusammenfassungen, Quellen und Themen.',
+			year: 'Veröffentlichungsjahr',
+			allYears: 'Alle Jahre',
+			from: 'Veröffentlicht ab',
+			to: 'Veröffentlicht bis',
+			category: 'Kategorie',
+			attackType: 'Angriffstyp',
+			industry: 'Branche',
+			technology: 'Betroffene Technologie',
+			publisher: 'Herausgeber',
+			allOptions: 'Alle',
+			includeHistorical: 'Ältere und historische Fälle einbeziehen',
+			apply: 'Filter anwenden',
+			clear: 'Filter zurücksetzen',
+			resultOne: '1 passender Vorfall.',
+			resultMany: '{count} passende Vorfälle.',
+			empty: 'Keine Vorfälle entsprechen diesen Filtern.',
+			historical: 'Historischer Fall',
+			outsideWindow: 'Außerhalb des Fünfjahreszeitraums',
+			publication: 'Veröffentlicht',
+			incident: 'Vorfallsdatum',
+			unknownDate: 'nicht öffentlich bekannt',
+			approximately: 'etwa',
+			original: 'Originalbericht',
+			history: 'Historisch bedeutsame Fälle',
+			historyIntro: 'Diese älteren Vorfälle bleiben wegen ihrer historischen oder lehrreichen Bedeutung zugänglich. Sie erscheinen nicht automatisch in der aktuellen Chronologie.',
+			openIncident: 'Vorfall und Analyse öffnen',
+			noScript: 'Die Filter benötigen JavaScript. Alle Vorfallsseiten sind weiterhin über die Seitennavigation erreichbar.',
+		}
+	: {
+			archive: 'Cybersecurity Incident Archive',
+			tagline: 'Real-world security incidents. Documented attacks. Lessons for better defense.',
+			editorial: 'A curated, source-led reading of real incidents. Reported facts, later disclosures, and editorial analysis are kept distinct.',
+			featured: 'Featured incidents',
+			featuredIntro: 'Editorially selected cases from across the security landscape.',
+			latest: 'Latest reporting',
+			filters: 'Search the archive',
+			search: 'Free-text search',
+			searchHint: 'Search headlines, summaries, sources, and topics.',
+			year: 'Publication year',
+			allYears: 'All years',
+			from: 'Published from',
+			to: 'Published through',
+			category: 'Category',
+			attackType: 'Attack type',
+			industry: 'Industry',
+			technology: 'Affected technology',
+			publisher: 'Publisher',
+			allOptions: 'All',
+			includeHistorical: 'Include older and historical cases',
+			apply: 'Apply filters',
+			clear: 'Clear filters',
+			resultOne: '1 matching incident.',
+			resultMany: '{count} matching incidents.',
+			empty: 'No incidents match these filters.',
+			historical: 'Historical case',
+			outsideWindow: 'Outside the five-year window',
+			publication: 'Published',
+			incident: 'Incident date',
+			unknownDate: 'not publicly known',
+			approximately: 'about',
+			original: 'Original report',
+			history: 'Historically significant cases',
+			historyIntro: 'These older incidents remain accessible for their historical or educational significance. They are not automatically included in the recent chronology.',
+			openIncident: 'Open incident and analysis',
+			noScript: 'Filters require JavaScript. Individual incident pages remain available from the sidebar.',
+		};
+
+const now = new Date();
+const ordered = sortByPublicationDate(incidents);
+const recent = ordered.filter((incident) => isDefaultRecent(incident, now));
+const featured = recent.filter((incident) => incident.featured);
+const historical = ordered.filter((incident) => incident.historical);
+const years = [...new Set(ordered.map(({ publishedAt }) => publishedAt.slice(0, 4)))].sort().reverse();
+const publishers = [...new Set(ordered.map(({ source }) => source.publisher))].sort((a, b) => a.localeCompare(b, locale));
+const technologies = [...new Set(ordered.flatMap(({ technologies }) => technologies))].sort((a, b) => a.localeCompare(b, locale));
+const grouped = new Map<string, Incident[]>();
+for (const incident of ordered) {
+	const month = incident.publishedAt.slice(0, 7);
+	grouped.set(month, [...(grouped.get(month) ?? []), incident]);
+}
+const groups = [...grouped].map(([month, items]) => ({
+	month,
+	items,
+	hasRecent: items.some((item) => isDefaultRecent(item, now)),
+}));
+---
+
+<div class="incident-archive" data-incident-archive data-locale={locale}>
+	<header class="archive-intro">
+		<p class="eyebrow">{ui.archive}</p>
+		<p class="tagline">{ui.tagline}</p>
+		<p>{ui.editorial}</p>
+	</header>
+
+	{featured.length > 0 && (
+		<section class="featured-section" aria-labelledby="featured-incidents">
+			<div class="section-heading">
+				<h2 id="featured-incidents">{ui.featured}</h2>
+				<p>{ui.featuredIntro}</p>
+			</div>
+			<ul class="featured-grid">
+				{featured.map((incident) => <IncidentCard incident={incident} locale={locale} now={now} ui={ui} filterable={false} />)}
+			</ul>
+		</section>
+	)}
+
+	<section class="latest-section" aria-labelledby="latest-incidents">
+		<div class="section-heading">
+			<h2 id="latest-incidents">{ui.latest}</h2>
+			<p>{de ? `Ab ${formatDate(ordered[0]?.publishedAt ?? '2021-12-21', locale)} absteigend nach Veröffentlichungsdatum.` : `Newest publication date first, from ${formatDate(ordered[0]?.publishedAt ?? '2021-12-21', locale)}.`}</p>
+		</div>
+
+		<search class="archive-search" aria-labelledby="archive-filters">
+			<form
+				method="get"
+				action={appUrl('incident-archive', locale, '', import.meta.env.DEV)}
+				data-filter-form
+			>
+				<h3 id="archive-filters">{ui.filters}</h3>
+				<div class="filter-grid">
+					<div class="filter-control filter-search">
+						<label for="archive-query">{ui.search}</label>
+						<input id="archive-query" name="q" type="search" autocomplete="off" data-filter="query" />
+						<p class="field-hint">{ui.searchHint}</p>
+					</div>
+					<div class="filter-control">
+						<label for="archive-year">{ui.year}</label>
+						<select id="archive-year" name="year" data-filter="year">
+							<option value="">{ui.allYears}</option>
+							{years.map((year) => <option value={year}>{year}</option>)}
+						</select>
+					</div>
+					<div class="filter-control">
+						<label for="archive-from">{ui.from}</label>
+						<input id="archive-from" name="from" type="date" data-filter="from" />
+					</div>
+					<div class="filter-control">
+						<label for="archive-to">{ui.to}</label>
+						<input id="archive-to" name="to" type="date" data-filter="to" />
+					</div>
+					<div class="filter-control">
+						<label for="archive-category">{ui.category}</label>
+						<select id="archive-category" name="category" data-filter="category">
+							<option value="">{ui.allOptions}</option>
+							{Object.entries(categories).map(([id, label]) => <option value={id}>{label[locale]}</option>)}
+						</select>
+					</div>
+					<div class="filter-control">
+						<label for="archive-attack">{ui.attackType}</label>
+						<select id="archive-attack" name="attack" data-filter="attackType">
+							<option value="">{ui.allOptions}</option>
+							{Object.entries(attackTypes).map(([id, label]) => <option value={id}>{label[locale]}</option>)}
+						</select>
+					</div>
+					<div class="filter-control">
+						<label for="archive-industry">{ui.industry}</label>
+						<select id="archive-industry" name="industry" data-filter="industry">
+							<option value="">{ui.allOptions}</option>
+							{Object.entries(industries).map(([id, label]) => <option value={id}>{label[locale]}</option>)}
+						</select>
+					</div>
+					<div class="filter-control">
+						<label for="archive-technology">{ui.technology}</label>
+						<select id="archive-technology" name="technology" data-filter="technology">
+							<option value="">{ui.allOptions}</option>
+							{technologies.map((technology) => <option value={technology}>{technology}</option>)}
+						</select>
+					</div>
+					<div class="filter-control">
+						<label for="archive-publisher">{ui.publisher}</label>
+						<select id="archive-publisher" name="publisher" data-filter="publisher">
+							<option value="">{ui.allOptions}</option>
+							{publishers.map((publisher) => <option value={publisher}>{publisher}</option>)}
+						</select>
+					</div>
+				</div>
+				<fieldset class="historical-toggle">
+					<legend>{ui.history}</legend>
+					<label for="archive-historical">
+						<input id="archive-historical" name="historical" type="checkbox" data-filter="historical" />
+						{ui.includeHistorical}
+					</label>
+				</fieldset>
+				<div class="filter-actions">
+					<button type="submit">{ui.apply}</button>
+					<button type="reset">{ui.clear}</button>
+				</div>
+			</form>
+		</search>
+
+		<p
+			class="result-count"
+			role="status"
+			aria-live="polite"
+			data-result-count
+			data-result-one={ui.resultOne}
+			data-result-many={ui.resultMany}
+		>
+			{de ? `${recent.length} aktuelle Vorfälle.` : `${recent.length} recent incidents.`}
+		</p>
+		<p class="empty-state" data-empty-state hidden>{ui.empty}</p>
+		<div class="chronology" data-chronology>
+			{groups.map((group) => (
+				<section class="month-group" aria-labelledby={`month-${group.month}`} data-results-group hidden={!group.hasRecent}>
+					<h3 id={`month-${group.month}`}>{formatMonth(group.month, locale)}</h3>
+					<ul class="incident-list">
+						{group.items.map((incident) => (
+							<IncidentCard incident={incident} locale={locale} now={now} ui={ui} />
+						))}
+					</ul>
+				</section>
+			))}
+		</div>
+		<section class="historical-index" aria-labelledby="historical-cases" data-historical-index>
+			<h2 id="historical-cases">{ui.history}</h2>
+			<p>{ui.historyIntro}</p>
+			<ul>
+				{historical.map((incident) => (
+					<li>
+						<a href={appUrl('incident-archive', locale, `incidents/${incident.slug}`, import.meta.env.DEV)}>
+							{incident.translations[locale].title}
+						</a>
+						<p>{incident.historicalNote?.[locale] ?? ''}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+	</section>
+	<noscript><p class="noscript-note">{ui.noScript}</p></noscript>
+</div>
+
+<script>
+	import '../scripts/incident-archive-filters.js';
+</script>
+
+<style>
+	@layer secatlas.components {
+		.incident-archive {
+			max-inline-size: var(--sa-spread-width);
+			margin-inline: auto;
+			padding: var(--sa-section-space) var(--sa-gutter);
+			color: var(--sa-text-primary);
+			font: var(--sa-type-body);
+		}
+		:global(.domain-content .learning:has(.incident-archive)) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		:global(.domain-content .learning:has(.incident-archive) .reading) {
+			max-inline-size: none;
+		}
+		.archive-intro {
+			max-inline-size: var(--sa-measure);
+			margin-block-end: var(--sa-section-space);
+		}
+		.eyebrow {
+			margin: 0 0 var(--sa-space-3);
+			color: var(--sa-brand-primary);
+			font: var(--sa-type-label, var(--sa-type-form-label));
+			letter-spacing: var(--sa-track-label);
+			text-transform: uppercase;
+		}
+		.tagline {
+			margin: 0 0 var(--sa-space-4);
+			font: var(--sa-type-display-m);
+			letter-spacing: var(--sa-track-heading);
+			text-wrap: balance;
+		}
+		.section-heading {
+			display: grid;
+			gap: var(--sa-space-2);
+			margin-block-end: var(--sa-grid-gap);
+			padding-block-start: var(--sa-space-4);
+			border-block-start: var(--sa-rule);
+		}
+		.section-heading h2,
+		.historical-index h2 {
+			margin: 0;
+			font: var(--sa-type-h2);
+			letter-spacing: var(--sa-track-heading);
+		}
+		.section-heading p { margin: 0; color: var(--sa-text-secondary); }
+		.featured-section,
+		.latest-section { margin-block-start: var(--sa-section-space); }
+		.featured-grid,
+		.incident-list,
+		.historical-index ul {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--sa-grid-gap);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		.historical-index a {
+			color: var(--sa-interactive-primary);
+			text-underline-offset: var(--sa-underline-offset);
+		}
+		.archive-search {
+			display: block;
+			margin-block: var(--sa-grid-gap) var(--sa-space-5);
+			padding: var(--sa-panel-pad);
+			border: var(--sa-hairline);
+			background: var(--sa-surface-subtle);
+		}
+		.archive-search h3 {
+			margin: 0 0 var(--sa-space-4);
+			font: var(--sa-type-h3);
+		}
+		.filter-grid {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--sa-space-4);
+		}
+		.filter-control {
+			display: grid;
+			align-content: start;
+			gap: var(--sa-space-2);
+			min-inline-size: 0;
+		}
+		.filter-control label,
+		.historical-toggle legend {
+			font: var(--sa-type-form-label);
+		}
+		.filter-control input,
+		.filter-control select {
+			box-sizing: border-box;
+			inline-size: 100%;
+			min-block-size: 3rem;
+			padding: var(--sa-space-2) var(--sa-space-3);
+			border: var(--sa-hairline);
+			border-radius: var(--sa-radius-default);
+			background: var(--sa-surface);
+			color: var(--sa-text-primary);
+			font: var(--sa-type-input);
+		}
+		.field-hint {
+			margin: 0;
+			color: var(--sa-text-secondary);
+			font: var(--sa-type-fine);
+		}
+		.historical-toggle {
+			margin: var(--sa-space-5) 0 0;
+			padding: var(--sa-space-3) 0 0;
+			border: 0;
+			border-block-start: var(--sa-hairline);
+		}
+		.historical-toggle label {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--sa-space-3);
+			min-block-size: var(--sa-target);
+			margin-block-start: var(--sa-space-2);
+		}
+		.historical-toggle input { inline-size: 1.25rem; block-size: 1.25rem; accent-color: var(--sa-brand-primary); }
+		.filter-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--sa-space-3);
+			margin-block-start: var(--sa-space-5);
+		}
+		.filter-actions button {
+			min-block-size: var(--sa-target);
+			padding: var(--sa-space-2) var(--sa-space-4);
+			border: var(--sa-border-width) solid var(--sa-brand-primary);
+			border-radius: var(--sa-radius-default);
+			background: var(--sa-brand-solid);
+			color: var(--sa-on-solid);
+			font: var(--sa-type-button);
+			cursor: pointer;
+		}
+		.filter-actions button[type='reset'] {
+			background: transparent;
+			color: var(--sa-interactive-primary);
+		}
+		.filter-actions button:hover { background: var(--sa-brand-deep); color: var(--sa-on-solid); }
+		.result-count {
+			margin: 0 0 var(--sa-space-4);
+			color: var(--sa-text-secondary);
+			font: var(--sa-type-body-sm);
+		}
+		.month-group { margin-block-start: var(--sa-section-space); }
+		.month-group > h3 {
+			margin: 0 0 var(--sa-grid-gap);
+			font: var(--sa-type-h3);
+			letter-spacing: var(--sa-track-subhead);
+		}
+		.historical-index {
+			margin-block-start: var(--sa-section-space);
+			padding-block-start: var(--sa-space-4);
+			border-block-start: var(--sa-rule);
+		}
+		.historical-index > p { max-inline-size: var(--sa-measure); }
+		.historical-index li {
+			padding-inline-start: var(--sa-space-4);
+			border-inline-start: var(--sa-accent-width) solid var(--sa-status-warning);
+		}
+		.historical-index li p { margin-block: var(--sa-space-2) 0; }
+		.empty-state,
+		.noscript-note {
+			padding: var(--sa-panel-pad);
+			border-inline-start: var(--sa-accent-width) solid var(--sa-status-warning);
+			background: var(--sa-status-warning-bg);
+			color: var(--sa-text-primary);
+		}
+		.month-group[hidden],
+		.empty-state[hidden],
+		.historical-index[hidden] { display: none !important; }
+		:focus-visible {
+			outline: 3px solid var(--sa-focus-ring);
+			outline-offset: 3px;
+		}
+		@media (min-width: 40rem) {
+			.filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+			.filter-search { grid-column: 1 / -1; }
+			.featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		}
+		@media (min-width: 64rem) {
+			.filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		}
+	}
+</style>

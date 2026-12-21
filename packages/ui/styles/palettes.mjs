@@ -27,6 +27,10 @@ export const palettes = {
 		light: { subtle: '#ebf1fb', border: '#7085ab', primary: '#385581', hover: '#243d66' },
 		dark: { subtle: '#1e3049', border: '#7595c1', primary: '#a7cafa', hover: '#d0e4ff' },
 	},
+	cobalt: {
+		light: { subtle: '#eaf2f8', border: '#63849d', primary: '#315f7d', hover: '#22455e' },
+		dark: { subtle: '#1c2d39', border: '#719bb5', primary: '#aed8ef', hover: '#d2ebf8' },
+	},
 };
 
 /** @param {keyof typeof palettes} name */

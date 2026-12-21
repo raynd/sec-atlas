@@ -64,6 +64,8 @@ flowchart LR
 | Sep. 2025 | **chalk / debug-Phishing** | Ein Maintainer wurde über eine gefälschte npm-Support-Domain gephisht; bösartige Versionen von 18+ sehr populären Paketen (z. B. `chalk`, `debug`) enthielten einen browserseitigen Krypto-Adress-Tauscher. Sie wurden innerhalb von Stunden entfernt. |
 | Sep. 2025 | **„Shai-Hulud“-Wurm** | Ein sich selbst replizierender npm-Wurm (Start mit `@ctrl/tinycolor`) sammelte Secrets mit TruffleHog, veröffentlichte sie in öffentlichen GitHub-Repos und nutzte gestohlene npm-Tokens, um weitere Pakete zu infizieren; über 500 Pakete waren betroffen. Im November 2025 folgte eine zweite Welle. |
 
+Eine quellenbasierte Fallstudie zu einer kompromittierten GitHub Action findest du beim [tj-actions-Vorfall im Vorfallsarchiv](/incident-archive/de/incidents/tj-actions-supply-chain-2025/).
+
 {% aside type="note" title="Lehren" %}
 Die meisten dieser Angriffe betrafen **legitime Pakete**, die kompromittiert wurden – keine obskuren Typosquats. Nur „bekannte Schwachstellen“ zu auditieren hätte sie nicht erkannt. Cooldowns, blockierte Skripte, CI-Tokens mit minimalen Rechten und SRI/Self-Hosting begrenzen den Schadensradius des nächsten Angriffs.
 {% /aside %}

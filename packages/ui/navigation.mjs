@@ -70,12 +70,23 @@ export function registry(entries) {
 }
 
 function topic(path, en, de, fragment = '', germanFragment = '') {
+	const route = path ? `${path}/` : '';
 	return {
+		appId: undefined,
 		labels: { default: en, de },
 		paths: {
-			default: `${path}/${fragment ? `#${fragment}` : ''}`,
-			de: `${path}/${germanFragment ? `#${germanFragment}` : ''}`,
+			default: `${route}${fragment ? `#${fragment}` : ''}`,
+			de: `${route}${germanFragment ? `#${germanFragment}` : ''}`,
 		},
+	};
+}
+
+function appTopic(id, en, de, fragment = '') {
+	const destination = fragment ? `#${fragment}` : '';
+	return {
+		appId: id,
+		labels: { default: en, de },
+		paths: { default: destination, de: destination },
 	};
 }
 
@@ -85,13 +96,13 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
 /**
  * @typedef {ReturnType<typeof application> & {
  *   palette: keyof typeof import('./styles/palettes.mjs').palettes,
- *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain',
+ *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain'|'archive',
  *   related?: string[],
  *   featureQuestion?: { default: string, de: string },
  *   icon: import('@astrojs/starlight/types').StarlightIcon,
  *   aliases?: Record<string, string>,
  *   description?: { default: string, de: string },
- *   topics: ReturnType<typeof topic>[],
+ *   topics: (ReturnType<typeof topic>|ReturnType<typeof appTopic>)[],
  *   resources?: { href: string, labels: { default: string, de: string } }[]
  * }} Application
  */
@@ -108,6 +119,7 @@ const entries = [
 			learningPaths,
 			topic('reference/glossary', 'Glossary', 'Glossar'),
 			topic('reference/design-system', 'Design system', 'Designsystem'),
+			appTopic('incident-archive', 'Incident Archive', 'Vorfallsarchiv', 'latest-incidents'),
 		],
 	},
 	{
@@ -329,6 +341,42 @@ const entries = [
 				'lifecycle-from-assessment-to-resilience',
 				'lebenszyklus-von-der-bewertung-zur-resilienz',
 			),
+		],
+	},
+	{
+		...application('incident-archive', 4329, 'Incident Archive', 'Vorfallsarchiv'),
+		palette: 'cobalt',
+		motif: 'archive',
+		related: ['cybersecurity', 'governance', 'ot-iot-supply-chain'],
+		featureQuestion: {
+			default: 'What can documented incidents teach us about prevention and recovery?',
+			de: 'Was lehren dokumentierte Vorfälle über Prävention und Wiederherstellung?',
+		},
+		icon: 'document',
+		description: {
+			default:
+				'Study source-checked incident reporting, understand control gaps and learn from recovery.',
+			de: 'Untersuche quellengeprüfte Berichte, erkenne Kontrolllücken und lerne aus der Wiederherstellung.',
+		},
+		topics: [
+			topic(
+				'',
+				'Browse recent incidents',
+				'Aktuelle Vorfälle durchsuchen',
+				'latest-incidents',
+				'latest-incidents',
+			),
+			topic('', 'Historical cases', 'Historische Fälle', 'historical-cases', 'historical-cases'),
+			topic('incidents/overview', 'Editorial approach', 'Redaktioneller Ansatz'),
+		],
+		resources: [
+			{
+				href: 'https://www.cisa.gov/news-events/cybersecurity-advisories',
+				labels: {
+					default: 'CISA Cybersecurity Advisories',
+					de: 'CISA-Sicherheitshinweise',
+				},
+			},
 		],
 	},
 ];

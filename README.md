@@ -22,9 +22,9 @@ In this example, protecting the ordering system is only part of the job. Someone
 to update the route, control access to the building and verify the handoff. SecAtlas helps
 you follow those connections and see where responsibility changes hands.
 
-## Explore the seven applications
+## Explore the eight applications
 
-The **portal** connects six domain guides. Start with the
+The **portal** connects seven specialist applications. Start with the
 [security introduction](https://raynd.github.io/sec-atlas/default/introduction/overview/),
 choose a [learning path](https://raynd.github.io/sec-atlas/default/start/learning-path/)
 or look up a term in the [glossary](https://raynd.github.io/sec-atlas/default/reference/glossary/).
@@ -39,6 +39,7 @@ or use the portal to move between domains.
 | [Personnel Security](https://raynd.github.io/sec-atlas/personnel-security/default/) | How responsibilities and access change when people join, move or leave |
 | [OT, IoT and supply chains](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/default/) | How industrial operations depend on connected devices and suppliers |
 | [Strategic Security](https://raynd.github.io/sec-atlas/strategic-security/default/) | How hybrid threats combine disruption, cyber operations and information manipulation |
+| [Incident Archive](https://raynd.github.io/sec-atlas/incident-archive/default/) | Source-checked incident reporting, historical cases and defensive lessons |
 
 For a shorter visit, try the [quick reference](https://raynd.github.io/sec-atlas/default/start/quick-reference/).
 The portal also includes exercises, diagrams, [standards and regulations](https://raynd.github.io/sec-atlas/default/reference/standards-and-regulations/)
@@ -62,7 +63,7 @@ language and supporting source. For translations, new articles or code changes, 
 
 ## Run locally
 
-The seven Astro/Starlight apps share a pnpm workspace, Markdoc tooling and UI components.
+The eight Astro/Starlight apps share a pnpm workspace, Markdoc tooling and UI components.
 Use Node.js 26 (as in CI), pnpm 11.25.0 and Python 3.9 or later for the combined build.
 
 ```sh
@@ -75,7 +76,8 @@ pnpm dev
 Open the [local portal](http://localhost:4322/sec-atlas/default/). `pnpm dev` starts **only
 the portal** in the background. Use `pnpm dev cybersecurity` for a second app, or start
 with `pnpm dev:all` for cross-domain navigation. Use `pnpm status all` and `pnpm stop all`
-to manage the servers. No private fonts are needed.
+to manage the servers. Start the Incident Archive independently with `pnpm dev incident-archive`
+on port 4329. No private fonts are needed.
 
 ## Build and deploy
 
@@ -85,7 +87,7 @@ pnpm preview --background
 ```
 
 Open the [combined preview](http://localhost:4321/sec-atlas/) and run `pnpm preview stop`
-when finished. The build checks all seven apps and composes **`dist/pages/`** for static
+when finished. The build checks all eight apps and composes **`dist/pages/`** for static
 hosting at `/sec-atlas/`. The [Pages workflow](.github/workflows/pages.yml) adds the alert
 snapshot when available and publishes one artifact. A local build needs no live feed.
 

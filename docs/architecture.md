@@ -10,9 +10,10 @@ Use the [local setup](../README.md#run-locally) first. This guide covers
 The [application registry](../packages/ui/navigation.mjs) is the source of truth for URL prefixes,
 local ports, labels, locales, visibility and composition destinations. The public origin is
 `https://raynd.github.io`. Append `default/` (English) or `de/` (German) to each prefix. The bare
-entry point of each app redirects to English. All article URLs end in `/`.
+entry point of each app redirects to English. All article URLs end in `/`. Incident records are
+curated static content: builds do not ingest feeds or depend on an external news API.
 
-| App ID | Pages prefix | Dev port | Ownership | Original pages (EN + DE) |
+| App ID | Pages prefix | Dev port | Ownership | Localized pages (EN + DE) |
 | --- | --- | ---: | --- | ---: |
 | `portal` | `/sec-atlas/` | 4322 | Homepage, security overview, domains, foundations, learning, labs, reference and alerts | 70 |
 | `cybersecurity` | `/sec-atlas/cybersecurity/` | 4323 | Fundamentals, threats, frontend, backend, networks, cloud, endpoints, development and operations | 72 |
@@ -21,6 +22,7 @@ entry point of each app redirects to English. All article URLs end in `/`.
 | `personnel-security` | `/sec-atlas/personnel-security/` | 4326 | Personnel security overview | 2 |
 | `ot-iot-supply-chain` | `/sec-atlas/ot-iot-supply-chain/` | 4327 | OT, IoT, suppliers and connected devices | 4 |
 | `strategic-security` | `/sec-atlas/strategic-security/` | 4328 | Hybrid threats and resilience | 2 |
+| `incident-archive` | `/sec-atlas/incident-archive/` | 4329 | Source-checked reporting, ten recent cases and three historical exceptions | 30 |
 
 ```text
 apps/<id>/
@@ -52,7 +54,8 @@ pnpm stop cybersecurity
 
 The runner starts Astro in the background on a fixed port. Open
 `http://localhost:4323/sec-atlas/cybersecurity/de/` while Cybersecurity is running.
-Omit the ID for the portal. Use `all` instead of an ID for all seven apps. In development,
+Omit the ID for the portal. Use `pnpm dev incident-archive` to start the archive on port 4329.
+Use `all` instead of an ID for all eight apps. In development,
 cross-app links target the destination server; start it too, or use `pnpm dev:all`.
 For production search and compatibility redirects, use the combined preview instead.
 
@@ -72,7 +75,9 @@ Only localized app roots use the full-width `ContentPanel` and `Hero` overrides.
 and `hero: {}` on both domain indexes. `Blueprint` renders the registry motif as decorative inline
 SVG, separate from the heading. `MarkdownContent` inserts the Portal directory before the original
 checksum-protected alert panel and legacy anchors. `DomainLanding` keeps each domain index's Markdoc
-in its foundations section. Article panels still use Starlight's 46rem reading measure and sidebars.
+in its foundations section. The Incident Archive expands that column for its searchable chronology
+while retaining registry-driven topics, resources and related domains. Its article pages keep
+Starlight's 46rem reading measure and sidebars.
 
 Landing surfaces extend to the viewport edges. `--sa-gutter` keeps text and drawings on a
 spread up to 96rem wide. The masthead and learning area split 3:2 (`--sa-spread`) from 50rem.
@@ -194,8 +199,9 @@ hyphen in a tag: the installed Markdoc integration replaces only the first in it
 | AppCard, QuickLinkCard, RelatedContentCard, ExternalResourceCard | `app-card`, Starlight `linkcard`, existing `related-concepts`, `external-resource` |
 
 Keep an editorial `security-alert` separate from the live/snapshot `security-alerts` integration.
-Incident examples are presentation patterns only: no archive routes, news collection or ingestion.
-Add a rendered example in both references. Test the actual built output, not just the tag schema.
+`IncidentReferenceCard` and `evidence` remain presentation patterns; the Incident Archive is a
+separate bilingual catalogue of curated records. It has no feed ingestion or build-time news API.
+Test the actual built output, not just the tag schema.
 
 ## Migration audit
 
@@ -213,7 +219,9 @@ current sources with those historical hashes. It is a migration-time audit, not 
 even subsequent corrections to external links make it fail. Run `pnpm validate` for current
 content and do not regenerate the historical inventory. Twelve localized domain landing pages and the two design system
 references bring the total to 168.
-The temporary demonstration landings and CIA examples were replaced by the real material.
+The Incident Archive adds 30 localized routes outside the frozen migration inventory: thirteen
+paired incident records, one overview pair and one landing-page pair. The repository now has 198
+localized routes across eight applications. The temporary demonstration landings and CIA examples were replaced by the real material.
 The temporary `fundamentals/backups/` URL in each Cybersecurity locale now leads to the CIA article,
 not a separate backup lesson. The example-only heading IDs are not part of the original knowledge base.
 

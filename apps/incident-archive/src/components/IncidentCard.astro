@@ -1,0 +1,184 @@
+---
+import { appUrl } from '@secatlas/ui/navigation';
+import { formatDate } from '../data/dates.mjs';
+import { isDefaultRecent, isHistorical } from '../data/incidents.mjs';
+import { attackTypes, categories, industries } from '../data/taxonomy.mjs';
+import type { Incident, IncidentLocale } from '../data/types';
+
+interface Props {
+	incident: Incident;
+	locale: IncidentLocale;
+	now: Date;
+	ui: {
+		unknownDate: string;
+		approximately: string;
+		historical: string;
+		outsideWindow: string;
+		publication: string;
+		incident: string;
+		category: string;
+		original: string;
+		openIncident: string;
+	};
+	filterable?: boolean;
+}
+const { incident, locale, now, ui, filterable = true } = Astro.props;
+const translation = incident.translations[locale];
+const recentByDefault = isDefaultRecent(incident, now);
+const older = isHistorical(incident, now);
+function localized(value: unknown) {
+	if (!value || typeof value !== 'object') return [];
+	return Object.values(value).filter((item): item is string => typeof item === 'string');
+}
+const incidentDate = incident.incidentPeriod.status === 'unknown'
+	? ui.unknownDate
+	: incident.incidentPeriod.end
+		? `${formatDate(incident.incidentPeriod.start, locale)} – ${formatDate(incident.incidentPeriod.end, locale)}`
+		: `${incident.incidentPeriod.status === 'approximate' ? `${ui.approximately} ` : ''}${formatDate(incident.incidentPeriod.start, locale)}`;
+const searchText = [
+	incident.translations.default.title,
+	incident.translations.default.summary,
+	incident.translations.de.title,
+	incident.translations.de.summary,
+	incident.source.publisher,
+	incident.source.title,
+	...(incident.references ?? []).flatMap((source) => [source.publisher, source.title]),
+	...incident.organizations,
+	...incident.technologies,
+	...localized(incident.region),
+	...localized(incident.actor.name),
+	...localized(incident.actor.note),
+	...localized(incident.attackVector.text),
+	...localized(incident.facts.summary),
+	...localized(incident.facts.impact),
+	...localized(incident.facts.response),
+	...(incident.facts.timeline ?? []).flatMap(({ text }) => localized(text)),
+	...localized(incident.analysis),
+	...(incident.controlFindings ?? []).flatMap(({ text }) => localized(text)),
+	...(incident.lessons ?? []).flatMap(localized),
+	...(incident.defenses ?? []).flatMap(localized),
+	...(incident.relatedConcepts ?? []).flatMap(({ labels }) => localized(labels)),
+	...incident.categories.flatMap((id) => [categories[id].default, categories[id].de]),
+	...incident.attackTypes.flatMap((id) => [attackTypes[id].default, attackTypes[id].de]),
+	...incident.industries.flatMap((id) => [industries[id].default, industries[id].de]),
+].join(' ').toLowerCase();
+const incidentUrl = appUrl('incident-archive', locale, `incidents/${incident.slug}`, import.meta.env.DEV);
+---
+
+<li
+	class="incident-card"
+	data-incident-card={filterable ? '' : undefined}
+	data-published={filterable ? incident.publishedAt : undefined}
+	data-category={filterable ? incident.categories.join(' ') : undefined}
+	data-attack-type={filterable ? incident.attackTypes.join(' ') : undefined}
+	data-industry={filterable ? incident.industries.join(' ') : undefined}
+	data-technology={filterable ? JSON.stringify(incident.technologies) : undefined}
+	data-publisher={filterable ? incident.source.publisher : undefined}
+	data-editorial-historical={filterable ? incident.historical : undefined}
+	data-search={filterable ? searchText : undefined}
+	hidden={filterable && !recentByDefault}
+>
+	<article>
+		<div class="card-heading">
+			<h3><a href={incidentUrl}>{translation.title}</a></h3>
+			{older && (
+				<span class="historical-badge">
+					{incident.historical ? ui.historical : ui.outsideWindow}
+				</span>
+			)}
+		</div>
+		<p>{translation.summary}</p>
+		<dl class="card-meta">
+			<div>
+				<dt>{ui.publication}</dt>
+				<dd><time datetime={incident.publishedAt}>{formatDate(incident.publishedAt, locale)}</time></dd>
+			</div>
+			<div>
+				<dt>{ui.incident}</dt>
+				<dd>{incidentDate}</dd>
+			</div>
+			<div>
+				<dt>{ui.category}</dt>
+				<dd>{incident.categories.map((id) => categories[id][locale]).join(', ')}</dd>
+			</div>
+		</dl>
+		<div class="card-footer">
+			<span>{incident.source.publisher}</span>
+			<a href={incident.source.url} rel="noreferrer">
+				{ui.original}<span class="visually-hidden">: {incident.source.publisher}</span>
+			</a>
+			<a href={incidentUrl}>{ui.openIncident}</a>
+		</div>
+	</article>
+</li>
+
+<style>
+	@layer secatlas.components {
+		.incident-card {
+			min-inline-size: 0;
+			padding: var(--sa-panel-pad);
+			border: var(--sa-hairline);
+			border-block-start: var(--sa-accent-width) solid var(--sa-brand-primary);
+			background: var(--sa-surface-subtle);
+		}
+		.incident-card article {
+			display: grid;
+			gap: var(--sa-space-4);
+		}
+		.card-heading { display: grid; gap: var(--sa-space-2); }
+		.card-heading h3 {
+			margin: 0;
+			font: var(--sa-type-h3);
+			letter-spacing: var(--sa-track-subhead);
+			text-wrap: pretty;
+		}
+		.card-heading a,
+		.card-footer a {
+			color: var(--sa-interactive-primary);
+			text-underline-offset: var(--sa-underline-offset);
+		}
+		.incident-card p { margin: 0; }
+		.historical-badge {
+			justify-self: start;
+			padding: var(--sa-badge-padding-block) var(--sa-badge-padding-inline);
+			background: var(--sa-status-warning-bg);
+			color: var(--sa-status-warning);
+			font: var(--sa-type-badge);
+		}
+		.card-meta {
+			display: grid;
+			gap: var(--sa-space-3);
+			margin: 0;
+		}
+		.card-meta div { min-inline-size: 0; }
+		.card-meta dt {
+			color: var(--sa-text-secondary);
+			font: var(--sa-type-form-label);
+		}
+		.card-meta dd { margin: 0; }
+		.card-footer {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--sa-space-2) var(--sa-space-4);
+			padding-block-start: var(--sa-space-3);
+			border-block-start: var(--sa-hairline);
+			font: var(--sa-type-body-sm);
+		}
+		.card-footer > span { color: var(--sa-text-secondary); }
+		.visually-hidden {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+		.incident-card[hidden] { display: none !important; }
+		@media (min-width: 40rem) {
+			.card-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		}
+		@media (min-width: 64rem) {
+			.card-meta { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		}
+	}
+</style>

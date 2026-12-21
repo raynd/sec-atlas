@@ -23,8 +23,8 @@ const start = locale === 'de' ? 'Schnelleinstieg' : 'Start here';
 				{locale === 'de' ? 'Security-Hinweise' : 'Security heads-up'}
 				<Icon name="down-arrow" />
 			</a>
-			{apps.portal.topics.map(({ labels, paths }) => (
-				<a href={appUrl('portal', locale, paths[locale], import.meta.env.DEV)}>
+			{apps.portal.topics.map(({ appId, labels, paths }) => (
+				<a href={appUrl(appId ?? 'portal', locale, paths[locale], import.meta.env.DEV)}>
 					{labels[locale]}<Icon name="right-arrow" />
 				</a>
 			))}
