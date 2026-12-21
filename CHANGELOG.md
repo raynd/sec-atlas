@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.4.0...sec-atlas-v0.5.0) (2026-12-21)
+
+
+### Features
+
+* **incident-archive:** add bilingual incident archive ([7d7496b](https://github.com/raynd/sec-atlas/commit/7d7496b78d4219d1d5e7b6189159fc3f1d2dddc6))
+
+
+### Bug Fixes
+
+* **content-tools:** escape generated license credits ([9aa6d04](https://github.com/raynd/sec-atlas/commit/9aa6d04578b35df43c0d0c502a959ef6b57ac4e6))
+
 ## [0.4.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.3.0...sec-atlas-v0.4.0) (2026-12-21)
 
 
