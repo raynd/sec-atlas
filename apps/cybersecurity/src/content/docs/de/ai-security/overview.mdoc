@@ -1,0 +1,48 @@
+---
+slug: de/ai-security/overview
+title: KI-Sicherheit
+description: Ein praktischer Überblick zur Sicherheit KI-gestützter Systeme – von Daten und Modellen bis zu Anwendungen, Agents, Infrastruktur und Betrieb.
+sidebar:
+  label: Überblick zur KI-Sicherheit
+---
+
+**KI-Sicherheit** schützt Informationen, Modelle, Software, Dienste und Menschen, die an Entwicklung und Nutzung von KI-Systemen beteiligt sind. Sie wendet bekannte Sicherheitsmethoden auf Systeme an, deren Verhalten zusätzlich von Daten, Modellverhalten und probabilistischen Ausgaben geprägt wird. Das Modell ist eine Komponente des Gesamtsystems; allein seine Absicherung macht das Produkt nicht sicher.
+
+Der Bereich ist verbunden mit, aber unterscheidet sich von:
+
+- **KI-Safety**, die betrachtet, ob das Verhalten eines Systems unvertretbare Schäden verursachen kann. Safety und Security überschneiden sich, wenn bösartige Eingaben, kompromittierte Komponenten oder unsichere Aktionen Schaden auslösen.
+- **KI-Governance**, die Zuständigkeiten, Risikoentscheidungen und Aufsicht in einer Organisation festlegt. Governance gibt die Richtung vor; Engineering und Betrieb setzen Kontrollen um und überprüfen sie. Siehe [Governance](/de/cybersecurity-domain/non-technical/overview/) und den [Überblick zu Standards](/de/reference/standards-and-regulations/).
+- **KI für Sicherheit**, bei der KI defensive Aufgaben wie die Alarmtriage unterstützt. Auch die KI-Komponente selbst braucht Sicherheitskontrollen.
+- **KI-gestützte Entwicklung**, bei der Coding-Assistenten oder Agents auf Quellcode, Zugangsdaten, Repositories und Build-Systeme zugreifen.
+
+## Was gehört zum System?
+
+Ziehe die Grenze um den vollständigen Dienst, nicht nur um den Modell-Endpunkt:
+
+1. **Nutzende und Schnittstellen:** Identitäten, Sitzungen, Prompts, Uploads, Browser-Code und API-Clients.
+2. **Anwendungslogik:** Orchestrierung, Prompt-Vorlagen, Richtlinienprüfungen, Tools und Ausgabeverarbeitung.
+3. **Daten:** Trainings- und Fine-Tuning-Material, Retrieval-Quellen, Embeddings, Caches, Gesprächsverläufe und Logs.
+4. **Modelle und Abhängigkeiten:** Modellgewichte oder gehostete Endpunkte, Adapter, Inferenz-Frameworks, Plugins und Modellregister.
+5. **Infrastruktur und Menschen:** Cloud-Konten, Netzwerke, Secrets, CI/CD, Betreibende, Anbieter und weitere Zulieferer.
+
+Zwischen all diesen Teilen liegen Vertrauensgrenzen. Abgerufener Text kann nützlicher Beleg, bleibt aber nicht vertrauenswürdige Eingabe; generierte Tool-Argumente bleiben nicht vertrauenswürdige Daten. Sicherheit und Datenschutz eines gehosteten Modells hängen außerdem vom konkreten Dienst, der Region, der Kontokonfiguration und dem Vertrag ab.
+
+## Ein defensiver Lernpfad
+
+1. Beginne mit [Threat Modeling für KI-Systeme](/cybersecurity/de/ai-security/threat-modeling/) und erfasse Assets, Vertrauensgrenzen, Missbrauchsszenarien und Zuständigkeiten.
+2. Beschäftige dich mit [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/), [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/) sowie [Ausgabeverarbeitung und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/).
+3. Bei Systemen mit Aktionsmöglichkeiten folgen [Agent-Sicherheit](/cybersecurity/de/ai-security/agents/agent-security/) und [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/).
+4. Prüfe [Modellsicherheit](/cybersecurity/de/ai-security/models/model-security), [Daten- und Lieferkettenintegrität](/cybersecurity/de/ai-security/models/supply-chain-and-data/) sowie [Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+5. Lege vor dem Start [Verifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/) fest und überprüfe das Modell bei wesentlichen Änderungen erneut.
+
+Diese Seiten vermitteln defensive Grundlagen. Sie sind weder Zertifizierungscheckliste noch Rechtsauslegung oder produktionsfertige Konfiguration. Passe Kontrollen an Zweck, Bedrohungsmodell, geltende Anforderungen und Organisationsrichtlinien an. Teste nur Systeme, die dir gehören oder für die du ausdrücklich autorisiert bist.
+
+Für Zuständigkeiten und Risikoprozesse in Organisationen siehe [KI-Governance und Sicherheitslebenszyklus](/cybersecurity/de/ai-security/governance-and-lifecycle/).
+
+## Weiterführende Quellen
+
+Die Seite [Referenzen zur KI-Sicherheit](/cybersecurity/de/ai-security/references/) dokumentiert Veröffentlichungsdaten, Status und Primärquellen wichtiger Taxonomien und Frameworks. Diese Quellen ändern sich; prüfe vor ihrer Anwendung die aktuelle Ausgabe bei der herausgebenden Organisation.
+
+- Die [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/) und [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) sind Quellen zum Risikobewusstsein, keine vollständigen Standards.
+- Das [NIST AI Risk Management Framework (AI RMF 1.0)](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) ist ein freiwilliges Framework. Das [Generative AI Profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) erschien im Juli 2024.
+- [MITRE ATLAS](https://atlas.mitre.org/) ist eine fortlaufend gepflegte Wissensbasis zu Taktiken und Techniken gegen KI-gestützte Systeme. Nutze sie als Quelle für Bedrohungshypothesen, nicht als vollständiges Bedrohungsmodell.

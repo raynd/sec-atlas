@@ -1,0 +1,37 @@
+---
+slug: de/ai-security/verification-and-response
+title: KI-Sicherheitsverifikation und Incident Response
+description: KI-Systemgrenzen und Kontrollen mit autorisierten Szenarien testen und auf Erkennung, Eindämmung sowie Wiederherstellung vorbereiten.
+sidebar:
+  label: Verifikation und Incident Response
+---
+
+KI-Sicherheitstests sollten Kontrollen des Systems prüfen – nicht nur, ob ein Modell die gewünschte Antwort liefert. Modellverhalten variiert; Evaluierung kann Fehler finden, aber nicht beweisen, dass sie nie auftreten. Beginne beim Systembedrohungsmodell und definiere für jedes Risiko ein sicheres, prüfbares Ergebnis.
+
+## Ein praktisches Verifikationsprogramm
+
+1. **Bereitgestelltes System inventarisieren.** Modell- und Anbieterversionen, Datenquellen, Tools, Identitäten, Endpunkte, Richtlinien, Abhängigkeiten und Zuständigkeiten erfassen.
+2. **Risiken in Anforderungen übersetzen.** Beispiele: Nutzende dürfen keine Datensätze anderer Mandanten abrufen; ein nicht genehmigter Tool-Aufruf darf keine Daten ändern; eine Tool-Beschreibung darf keine neuen Rechte erteilen.
+3. **An Grenzen testen.** Autorisierung in Retrieval- und Aktions-APIs, Eingabeverarbeitung in Parsern, Ausgabeverarbeitung in nachgelagerten Diensten sowie Limits am Gateway und in der Runtime prüfen.
+4. **Sichere Testdaten verwenden.** Synthetische Konten, Datensätze, Zugangsdaten und Markierungen erstellen. Für Tools Mocks oder isolierte Umgebungen nutzen; keine echten Personen oder Produktionssecrets einbeziehen.
+5. **Varianten abdecken.** Direkte und indirekte Prompt Injection, relevante Sprachen und Formate, mehrstufigen Kontext, abgelehnte Aktionen, fehlerhafte Ausgaben, Modell-/Provideränderungen, Ressourcenlimits und nicht verfügbare Abhängigkeiten berücksichtigen.
+6. **Nachweise festhalten und erneut testen.** Testbedingungen, Versionen, erwartete Ergebnisse, Resultate und Zuständigkeiten für Behebung dokumentieren. Nach wesentlichen Systemänderungen wiederholen.
+
+Der [OWASP AI Security Verification Standard (AISVS)](https://owasp.github.io/www-project-artificial-intelligence-security-verification-standard-aisvs-docs/) ist ein communityentwickelter Katalog prüfbarer Anforderungen. Prüfe die aktuelle Ausgabe, den Projektstatus und die Lizenz vor Nutzung oder Wiedergabe. Nutze für herkömmliche Kontrollen zusätzlich [OWASP ASVS](/portal/de/reference/standards-and-regulations/) oder den relevanten Anwendungssicherheitsstandard vor Ort.
+
+## Erkennen und reagieren
+
+Auf unerwarteten Datenzugriff, Tool-Aufrufe, Fehler bei Ausgabeverarbeitung, Modell- oder Konfigurationsänderungen, Ressourcenerschöpfung und Anbieterereignisse vorbereiten. Festlegen, welche Metadaten sicher und rechtmäßig gesammelt werden dürfen; rohe Prompts nicht standardmäßig aufbewahren. Anfrage-IDs und Aktionen korrelieren und Log-Zugriff beschränken.
+
+Bei einem vermuteten Vorfall:
+
+- Gemäß etablierten Verfahren eindämmen: betroffene Tools oder Modellrouten abschalten, Zugangsdaten widerrufen, Datenzugriff begrenzen oder Funktion pausieren.
+- Verhältnismäßige Belege unter Beachtung von Beweiskette und Datenschutzanforderungen sichern.
+- Betroffene Identitäten, Daten, Mandanten, Modelle, Aktionen, Anbieter und nachgelagerte Systeme bewerten.
+- Aus bekanntermaßen guter Konfiguration wiederherstellen, Kontrollen verifizieren und vor dem Wiederanlauf engmaschig überwachen.
+- Organisations-, Vertrags- und Meldeverfahren beachten; diese Anleitung legt keine Meldepflichten fest.
+- Erkenntnisse festhalten und Bedrohungsmodelle, Tests, Zuständigkeiten und Wiederherstellungspläne aktualisieren.
+
+Response mit Tabletop-Szenarien und synthetischen Daten üben. Systemverantwortliche sowie Safety-, Datenschutz- und Incident-Teams einbeziehen; eine für einen Test-Chatbot sichere Maßnahme kann für einen Produktionsablauf oder eine Betriebsumgebung ungeeignet sein.
+
+Quellen: [OWASP AISVS](https://owasp.github.io/www-project-artificial-intelligence-security-verification-standard-aisvs-docs/), [NIST AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10), [MITRE ATLAS](https://atlas.mitre.org/) und der bestehende Leitfaden zu [Incident Response](/de/devsecops/incident-response/).

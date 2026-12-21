@@ -1,0 +1,73 @@
+---
+slug: de/ai-security/references
+title: Referenzen zur KI-Sicherheit
+description: Aktuelle Primärquellen zu Taxonomien, Frameworks, Standards und Forschung zur KI-Sicherheit, mit Datum und Grenzen des Anwendungsbereichs.
+sidebar:
+  label: Referenzen und Frameworks
+---
+
+Diese Seite unterscheidet Risikotaxonomien, freiwillige Management-Frameworks, prüfbare Sicherheitsanforderungen und Standards. Sie erfüllen unterschiedliche Zwecke und sind nicht austauschbar. **Stand geprüft: 21. Dezember 2026.** Prüfe stets die aktuelle Ausgabe und Anwendbarkeit bei der herausgebenden Organisation.
+
+## Risikotaxonomien
+
+### OWASP Top 10 for LLM Applications 2026
+
+OWASPs Ausgabe 2026 nennt zehn Risiken. Sie ist eine veränderliche Awareness-Taxonomie, kein vollständiger Kontrollkatalog und keine Risikobewertung eines konkreten Produkts.
+
+| ID | Risiko |
+| --- | --- |
+| LLM01 | [Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) |
+| LLM02 | [Sensitive Information Disclosure](https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/) |
+| LLM03 | [Excessive Agency](https://genai.owasp.org/llm2026/llm032026-excessive-agency/) |
+| LLM04 | [Supply Chain](https://genai.owasp.org/llm2026/llm042026-supply-chain/) |
+| LLM05 | [Data and Model Poisoning](https://genai.owasp.org/llm2026/llm052026-data-and-model-poisoning/) |
+| LLM06 | [Unbounded Consumption](https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/) |
+| LLM07 | [Misinformation](https://genai.owasp.org/llm2026/llm072026-misinformation/) |
+| LLM08 | [Hidden Context Exposure](https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/) |
+| LLM09 | [Vector and Embedding Weaknesses](https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/) |
+| LLM10 | [Improper Output Handling](https://genai.owasp.org/llm2026/llm102026-improper-output-handling/) |
+
+Der [OWASP-Überblick](https://genai.owasp.org/top-10-for-llm-applications-2026/) enthält die ausführliche Anleitung. Der [Portal-Leitfaden von 2025](/portal/de/risks/owasp-llm-top-10/) bleibt als archivierte Ausgabe verfügbar, nicht als aktuelle Taxonomie.
+
+### OWASP Top 10 for Agentic Applications 2026
+
+Die separate OWASP-Liste für Agents behandelt Risiken autonomer oder toolgestützter Abläufe:
+
+1. [ASI01: Agent Goal Hijack](https://genai.owasp.org/agentic-applications-2026/asi01-agent-goal-hijack/)
+2. [ASI02: Tool Misuse and Exploitation](https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/)
+3. [ASI03: Identity and Privilege Abuse](https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/)
+4. [ASI04: Agentic Supply Chain Vulnerabilities](https://genai.owasp.org/agentic-applications-2026/asi04-agentic-supply-chain-vulnerabilities/)
+5. [ASI05: Unexpected Code Execution (RCE)](https://genai.owasp.org/agentic-applications-2026/asi05-unexpected-code-execution-rce/)
+6. [ASI06: Memory and Context Poisoning](https://genai.owasp.org/agentic-applications-2026/asi06-memory-context-poisoning/)
+7. [ASI07: Insecure Inter-Agent Communication](https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/)
+8. [ASI08: Cascading Failures](https://genai.owasp.org/agentic-applications-2026/asi08-cascading-failures/)
+9. [ASI09: Human-Agent Trust Exploitation](https://genai.owasp.org/agentic-applications-2026/asi09-human-agent-trust-exploitation/)
+10. [ASI10: Rogue Agents](https://genai.owasp.org/agentic-applications-2026/asi10-rogue-agents/)
+
+Siehe OWASPs [Überblick zu Agentic Applications](https://genai.owasp.org/top-10-for-agentic-applications-2026/). Die Liste ersetzt keine herkömmlichen Anwendungs-, Identitäts-, Cloud- oder Lieferkettenkontrollen.
+
+## Management-Frameworks und Standards
+
+| Quelle | Ausgabe und Datum | Zweck und Grenzen |
+| --- | --- | --- |
+| [NIST AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) | AI RMF 1.0, Januar 2023 | Freiwilliges Framework für KI-Risiken mit Govern, Map, Measure und Manage; weder Zertifizierung noch Sicherheitskontrollkatalog. |
+| [NIST Generative AI Profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) | NIST AI 600-1, 26. Juli 2024 | Begleitprofil zu AI RMF 1.0 für generative KI; bestimmt nicht die rechtliche Anwendbarkeit. |
+| [NIST Adversarial Machine Learning](https://doi.org/10.6028/NIST.AI.100-2e2025) | NIST AI 100-2e2025, 2025 | Taxonomie und Terminologie zu Angriffen und Gegenmaßnahmen im ML-Lebenszyklus; für Bedrohungsanalyse, nicht als Kontroll-Baseline. |
+| [NIST SP 800-218A](https://csrc.nist.gov/pubs/sp/800/218/a/final) | Final, Juli 2024 | Community-Profil mit Ergänzungen des SSDF für generative KI und Dual-Use Foundation Models; nützlich für sichere Entwicklung, aber kein vollständiges KI-Governance-Framework. |
+| [ISO/IEC 42001](https://www.iso.org/standard/42001) | 2023 | Anforderungen an ein organisatorisches KI-Managementsystem. Aktuellen lizenzierten Standardtext beachten; keine Checkliste für Anwendungssicherheit. |
+| [OWASP AISVS](https://owasp.github.io/www-project-artificial-intelligence-security-verification-standard-aisvs-docs/) | Version 1.0, veröffentlicht im Juni 2026 | Community-gestützte, prüfbare Anforderungen für KI-gestützte Systeme. Aktuelle Ausgabe und Lizenz des Projekts prüfen. |
+
+### NIST-Entwurfsstatus
+
+Zum obigen Prüfdatum nennt die [NIST-Seite zu AI-RMF-Ressourcen](https://airc.nist.gov/airmf-resources/airmf/) zusätzlich einen am 9. Dezember 2026 veröffentlichten Entwurf mit dem Titel **Super Intelligence Risk Management Framework (SI RMF) 2.0**. Die Seite kennzeichnet ihn als Entwurf. Veröffentlichungs- und Konsultationsstatus direkt bei NIST prüfen; Entwurfsinhalte nicht als endgültige Anforderung darstellen.
+
+## Protokolle und Wissensbasen zu Bedrohungen
+
+- [MITRE ATLAS](https://atlas.mitre.org/) ist eine fortlaufend gepflegte Wissensbasis zu Taktiken und Techniken gegen KI-gestützte Systeme. Sie unterstützt Bedrohungshypothesen, ist aber keine vollständige oder priorisierte Liste für eine konkrete Bereitstellung.
+- Die [MCP-Autorisierungsspezifikation](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) und ihre [Sicherheitshinweise](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations) beschreiben protokollspezifische Anforderungen an OAuth-basierte Autorisierung. Nutze die im System implementierte Version und prüfe aktuelle Änderungen.
+
+## Forschungsbeispiel
+
+Die begutachtete [InjecAgent-Benchmarkarbeit](https://aclanthology.org/2024.findings-acl.624/) (Findings of ACL 2024) untersucht indirekte Prompt Injection bei Agents mit Tool-Integration. Ergebnisse beschreiben die getesteten Modelle, Prompts und den Benchmark – keine allgemeine Erfolgsrate für Produktionssysteme. Nutze Benchmarks für Testideen und evaluiere anschließend das tatsächlich betriebene System.
+
+Weiter mit [KI-Threat-Modeling](/cybersecurity/de/ai-security/threat-modeling/), [Agent-Sicherheit](/cybersecurity/de/ai-security/agents/agent-security/) und [Verifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/).

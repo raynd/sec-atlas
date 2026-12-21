@@ -1,0 +1,39 @@
+---
+slug: default/ai-security/governance-and-lifecycle
+title: AI governance and security lifecycle
+description: Assign accountability and integrate security decisions into AI system acquisition, development, deployment, monitoring and retirement.
+sidebar:
+  label: Governance and lifecycle
+---
+
+AI governance defines how an organization sets objectives, assigns accountability, evaluates impact and makes decisions about AI systems. **AI security is one part of that work**: it protects systems and data from compromise and misuse. Governance does not replace technical controls, and security testing alone does not establish that a use is responsible, lawful or safe.
+
+## Establish ownership
+
+For each system, identify the business owner, system operator, data owner, security and privacy contacts, model/provider responsibilities, and people accountable for approving consequential actions. Record who can accept residual risk and under what process. Ownership should follow the actual service and contract, not assumptions that the model provider handles the entire system.
+
+At minimum, maintain:
+
+- Purpose, intended users, prohibited uses and impact context.
+- System boundary, data sources, model/provider, tools, versions and external dependencies.
+- Risk assessment and treatment decisions, with owners and review dates.
+- Data-use, retention, access, logging and deletion rules.
+- Evaluation evidence, release decision, limitations and human oversight.
+- Incident, suspension, rollback, supplier-change and retirement plans.
+
+Integrate these artifacts into existing security, privacy, safety, procurement and change-management processes. Reassess when purpose, user group, model, data, autonomy, provider, location or legal context changes. Do not copy a generic checklist without establishing applicability.
+
+## Use frameworks for the right purpose
+
+- The **NIST AI Risk Management Framework (AI RMF 1.0)** is a voluntary, use-case-agnostic framework published in January 2023. Its functions—**Govern, Map, Measure and Manage**—organize risk-management activities; they are not a certification or a security control catalog.
+- The **NIST Generative AI Profile (AI 600-1)** was published in July 2024 as a companion profile to AI RMF 1.0. It provides generative-AI context; it does not automatically define legal obligations for an organization.
+- **ISO/IEC 42001:2023** specifies requirements for establishing, implementing, maintaining and continually improving an AI management system. It is an organizational management-system standard, not a substitute for application-level security engineering. Consult the current [ISO standard page](https://www.iso.org/standard/42001) and licensed standard text.
+- The **EU AI Act** is a law with scope, roles and staged requirements that must be assessed against the actual system and current consolidated legal text. A voluntary framework or security taxonomy does not establish compliance.
+
+As of **21 December 2026**, NIST's [AI RMF resource page](https://airc.nist.gov/airmf-resources/airmf/) also identifies a draft called the **Super Intelligence Risk Management Framework (SI RMF) 2.0**, published on 9 December 2026. The page labels it a draft; verify status, consultation dates and any subsequent publication directly with NIST. Do not present draft content as a final requirement.
+
+## Make security decisions actionable
+
+Connect each material risk to an accountable owner, treatment, evidence and review trigger. For example, a model provider's data-use commitment should map to a verified service configuration, approved contract and change-review procedure—not a note that simply says “provider is secure.” A human-approval requirement should identify who approves, what information they see, how approval binds to the action and what happens if authorization changes before execution.
+
+Use the [AI threat-modeling guide](/cybersecurity/default/ai-security/threat-modeling/) to map technical risks and [verification and response](/cybersecurity/default/ai-security/verification-and-response/) to test controls. Consult the [standards overview](/portal/default/reference/standards-and-regulations/) for other frameworks and regulations; it is educational material, not legal advice.

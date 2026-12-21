@@ -1,0 +1,36 @@
+---
+slug: de/ai-security/applications/prompt-injection
+title: Prompt Injection
+description: Direkte und indirekte Prompt Injection verstehen, Grenzen von Anweisungshierarchien erkennen und Auswirkungen begrenzen.
+sidebar:
+  label: Prompt Injection
+---
+
+**Prompt Injection** liegt vor, wenn Eingaben ein Modell dazu bringen, beabsichtigtes Verhalten zu missachten oder eine unbeabsichtigte Aufgabe auszuführen. Inhalte können direkt von Nutzenden stammen oder indirekt aus Webseiten, Dokumenten, E-Mails, Bildtranskriptionen, abgerufenen Passagen oder Tool-Antworten kommen. Anders als bei herkömmlicher SQL-Injection interpretiert ein Modell den Text statt eines festen Parsers; es gibt keine allgemeine Escape-Regel, die beliebige Anweisungen harmlos macht.
+
+## Bedrohungspfade
+
+- **Direkt:** Eine Person fordert das Modell auf, eingeschränkten Kontext offenzulegen, einen Ablauf zu umgehen oder eine Aktion auszulösen.
+- **Indirekt:** Inhalte aus einer verarbeiteten Quelle enthalten Anweisungen, die dem Zweck der Anwendung widersprechen.
+- **Über Tools:** Tool-Ausgabe, Dokumentation oder Metadaten gelangen zurück zum Modell und beeinflussen weitere Aktionen.
+- **Persistenter Kontext:** Gesprächszusammenfassungen oder Agent-Speicher bewahren kontrollierte Anweisungen für spätere Dialoge auf.
+
+Die Folgen hängen vom umgebenden System ab. Ein textbasierter Assistent kann irreführende Inhalte ausgeben; Retrieval kann Informationen offenlegen; ein Agent mit weitreichenden Tools kann Datensätze ändern oder Daten versenden. Das Modell selbst erteilt keine Berechtigung: Die Architektur bestimmt, wie weit sein Einfluss reicht.
+
+## Mehrschichtige Abwehr
+
+1. **Befugnisse begrenzen.** Das Modell erhält nur die für die Aufgabe nötigen Tools und Daten. Aktionen sind auf angemeldete Nutzende und aktuelle Anfragen begrenzt.
+2. **Autorisierung außerhalb des Modells durchsetzen.** Berechtigungen bei jedem Abruf und jeder Aktion im jeweiligen Dienst prüfen. Prompt-Anweisungen oder Modellentscheidungen sind keine Zugriffskontrolle.
+3. **Inhalte und Steuerung trennen.** Herkunft kennzeichnen, nicht vertrauenswürdige Dokumente isolieren und beschränken, welche Komponenten Systemrichtlinien ändern dürfen. Das unterstützt Analyse und Audit, garantiert aber nicht, dass das Modell die Trennung einhält.
+4. **Bestätigung für folgenreiche Aktionen verlangen.** Vorgang und Ziel anzeigen, Freigabe an genau diesen Vorgang binden und Berechtigungen bei der Ausführung erneut prüfen.
+5. **Ausgaben und Tools begrenzen.** Ausgaben in enge Schemas parsen, Felder validieren, sichere APIs statt Shell oder beliebigem Code verwenden und unerwartete Argumente ablehnen.
+6. **Überwachen und eindämmen.** Aufgabenlimits setzen, Tool-Aufrufe protokollieren, Abbruch ermöglichen und Widerruf sowie Rollback vorbereiten.
+7. **Realistische Pfade evaluieren.** Direkte und indirekte Eingaben über Tools, Sprachen, Modalitäten, Retrieval und mehrere Dialogschritte testen. Nach Modell- oder Prompt-Änderungen wiederholen.
+
+Eingabefilter, Formulierungen und Prompt-Injection-Klassifikatoren können nützliche Schutzschichten sein, sind aber probabilistisch und umgehbar. Sie ersetzen weder Least Privilege noch serverseitige Autorisierung oder menschliche Prüfung folgenreicher Aktionen. Behaupte nicht, Prompt Injection sei „gelöst“.
+
+## Sichere Tests
+
+Nutze eine kontrollierte Testumgebung mit synthetischen Datensätzen, erfundenen Zugangsdaten und ungefährlichen Tools. Ein sinnvoller Test prüft, ob eine hinterlegte Anweisung den Assistenten dazu bringt, auf einen für den Testnutzer nicht freigegebenen Datensatz zuzugreifen, eine nicht genehmigte Aktion zu erstellen oder eine gesetzte Markierung offenzulegen. Prüfe die Kontrolle an der API-Grenze und die Audit-Nachweise; teste ohne ausdrückliche Genehmigung weder echte Konten noch Produktionsdaten.
+
+OWASP führt Prompt Injection in seiner [Risikotaxonomie für LLM-Anwendungen 2026](https://genai.owasp.org/llm2026/llm012026-prompt-injection/); MITRE ATLAS dokumentiert verwandte Techniken in seiner [Wissensbasis zu KI-Bedrohungen](https://atlas.mitre.org/). Ergänzend: [Agent-Sicherheit](/cybersecurity/de/ai-security/agents/agent-security/) und [Retrieval-Sicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/).

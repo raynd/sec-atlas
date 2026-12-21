@@ -1,0 +1,37 @@
+---
+slug: de/ai-security/applications/output-and-privacy
+title: Ausgabeverarbeitung und Datenschutz
+description: Modellausgaben als nicht vertrauenswürdige Daten behandeln und sensible Informationen in Prompts, Diensten, Logs, Caches und Oberflächen schützen.
+sidebar:
+  label: Ausgabe und Datenschutz
+---
+
+Eine generierte Antwort ist ein Datenwert, kein ausführbarer Code und kein Beweis für die Wahrheit einer Behauptung. Vor Anzeige oder Weiterverarbeitung muss sie passend zum Ziel und zur Sensibilität der Information behandelt werden.
+
+## Jede Grenze prüfen
+
+- **Browser und Markup:** Text als Text darstellen. Falls Rich-Text erforderlich ist, einen gepflegten Sanitizer mit eng begrenzter Richtlinie verwenden; Modellausgaben nicht direkt in einen HTML-Injection-Sink schreiben.
+- **Abfragen und Befehle:** generierten Text nie an SQL, Shell-Befehle, Vorlagen oder Dateipfade anhängen. Parametrisierte Operationen und explizite, typisierte APIs nutzen.
+- **Strukturierte Felder:** gegen ein strenges Schema parsen, unbekannte Felder ablehnen und Geschäftsregeln serverseitig durchsetzen. Ein gültiges Schema beweist weder Berechtigung noch Plausibilität.
+- **Aktionen:** generierte Aktion als Vorschlag behandeln. Ziel, Berechtigung, Zustandsübergang und Freigabe unabhängig vor Ausführung prüfen.
+- **Nutzerentscheidungen:** generierte Behauptungen und Unsicherheiten kenntlich machen. Bei folgenreichen Entscheidungen menschliche Prüfung verlangen; ein Zitat oder sicherer Tonfall garantiert keine Korrektheit.
+
+## Informationen über den gesamten Lebenszyklus schützen
+
+Erfasse, welche Daten an ein Modell gesendet und wo sie gespeichert werden: Browserzustand, Anwendungsserver, Provider-Endpunkte, Retrieval-Speicher, Traces, Support-Tools, Backups und Analytics. Vor Übertragung Daten minimieren und Identifikatoren soweit möglich redigieren oder tokenisieren. Mandanten trennen und festlegen, wer auf Prompts, Antworten und abgeleitete Zusammenfassungen zugreifen darf.
+
+Prüfe Vertragsbedingungen und Produkteinstellungen für den konkreten Endpunkt, die Region, das Konto und die verwendete Funktion. Leite Aufbewahrung, Trainingsnutzung, Datenresidenz oder menschlichen Zugriff nicht aus einem Produktnamen oder einem anderen Service-Tarif ab. Bestätige Einstellungen und vertragliche Zusicherungen mit dem Anbieter und Datenschutz- oder Rechtsteam.
+
+Auch Logs sind Datenspeicher. Roh-Prompts, Zugangsdaten, personenbezogene Informationen und vollständige Modellantworten nicht standardmäßig protokollieren. Stattdessen sorgfältig ausgewählte Ereignismetadaten, Zugriffskontrollen, Aufbewahrungsgrenzen, Redaktion und Audit-Trails nutzen. Ermittlungen ermöglichen, ohne Logs zu einer weiteren unkontrollierten Kopie sensibler Inhalte zu machen.
+
+## Zu planende Fehlerfälle
+
+| Fehler | Frage für ein sichereres Design |
+| --- | --- |
+| Ein Modell wiederholt sensible Inhalte | Waren die Informationen nötig, und lassen sie sich aus Kontext und Logs entfernen? |
+| Ausgabe enthält Markup oder Code | Ist sie standardmäßig inaktiv und werden benötigte Formate sicher geparst und begrenzt? |
+| Antwort erfindet Quelle oder Tatsache | Können Nutzende maßgebliche Belege prüfen, und darf der Prozess bei Unsicherheit fortfahren? |
+| Verhalten des Anbieters ändert sich | Werden Endpunkt, Modell, Region, Einstellungen und Bedingungen bei Änderungen geprüft? |
+| Generierte Aktion ist falsch | Lässt sie sich voranzeigen, freigeben, abbrechen und rückgängig machen, mit erneuter Autorisierung bei Ausführung? |
+
+Für einen Überblick siehe die aktuelle [OWASP Top 10 for LLM Applications](https://genai.owasp.org/top-10-for-llm-applications-2026/). Die Kategorien sind Risikobewusstsein, keine Schweregradbewertung für ein bestimmtes Produkt. Weiter: [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/) und [Verifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/).

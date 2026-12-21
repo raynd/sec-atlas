@@ -1,0 +1,32 @@
+---
+slug: de/ai-security/models/supply-chain-and-data
+title: Daten- und Lieferkettenintegrität bei KI
+description: Herkunft und Integrität von Datensätzen, Modellen, Paketen, Tools und Diensten über die gesamte KI-Lieferkette hinweg nachvollziehen.
+sidebar:
+  label: Daten und Lieferkette
+---
+
+Ein KI-System kann Risiken von Daten, Modellgewichten, Adaptern, Tokenizern, Bibliotheken, Container-Images, Evaluierungsdatensätzen, Prompts, Tool-Servern, Managed Services und deren Betreibenden übernehmen. „Open Source“, „öffentlich verfügbar“ oder „aus einem bekannten Register“ belegt weder Sicherheit noch Herkunft, Nutzungserlaubnis oder Eignung.
+
+## Inventar mit Herkunftsnachweisen aufbauen
+
+Für jede relevante Komponente Quelle, Eigentümer, Version oder Digest, Lizenz oder Nutzungsbedingungen, Zweck, bekannte Grenzen, Freigabe, Aktualisierungspfad und nachgelagerte Abhängigkeiten erfassen. Bei Datensätzen außerdem Erhebungsmethode, Berechtigungen, Verarbeitung, Sensibilität, Repräsentativität und Aufbewahrung dokumentieren. Herkunftsmetadaten bei Bereinigung, Transformation, Stichproben und Embeddings erhalten.
+
+Änderungen an folgenden Komponenten schützen:
+
+- Trainings- und Fine-Tuning-Daten, Labels und Datenaufbereitungscode.
+- Modellgewichte, Adapter, Tokenizer und Inferenzkonfiguration.
+- Drittbibliotheken, Plugins, Agent-Tools und Modellbereitstellungs-Images.
+- Prompt-Vorlagen, Richtlinienkonfiguration, Evaluierungsdatensätze und Deployment-Pipelines.
+
+Je nach Komponente kontrollierte Register, Least-Privilege-Schreibzugriff, geprüfte Änderungen, Integritätsprüfungen und isolierte Builds einsetzen. Signaturen und Hashes helfen nur dann, Identität und Integrität zu prüfen, wenn vertrauenswürdige Quelle und Prüfprozess feststehen.
+
+## Änderungen und Lieferantenrisiken verwalten
+
+Updates vor Bereitstellung prüfen, auch hinsichtlich Modellversion, Verhalten, Lizenz, Datenverarbeitung, Verfügbarkeit und Anbieterbedingungen. Rollback oder Abschaltung ermöglichen. Zuständigkeiten zwischen Modellanbieter, Cloud-Anbieter, Anwendungsbetreiber und Dateneigentümer festhalten; Zusicherungen des Anbieters entbinden nicht von der Absicherung der eigenen Anwendungsgrenze.
+
+Trainings- und Retrieval-Daten mit Qualitätsprüfungen, Quellenvielfalt, Zugriffskontrolle und Anomalieprüfung absichern. Ein verdächtiges Beispiel oder unerwartete Modellausgabe ist ein Untersuchungssignal, aber kein Beweis für Data Poisoning. Datenfilter ersetzen weder Herkunftsnachweise noch Kontrolle darüber, wer Pipelines ändern darf.
+
+NISTs [SP 800-218A](https://csrc.nist.gov/pubs/sp/800/218/a/final) ergänzt den Secure Software Development Framework um generative KI und Dual-Use Foundation Models; die Veröffentlichung erfolgte im Juli 2024. Die [NIST-Taxonomie für adversariales Machine Learning](https://doi.org/10.6028/NIST.AI.100-2e2025) behandelt Trainingsangriffe und weitere Lebenszyklusbedrohungen. Beides sind Leitlinien; wende sie passend zu Entwicklung und Nachweisführung an.
+
+Siehe auch [Modellsicherheit](/cybersecurity/de/ai-security/models/model-security/), [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/) und die bestehende [Softwareabhängigkeits- und Lieferkettensicherheit](/de/frontend/dependency-supply-chain/).

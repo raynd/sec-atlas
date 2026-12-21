@@ -1,0 +1,30 @@
+---
+slug: de/ai-security/agents/mcp-security
+title: MCP-Sicherheit
+description: Identitäts-, Autorisierungs-, Zustimmungs-, Transport- und Tool-Vertrauensgrenzen bei Clients und Servern des Model Context Protocol absichern.
+sidebar:
+  label: MCP-Sicherheit
+---
+
+Das **Model Context Protocol (MCP)** verbindet KI-Anwendungen mit Tools und Kontextanbietern. MCP macht ein Tool nicht vertrauenswürdig und entscheidet nicht, ob eine Person es verwenden darf. Behandle jeden Client, Server, Transport, jedes Tool, jede Ressource und jeden Autorisierungsserver als eigene Komponente im Bedrohungsmodell.
+
+## Vertrauen bewusst herstellen
+
+- **Server inventarisieren und freigeben.** Zuständigkeit, Zweck, Herkunft, Version, Transport, Tools, Ressourcen, Netzwerkziele, verarbeitete Daten und Aktualisierungsweg erfassen. Name und Beschreibung eines Servers sind Metadaten, kein Nachweis.
+- **Fähigkeiten minimieren.** Nur benötigte Tools und Ressourcen aktivieren. Weitreichenden Datei-, Shell-, Browser- oder Cloud-Zugriff vermeiden, wenn eine engere Schnittstelle genügt.
+- **Änderungen prüfen.** Tool-Schemas, Beschreibungen und Server-Code können das Verhalten ändern. Artefakte nach Möglichkeit pinnen oder verifizieren, Updates prüfen und ungenutzte Integrationen entfernen.
+- **Zugangsdaten aus dem Kontext heraushalten.** Tokens im dafür vorgesehenen Client- oder Server-Secret-Speicher verwahren. Das Modell niemals auffordern, Zugangsdaten zu erfinden, auszuwählen oder zu übertragen.
+- **Zustimmung für folgenreiche Operationen verlangen.** Vorgang und Ziel konkret anzeigen. Ein MCP-Tool-Aufruf ist keine Nutzerfreigabe; Zustimmung darf nicht aus dem Modellplan abgeleitet werden.
+- **Protokollieren und widerrufen.** Serveridentität, Tool-Aufruf, authentifizierte Identität, Richtlinienentscheidung und Ergebnis datenschutzbewusst protokollieren. Server abschalten und Zugangsdaten rasch widerrufen können.
+
+## Autorisierung und Transport
+
+Für MCP-Autorisierung mit OAuth gelten die versionierte [MCP-Autorisierungsspezifikation](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) und ihre [Sicherheitshinweise](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations). Die Spezifikation beschreibt Anforderungen wie Tokens für die vorgesehene Ressource zu prüfen, Tokens sicher aufzubewahren, sicheren Transport zu nutzen und Autorisierungscode-Abläufe zu schützen. Implementierende sollten die aktuelle Spezifikation und die tatsächlichen Serverfähigkeiten prüfen; ein einzelnes Beispiel ist keine vollständige OAuth-Bereitstellung.
+
+Ein MCP-Server muss jede angeforderte Ressource und Aktion selbst autorisieren. Tokens, die für einen Dienst bestimmt sind, nicht an einen anderen weitergeben, nicht vertrauenswürdige Tokens nicht als Identitätsnachweis akzeptieren und sich nicht auf clientseitige Filter verlassen. Eng begrenzte Zugangsdaten verwenden und authentifizierte Person sowie Zielressource an der Servergrenze prüfen.
+
+## Gegen Tool-Content-Injection schützen
+
+Tool-Beschreibungen, zurückgegebene Ressourcen und Server-Antworten stammen aus einer anderen Vertrauensgrenze. Sie können veraltet, kompromittiert oder bösartig sein. Als nicht vertrauenswürdige Modell-Eingabe behandeln; mögliche Folgen durch Least Privilege, typisierte Argumente, unabhängige Autorisierung, Ausgabeverarbeitung und menschliche Freigaben begrenzen. Textuelle Warnungen und Prompt-Anweisungen allein reichen nicht aus.
+
+Für lokale Entwicklung synthetische Konten und einen MCP-Testserver mit harmlosen Operationen nutzen. Für Organisationsbereitstellungen gelten Integrationsprüfung, Identitäts-, Software-Lieferketten- und Incident-Prozesse der Organisation. Siehe auch [Agent-Sicherheit](/cybersecurity/de/ai-security/agents/agent-security/) und [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/).

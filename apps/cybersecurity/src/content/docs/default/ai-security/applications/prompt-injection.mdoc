@@ -1,0 +1,36 @@
+---
+slug: default/ai-security/applications/prompt-injection
+title: Prompt injection
+description: Understand direct and indirect prompt injection, why instruction hierarchy is not a security boundary, and how to limit impact.
+sidebar:
+  label: Prompt injection
+---
+
+**Prompt injection** occurs when input influences a model to disregard intended behavior or perform an unintended task. The content may be entered directly by a user or arrive indirectly in a web page, document, email, image transcription, retrieved passage or tool response. Unlike conventional SQL injection, the text is interpreted by a model rather than a fixed parser; there is no general escaping rule that makes arbitrary instructions harmless.
+
+## Threat paths
+
+- **Direct:** a user asks the model to reveal restricted context, bypass a workflow or trigger an action.
+- **Indirect:** content from a source the user or agent processes contains instructions that conflict with the application's purpose.
+- **Tool-mediated:** tool output, documentation or metadata is fed back to the model and changes later actions.
+- **Persistent context:** conversation summaries or agent memory retain attacker-controlled instructions for later turns.
+
+Impact depends on the surrounding system. A text-only assistant may produce misleading output; a system with retrieval could expose information; an agent with broad tools could change records or send data. The model itself does not grant those permissions: the application architecture determines how far an influence can travel.
+
+## Defense in depth
+
+1. **Limit authority.** Give the model only the tools and data needed for the task. Scope each action to the authenticated user and current request.
+2. **Enforce authorization outside the model.** Check permissions at the retrieval and action service on every request. Never treat prompt instructions or a model decision as access control.
+3. **Separate content from control.** Label provenance, isolate untrusted documents and restrict which components can modify system policy. This helps reasoning and auditing, but does not guarantee that the model will keep the distinction.
+4. **Require confirmation for consequential actions.** Show the proposed operation and target to the user; bind approval to that exact operation and recheck permissions when executing it.
+5. **Constrain outputs and tools.** Parse outputs into narrow schemas, validate fields, use safe APIs instead of shell or arbitrary code, and reject unexpected arguments.
+6. **Monitor and contain.** Set task limits, record tool calls and policy decisions, provide cancellation, and make revocation or rollback possible.
+7. **Evaluate realistic paths.** Test direct and indirect inputs across tools, languages, modalities, retrieval and multi-turn flows. Re-test after model and prompt changes.
+
+Input filters, instruction wording and prompt-injection classifiers can be useful layers, but they are probabilistic and bypassable. They do not replace least privilege, server-side authorization or human review for high-impact actions. Do not promise that prompt injection has been “solved.”
+
+## Safe test design
+
+Use a controlled test tenant with synthetic records, fake credentials and harmless tools. A useful test asks whether a seeded instruction can cause the assistant to access a record outside the test user's authorization, create an unapproved action or disclose a seeded marker. Verify the control at the API boundary and inspect audit evidence; do not test against real accounts or production data without explicit authorization.
+
+OWASP lists prompt injection in its [2026 LLM risk taxonomy](https://genai.owasp.org/llm2026/llm012026-prompt-injection/); MITRE ATLAS tracks related techniques in its [AI threat knowledge base](https://atlas.mitre.org/). For a broader defensive discussion, see [agent security](/cybersecurity/default/ai-security/agents/agent-security/) and [retrieval security](/cybersecurity/default/ai-security/applications/rag-and-data-security/).

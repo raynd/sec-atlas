@@ -12,6 +12,28 @@ export const sidebar = [
 			'fundamentals/phishing',
 			'fundamentals/threat-actors',
 			'fundamentals/threat-modeling',
+			group('AI Security', { de: 'KI-Sicherheit' }, [
+				'ai-security/overview',
+				'ai-security/threat-modeling',
+				'ai-security/governance-and-lifecycle',
+				group('AI applications', { de: 'KI-Anwendungen' }, [
+					'ai-security/applications/prompt-injection',
+					'ai-security/applications/rag-and-data-security',
+					'ai-security/applications/output-and-privacy',
+				]),
+				group('AI agents and protocols', { de: 'KI-Agenten und Protokolle' }, [
+					'ai-security/agents/agent-security',
+					'ai-security/agents/mcp-security',
+				]),
+				group('Models and supply chain', { de: 'Modelle und Lieferkette' }, [
+					'ai-security/models/model-security',
+					'ai-security/models/supply-chain-and-data',
+				]),
+				'ai-security/infrastructure-and-operations',
+				'ai-security/verification-and-response',
+				'ai-security/ai-assisted-development-and-ai-for-security',
+				'ai-security/references',
+			]),
 			'technical-security/overview',
 			'technical-security/cloud-security',
 			'technical-security/endpoint-security',

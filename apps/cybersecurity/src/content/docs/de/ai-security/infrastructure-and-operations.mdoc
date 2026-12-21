@@ -1,0 +1,29 @@
+---
+slug: de/ai-security/infrastructure-and-operations
+title: KI-Infrastruktur und Betrieb
+description: KI-Endpunkte, Bereitstellungsumgebungen, Zugangsdaten, Kapazität und Betriebsprozesse schützen.
+sidebar:
+  label: Infrastruktur und Betrieb
+---
+
+KI-Workloads laufen auf gewöhnlicher Infrastruktur mit zusätzlichen Modell-, Daten- und Anbieterabhängigkeiten. Wende bewährte Kontrollen für [Cloud-Sicherheit](/de/technical-security/cloud-security/), [Netzwerksicherheit](/de/network/network-fundamentals/) und [Incident Response](/de/devsecops/incident-response/) an und berücksichtige zugleich Inferenzdatenflüsse und Ressourcenverbrauch.
+
+## Dienstgrenzen schützen
+
+- Anbieterzugangsdaten in einem genehmigten Secret-System serverseitig verwahren. Berechtigungen begrenzen und Zugangsdaten rotieren; nicht an Browser, Modelle oder nutzergesteuerten Code weitergeben.
+- Clients authentifizieren und Operationen bei jeder Anfrage autorisieren. Entwicklungs-, Evaluierungs- und Produktionsidentitäten sowie Umgebungen trennen.
+- Netzwerk-Egress von Modellbereitstellung, Retrieval und Tool-Komponenten beschränken. Nur notwendige Ziele erlauben; Metadaten- und interne Administrationsendpunkte schützen.
+- Transportsicherheit, Speicherschutz, Patch-Management und Workload-Isolation für den gesamten Stack einsetzen: Modellruntime, Container, Register, Vektorspeicher, Caches und CI/CD.
+- Mandantendaten und Schlüssel trennen. Replikate, Snapshots, Traces, temporäre Dateien und Supportzugriff mit einbeziehen.
+
+## Nutzung und Fehler begrenzen
+
+Anfrage- und Parallelitätslimits, Kontext- und Ausgabebudgets, Timeouts, Wiederholungsgrenzen, Warteschlangenkontrollen sowie Kostenüberwachung pro Nutzer oder Mandant einsetzen. Serviceziele und Kapazitätsgrenzen definieren. Circuit Breaker und kontrollierten Funktionsabbau entwerfen, damit ein Upstream-Ausfall keine unkontrollierten Wiederholungen oder unsicheren Ausweichpfade erzeugt. Eine Modellausgabe darf nicht darüber entscheiden, ob eine teure Operation zulässig ist.
+
+Modell- und Anbieteränderungen einplanen: Endpunkt, Modellversion, Region und relevante Konfiguration erfassen; Updates kontrolliert prüfen; Verhalten und Leistung überwachen; Rollback oder Abschaltung vorsehen. Bei Managed Services das konkrete Produkt und die Konfiguration überprüfen, nicht pauschale Anbieterangaben übertragen.
+
+## Betriebsbereitschaft
+
+Zuständigkeiten für Modell-Endpunkte, Datensätze, Tools, Prompts, Anbieterbeziehungen und Sicherheitswarnungen festlegen. Verfahren für das Aussetzen eines Tools oder Endpunkts, den Widerruf kompromittierter Zugangsdaten, Beweissicherung, Kommunikation und Wiederherstellung vorbereiten. Logs sollen Untersuchungen unterstützen, ohne sensible Prompt- oder Antwortinhalte unnötig zu speichern; Zugriffe beschränken und Aufbewahrung festlegen.
+
+Das [NIST AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) strukturiert freiwillige Risikomanagementgespräche; das [Generative AI Profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) bietet Kontext zu generativer KI. Das Framework ist weder technische Baseline noch Ersatz für anwendbare Organisationsanforderungen. Weiter: [Verifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/).

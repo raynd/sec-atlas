@@ -1,11 +1,15 @@
 ---
 slug: default/risks/owasp-llm-top-10
-title: OWASP Top 10 for LLM Applications 2025
-description: The ten key risks of LLM-powered features – prompt injection, unsafe output rendering, excessive agency, runaway costs – with web-app scenarios and code.
+title: OWASP Top 10 for LLM Applications 2025 (archived edition)
+description: Archived 2025 OWASP LLM risk taxonomy with web-app scenarios and code; consult the 2026 edition for the current risk categories.
 sidebar:
   order: 4
-  label: LLM Top 10 (2025)
+  label: LLM Top 10 (2025 archive)
 ---
+
+{% aside type="caution" title="Archived edition" %}
+This page documents the **2025** taxonomy and examples. OWASP published a revised [Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/); category names and ordering changed. For the current overview and defensive learning path, see [AI Security in Cybersecurity](/cybersecurity/default/ai-security/overview/). The 2025 page remains available to preserve its route and historical context.
+{% /aside %}
 
 Chat widgets, AI search, copilots and agents are now common frontend features. They add a new kind of component to your architecture: a **model that follows instructions found anywhere in its input** and produces output that your app then renders or acts upon. The **OWASP Top 10 for LLM Applications 2025** (part of the OWASP GenAI Security Project) describes the risks that come with this. Classic web security still applies – LLMs mostly create *new paths* to old problems like XSS, SSRF, broken access control and denial of service.
 

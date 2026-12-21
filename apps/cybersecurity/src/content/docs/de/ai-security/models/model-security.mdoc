@@ -1,0 +1,34 @@
+---
+slug: de/ai-security/models/model-security
+title: Modellsicherheit
+description: Modellspezifische Bedrohungen, Grenzen und Schutzmaßnahmen während Training, Fine-Tuning, Evaluierung und Inferenz verstehen.
+sidebar:
+  label: Modellsicherheit
+---
+
+Modellsicherheit betrifft Vertraulichkeit, Integrität und Verfügbarkeit von Modellartefakten sowie das Verhalten von Machine-Learning-Komponenten über ihren Lebenszyklus. Sie hängt mit Anwendungssicherheit zusammen, ist aber nicht identisch: Ein herkömmlicher Zugriffskontrollfehler kann ein KI-System offenlegen, obwohl sein Modell solide ist; ein verwundbares Modell kann auch in einer gut entwickelten Anwendung riskant sein.
+
+## Zu berücksichtigende Bedrohungen
+
+- **Manipulation von Trainings- oder Fine-Tuning-Daten:** veränderte oder nicht repräsentative Daten können Verhalten verschlechtern oder gezielte Effekte einführen.
+- **Manipulation von Modell und Artefakten:** unautorisierte Änderungen an Gewichten, Adaptern, Tokenizern, Konfiguration oder Inferenzcode können die Integrität beeinträchtigen.
+- **Datenschutzinferenz:** Modellantworten können Informationen aus Trainingsdaten oder bereitgestelltem Kontext offenlegen oder Rückschlüsse ermöglichen.
+- **Modellextraktion und Verlust geistigen Eigentums:** wiederholte Anfragen oder unautorisierter Zugriff können proprietäre Fähigkeiten oder Artefakte offenlegen.
+- **Evasion und adversariale Eingaben:** präparierte Beispiele können Fehlklassifikation, Auslassungen oder unerwartete Ergebnisse verursachen.
+- **Verfügbarkeit und Ressourcenerschöpfung:** besonders teure Eingaben, lange Kontexte oder missbräuchliches Anfragevolumen können Kapazität und Budget verbrauchen.
+- **Unsichere Annahmen über Ausgaben:** statistisch generierte Antworten können falsch, inkonsistent oder für folgenreiche Entscheidungen ungeeignet sein.
+
+Dies sind Bedrohungsklassen, keine garantierten Folgen. Machbarkeit und Auswirkung hängen von Modell, Aufgabe, Zugriff, umgebenden Kontrollen und Angreiferfähigkeiten ab. Die [NIST-Taxonomie für Adversarial Machine Learning (AI 100-2e2025)](https://doi.org/10.6028/NIST.AI.100-2e2025) unterscheidet Angriffsphasen und KI-Systemtypen. Sie ist eine Referenz für Begriffe und Bedrohungen, keine konkrete Produktrisikobewertung.
+
+## Exposition senken und Sicherheit nachweisen
+
+- Modellregister, Gewichte, Adapter, Konfiguration und Evaluierungsdaten durch kontrollierte Schreibrechte, Herkunftsnachweise und Integritätsprüfungen schützen.
+- Modell- und Tokenizer-Kennungen, Quelle, Lizenz, verfügbare Trainings- und Fine-Tuning-Herkunft sowie Freigabestatus erfassen. Updates reproduzierbar und nach Möglichkeit umkehrbar machen.
+- Trainings-, Evaluierungs- und Produktionszugänge sowie Umgebungen trennen. Export und Veröffentlichung von Artefakten beschränken.
+- Modell für die vorgesehene Aufgabe und das Bedrohungsmodell evaluieren, einschließlich repräsentativer Eingaben außerhalb der Verteilung und bekannter Fehler. Benchmark-Ergebnisse als begrenzten Nachweis behandeln, nicht als Beweis für Sicherheit oder Wahrheit.
+- Anwendungskontrollen um das Modell legen: Autorisierung, Ausgabeverarbeitung, sichere Ausweichpfade, Limits und menschliche Prüfung. Siehe [Ausgabeverarbeitung und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/).
+- Drift, Änderungen von Anbieter oder Version, Anomalien, Kosten und Vorfälle überwachen. Modell bei überschrittenem Risikogrenzwert aussetzen oder zurückrollen können.
+
+Bei gehosteten Modellen Modellverhalten und bereitstellenden Dienst unterscheiden. Dienstspezifische Einstellungen, Bedingungen, Region, Logging, Aufbewahrung und Datennutzung prüfen, bevor sensible Daten gesendet werden. Schutzmaßnahmen eines anderen Anbieters oder Produkts nicht übertragen.
+
+[MITRE ATLAS](https://atlas.mitre.org/) führt Angreifertechniken für KI-Systeme auf. Der [OWASP AI Security Verification Standard](https://owasp.github.io/www-project-artificial-intelligence-security-verification-standard-aisvs-docs/) stellt prüfbare Anforderungen an KI-gestützte Systeme bereit; Verifikationstiefe am Kontext ausrichten und die aktuelle Ausgabe prüfen.

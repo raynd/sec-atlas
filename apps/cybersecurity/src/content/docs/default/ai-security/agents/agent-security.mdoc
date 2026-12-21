@@ -1,0 +1,32 @@
+---
+slug: default/ai-security/agents/agent-security
+title: AI agent security
+description: Design agent identity, tool permissions, approvals, isolation and auditability so model-driven workflows cannot exceed intended authority.
+sidebar:
+  label: Agent security
+---
+
+An AI agent combines a model with a loop that can plan, call tools, observe results and continue. Its security boundary is therefore the complete workflow: instructions, model, tools, credentials, memory, delegated agents, network access and human approvals. A helpful-sounding plan is not authorization.
+
+## Constrain authority
+
+- Give each agent a distinct, revocable identity. Avoid sharing broad service credentials among unrelated agents or users.
+- Expose a small allowlist of task-specific tools. The server—not the model—must authorize each operation against the requesting user's identity and current permissions.
+- Scope credentials to a resource, action and short lifetime where possible. Do not pass an ambient token to a model or accept a token supplied by untrusted content.
+- Validate every tool argument as hostile input. Enforce object ownership, allowed state transitions, destination restrictions and resource limits in the tool service.
+- Separate read and write capabilities. Require an explicit, informed human confirmation for high-impact, external or difficult-to-reverse actions.
+- Bound the loop: cap steps, duration, retries, tokens, fan-out and spending. Implement cancellation and safe behavior when a tool or model is unavailable.
+
+## Treat the workflow as a transaction
+
+Before an action, show the user the intended operation, data involved and destination. Bind approval to the exact operation, then repeat authorization and state checks when executing it; a stale approval or a changed target should fail closed. For batch operations, make scope and total effect visible. Keep rollback or compensating actions where feasible.
+
+Retrieved pages, tool responses, memory and delegated-agent messages can all carry adversarial or mistaken instructions. Preserve provenance, delimit untrusted content and avoid escalating authority when summarizing or delegating. These practices aid review but do not stop prompt injection on their own.
+
+## Observe without oversharing
+
+Record a request or trace identifier, actor, model and tool versions, policy decisions, action outcome and approval reference. Protect audit records from alteration and restrict access. Avoid indiscriminately logging prompts, secrets or personal data; define retention and redaction. Make it possible to pause an agent, revoke its credentials and disable a specific tool without taking down unrelated services.
+
+Test a synthetic workflow with harmless tools. Verify that an unauthorized record is denied by the tool API even when the model asks for it; that approval is required for a consequential action; and that step, time and resource limits stop loops. Do not use production accounts or external targets for exercises without explicit authorization.
+
+The [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) covers risks including goal hijacking, tool misuse, identity and privilege abuse, memory poisoning, inter-agent communication and cascading failures. It is a risk taxonomy, not an assurance that an implementation is secure. See [MCP security](/cybersecurity/default/ai-security/agents/mcp-security/) when agents use Model Context Protocol servers.

@@ -1,0 +1,32 @@
+---
+slug: de/ai-security/agents/agent-security
+title: Sicherheit von KI-Agents
+description: Identität, Tool-Berechtigungen, Freigaben, Isolation und Nachvollziehbarkeit so gestalten, dass modellgesteuerte Abläufe ihre Befugnisse nicht überschreiten.
+sidebar:
+  label: Agent-Sicherheit
+---
+
+Ein KI-Agent verbindet ein Modell mit einer Schleife, die planen, Tools aufrufen, Ergebnisse auswerten und fortfahren kann. Die Sicherheitsgrenze umfasst deshalb den gesamten Ablauf: Anweisungen, Modell, Tools, Zugangsdaten, Speicher, delegierte Agents, Netzwerkzugriff und menschliche Freigaben. Ein überzeugend klingender Plan ist keine Autorisierung.
+
+## Befugnisse begrenzen
+
+- Jedem Agent eine eigene, widerrufbare Identität geben. Keine umfassenden Service-Zugangsdaten zwischen unabhängigen Agents oder Nutzenden teilen.
+- Eine kleine Allowlist aufgabenspezifischer Tools bereitstellen. Der Server – nicht das Modell – autorisiert jede Operation anhand der Identität und der aktuellen Berechtigungen der anfragenden Person.
+- Zugangsdaten nach Möglichkeit auf Ressource, Aktion und kurze Gültigkeit begrenzen. Keine Ambient-Credentials an ein Modell weitergeben oder Tokens aus nicht vertrauenswürdigen Inhalten akzeptieren.
+- Jedes Tool-Argument wie feindliche Eingabe validieren. Objektbesitz, erlaubte Zustandsübergänge, Zielbeschränkungen und Ressourcenlimits im Tool-Dienst durchsetzen.
+- Lese- und Schreibberechtigungen trennen. Für folgenreiche, externe oder schwer umkehrbare Aktionen eine ausdrückliche, informierte menschliche Bestätigung verlangen.
+- Schleifen begrenzen: Schritte, Dauer, Wiederholungen, Tokens, parallele Aufrufe und Kosten deckeln. Abbruch und sicheres Verhalten bei nicht verfügbaren Tools oder Modellen vorsehen.
+
+## Den Ablauf wie eine Transaktion behandeln
+
+Vor einer Aktion den vorgesehenen Vorgang, die betroffenen Daten und das Ziel anzeigen. Freigabe an genau diesen Vorgang binden und Autorisierung sowie Zustand bei der Ausführung erneut prüfen; bei veralteter Freigabe oder geändertem Ziel abbrechen. Bei Sammelaktionen Umfang und Gesamtauswirkung sichtbar machen. Wo möglich Rollback oder kompensierende Aktionen vorsehen.
+
+Abgerufene Webseiten, Tool-Antworten, Speicher und Nachrichten delegierter Agents können feindliche oder falsche Anweisungen enthalten. Herkunft erhalten, nicht vertrauenswürdige Inhalte kennzeichnen und bei Zusammenfassungen oder Delegation keine zusätzlichen Befugnisse erteilen. Das hilft bei der Prüfung, verhindert Prompt Injection aber nicht allein.
+
+## Beobachten, ohne zu viel offenzulegen
+
+Anfrage- oder Trace-ID, Akteur, Modell- und Tool-Versionen, Richtlinienentscheidungen, Aktionsergebnis und Freigabeverweis protokollieren. Audit-Datensätze vor Änderung schützen und Zugriff beschränken. Prompts, Secrets oder personenbezogene Daten nicht wahllos mitschreiben; Aufbewahrung und Redaktion festlegen. Agents anhalten, Zugangsdaten widerrufen und einzelne Tools abschalten können, ohne unabhängige Dienste zu beeinträchtigen.
+
+Teste einen synthetischen Ablauf mit ungefährlichen Tools. Prüfe, dass das Tool-API einen nicht autorisierten Datensatz auch dann verweigert, wenn das Modell ihn anfordert; dass folgenreiche Aktionen eine Freigabe erfordern; und dass Schritt-, Zeit- und Ressourcenlimits Schleifen stoppen. Für Tests keine Produktivkonten oder externe Ziele ohne ausdrückliche Genehmigung verwenden.
+
+Die [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) behandeln Risiken wie Zielmanipulation, Tool-Missbrauch, Identitäts- und Rechteausnutzung, Speichervergiftung, Kommunikation zwischen Agents und kaskadierende Fehler. Sie sind eine Risikotaxonomie, keine Sicherheitsgarantie. Bei Agents mit Model Context Protocol: [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/).

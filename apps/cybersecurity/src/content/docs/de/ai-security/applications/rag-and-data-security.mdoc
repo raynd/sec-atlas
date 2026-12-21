@@ -1,0 +1,40 @@
+---
+slug: de/ai-security/applications/rag-and-data-security
+title: Retrieval- und Datensicherheit
+description: Datenaufnahme, Indexierung und Retrieval in KI-Anwendungen absichern und Herkunft, Zugriffskontrollen sowie Lebenszyklusschutz erhalten.
+sidebar:
+  label: Retrieval und Daten
+---
+
+Retrieval-Augmented Generation (RAG) verbindet ein Modell mit externen Informationen. Dazu werden häufig Dokumente gesucht und ausgewählte Passagen in einen Prompt eingefügt. Der Abruf überträgt die Zugriffskontrollen der Quelle nicht automatisch. Wenn ein Dienst ein geschütztes Dokument abruft und in den Modellkontext einfügt, hat die Anwendung die Sicherheitsgrenze bereits überschritten – auch wenn die finale Antwort den Text nicht enthält.
+
+## Den gesamten Datenfluss schützen
+
+### Vor der Indexierung
+
+- Jede Quelle, ihren Eigentümer, Zweck, Schutzbedarf, Lizenz und zulässige Nutzung erfassen. Quellen ohne überprüfbare Herkunft oder Berechtigung nicht übernehmen.
+- Zugriffskontrollen vor dem Extrahieren anwenden; eine öffentlich erreichbare URL ist nicht automatisch sicher oder für die Indexierung geeignet.
+- Importierte Dokumente und extrahierten Text als nicht vertrauenswürdig behandeln. Dateitypen prüfen, Parser begrenzen, Größe und Tiefe limitieren und Verarbeitung von Produktionszugangsdaten isolieren.
+- Herkunftsmetadaten an jedem Abschnitt erhalten: Quellen-ID, Mandant oder Gruppe, Berechtigungen, Version und Aufnahmezeit. Bei Chunking oder Transformation den Zugriffskontext nicht verlieren.
+- Aufnahmepipelines und Index-Schreibzugriff mit getrennten Identitäten, geprüften Änderungen und Integritätskontrollen schützen.
+
+### Zur Abfragezeit
+
+- Anfragende authentifizieren und **vor** Einfügen von Treffern in den Modellkontext autorisieren. Aktuelle Richtlinien anwenden, nicht nur einen veralteten Index-Schnappschuss.
+- Mandantengrenzen in Abfrage, Cache und Speicherschlüsseln explizit halten. Nicht darauf vertrauen, dass das Modell Daten anderer Nutzender nicht wiederholt.
+- Abgerufene Inhalte auf das Nötige begrenzen. Ranking, Zusammenfassungen, Caches und Gesprächsspeicher auf übernommene sensible Daten prüfen.
+- Abgerufene Anweisungen als nicht vertrauenswürdige Inhalte behandeln; Retrieval kann indirekte Prompt Injection ermöglichen. Siehe [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/).
+
+### Nach der Nutzung
+
+- Aufbewahrung und Löschung für Originaldateien, extrahierten Text, Indizes, Embeddings, Caches, Provider-Anfragen, Gesprächsverläufe, Backups und Logs festlegen.
+- Prüfen, ob Berechtigungsentzug und Löschung innerhalb einer bekannten Frist auf abgeleitete Daten übertragen werden. Löschung und Neuindexierung in Vektorspeichern sind implementationsabhängig.
+- Sensible Speicher, Service-Identitäten, Snapshots und Exporte verschlüsseln und Zugriffe beschränken. Verschlüsselung ersetzt keine Zugriffskontrolle oder Datenminimierung.
+
+## Ein sicheres Testszenario
+
+Erstelle in einer Testumgebung zwei synthetische Nutzende und zwei Datensätze mit eindeutigen Markierungen. Jede Person darf nur einen Datensatz sehen. Prüfe, dass Suchtreffer, Zitate, Zusammenfassungen, Caches und spätere Dialogschritte die andere Markierung nicht enthalten – auch nicht nach einer Berechtigungsänderung. So lässt sich der Autorisierungspfad ohne echte personenbezogene Daten testen.
+
+Ähnlichkeit in Embeddings ist keine Autorisierung. Eine Vektordatenbank kann semantisch ähnliche Inhalte aus dem falschen Mandanten liefern, wenn die Anwendung Zugriffskontrollen nicht ausdrücklich durchsetzt. Ebenso beweisen Inhaltsfilter weder, dass ein abgerufener Abschnitt korrekt oder autorisiert ist, noch dass er keine feindlichen Anweisungen enthält.
+
+Die [OWASP-Risiken für LLM-Anwendungen 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/) führen **Vector and Embedding Weaknesses** und **Hidden Context Exposure** auf. Das [NIST Generative AI Profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) behandelt freiwilliges Risikomanagement über den Lebenszyklus; es entscheidet nicht über rechtliche Datenpflichten.

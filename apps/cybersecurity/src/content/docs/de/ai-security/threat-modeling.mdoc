@@ -1,0 +1,41 @@
+---
+slug: de/ai-security/threat-modeling
+title: Threat Modeling für KI-Systeme
+description: KI-Komponenten, Vertrauensgrenzen, Datenflüsse und Aktionspfade erfassen, damit Gegenmaßnahmen an realistische Bedrohungen geknüpft und geprüft werden können.
+sidebar:
+  label: KI-Threat-Modeling
+---
+
+Threat Modeling für KI-Systeme erweitert das allgemeine [Threat Modeling](/de/fundamentals/threat-modeling/) auf den gesamten KI-Lebenszyklus. Es ersetzt dieses nicht. Ein brauchbares Modell erfasst Anwendung, Modell, Daten, Infrastruktur, Zulieferer, Nutzende und Betriebsabläufe. Unsicherheit über Modellverhalten wird dokumentiert, statt eine deterministische Ausgabe anzunehmen.
+
+## Eine wiederholbare Methode
+
+1. **Zweck und Grenzen definieren.** Gewünschte Nutzende und Aufgaben, unzulässige Anwendungen, Einsatzkontext, Modell und Anbieter, Integrationen, Zuständigkeiten sowie ausgeschlossene Bereiche festhalten.
+2. **Assets und mögliche Schäden erfassen.** Sensible Eingaben, Retrieval-Quellen, Modellartefakte, Zugangsdaten, Entscheidungen, Verfügbarkeit, Safety-Auswirkungen und Untersuchungsnachweise berücksichtigen.
+3. **Daten- und Berechtigungsflüsse abbilden.** Zeigen, wohin Prompts, Dokumente, Embeddings, Ausgaben, Tool-Aufrufe, Speicher und Logs gelangen. Markieren, wer jeden Fluss lesen, ändern oder auslösen darf.
+4. **Vertrauensgrenzen markieren.** Nutzende zur App, App zum Anbieter, Aufnahme zur Indexierung, Modell zum Tool, Agent zu Agent, CI zum Register und Organisation zum Anbieter beachten.
+5. **Missbrauchsszenarien formulieren.** Angreiferziel, Ausgangszugriff, betroffene Komponente, Voraussetzungen, mögliche Folgen und bestehende Kontrollen beschreiben. Auch unbeabsichtigte Fehlbedienung und Ausfälle berücksichtigen.
+6. **Kontrollen und Nachweise festlegen.** Für jede Maßnahme eine verantwortliche Person und einen Test, ein Log, eine Prüfung oder ein Betriebssignal bestimmen. Bei wesentlichen Änderungen erneut prüfen.
+
+Ein Support-Assistent könnte private Kundendaten abrufen und Kontenänderungen vorschlagen. Ein realistisches Szenario: Nicht vertrauenswürdiger Text in einem Anhang lenkt den Assistenten auf den falschen Datensatz oder eine Tool-Aktion. Das Verhalten des Modells ist keine Autorisierungsgrenze: Retrieval-Dienst und Aktions-API müssen Berechtigungen der angemeldeten Person unabhängig durchsetzen.
+
+## Fragen zu KI-spezifischen Bedrohungen
+
+| Bereich | Prüffrage | Mögliches Sicherheitsziel |
+| --- | --- | --- |
+| Eingabe und Kontext | Können Nutzereingaben oder abgerufene Inhalte Anweisungen, Secrets oder fehlerhafte Daten enthalten? | Externe Inhalte als nicht vertrauenswürdig behandeln und ihren Weg in den Kontext begrenzen. |
+| Daten und Datenschutz | Welche Identitäten dürfen welche Datensätze abrufen, und wo bleiben Prompts oder Ausgaben erhalten? | Vor dem Abruf autorisieren und Aufbewahrung für jede Kopie festlegen. |
+| Modell und Abhängigkeiten | Können Modell, Adapter, Prompt-Vorlage oder Tool-Beschreibung ungeprüft geändert werden? | Herkunft nachverfolgen und Änderungen kontrolliert freigeben. |
+| Ausgabe und Aktionen | Kann generierter Text zu HTML, Abfrage, Code oder privilegierter Aktion werden? | Typisierte Schemas, herkömmliche Validierung und Autorisierung außerhalb des Modells nutzen. |
+| Verfügbarkeit und Kosten | Können wiederholte, lange oder rekursive Aufgaben Budget oder gemeinsame Kapazität erschöpfen? | Budgets pro Nutzer und Aufgabe, Limits, Timeouts und sicheren Abbruch einsetzen. |
+| Betrieb | Können Ermittlungen Daten und Tools nachvollziehen, ohne Secrets zu protokollieren? | Datenschutzbewusste Ereignismetadaten mit Zugriffsschutz und Aufbewahrungsregeln speichern. |
+
+Die [NIST-Taxonomie für Adversarial Machine Learning](https://doi.org/10.6028/NIST.AI.100-2e2025) hilft bei Modell- und Lebenszyklusbedrohungen; [MITRE ATLAS](https://atlas.mitre.org/) liefert Hinweise auf Angreiferverhalten. Keine dieser Quellen ersetzt eine systemspezifische Analyse. Das [NIST AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) ist freiwillig und behandelt ein breiteres Spektrum von KI-Risiken als Security allein.
+
+{% aside type="caution" title="Modellverhalten ist keine Sicherheitsgarantie" %}
+Prompt, Sicherheitsklassifikator oder Modellevaluierung können Risiken mindern, aber Identität, Autorisierung oder Wahrheit nicht zuverlässig feststellen. Setze entscheidende Kontrollen in Komponenten mit durchsetzbarem und prüfbarem Verhalten um und dokumentiere Restrisiken.
+{% /aside %}
+
+## Das Modell aktuell halten
+
+Prüfe das Modell erneut, wenn sich Datenquellen, Modellversionen, Tools, Berechtigungen, Anbieter, Nutzergruppen oder beabsichtigte Nutzung ändern. Beziehe Drittkomponenten und Managed Services ein; dokumentiere, wer für welche Kontrolle zuständig ist und welche Nachweise vorliegen. Folge dem genehmigten Risikoprozess und geltenden Safety- und Datenschutzverfahren der Organisation.

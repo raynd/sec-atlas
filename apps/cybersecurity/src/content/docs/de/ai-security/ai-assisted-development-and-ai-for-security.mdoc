@@ -1,0 +1,36 @@
+---
+slug: de/ai-security/ai-assisted-development-and-ai-for-security
+title: KI-gestützte Entwicklung und KI für Security
+description: Risiken von Coding-Assistenten und defensiven KI-Tools unterscheiden und ihren Zugriff auf Code, Daten und Betriebssysteme begrenzen.
+sidebar:
+  label: KI-Entwicklung und KI für Security
+---
+
+KI kann in der Sicherheitsarbeit zwei unterschiedliche Rollen einnehmen. **KI-gestützte Entwicklung** nutzt ein Modell zum Schreiben, Prüfen oder Bearbeiten von Code und Entwicklungsabläufen. **KI für Security** unterstützt defensive Aufgaben wie das Zusammenfassen von Warnmeldungen oder Priorisieren von Befunden. Keine der beiden Rollen ist automatisch sicher, nur weil sie „Assistent“ oder „defensiv“ heißt. Bewerte tatsächliche Berechtigungen, Daten und Folgen.
+
+## Coding-Assistenten und Entwicklungs-Agents
+
+Repository-Dateien, Issues, Pull Requests, Terminal-Ausgaben und Paketdokumentation als potenziell nicht vertrauenswürdige Modelleingabe behandeln. Eine bösartige Anweisung in Projektinhalten könnte einen Assistenten mit Zugriff auf Quellcode, Secrets, CI oder externe Dienste beeinflussen.
+
+- Die am wenigsten privilegierte Identität verwenden. Produktionszugangsdaten und persönliche Tokens nicht in Prompts oder Agent-Umgebungen ablegen.
+- Ausführung in einem kurzlebigen Workspace oder einer Sandbox mit kontrolliertem Datei-, Prozess- und Netzwerkzugriff isolieren. Tool-Berechtigungen und deren Gültigkeitsdauer prüfen.
+- Menschliche Prüfung für Quellcodeänderungen, Dependency-Updates, Workflow-Anpassungen und Deployment-Aktionen verlangen. Tests und Sicherheitsprüfungen unabhängig von den Aussagen des Modells ausführen.
+- Generierten Code als nicht vertrauenswürdig behandeln: Autorisierung, Validierung, Fehlerbehandlung, Secret-Verwaltung und Abhängigkeiten prüfen; nicht allein deshalb integrieren, weil er kompiliert.
+- Anweisungs- und Konfigurationsdateien wie Code schützen. Änderungen, die Agent-Verhalten beeinflussen, versionieren, prüfen und Zuständigkeiten zuweisen.
+- Agenten ihre eigenen Änderungen nicht ohne unabhängige Kontrolle genehmigen oder veröffentlichen lassen.
+
+Diese Maßnahmen ergänzen den bestehenden [Secure Development Lifecycle](/de/devsecops/secure-sdlc/) und [Software-Lieferkettenpraktiken](/de/frontend/dependency-supply-chain/), ersetzen sie aber nicht.
+
+## KI zur Unterstützung defensiver Security
+
+Für Alarmtriage, Log-Zusammenfassungen, Detection Engineering oder Schwachstellenpriorisierung eine verantwortliche Person und Entscheidungsgrenze definieren. Zusammenfassungen anhand von Quellen prüfen; verhindern, dass ein generiertes Ergebnis unbemerkt einen Vorfall schließt, eine Kontrolle ändert oder eine Warnung unterdrückt. Telemetrie vor Übertragung klassifizieren und minimieren. Aufbewahrung und Zugriffseinstellungen des Anbieters für den konkreten Dienst prüfen.
+
+Nutzen und Fehler anhand repräsentativer, autorisierter Fälle messen. Fehlalarme, übersehene Ereignisse, veralteten Kontext, Prompt Injection in verarbeiteten Logs oder Tickets sowie Verhaltensänderungen nach Modellupdates einbeziehen. Herkömmliche Erkennungs- und Reaktionswege auch bei Ausfall des KI-Dienstes verfügbar halten.
+
+KI-generierte Inhalte nicht allein als Beleg für eine Zuschreibung verwenden. Analystinnen und Analysten sollten Herkunft erhalten, beobachtete Fakten von Modellhypothesen unterscheiden und etablierte Beweis- und Incident-Verfahren befolgen. Ein Modell kann Verteidigung unterstützen, ersetzt aber keine verantwortliche Analyse.
+
+## Defensive Arbeit autorisiert halten
+
+KI-Tools nur für Systeme und Daten nutzen, für die eine Berechtigung besteht. Übungen auf synthetische Datensätze, lokale Testumgebungen oder ausdrücklich genehmigte Bereiche begrenzen. Diese Seiten unterstützen Risikominderung und defensive Kontrollen; sie erlauben keine Tests an fremden Systemen.
+
+Verwandte Inhalte: [Threat Modeling](/cybersecurity/de/ai-security/threat-modeling/), [Agent-Sicherheit](/cybersecurity/de/ai-security/agents/agent-security/) und [Verifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/).

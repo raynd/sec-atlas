@@ -1,0 +1,39 @@
+---
+slug: de/ai-security/governance-and-lifecycle
+title: KI-Governance und Sicherheitslebenszyklus
+description: Zuständigkeiten festlegen und Sicherheitsentscheidungen in Beschaffung, Entwicklung, Bereitstellung, Überwachung und Stilllegung von KI-Systemen integrieren.
+sidebar:
+  label: Governance und Lebenszyklus
+---
+
+KI-Governance legt fest, wie eine Organisation Ziele bestimmt, Verantwortung zuweist, Auswirkungen bewertet und Entscheidungen zu KI-Systemen trifft. **KI-Sicherheit ist ein Teil davon**: Sie schützt Systeme und Daten vor Kompromittierung und Missbrauch. Governance ersetzt keine technischen Kontrollen; Sicherheitstests allein belegen weder eine verantwortungsvolle oder rechtmäßige Nutzung noch Safety.
+
+## Zuständigkeiten festlegen
+
+Für jedes System Geschäftsverantwortliche, Systembetreibende, Dateneigentümer, Security- und Datenschutzkontakte, Modell-/Providerzuständigkeiten und Verantwortliche für die Freigabe folgenreicher Aktionen bestimmen. Festhalten, wer Restrisiken nach welchem Verfahren akzeptieren darf. Zuständigkeiten müssen dem tatsächlichen Dienst und Vertrag folgen, nicht der Annahme, der Modellanbieter sichere das gesamte System ab.
+
+Mindestens Folgendes dokumentieren:
+
+- Zweck, vorgesehene Nutzende, unzulässige Nutzungen und Auswirkungskontext.
+- Systemgrenze, Datenquellen, Modell/Anbieter, Tools, Versionen und externe Abhängigkeiten.
+- Risikobewertung und Behandlungsentscheidungen mit Zuständigkeiten und Prüfterminen.
+- Regeln zu Datennutzung, Aufbewahrung, Zugriff, Protokollierung und Löschung.
+- Evaluierungsnachweise, Freigabe, Einschränkungen und menschliche Aufsicht.
+- Pläne für Vorfälle, Aussetzung, Rollback, Anbieteränderungen und Stilllegung.
+
+Diese Dokumente in bestehende Sicherheits-, Datenschutz-, Safety-, Beschaffungs- und Änderungsprozesse integrieren. Neu bewerten, wenn sich Zweck, Nutzergruppe, Modell, Daten, Autonomie, Anbieter, Standort oder Rechtskontext ändert. Eine generische Checkliste nicht ohne Prüfung der Anwendbarkeit übernehmen.
+
+## Frameworks passend einsetzen
+
+- Das **NIST AI Risk Management Framework (AI RMF 1.0)** ist ein freiwilliges, anwendungsfalloffenes Framework aus Januar 2023. Die Funktionen **Govern, Map, Measure und Manage** strukturieren Risikomanagement; sie sind weder Zertifizierung noch Sicherheitskontrollkatalog.
+- Das **NIST Generative AI Profile (AI 600-1)** erschien im Juli 2024 als Ergänzung zu AI RMF 1.0. Es bietet Kontext zu generativer KI und definiert nicht automatisch rechtliche Organisationspflichten.
+- **ISO/IEC 42001:2023** legt Anforderungen für Aufbau, Implementierung, Pflege und kontinuierliche Verbesserung eines KI-Managementsystems fest. Es ist ein Managementsystemstandard und kein Ersatz für Anwendungssicherheits-Engineering. Siehe die aktuelle [ISO-Standardseite](https://www.iso.org/standard/42001) und den lizenzierten Standardtext.
+- Der **EU AI Act** ist ein Gesetz mit Anwendungsbereich, Rollen und gestaffelten Anforderungen, die anhand des konkreten Systems und des aktuellen konsolidierten Gesetzestexts geprüft werden müssen. Freiwilliges Framework oder Sicherheitstaxonomie belegen keine Konformität.
+
+Mit Stand **21. Dezember 2026** nennt die [NIST-Seite zu AI-RMF-Ressourcen](https://airc.nist.gov/airmf-resources/airmf/) außerdem einen am 9. Dezember 2026 veröffentlichten Entwurf mit dem Titel **Super Intelligence Risk Management Framework (SI RMF) 2.0**. Die Seite kennzeichnet ihn als Entwurf; prüfe Status, Konsultationsfristen und spätere Veröffentlichungen direkt bei NIST. Stelle Entwurfsinhalte nicht als endgültige Anforderung dar.
+
+## Sicherheitsentscheidungen umsetzbar machen
+
+Jedes wesentliche Risiko mit Zuständigkeit, Behandlung, Nachweis und Prüfauslöser verknüpfen. Die Zusicherung eines Modellanbieters zur Datennutzung sollte etwa einer verifizierten Dienstkonfiguration, einem genehmigten Vertrag und einem Änderungsprüfprozess zugeordnet sein – nicht bloß dem Vermerk „Anbieter ist sicher“. Bei menschlicher Freigabe festhalten, wer genehmigt, welche Informationen sichtbar sind, woran die Freigabe gebunden ist und was bei einer geänderten Berechtigung vor Ausführung geschieht.
+
+Den [Leitfaden zum KI-Threat-Modeling](/cybersecurity/de/ai-security/threat-modeling/) zum Erfassen technischer Risiken und [Verifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/) zum Prüfen von Kontrollen nutzen. Der [Überblick zu Standards](/portal/de/reference/standards-and-regulations/) ist Bildungsmaterial, keine Rechtsberatung.

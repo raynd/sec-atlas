@@ -1,0 +1,30 @@
+---
+slug: default/ai-security/agents/mcp-security
+title: MCP security
+description: Apply identity, authorization, consent, transport and tool-trust controls to Model Context Protocol clients and servers.
+sidebar:
+  label: MCP security
+---
+
+The **Model Context Protocol (MCP)** connects AI applications to tools and context providers. MCP does not make a tool trustworthy or decide whether a user is authorized to use it. Treat each client, server, transport, tool, resource and authorization server as a separate component in the threat model.
+
+## Establish trust deliberately
+
+- **Inventory and approve servers.** Record owner, purpose, source, version, transport, tools, resources, network destinations, data handled and update mechanism. Treat a server's name or description as metadata, not proof.
+- **Minimize exposed capabilities.** Enable only the tools and resources required for the task. Avoid broad file-system, shell, browser or cloud permissions when a narrow interface is sufficient.
+- **Review changes.** Tool schemas, descriptions and server code can alter behavior. Pin or verify artifacts where practical, review upgrades, and remove unused integrations.
+- **Keep credentials out of context.** Store tokens in the appropriate client or server secret store. Never ask the model to invent, select or transmit credentials.
+- **Require user consent for consequential operations.** Present the exact operation and destination. An MCP tool call is not a user approval, and consent should not be inferred from a model's plan.
+- **Log and revoke.** Audit server identity, tool call, authenticated principal, policy decision and outcome with privacy-aware retention. Provide a way to disable a server and revoke credentials quickly.
+
+## Authorization and transport
+
+For OAuth-based MCP authorization, follow the versioned [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) and its [security considerations](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations). The specification describes requirements such as validating tokens for the intended resource, protecting token storage, using secure transport, and protecting authorization-code flows. Implementers should check the current specification and the server's actual capabilities; do not copy a partial example as a complete OAuth deployment.
+
+An MCP server must enforce its own authorization for each requested resource and action. Do not forward a token meant for one service to another, accept untrusted tokens as proof of identity, or rely on client-side filtering. Use narrowly scoped credentials and verify the authenticated user and target resource at the server boundary.
+
+## Defend against tool-content injection
+
+Tool descriptions, returned resources and server responses are data from another trust boundary. They may be stale, compromised or malicious. Treat their content as untrusted model input; constrain possible consequences through least privilege, typed arguments, independent authorization, output validation and human confirmation. Textual warnings and prompt instructions alone are not sufficient.
+
+For local development, use synthetic accounts and a mock MCP server with harmless operations. For an organization's deployments, follow its integration review, identity, software-supply-chain and incident procedures. See [agent security](/cybersecurity/default/ai-security/agents/agent-security/) and [prompt injection](/cybersecurity/default/ai-security/applications/prompt-injection/).

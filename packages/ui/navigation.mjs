@@ -131,7 +131,7 @@ const entries = [
 				'Security fundamentals',
 				'Grundlagen der Sicherheit',
 			),
-			topic('devsecops/secure-sdlc', 'Application security', 'Anwendungssicherheit'),
+			topic('ai-security/overview', 'AI Security', 'KI-Sicherheit'),
 			topic('technical-security/overview', 'Infrastructure security', 'Infrastruktursicherheit'),
 		],
 		resources: [
