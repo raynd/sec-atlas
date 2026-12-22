@@ -156,6 +156,8 @@ sec-atlas/
 ├── dist/
 │   └── pages/
 │
+├── Dockerfile
+├── compose.yaml
 ├── package.json
 └── pnpm-workspace.yaml
 ```
@@ -233,6 +235,14 @@ Examples:
 ```
 
 The application registry and shared link utilities handle application routing.
+
+### Practical tips
+
+- Follow a development server with `pnpm logs <app>` and list running applications with `pnpm status <app>`. Both accept an application ID or `all`.
+- Each development server enforces its registered port (4322–4329). If a port is already in use, stop the conflicting instance with `pnpm stop <app>` before starting another.
+- Commits run through Husky and lint-staged, so Biome formats and checks staged files automatically. Keep changes focused so these checks stay fast.
+- `pnpm validate` is the full gate — type checking, linting, the test suite, a standalone Node build and the complete static build. Run it before opening a pull request that touches shared code.
+- When a change affects a shared package, rebuild every application it reaches with `pnpm build:all` rather than only the one you were working in.
 
 ---
 
@@ -412,7 +422,41 @@ The Portal occupies the root of the deployment path. Each specialist application
 
 GitHub Actions validates and deploys the combined artifact.
 
-A standalone Node.js build and Docker-based deployment are also supported.
+### Standalone Node.js server
+
+For self-hosting outside GitHub Pages, SecAtlas can run as a single Node.js server:
+
+```bash
+pnpm build:node
+pnpm check:node
+HOST=127.0.0.1 PORT=4321 pnpm start
+```
+
+Open `http://127.0.0.1:4321/` and stop the foreground server with Ctrl+C. Unlike the Pages artifact, this build uses `/` as its base path and serves the combined site from one Node process, including the portal's live `api/security-alerts` endpoint. `pnpm check:node` exercises the compiled server and API with a synthetic upstream.
+
+When deploying on another hostname, review the `origin` in the application registry along with canonical URLs, alternate links and sitemap locations.
+
+### Docker
+
+With Docker Engine and the Compose plugin running, build and start the whole site in a container:
+
+```bash
+pnpm docker:start
+```
+
+This builds the image from source, starts the service, waits for its health check and then opens `http://127.0.0.1:4321/` in your browser. Pass `--no-open` to skip the browser:
+
+```bash
+pnpm docker:start --no-open
+```
+
+Set `SECATLAS_PORT` to publish on a different host port (the default is 4321):
+
+```bash
+SECATLAS_PORT=8080 pnpm docker:start --no-open
+```
+
+Stop the service with `pnpm docker:stop`. The container is a Node deployment served at `/`, not the GitHub Pages artifact.
 
 ---
 
