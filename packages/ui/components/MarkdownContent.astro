@@ -1,84 +1,181 @@
 ---
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
-import { Icon } from "@astrojs/starlight/components";
-import { activeApp, apps, appUrl, domains, localeKey } from "../navigation.mjs";
+import { Aside, CardGrid, Icon, LinkCard } from "@astrojs/starlight/components";
+import { exploreCards, homeSections } from "../home-sections.mjs";
+import { activeApp, appUrl, apps, domains, localeKey } from "../navigation.mjs";
 import AppCard from "./AppCard.astro";
 import DomainCard from "./DomainCard.astro";
 import DomainLanding from "./DomainLanding.astro";
+import SecurityAlerts from "./markdoc/SecurityAlerts.astro";
 import ReviewStatus from "./ReviewStatus.astro";
 
 const t = Astro.locals.t;
-const { siteTitleHref, locale: routeLocale } = Astro.locals.starlightRoute;
+const { entry, siteTitleHref, locale: routeLocale } = Astro.locals.starlightRoute;
 const locale = localeKey(routeLocale);
+const de = locale === "de";
 const home = Astro.url.pathname === siteTitleHref;
 const portal = activeApp(import.meta.env.BASE_URL).id === "portal";
 const Body = home && !portal ? DomainLanding : "div";
-const start = locale === "de" ? "Schnelleinstieg" : "Start here";
+const tagline = entry.data.hero?.tagline;
+const headsUpAnchor =
+    homeSections.find((section) => section.kind === "heads-up")?.anchor?.[locale] ??
+    "security-heads-up";
+const glossaryLinks = homeSections.find((section) => section.kind === "glossary").links;
+const glossaryUrl = appUrl(
+    glossaryLinks.glossary.appId,
+    locale,
+    glossaryLinks.glossary.suffix,
+    import.meta.env.DEV,
+);
+const referencesUrl = appUrl(
+    glossaryLinks.references.appId,
+    locale,
+    glossaryLinks.references.suffix,
+    import.meta.env.DEV,
+);
 ---
 
-{home && portal && (
-    <>
-        <section class="directory-section" aria-labelledby="domains">
-            <nav aria-label={start}>
-                <span class="sa-label">{start}</span>
-                <a
-                    href={
-                        locale === "de"
-                            ? "#security-hinweise"
-                            : "#security-heads-up"
-                    }
-                >
-                    {locale === "de"
-                        ? "Security-Hinweise"
-                        : "Security heads-up"}
-                    <Icon name="down-arrow" />
-                </a>
-                {apps.portal.topics.map(({ appId, labels, paths }) => (
-                    <a
-                        href={appUrl(
-                            appId ?? "portal",
-                            locale,
-                            paths[locale],
-                            import.meta.env.DEV,
-                        )}
+{home && portal ? (
+    <div class="home-content">
+        <ReviewStatus />
+        <div class="home-sections">
+            {homeSections.map((section) => {
+                const headingId = section.anchor?.[locale] ?? `${section.id}-title`;
+                return (
+                    <section
+                        class:list={["home-section", `home-section--${section.kind}`]}
+                        aria-labelledby={section.title ? headingId : undefined}
                     >
-                        {labels[locale]}
-                        <Icon name="right-arrow" />
-                    </a>
-                ))}
-            </nav>
-            <div class="directory-title">
-                <h2 id="domains">
-                    {locale === "de"
-                        ? "Sicherheitsbereiche"
-                        : "Security domains"}
-                </h2>
-            </div>
-            <div class="sa-grid directory">
-                {domains
-                    .filter((app) => app.id !== "incident-archive")
-                    .map((app) => (
-                        <DomainCard id={app.id} />
-                    ))}
-            </div>
-            <div class="directory incident-archive">
-                {domains
-                    .filter((app) => app.id === "incident-archive")
-                    .map((app) => (
-                        <AppCard id={app.id} />
-                    ))}
-            </div>
-        </section>
-    </>
+                        {section.title && (
+                            <h2 id={headingId} class="home-section__title">
+                                {section.title[locale]}
+                            </h2>
+                        )}
+                        {section.kind === "quicklinks" && (
+                            <nav class="quicklinks" aria-label={section.label[locale]}>
+                                <span class="sa-label">{section.label[locale]}</span>
+                                <a href={`#${headsUpAnchor}`}>
+                                    {de ? "Security-Hinweise" : "Security heads-up"}
+                                    <Icon name="down-arrow" />
+                                </a>
+                                {apps.portal.topics.map(({ appId, labels, paths }) => (
+                                    <a
+                                        href={appUrl(
+                                            appId ?? "portal",
+                                            locale,
+                                            paths[locale],
+                                            import.meta.env.DEV,
+                                        )}
+                                    >
+                                        {labels[locale]}
+                                        <Icon name="right-arrow" />
+                                    </a>
+                                ))}
+                            </nav>
+                        )}
+                        {section.kind === "introduction" && (
+                            <>
+                                <p class="lede">{tagline}</p>
+                                <Aside type="caution" title={t("secatlas.home.caution.title")}>
+                                    {t("secatlas.home.caution.text")}
+                                </Aside>
+                            </>
+                        )}
+                        {section.kind === "domains" && (
+                            <div class="sa-grid directory">
+                                {domains
+                                    .filter((app) => app.id !== "incident-archive")
+                                    .map((app) => (
+                                        <DomainCard id={app.id} />
+                                    ))}
+                            </div>
+                        )}
+                        {section.kind === "incident-archive" && (
+                            <div class="directory incident-archive">
+                                {domains
+                                    .filter((app) => app.id === "incident-archive")
+                                    .map((app) => (
+                                        <AppCard id={app.id} />
+                                    ))}
+                            </div>
+                        )}
+                        {section.kind === "heads-up" && <SecurityAlerts />}
+                        {section.kind === "explore" && (
+                            <>
+                                <p class="explore-intro">
+                                    {de ? (
+                                        <>
+                                            SecAtlas ordnet Wissen unter der übergeordneten Domäne{" "}
+                                            <strong>Sicherheit</strong> und ihren Teilbereichen ein.
+                                            Cybersicherheit umfasst ausführliche technische,
+                                            organisatorische, betriebliche und praxisorientierte
+                                            Lerninhalte.
+                                        </>
+                                    ) : (
+                                        <>
+                                            SecAtlas organizes knowledge under its overarching{" "}
+                                            <strong>Security</strong> domain and its subdomains.
+                                            Cybersecurity has detailed technical, organizational,
+                                            operational, and practical learning material.
+                                        </>
+                                    )}
+                                </p>
+                                <CardGrid>
+                                    {exploreCards.map((card) => (
+                                        <LinkCard
+                                            title={card.title[locale]}
+                                            href={appUrl(
+                                                card.appId,
+                                                locale,
+                                                card.suffix,
+                                                import.meta.env.DEV,
+                                            )}
+                                            description={card.description[locale]}
+                                        />
+                                    ))}
+                                </CardGrid>
+                            </>
+                        )}
+                        {section.kind === "gallery" && (
+                            <article class="gallery-placeholder">
+                                <p>
+                                    {de
+                                        ? "Galerie-Inhalte folgen in Kürze."
+                                        : "Gallery content is coming soon."}
+                                </p>
+                            </article>
+                        )}
+                        {section.kind === "glossary" && (
+                            <p>
+                                {de ? (
+                                    <>
+                                        Nutze das <a href={glossaryUrl}>Glossar</a> für Begriffe und
+                                        die <a href={referencesUrl}>Referenzen</a> für Standards,
+                                        Lernressourcen, Schwachstellendatenbanken und Risikolisten.
+                                    </>
+                                ) : (
+                                    <>
+                                        Use the <a href={glossaryUrl}>Glossary</a> for terminology
+                                        and the <a href={referencesUrl}>References</a> for
+                                        standards, learning resources, vulnerability databases and
+                                        risk lists.
+                                    </>
+                                )}
+                            </p>
+                        )}
+                    </section>
+                );
+            })}
+        </div>
+    </div>
+) : (
+    <Body class:list={{ "article-content": !home }}>
+        <ReviewStatus />
+        <Default>
+            <slot />
+        </Default>
+    </Body>
 )}
-<Body
-    class:list={{ "portal-content": home && portal, "article-content": !home }}
->
-    <ReviewStatus />
-    <Default>
-        <slot />
-    </Default>
-</Body>
 
 <dialog
     class="graphic-viewer"

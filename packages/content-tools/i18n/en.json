@@ -14,6 +14,8 @@
   "secatlas.graphic.enlargeImage": "Enlarge image",
   "secatlas.graphic.title": "Enlarged graphic",
   "secatlas.graphic.close": "Close",
+  "secatlas.home.caution.title": "AI-assisted learning content",
+  "secatlas.home.caution.text": "SecAtlas was created with AI assistance. Its content may contain errors or outdated or unverified information and has not been comprehensively fact-checked. Verify security guidance against the linked primary sources and your organization's policies before acting.",
   "secatlas.review.unreviewed": "No human review recorded",
   "secatlas.review.reviewed": "Human-reviewed on",
   "secatlas.review.by": "by",

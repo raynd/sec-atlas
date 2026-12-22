@@ -9,6 +9,7 @@ import { sidebarSlugs } from '../packages/config/sidebar.mjs';
 import { escapeMarkdownTableCell, packageIds } from '../packages/content-tools/dependencies.mjs';
 import { inventory, internalLinks as markdownLinks } from '../packages/content-tools/inventory.mjs';
 import { legacy } from '../packages/content-tools/routes.mjs';
+import { exploreCards, homeSections } from '../packages/ui/home-sections.mjs';
 import { apps, appUrl, locales } from '../packages/ui/navigation.mjs';
 import { evidence, patterns } from '../packages/ui/patterns.mjs';
 
@@ -119,20 +120,33 @@ test('absolute internal documentation and static links resolve locally', () => {
 
 test('homepages expose domain entry points, learning paths and references', () => {
 	const routes = [
-		'/introduction/overview/',
-		'/cybersecurity-domain/overview/',
-		'/start/learning-path/',
-		'/reference/glossary/',
-		'/start/quick-reference/',
+		'introduction/overview/',
+		'cybersecurity-domain/overview/',
+		'start/learning-path/',
+		'reference/glossary/',
+		'start/quick-reference/',
 	];
-	for (const [locale, pages] of pagesByLocale) {
-		const home = readFileSync(pages.get('index'), 'utf8');
+	// The home page renders its links from data modules, not from mdoc prose.
+	const hrefsFor = (locale) => {
+		const hrefs = new Set();
+		const collect = (appId, suffix) => hrefs.add(appUrl(appId, locale, suffix));
+		for (const { appId, paths } of apps.portal.topics) collect(appId ?? 'portal', paths[locale]);
+		for (const card of exploreCards) collect(card.appId, card.suffix);
+		const { links } = homeSections.find((section) => section.kind === 'glossary');
+		for (const { appId, suffix } of Object.values(links)) collect(appId, suffix);
+		return hrefs;
+	};
+	for (const locale of languages) {
+		const hrefs = hrefsFor(locale);
 		for (const route of routes) {
-			const localizedRoute = `/${locale}${route}`;
-			assert.ok(home.includes(localizedRoute), `homepage missing ${localizedRoute}`);
+			assert.ok(
+				[...hrefs].some((href) => href.endsWith(`/${route}`)),
+				`${locale} homepage missing ${route}`,
+			);
 		}
-		assert.match(home, /\{% security-alerts \/%\}/);
 	}
+	// The heads-up section replaces the former {% security-alerts %} markdoc tag.
+	assert.ok(homeSections.some((section) => section.kind === 'heads-up'));
 });
 
 test('every application has a matching localized entry point and a default homepage', () => {

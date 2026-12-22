@@ -36,7 +36,7 @@
 	.atlas-hero h1:lang(de) {
 		hyphens: auto;
 	}
-	.atlas-hero .lede {
+	.lede {
 		max-inline-size: var(--sa-lead-measure);
 		font: var(--sa-type-lead);
 		color: var(--sa-text-secondary);

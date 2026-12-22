@@ -27,7 +27,7 @@ const actions: Action[] = portal ? hero.actions : [
 				{portal ? (de ? 'Wissensportal' : 'Knowledge portal') : domainLabel(app, language)}
 			</p>
 			<h1 id="_top" data-page-title>{portal ? hero.title : app.labels[language]}</h1>
-			<p class="lede">{portal ? hero.tagline : app.description?.[language]}</p>
+			{!portal && <p class="lede">{app.description?.[language]}</p>}
 			<div class="actions">
 				{actions.map(({ link, text, icon }) => (
 					<a href={link}>{text}<Icon name={icon?.name ?? 'down-arrow'} /></a>

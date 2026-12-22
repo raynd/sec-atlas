@@ -14,6 +14,8 @@
   "secatlas.graphic.enlargeImage": "Bild vergrößern",
   "secatlas.graphic.title": "Vergrößerte Grafik",
   "secatlas.graphic.close": "Schließen",
+  "secatlas.home.caution.title": "KI-gestützte Lerninhalte",
+  "secatlas.home.caution.text": "SecAtlas wurde mit Unterstützung von KI erstellt. Die Inhalte können Fehler sowie veraltete oder ungeprüfte Informationen enthalten und wurden nicht vollständig auf ihre Richtigkeit überprüft. Prüfe Sicherheitsempfehlungen anhand der verlinkten Primärquellen und der Richtlinien deiner Organisation, bevor du danach handelst.",
   "secatlas.review.unreviewed": "Keine menschliche Prüfung dokumentiert",
   "secatlas.review.reviewed": "Von einem Menschen geprüft am",
   "secatlas.review.by": "von",

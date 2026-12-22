@@ -2,13 +2,17 @@
 import Footer from '@astrojs/starlight/components/Footer.astro';
 import { apps, appUrl, localeKey } from '../navigation.mjs';
 
-const locale = localeKey(Astro.locals.starlightRoute.locale);
+const { locale: routeLocale, siteTitleHref } = Astro.locals.starlightRoute;
+const locale = localeKey(routeLocale);
+const home = Astro.url.pathname === siteTitleHref;
 ---
 
-<Footer />
-<nav class="sa-footer-resources" aria-label={locale === 'de' ? 'SecAtlas-Ressourcen' : 'SecAtlas resources'} data-pagefind-ignore>
-	<strong>SecAtlas</strong>
-	{apps.portal.topics.map(({ appId, paths, labels }) => (
-		<a href={appUrl(appId ?? 'portal', locale, paths[locale], import.meta.env.DEV)}>{labels[locale]}</a>
-	))}
-</nav>
+{!home && <Footer />}
+<footer class="sa-footer">
+	<nav class="sa-footer-resources" aria-label={locale === 'de' ? 'SecAtlas-Ressourcen' : 'SecAtlas resources'} data-pagefind-ignore>
+		<strong>SecAtlas</strong>
+		{apps.portal.topics.map(({ appId, paths, labels }) => (
+			<a href={appUrl(appId ?? 'portal', locale, paths[locale], import.meta.env.DEV)}>{labels[locale]}</a>
+		))}
+	</nav>
+</footer>
