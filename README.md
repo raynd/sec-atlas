@@ -1,113 +1,492 @@
 # SecAtlas
 
-[![Pages deploy](https://img.shields.io/github/actions/workflow/status/raynd/sec-atlas/pages.yml?label=pages%20deploy&logo=github)](https://github.com/raynd/sec-atlas/actions/workflows/pages.yml)
-[![Site](https://img.shields.io/website?url=https%3A%2F%2Fraynd.github.io%2Fsec-atlas%2F&label=site)](https://raynd.github.io/sec-atlas/)
-[![Last commit](https://img.shields.io/github/last-commit/raynd/sec-atlas)](https://github.com/raynd/sec-atlas/commits/main)
-![Status](https://img.shields.io/badge/status-actively%20under%20development-yellow)
-[![License: MIT](https://img.shields.io/github/license/raynd/sec-atlas)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/raynd/sec-atlas)](https://github.com/raynd/sec-atlas/releases)
+[![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-blue.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![Astro](https://img.shields.io/badge/Astro-7-BC52EE.svg?logo=astro)](https://astro.build/)
+[![Starlight](https://img.shields.io/badge/Starlight-Documentation-7C3AED.svg)](https://starlight.astro.build/)
+[![Markdoc](https://img.shields.io/badge/Content-Markdoc-000000.svg)](https://markdoc.dev/)
 
-SecAtlas is an interdisciplinary knowledge base that connects security subdomains.
+**SecAtlas is an interdisciplinary security knowledge base that connects different security domains, provides structured learning resources and makes complex security topics accessible through a unified portal.**
 
-[Explore SecAtlas](https://raynd.github.io/sec-atlas/default/)
+It is developed as a monorepo containing eight independent applications: one central Portal, six security-domain applications and a separate Incident Archive.
+
+**Explore SecAtlas:** [Open the Portal](https://raynd.github.io/sec-atlas/)
+
+---
 
 ## Why SecAtlas exists
 
-It’s Monday morning at a clinic. At 8:10, the pharmacist checks a shipment of medicine.
-**Delivered**, the screen says. The shelf is empty.
+Security is often approached in isolated disciplines. Cybersecurity, governance, physical security, personnel security, operational technology and strategic security are frequently treated as separate subjects, even though real-world security challenges rarely respect these boundaries.
 
-“I left it at reception,” the driver tells her. “Just inside the blue doors.”
+SecAtlas aims to connect these perspectives.
 
-She knows those doors. The clinic moved out of that building six weeks ago.
+The project provides a structured knowledge base for understanding security as an interconnected discipline. It combines foundational concepts, practical guidance, technical explanations, standards, regulatory context and real-world examples.
 
-The supplier’s system has the right address. The driver’s printed route sheet still has the
-old one. By nine, the driver has retrieved the shipment and brought it to the clinic.
-The pharmacist has one more question: *Who signed for it over there?*
+The goal is to make security knowledge easier to discover, understand, maintain and apply.
 
-Security starts with a human need: to feel safe and to know whom and what we can trust.
-In this example, protecting the ordering system is only part of the job. Someone also has
-to update the route, control access to the building and verify the handoff. SecAtlas helps
-you follow those connections and see where responsibility changes hands.
+SecAtlas is intended for security professionals, students, researchers, developers, decision-makers and anyone interested in understanding security beyond individual technical disciplines.
 
-## Explore the eight applications
+## Applications and security domains
 
-The **portal** connects seven specialist applications. Start with the
-[security introduction](https://raynd.github.io/sec-atlas/default/introduction/overview/),
-choose a [learning path](https://raynd.github.io/sec-atlas/default/start/learning-path/)
-or look up a term in the [glossary](https://raynd.github.io/sec-atlas/default/reference/glossary/).
-Each application has its own navigation and search index. Switch languages within a guide
-or use the portal to move between domains.
+SecAtlas consists of eight independent applications within one monorepo.
 
-| Domain | What you’ll find |
-| --- | --- |
-| [Cybersecurity](https://raynd.github.io/sec-atlas/cybersecurity/default/) | Technical guides on applications, networks, infrastructure, secure development and incident response |
-| [Governance](https://raynd.github.io/sec-atlas/governance/default/) | An introduction to risk ownership, privacy, continuity and evidence |
-| [Physical Security](https://raynd.github.io/sec-atlas/physical-security/default/) | An overview of how to protect people, buildings and equipment |
-| [Personnel Security](https://raynd.github.io/sec-atlas/personnel-security/default/) | How responsibilities and access change when people join, move or leave |
-| [OT, IoT and supply chains](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/default/) | How industrial operations depend on connected devices and suppliers |
-| [Strategic Security](https://raynd.github.io/sec-atlas/strategic-security/default/) | How hybrid threats combine disruption, cyber operations and information manipulation |
-| [Incident Archive](https://raynd.github.io/sec-atlas/incident-archive/default/) | Source-checked incident reporting, historical cases and defensive lessons |
+The applications share a common technical foundation and design system but maintain their own content, navigation and build configuration.
 
-For a shorter visit, try the [quick reference](https://raynd.github.io/sec-atlas/default/start/quick-reference/).
-The portal also includes exercises, diagrams, [standards and regulations](https://raynd.github.io/sec-atlas/default/reference/standards-and-regulations/)
-and a selection of recent additions to CISA’s Known Exploited Vulnerabilities catalog.
+### Application structure
+
+```text
+SecAtlas
+│
+├── Portal
+│   └── Main entry point and cross-domain navigation
+│
+├── Security Domains
+│   ├── Cybersecurity
+│   ├── Governance
+│   ├── Physical Security
+│   ├── Personnel Security
+│   ├── OT, IoT and Supply Chains
+│   └── Strategic Security
+│
+└── Incident Archive
+    └── Independent collection of security incidents
+```
+
+### Portal
+
+The Portal is the main application and central entry point to SecAtlas.
+
+It provides orientation across the knowledge base and connects the individual security-domain applications.
+
+Portal resources include:
+
+- Introduction and orientation
+- Learning paths
+- Security glossary
+- Quick reference material
+- Standards and regulations
+- Cross-domain navigation
+
+[Open the Portal](https://raynd.github.io/sec-atlas/)
+
+### Security domains
+
+The six security domains represent the main subject areas of SecAtlas. Each domain is maintained as an independent application with its own documentation structure and navigation.
+
+| Domain | Focus | Application |
+|---|---|---|
+| Cybersecurity | Information security, networks, systems, applications and digital threats | [Explore](https://raynd.github.io/sec-atlas/cybersecurity/default/) |
+| Governance | Security governance, risk management, compliance and organizational controls | [Explore](https://raynd.github.io/sec-atlas/governance/default/) |
+| Physical Security | Physical protection, facilities, infrastructure and environmental security | [Explore](https://raynd.github.io/sec-atlas/physical-security/default/) |
+| Personnel Security | Human factors, insider threats, awareness and personnel-related risks | [Explore](https://raynd.github.io/sec-atlas/personnel-security/default/) |
+| OT, IoT and Supply Chains | Operational technology, connected devices, industrial environments and supply-chain security | [Explore](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/default/) |
+| Strategic Security | Strategic risk, resilience, geopolitical developments and security planning | [Explore](https://raynd.github.io/sec-atlas/strategic-security/default/) |
+
+### Incident Archive
+
+The Incident Archive is a separate application. It collects and organizes documented security incidents, events and case studies to support research, education and the understanding of real-world security challenges.
+
+Incidents can provide useful context for multiple security domains, helping readers connect theoretical concepts with practical events.
+
+[Explore the Incident Archive](https://raynd.github.io/sec-atlas/incident-archive/default/)
+
+---
 
 ## Use the material responsibly
 
-SecAtlas is for learning. It doesn’t replace a security assessment, legal advice or your
-organization’s policies. Some material is AI-assisted. Check current primary sources before
-acting on guidance. Practice only in an isolated lab or on systems you have explicit authority to test.
+SecAtlas is an educational and informational knowledge resource.
 
-An article’s review label records who checked that language version and when. It doesn’t
-cover later edits, external sites or changing alert data. No review recorded means exactly that.
+The content is intended to support understanding, research and professional development. It does not replace professional advice, formal risk assessments, legal counsel, organizational policies or applicable regulatory requirements.
 
-## Contribute or report a problem
+Security recommendations should always be evaluated in the context of the relevant organization, environment, threat landscape and legal framework.
 
-For a correction, [open an issue](https://github.com/raynd/sec-atlas/issues) with the page URL,
-language and supporting source. For translations, new articles or code changes, see the
-[contributing guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md).
-**Report suspected vulnerabilities privately** using the [security policy](SECURITY.md).
+Where possible, content references authoritative sources, standards, regulations and technical documentation. Readers should verify current requirements and source material before relying on them for operational or compliance decisions.
+
+---
+
+## Developer and contributor guide
+
+SecAtlas is an eight-application monorepo built around Astro, Starlight, Markdoc and pnpm workspaces.
+
+Each application can be developed and built independently. Shared packages provide common components, styles, configuration and content tooling.
+
+### Technology stack
+
+| Technology | Purpose |
+|---|---|
+| Astro 7 | Application framework and static-site generation |
+| Starlight | Documentation layout, navigation and search |
+| Markdoc | Structured content and reusable semantic components |
+| TypeScript | Configuration and type checking |
+| Mermaid | Diagrams and visual explanations |
+| pnpm workspaces | Monorepo and dependency management |
+| Biome | Linting and formatting |
+| Python 3 | Build composition and static-site validation |
+
+### Repository structure
+
+```text
+sec-atlas/
+├── apps/
+│   ├── portal/
+│   ├── cybersecurity/
+│   ├── governance/
+│   ├── physical-security/
+│   ├── personnel-security/
+│   ├── ot-iot-supply-chain/
+│   ├── strategic-security/
+│   └── incident-archive/
+│
+├── packages/
+│   ├── ui/
+│   │   └── Shared components, styles, tokens and navigation
+│   ├── config/
+│   │   └── Shared Astro and Starlight configuration
+│   └── content-tools/
+│       └── Markdoc, schemas and content validation
+│
+├── docs/
+│   └── Architecture and migration documentation
+│
+├── scripts/
+│   └── Development, build and deployment tools
+│
+├── tests/
+│   └── Automated regression tests
+│
+├── dist/
+│   └── pages/
+│
+├── package.json
+└── pnpm-workspace.yaml
+```
+
+The pnpm workspace includes `apps/*` and `packages/*`.
+
+Run workspace commands from the repository root unless a command explicitly specifies otherwise.
+
+### Application architecture
+
+The application registry in `packages/ui/navigation.mjs` is the source of truth for application IDs, URL prefixes, development ports, localized names, navigation and composition settings.
+
+| Application | ID | Development port |
+|---|---|---:|
+| Portal | `portal` | 4322 |
+| Cybersecurity | `cybersecurity` | 4323 |
+| Governance | `governance` | 4324 |
+| Physical Security | `physical-security` | 4325 |
+| Personnel Security | `personnel-security` | 4326 |
+| OT, IoT and Supply Chains | `ot-iot-supply-chain` | 4327 |
+| Strategic Security | `strategic-security` | 4328 |
+| Incident Archive | `incident-archive` | 4329 |
+
+The applications are independently buildable. The Portal provides the central entry point, while the specialist applications maintain their own content and navigation.
+
+All applications support English (`default`) and German (`de`).
+
+Public routes are registered independently of source-file paths. Preserve existing public slugs when changing content or reorganizing files.
+
+### Shared packages
+
+The shared packages are intended to prevent duplication and maintain consistency across applications.
+
+- `packages/ui` contains reusable interface components, design tokens, styles and navigation functionality.
+- `packages/config` contains shared Astro and Starlight configuration.
+- `packages/content-tools` contains content-related tooling, Markdoc integration and validation functionality.
+
+Changes to shared packages can affect multiple applications. Test all affected applications before submitting changes.
+
+Prefer shared components, semantic design tokens and common configuration over application-specific copies.
+
+### Working with content
+
+Content belongs to the application that owns the subject.
+
+Article sources are stored under:
+
+```text
+apps/<app-id>/src/content/docs/
+├── default/
+└── de/
+```
+
+Articles use the `.mdoc` format.
+
+When adding or changing content:
+
+1. Identify the owning application.
+2. Maintain equivalent English and German versions.
+3. Preserve existing public slugs and URLs.
+4. Add new pages to the application's `sidebar.mjs` in the intended editorial position.
+5. Use authoritative primary sources wherever possible.
+6. Include references for factual and technical claims.
+7. Distinguish mandatory requirements from recommendations and examples.
+8. Date claims that may change over time.
+9. Add review metadata only after a person has actually reviewed that language version.
+
+For links between applications, use application-relative public routes rather than local development ports or hard-coded deployment prefixes.
+
+Examples:
+
+```text
+/cybersecurity/de/frontend/xss/
+/portal/default/reference/glossary/
+```
+
+The application registry and shared link utilities handle application routing.
+
+---
 
 ## Run locally
 
-The eight Astro/Starlight apps share a pnpm workspace, Markdoc tooling and UI components.
-Use Node.js 26 (as in CI), pnpm 11.25.0 and Python 3.9 or later for the combined build.
+### Prerequisites
 
-```sh
+Install the following tools:
+
+- Node.js 26
+- pnpm 11.25.0
+- Python 3.9 or later
+- Git
+
+Clone the repository:
+
+```bash
 git clone https://github.com/raynd/sec-atlas.git
 cd sec-atlas
-pnpm install --frozen-lockfile
+```
+
+Install dependencies:
+
+```bash
+pnpm install
+```
+
+### Start the Portal
+
+The default development command starts the Portal:
+
+```bash
 pnpm dev
 ```
 
-Open the [local portal](http://localhost:4322/sec-atlas/default/). `pnpm dev` starts **only
-the portal** in the background. Use `pnpm dev cybersecurity` for a second app, or start
-with `pnpm dev:all` for cross-domain navigation. Use `pnpm status all` and `pnpm stop all`
-to manage the servers. Start the Incident Archive independently with `pnpm dev incident-archive`
-on port 4329. No private fonts are needed.
+The Portal is available at:
 
-## Build and deploy
-
-```sh
-pnpm build
-pnpm preview --background
+```text
+http://localhost:4322/
 ```
 
-Open the [combined preview](http://localhost:4321/sec-atlas/) and run `pnpm preview stop`
-when finished. The build checks all eight apps and composes **`dist/pages/`** for static
-hosting at `/sec-atlas/`. The [Pages workflow](.github/workflows/pages.yml) adds the alert
-snapshot when available and publishes one artifact. A local build needs no live feed.
+### Start an individual application
 
-See [architecture and deployment](docs/architecture.md) for individual app commands,
-routes, validation, optional Node hosting and Docker Compose.
+To start a specific application:
+
+```bash
+pnpm dev cybersecurity
+```
+
+Replace `cybersecurity` with the desired application ID.
+
+### Start all applications
+
+To start all eight applications:
+
+```bash
+pnpm dev:all
+```
+
+The development applications use ports 4322–4329.
+
+### Check and stop applications
+
+Check the running applications:
+
+```bash
+pnpm status all
+```
+
+Stop the running applications:
+
+```bash
+pnpm stop all
+```
+
+### Incident Archive
+
+The Incident Archive can also be started independently:
+
+```bash
+pnpm dev incident-archive
+```
+
+It uses port 4329.
+
+---
+
+## Build and validation
+
+### Build an individual application
+
+```bash
+pnpm build:app cybersecurity
+```
+
+This builds the selected application independently.
+
+The individual application build writes to its own `dist/` directory. It does not update the combined deployment artifact.
+
+### Build the complete project
+
+```bash
+pnpm build
+```
+
+The full build performs the application builds and composes their outputs into:
+
+```text
+dist/pages/
+```
+
+This directory contains the combined static-site artifact used for deployment.
+
+### Quality checks
+
+Run the available checks from the repository root:
+
+```bash
+# Type checking
+pnpm typecheck
+
+# Linting
+pnpm lint
+
+# Automated tests
+pnpm test
+
+# Full validation sequence
+pnpm validate
+```
+
+For content changes, also run the application-specific checks:
+
+```bash
+pnpm test:app cybersecurity
+pnpm build:app cybersecurity
+```
+
+The application content check validates the content structure and inventory. It does not replace the automated test suite.
+
+For UI or application changes, inspect affected pages in both languages and themes. Check internal links, diagrams, responsive layouts, keyboard navigation and browser-console errors.
+
+---
+
+## Deployment
+
+SecAtlas is deployed as a combined static website through GitHub Pages.
+
+The deployment process consists of two main stages:
+
+1. Each application is built independently.
+2. The composition process combines the individual outputs into one static-site artifact.
+
+```text
+       apps/*
+          │
+          ▼
+    Individual builds
+          │
+          ▼
+      Composition
+          │
+          ▼
+      dist/pages/
+          │
+          ▼
+      GitHub Pages
+```
+
+The resulting website is published under:
+
+```text
+/sec-atlas/
+```
+
+The Portal occupies the root of the deployment path. Each specialist application is mounted under its own application prefix.
+
+GitHub Actions validates and deploys the combined artifact.
+
+A standalone Node.js build and Docker-based deployment are also supported.
+
+---
+
+## Contributing
+
+Contributions are welcome.
+
+SecAtlas is an evolving knowledge base. Improvements to technical accuracy, documentation, translations, navigation, accessibility and application functionality are valuable.
+
+### Contribution workflow
+
+1. Open an issue for substantial changes before starting implementation.
+2. Create a focused feature or fix branch.
+3. Make the change in the owning application or shared package.
+4. Run the relevant content, build and validation checks.
+5. Review affected pages in English and German.
+6. Submit a pull request describing the change, affected applications, languages, sources and checks performed.
+
+Use Conventional Commit messages.
+
+Examples:
+
+```text
+docs: improve incident archive introduction
+feat(cybersecurity): add network security guide
+fix(ui): correct application navigation
+```
+
+For factual corrections, include the page URL, language, proposed wording and supporting source.
+
+Report suspected security vulnerabilities through the private reporting process rather than public issues.
+
+### Documentation standards
+
+Contributions should aim for:
+
+- Technical accuracy and verifiable claims.
+- Clear and consistent terminology.
+- Readable structure and meaningful navigation.
+- Appropriate references to primary sources.
+- Consistent English and German content.
+- Accessible presentation and semantic markup.
+- Separation of facts, interpretations and recommendations.
+
+Avoid duplicating content across applications. Where a topic overlaps multiple security domains, establish a clear primary location and link to related material.
+
+---
+
+## Further documentation
+
+The following repository documents provide additional information:
+
+- [Architecture and application routing](docs/architecture.md)
+- [Contribution guidelines](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+- [Third-party notices and licensing](THIRD_PARTY_NOTICES.md)
+
+---
 
 ## Licensing and attribution
 
-The [MIT License](LICENSE) covers original SecAtlas software and its associated software
-documentation. It is not a blanket license for the educational collection, translations,
-examples, diagrams, artwork or branding. Their reuse needs a rights review where no terms
-are stated. Third-party software, fonts, data and agent skills retain their own terms.
+SecAtlas is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**.
 
-Read the [third-party notices and open rights questions](THIRD_PARTY_NOTICES.md) and
-[dependency inventory](docs/dependencies.md) before redistribution. IBM Plex Sans and
-Fira Code ship with their OFL notices. No proprietary fonts are bundled or required.
+You are free to share and adapt the material under the terms of this license:
+
+- **Attribution** – Give appropriate credit.
+- **NonCommercial** – Do not use the material for commercial purposes.
+- **ShareAlike** – Distribute adaptations under the same license.
+
+Some third-party assets, references, trademarks, standards and other materials may be subject to separate copyright or licensing terms.
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for additional information.
+
+---
+
+**SecAtlas – Connecting security knowledge across disciplines.**
