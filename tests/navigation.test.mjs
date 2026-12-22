@@ -11,23 +11,70 @@ import {
 	registry,
 } from '../packages/ui/navigation.mjs';
 
-const tokens = readFileSync(new URL('../packages/ui/styles/tokens.css', import.meta.url), 'utf8');
+const brandsCss = readFileSync(
+	new URL('../packages/ui/styles/brands.css', import.meta.url),
+	'utf8',
+);
 
-function paletteColor(name, mode, role) {
-	const rule = tokens.match(new RegExp(`\\[data-palette="${name}"\\][\\s\\S]*?\\{([^}]*)\\}`));
-	assert.ok(rule, `${name}: missing CSS palette rule`);
-	const color = rule[1].match(
-		new RegExp(`--sa-palette-${mode}-${role}:\\s*(oklch\\([^)]*\\))`),
-	)?.[1];
-	assert.ok(color, `${name}/${mode}/${role}: missing OKLCH token`);
-	return color;
+// Palette roles are derived from each app's --brand via relative color syntax
+// (see brands.css). These helpers re-evaluate that derivation in JS so the
+// contrast guarantees below are checked against the real CSS, not a copy.
+const CALC = String.raw`calc\([lc] [+\-*] [\d.]+\)`;
+const COMPONENT = String.raw`(?:${CALC}|[\d.]+|h)`;
+const DERIVATION = new RegExp(
+	String.raw`^oklch\(from var\(--brand\) (${COMPONENT}) (${COMPONENT}) (${COMPONENT})\)$`,
+);
+
+function evalComponent(expr, [l, c, h]) {
+	const lightness = expr.match(/^calc\(l ([+-]) ([\d.]+)\)$/);
+	if (lightness) {
+		return lightness[1] === '+' ? l + Number(lightness[2]) : l - Number(lightness[2]);
+	}
+	const chroma = expr.match(/^calc\(c \* ([\d.]+)\)$/);
+	if (chroma) {
+		return c * Number(chroma[1]);
+	}
+	if (/^[\d.]+$/.test(expr)) {
+		return Number(expr);
+	}
+	if (expr === 'h') {
+		return h;
+	}
+	throw new Error(`cannot evaluate palette component: ${expr}`);
 }
 
-function luminance(oklch) {
-	const [, lightness, chroma, hue] = oklch.match(/^oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)$/);
-	const l = Number(lightness);
-	const c = Number(chroma);
-	const radians = (Number(hue) * Math.PI) / 180;
+function evalDerivation(expr, brand) {
+	const value = expr.trim();
+	if (value === 'var(--brand)') {
+		return [...brand];
+	}
+	const match = value.match(DERIVATION);
+	assert.ok(match, `unparseable palette derivation: ${value}`);
+	return [
+		evalComponent(match[1], brand),
+		evalComponent(match[2], brand),
+		evalComponent(match[3], brand),
+	];
+}
+
+function brandColor(name) {
+	const rule = brandsCss.match(
+		new RegExp(
+			String.raw`\[data-palette="${name}"\][\s\S]*?--brand:\s*oklch\(([\d.]+)\s+([\d.]+)\s+([\d.]+)\)`,
+		),
+	);
+	assert.ok(rule, `${name}: missing --brand in brands.css`);
+	return [Number(rule[1]), Number(rule[2]), Number(rule[3])];
+}
+
+function paletteColor(name, mode, role) {
+	const rule = brandsCss.match(new RegExp(String.raw`--sa-palette-${mode}-${role}:\s*([^;]+);`));
+	assert.ok(rule, `${name}/${mode}/${role}: missing derivation in brands.css`);
+	return evalDerivation(rule[1], brandColor(name));
+}
+
+function luminance([l, c, h]) {
+	const radians = (h * Math.PI) / 180;
 	const a = c * Math.cos(radians);
 	const b = c * Math.sin(radians);
 	const lRoot = l + 0.3963377774 * a + 0.2158037573 * b;
@@ -48,7 +95,9 @@ test('application palettes distinguish domains and meet contrast on the tinted s
 	for (const mode of ['light', 'dark']) {
 		const colors = new Set();
 		for (const app of Object.values(apps)) {
-			const primary = paletteColor(app.palette, mode, 'primary');
+			const primary = paletteColor(app.palette, mode, 'primary')
+				.map((value) => value.toFixed(4))
+				.join(' ');
 			assert.ok(!colors.has(primary), `${app.id}: duplicate ${mode} primary`);
 			colors.add(primary);
 			for (const [role, minimum] of [

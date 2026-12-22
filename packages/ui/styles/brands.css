@@ -1,0 +1,80 @@
+/*
+ * Brand colors — one per application.
+ *
+ * Every app is a brand. To rebrand an app, change its single --brand value
+ * below; the eight palette roles (subtle / border / primary / hover, each in
+ * a light and a dark variant) are derived from it with relative color syntax,
+ * so one edit restyles every surface that app touches.
+ *
+ * The registry (packages/ui/navigation.mjs) supplies the palette identifier
+ * only — never color data — so this file stays the single source of truth.
+ *
+ * tests/navigation.test.mjs parses the derivation below and recomputes the
+ * roles to verify contrast, so tuning an offset here is checked automatically.
+ *
+ * Browsers without relative-color support (pre-2023) drop the derived
+ * declarations and fall back to the default blue palette through the var()
+ * fallbacks in tokens.css; --brand itself is plain oklch() and still applies.
+ */
+@layer secatlas.tokens {
+	/* Default brand, used when no palette identifier is present. */
+	:root {
+		--brand: oklch(0.4949 0.1992 260.6);
+	}
+
+	/* Per-app brand colors. Each selector pairs the component hook with the
+	   page-level meta tag that site.mjs injects from the app registry. */
+	[data-palette="indigo"],
+	:root:has(meta[name="secatlas-palette"][content="indigo"]) {
+		--brand: oklch(0.4529 0.1629 275.68);
+	}
+	[data-palette="teal"],
+	:root:has(meta[name="secatlas-palette"][content="teal"]) {
+		--brand: oklch(0.4685 0.0823 185.73);
+	}
+	[data-palette="violet"],
+	:root:has(meta[name="secatlas-palette"][content="violet"]) {
+		--brand: oklch(0.4642 0.18 299.27);
+	}
+	[data-palette="amber"],
+	:root:has(meta[name="secatlas-palette"][content="amber"]) {
+		--brand: oklch(0.4743 0.1111 60.08);
+	}
+	[data-palette="rose"],
+	:root:has(meta[name="secatlas-palette"][content="rose"]) {
+		--brand: oklch(0.4897 0.1545 5.89);
+	}
+	[data-palette="green"],
+	:root:has(meta[name="secatlas-palette"][content="green"]) {
+		--brand: oklch(0.4637 0.1076 148.58);
+	}
+	[data-palette="slate-blue"],
+	:root:has(meta[name="secatlas-palette"][content="slate-blue"]) {
+		--brand: oklch(0.4476 0.0806 258.49);
+	}
+	[data-palette="cobalt"],
+	:root:has(meta[name="secatlas-palette"][content="cobalt"]) {
+		--brand: oklch(0.4662 0.0703 239.28);
+	}
+
+	/*
+	 * Derive the eight palette roles from --brand.
+	 *
+	 * Light theme: subtle is a pale wash, then border, primary and hover step
+	 * progressively darker. Dark theme: subtle is a deep wash, then border,
+	 * primary and hover step progressively lighter. Chroma scales with the
+	 * brand's own chroma (muted brands stay muted, vivid brands stay vivid);
+	 * out-of-gamut values are clipped by the browser at render time.
+	 */
+	:root,
+	[data-palette] {
+		--sa-palette-light-subtle: oklch(from var(--brand) 0.96 calc(c * 0.2) h);
+		--sa-palette-light-border: oklch(from var(--brand) calc(l + 0.15) calc(c * 0.9) h);
+		--sa-palette-light-primary: var(--brand);
+		--sa-palette-light-hover: oklch(from var(--brand) calc(l - 0.1) calc(c * 0.8) h);
+		--sa-palette-dark-subtle: oklch(from var(--brand) 0.3 calc(c * 0.45) h);
+		--sa-palette-dark-border: oklch(from var(--brand) calc(l + 0.17) calc(c * 0.9) h);
+		--sa-palette-dark-primary: oklch(from var(--brand) calc(l + 0.36) calc(c * 1.15) h);
+		--sa-palette-dark-hover: oklch(from var(--brand) calc(l + 0.44) calc(c * 0.8) h);
+	}
+}
