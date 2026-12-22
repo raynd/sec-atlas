@@ -1,5 +1,12 @@
 # SecAtlas
 
+[![Pages deploy](https://img.shields.io/github/actions/workflow/status/raynd/sec-atlas/pages.yml?label=pages%20deploy&logo=github)](https://github.com/raynd/sec-atlas/actions/workflows/pages.yml)
+[![Site](https://img.shields.io/website?url=https%3A%2F%2Fraynd.github.io%2Fsec-atlas%2F&label=site)](https://raynd.github.io/sec-atlas/)
+[![Last commit](https://img.shields.io/github/last-commit/raynd/sec-atlas)](https://github.com/raynd/sec-atlas/commits/main)
+![Status](https://img.shields.io/badge/status-actively%20under%20development-yellow)
+[![License: MIT](https://img.shields.io/github/license/raynd/sec-atlas)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/raynd/sec-atlas)](https://github.com/raynd/sec-atlas/releases)
+
 SecAtlas is an interdisciplinary knowledge base that connects security subdomains.
 
 [Explore SecAtlas](https://raynd.github.io/sec-atlas/default/)
