@@ -9,7 +9,7 @@ const app = activeApp(import.meta.env.BASE_URL);
 const home = Astro.url.pathname === siteTitleHref;
 ---
 
-<nav aria-label={locale === 'de' ? 'Brotkrumennavigation' : 'Breadcrumbs'} data-pagefind-ignore>
+<nav class="sa-breadcrumbs" aria-label={locale === 'de' ? 'Brotkrumennavigation' : 'Breadcrumbs'} data-pagefind-ignore>
 	<ol>
 		{app.id !== 'portal' && <li><a href={appUrl('portal', locale, '', import.meta.env.DEV)}>SecAtlas</a></li>}
 		<li>
@@ -20,47 +20,3 @@ const home = Astro.url.pathname === siteTitleHref;
 	</ol>
 </nav>
 <Title />
-
-<style>
-	@layer secatlas.components {
-		ol, li {
-			display: flex;
-			align-items: center;
-			gap: var(--sa-space-2);
-		}
-		ol {
-			column-gap: var(--sa-space-3);
-			flex-wrap: wrap;
-			list-style: none;
-			padding: 0;
-			font: var(--sa-type-breadcrumb);
-			color: var(--sa-text-secondary);
-			overflow-wrap: anywhere;
-		}
-		li + li::before {
-			content: "";
-			height: var(--sa-space-3);
-			border-inline-start: var(--sa-border-width) solid var(--sa-border);
-			transform: skew(-20deg);
-		}
-		a, li :global(svg) {
-			color: var(--sa-brand-primary);
-		}
-		a {
-			display: inline-flex;
-			align-items: center;
-			min-block-size: var(--sa-space-6);
-			text-decoration: none;
-			text-underline-offset: var(--sa-underline-offset);
-		}
-		a:hover { text-decoration: underline; }
-		nav + :global(h1) {
-			font: var(--sa-type-h1);
-			letter-spacing: var(--sa-track-heading);
-			margin-block-start: var(--sa-space-5);
-			overflow-wrap: anywhere;
-			text-wrap: balance;
-		}
-		nav + :global(h1:lang(de)) { hyphens: auto; }
-	}
-</style>

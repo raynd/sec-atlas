@@ -10,8 +10,12 @@ import mermaid from 'astro-mermaid';
 import { monoLisa } from './monolisa.mjs';
 import { writeNotices } from './notices.mjs';
 
-/** @param {string} id @param {Parameters<typeof starlight>[0]['sidebar']} sidebar */
-export function siteConfig(id, sidebar) {
+/**
+ * @param {string} id
+ * @param {Parameters<typeof starlight>[0]['sidebar']} sidebar
+ * @param {string[]} [extraCss] App-local stylesheets loaded after the shared theme.
+ */
+export function siteConfig(id, sidebar, extraCss = []) {
 	const app = apps[id];
 	if (!app || basename(process.cwd()) !== id) throw new Error(`Wrong application root for ${id}`);
 	const portal = id === 'portal';
@@ -151,7 +155,7 @@ export function siteConfig(id, sidebar) {
 					{ tag: 'meta', attrs: { name: 'text-scale', content: 'scale' } },
 					{ tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' } },
 				],
-				customCss: ['@secatlas/ui/theme.css'],
+				customCss: ['@secatlas/ui/theme.css', ...extraCss],
 				expressiveCode: {
 					defaultProps: { wrap: true, overridesByLang: { text: { wrap: false } } },
 					styleOverrides: {

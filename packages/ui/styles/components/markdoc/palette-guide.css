@@ -1,0 +1,43 @@
+@layer secatlas.components {
+	.swatches {
+		display: grid;
+		padding: 0;
+		list-style: none;
+		gap: var(--sa-space-2);
+	}
+
+	.swatches li {
+		display: flex;
+		align-items: center;
+		gap: var(--sa-space-3);
+		background: var(--sa-brand-subtle);
+		color: var(--sa-brand-primary);
+		border-inline-start: var(--sa-accent-width) solid var(--sa-brand-border);
+		padding: var(--sa-space-2) var(--sa-space-3);
+		overflow-wrap: anywhere;
+	}
+
+	.swatches small {
+		display: block;
+		font: var(--sa-type-code-small);
+	}
+
+	.swatch-pair {
+		display: flex;
+		margin-inline-start: auto;
+		border: var(--sa-border-width) solid var(--sa-brand-border);
+	}
+
+	.swatch-pair > span {
+		inline-size: var(--sa-space-4);
+		block-size: var(--sa-space-4);
+	}
+
+	.swatch-light {
+		background: var(--sa-palette-light-primary);
+	}
+
+	.swatch-dark {
+		background: var(--sa-palette-dark-primary);
+	}
+}

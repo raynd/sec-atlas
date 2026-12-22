@@ -1,0 +1,101 @@
+@layer secatlas.components {
+	.atlas-hero {
+		--plate-width: 36rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		background: var(--sa-surface-tint);
+	}
+	.atlas-hero[data-hero="portal"] {
+		background: var(--sa-surface);
+	}
+	.atlas-hero .copy {
+		display: grid;
+		align-content: center;
+		gap: var(--sa-space-5);
+		min-inline-size: 0;
+		padding: var(--sa-chapter-gap) var(--sa-gutter);
+	}
+	.atlas-hero .sa-label,
+	.atlas-hero .actions,
+	.atlas-hero a {
+		display: flex;
+		align-items: center;
+		gap: var(--sa-space-3);
+	}
+	.atlas-hero .sa-label {
+		color: var(--sa-brand-primary);
+		margin-block-end: var(--sa-space-2);
+	}
+	.atlas-hero h1 {
+		font: var(--sa-type-display-xl);
+		letter-spacing: var(--sa-track-display);
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+		color: var(--sa-hero-ink);
+	}
+	.atlas-hero h1:lang(de) {
+		hyphens: auto;
+	}
+	.atlas-hero .lede {
+		max-inline-size: var(--sa-lead-measure);
+		font: var(--sa-type-lead);
+		color: var(--sa-text-secondary);
+		text-wrap: pretty;
+	}
+	.atlas-hero .actions {
+		flex-wrap: wrap;
+		gap: var(--sa-space-2) var(--sa-space-6);
+		margin-block-start: var(--sa-space-3);
+	}
+	.atlas-hero a {
+		padding-block: var(--sa-space-3);
+		color: var(--sa-interactive-primary);
+		text-underline-offset: var(--sa-space-1);
+		font: var(--sa-type-button);
+	}
+	.atlas-hero a svg {
+		flex-shrink: 0;
+	}
+	.atlas-hero a:first-child {
+		padding-inline: var(--sa-space-5);
+		color: var(--sa-brand-foreground);
+		background: var(--sa-brand-primary);
+		text-decoration: none;
+	}
+	.atlas-hero a:hover {
+		color: var(--sa-brand-strong);
+	}
+	.atlas-hero a:first-child:hover {
+		background: var(--sa-brand-primary-hover);
+		color: var(--sa-brand-foreground);
+	}
+	.atlas-hero .plate {
+		--drawing-base: var(--sa-hero-surface);
+		display: grid;
+		place-items: center;
+		color: var(--sa-hero-line);
+		background: var(--drawing-base);
+		padding: var(--sa-space-4) var(--sa-gutter);
+	}
+	.atlas-hero .drawing {
+		inline-size: min(100%, 18rem);
+	}
+	@media (min-width: 50rem) {
+		.atlas-hero {
+			grid-template-columns: var(--sa-gutter) var(--sa-spread) var(--sa-gutter);
+		}
+		.atlas-hero .copy {
+			grid-column: 2;
+			padding-block: var(--sa-section-space);
+			padding-inline: 0 var(--sa-card-pad);
+		}
+		.atlas-hero .plate {
+			grid-column: 3 / -1;
+			padding: var(--sa-grid-gap);
+			padding-inline-end: max(var(--sa-grid-gap), (100vw - var(--sa-spread-width)) / 2);
+		}
+		.atlas-hero .drawing {
+			inline-size: min(100%, var(--plate-width));
+		}
+	}
+}

@@ -1,0 +1,19 @@
+@layer secatlas.components {
+	.evidence {
+		overflow-wrap: anywhere;
+		border-block-start: var(--sa-hairline);
+		padding-block-start: var(--sa-space-3);
+	}
+
+	.evidence time {
+		display: block;
+		color: var(--sa-brand-primary);
+		font: var(--sa-type-metadata);
+		letter-spacing: var(--sa-track-meta);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.evidence > p {
+		margin-block-start: var(--sa-space-1);
+	}
+}

@@ -1,0 +1,13 @@
+@layer secatlas.components {
+	.sa-landing {
+		overflow-wrap: anywhere;
+		color: var(--sa-text-primary);
+	}
+
+	.sa-landing .section-heading {
+		font: var(--sa-type-display-m);
+		letter-spacing: var(--sa-track-heading);
+		text-wrap: balance;
+		hyphens: auto;
+	}
+}

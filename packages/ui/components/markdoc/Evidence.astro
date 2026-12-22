@@ -23,21 +23,3 @@ if (kind === 'assessment' && !confidence?.trim()) {
 	{confidence && <span> · {locale === 'de' ? 'Konfidenz' : 'Confidence'}: {confidence}</span>}
 	<slot />
 </div>
-
-<style>
-	@layer secatlas.components {
-		.evidence {
-			overflow-wrap: anywhere;
-			border-block-start: var(--sa-hairline);
-			padding-block-start: var(--sa-space-3);
-		}
-		.evidence time {
-			display: block;
-			color: var(--sa-brand-primary);
-			font: var(--sa-type-metadata);
-			letter-spacing: var(--sa-track-meta);
-			font-variant-numeric: tabular-nums;
-		}
-		.evidence > :global(p) { margin-block-start: var(--sa-space-1); }
-	}
-</style>

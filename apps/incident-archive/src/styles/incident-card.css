@@ -1,0 +1,87 @@
+@layer secatlas.components {
+	.incident-card {
+		container: incident-card / inline-size;
+		min-inline-size: 0;
+		padding: var(--sa-panel-pad);
+		border: var(--sa-hairline);
+		border-block-start: var(--sa-accent-width) solid var(--sa-brand-primary);
+		background: var(--sa-surface-subtle);
+	}
+	.incident-card article {
+		display: grid;
+		gap: var(--sa-space-4);
+	}
+	.incident-card .card-heading {
+		display: grid;
+		gap: var(--sa-space-2);
+	}
+	.incident-card .card-heading h3 {
+		margin: 0;
+		font: var(--sa-type-h3);
+		letter-spacing: var(--sa-track-subhead);
+		text-wrap: pretty;
+	}
+	.incident-card .card-heading a,
+	.incident-card .card-footer a {
+		color: var(--sa-interactive-primary);
+		text-underline-offset: var(--sa-underline-offset);
+	}
+	.incident-card p {
+		margin: 0;
+	}
+	.incident-card .historical-badge {
+		justify-self: start;
+		padding: var(--sa-badge-padding-block) var(--sa-badge-padding-inline);
+		background: var(--sa-status-warning-bg);
+		color: var(--sa-status-warning);
+		font: var(--sa-type-badge);
+	}
+	.incident-card .card-meta {
+		display: grid;
+		gap: var(--sa-space-3);
+		margin: 0;
+	}
+	.incident-card .card-meta div {
+		min-inline-size: 0;
+	}
+	.incident-card .card-meta dt {
+		color: var(--sa-text-secondary);
+		font: var(--sa-type-form-label);
+	}
+	.incident-card .card-meta dd {
+		margin: 0;
+	}
+	.incident-card .card-footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sa-space-2) var(--sa-space-4);
+		padding-block-start: var(--sa-space-3);
+		border-block-start: var(--sa-hairline);
+		font: var(--sa-type-body-sm);
+	}
+	.incident-card .card-footer > span {
+		color: var(--sa-text-secondary);
+	}
+	.incident-card .visually-hidden {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.incident-card[hidden] {
+		/* biome-ignore lint/complexity/noImportantStyles: filter script toggles [hidden]; must win over display rules. */
+		display: none !important;
+	}
+	@container incident-card (inline-size >= 40rem) {
+		.incident-card .card-meta {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@container incident-card (inline-size >= 64rem) {
+		.incident-card .card-meta {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+}

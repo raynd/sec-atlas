@@ -1,0 +1,8 @@
+@layer secatlas.components {
+	svg[data-motif] {
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+		pointer-events: none;
+	}
+}

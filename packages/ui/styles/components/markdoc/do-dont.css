@@ -1,0 +1,41 @@
+@layer secatlas.components {
+	.comparison {
+		display: grid;
+		gap: var(--sa-space-3);
+		overflow-wrap: anywhere;
+	}
+
+	.comparison div {
+		margin: 0;
+		padding: var(--sa-panel-pad);
+		background: var(--sa-status-success-bg);
+	}
+
+	.comparison div + div {
+		background: var(--sa-status-danger-bg);
+	}
+
+	.comparison dt {
+		display: flex;
+		align-items: center;
+		gap: var(--sa-space-2);
+		color: var(--sa-status-success);
+		font: var(--sa-type-technical-label);
+		text-transform: uppercase;
+		letter-spacing: var(--sa-track-label);
+	}
+
+	.comparison div + div dt {
+		color: var(--sa-status-danger);
+	}
+
+	.comparison dd {
+		padding: 0;
+	}
+
+	@media (min-width: 40rem) {
+		.comparison {
+			grid-template-columns: var(--sa-pair);
+		}
+	}
+}

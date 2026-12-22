@@ -1,0 +1,38 @@
+@layer secatlas.components {
+	.sev {
+		display: inline-block;
+		padding: var(--sa-badge-padding-block) var(--sa-badge-padding-inline);
+		font: var(--sa-type-badge);
+		letter-spacing: var(--sa-track-meta);
+		overflow-wrap: anywhere;
+		vertical-align: middle;
+		color: var(--sev-fg);
+		background: var(--sev-bg);
+		border-inline-start: var(--sa-accent-width) solid currentColor;
+	}
+
+	.sev--critical {
+		--sev-fg: var(--sa-sev-critical-fg);
+		--sev-bg: var(--sa-sev-critical-bg);
+	}
+
+	.sev--high {
+		--sev-fg: var(--sa-sev-high-fg);
+		--sev-bg: var(--sa-sev-high-bg);
+	}
+
+	.sev--medium {
+		--sev-fg: var(--sa-sev-medium-fg);
+		--sev-bg: var(--sa-sev-medium-bg);
+	}
+
+	.sev--low {
+		--sev-fg: var(--sa-sev-low-fg);
+		--sev-bg: var(--sa-sev-low-bg);
+	}
+
+	.sev--info {
+		--sev-fg: var(--sa-status-info);
+		--sev-bg: var(--sa-status-info-bg);
+	}
+}

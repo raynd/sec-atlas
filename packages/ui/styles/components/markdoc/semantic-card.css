@@ -1,0 +1,102 @@
+@layer secatlas.components {
+	.panel {
+		--panel-ink: var(--sa-brand-primary);
+		--panel-surface: var(--sa-surface-subtle);
+		--sl-content-gap-y: var(--sa-space-3);
+		border-block-start: var(--sa-rule-width) solid var(--panel-ink);
+		padding: var(--sa-panel-pad);
+		background: color-mix(in oklab, var(--panel-surface) var(--sa-panel-tint), var(--sa-surface));
+		color: var(--sa-text-primary);
+		overflow-wrap: anywhere;
+	}
+
+	.panel.box {
+		border-block-start: 0;
+		border-inline-start: var(--sa-accent-width) solid var(--panel-ink);
+		padding-block: var(--sa-space-4);
+	}
+
+	.panel[data-tone="info"] {
+		--panel-ink: var(--sa-status-info);
+		--panel-surface: var(--sa-status-info-bg);
+	}
+
+	.panel[data-tone="success"] {
+		--panel-ink: var(--sa-status-success);
+		--panel-surface: var(--sa-status-success-bg);
+	}
+
+	.panel[data-tone="warning"] {
+		--panel-ink: var(--sa-status-warning);
+		--panel-surface: var(--sa-status-warning-bg);
+	}
+
+	.panel[data-tone="danger"] {
+		--panel-ink: var(--sa-status-danger);
+		--panel-surface: var(--sa-status-danger-bg);
+	}
+
+	.panel[data-pattern="key-takeaway"] {
+		font: var(--sa-type-intro);
+	}
+
+	.panel[data-pattern="incident-reference"] {
+		background: var(--sa-surface-subtle);
+	}
+
+	.panel .body a {
+		color: var(--panel-ink);
+	}
+
+	.panel .heading {
+		display: flex;
+		gap: var(--sa-space-2);
+		align-items: center;
+		color: var(--panel-ink);
+		font: var(--sa-type-technical-label);
+		letter-spacing: var(--sa-track-label);
+		text-transform: uppercase;
+		overflow-wrap: anywhere;
+	}
+
+	.panel .heading:lang(de) {
+		hyphens: auto;
+	}
+
+	.panel .heading strong {
+		font-weight: inherit;
+	}
+
+	.panel .heading svg {
+		flex-shrink: 0;
+	}
+
+	.panel .title {
+		font: var(--sa-type-h3);
+		letter-spacing: var(--sa-track-heading);
+		text-wrap: balance;
+	}
+
+	.panel .description {
+		margin-block-start: var(--sa-space-1);
+		color: var(--sa-text-secondary);
+		font: var(--sa-type-body-sm);
+	}
+
+	.panel .body:empty {
+		display: none;
+	}
+
+	@container reading (min-width: 36rem) {
+		.panel.box {
+			display: grid;
+			grid-template-columns: var(--sa-index);
+			gap: var(--sa-space-4);
+			align-items: first baseline;
+		}
+
+		.panel.box .message {
+			margin: 0;
+		}
+	}
+}

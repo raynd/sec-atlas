@@ -1,0 +1,19 @@
+@layer secatlas.components {
+	[data-pattern="incident-reference"] dl {
+		display: grid;
+		grid-template-columns: fit-content(42%) minmax(0, 1fr);
+		gap: var(--sa-space-2) var(--sa-space-4);
+		font: var(--sa-type-body-sm);
+	}
+
+	[data-pattern="incident-reference"] dl :is(dt, dd) {
+		padding: 0;
+		margin: 0;
+	}
+
+	[data-pattern="incident-reference"] dt {
+		font: var(--sa-type-metadata);
+		letter-spacing: var(--sa-track-meta);
+		color: var(--sa-text-secondary);
+	}
+}

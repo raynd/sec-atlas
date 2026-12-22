@@ -1,0 +1,131 @@
+@layer secatlas.components {
+	.app-card {
+		--app-card-ink: var(--sa-brand-primary, var(--sa-blue-600));
+		--app-card-surface: var(--sa-surface-tint);
+		--app-card-copy: var(--sa-text-secondary);
+		--sa-focus-ring: var(--app-card-ink);
+		display: grid;
+		grid-template-columns: var(--app-columns, minmax(0, 1fr));
+		align-content: space-between;
+		gap: var(--sa-space-6);
+		padding: var(--app-padding, var(--sa-panel-pad));
+		background: var(--app-card-surface);
+		overflow-wrap: anywhere;
+		color: var(--app-card-ink);
+	}
+
+	.directory .app-card:first-child {
+		--app-card-ink: var(--sa-on-solid);
+		--app-card-copy: var(--app-card-ink);
+		--app-card-surface: var(--sa-brand-solid);
+		--app-padding: var(--sa-card-pad);
+	}
+
+	.directory .app-card:first-child h3 {
+		font: var(--sa-type-display-l);
+	}
+
+	.directory .app-card:first-child p {
+		font: var(--sa-type-intro);
+	}
+
+	.directory .app-card:nth-child(n + 4) {
+		--app-card-surface: var(--sa-surface);
+		border-block-start: var(--sa-rule-width) solid var(--app-card-ink);
+		padding-inline: 0;
+	}
+
+	.app-card .overview {
+		display: grid;
+		gap: var(--sa-space-3);
+		align-content: start;
+	}
+
+	.app-card .sa-label {
+		display: flex;
+		align-items: center;
+		gap: var(--sa-space-2);
+		margin-block-end: var(--sa-space-2);
+	}
+
+	.app-card p {
+		max-inline-size: var(--sa-lead-measure);
+		font: var(--sa-type-body);
+		color: var(--app-card-copy);
+		text-wrap: pretty;
+	}
+
+	.app-card h3 {
+		font: var(--sa-type-display-m);
+		letter-spacing: var(--sa-track-heading);
+		color: inherit;
+		hyphens: auto;
+	}
+
+	.app-card a {
+		display: inline-flex;
+		gap: var(--sa-space-2);
+		align-items: center;
+		color: var(--app-card-ink);
+		min-block-size: var(--sa-target);
+		text-underline-offset: var(--sa-space-1);
+	}
+
+	.app-card h3 a {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		text-decoration: none;
+		gap: var(--sa-space-3);
+		text-wrap: balance;
+	}
+
+	.app-card h3 svg {
+		font-size: var(--sa-size-h3);
+	}
+
+	.app-card a:hover {
+		text-decoration: underline;
+		text-decoration-thickness: var(--sa-rule-width);
+	}
+
+	.app-card ul {
+		list-style: none;
+		padding: 0;
+	}
+
+	.app-card .links {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--sa-space-3);
+		font: var(--sa-type-nav);
+		hyphens: auto;
+	}
+
+	.app-card .quicklinks li {
+		border-block-start: var(--sa-border-width) solid
+			color-mix(in oklab, currentColor 32%, transparent);
+	}
+
+	.app-card .quicklinks a {
+		display: flex;
+		padding-block: var(--sa-space-2);
+		text-decoration: none;
+	}
+
+	.app-card .quicklinks a:hover {
+		text-decoration: underline;
+	}
+
+	.app-card .sources {
+		font: var(--sa-type-caption);
+	}
+
+	.app-card a svg {
+		flex-shrink: 0;
+	}
+
+	.app-card:focus-within h3 a {
+		text-decoration: underline;
+	}
+}

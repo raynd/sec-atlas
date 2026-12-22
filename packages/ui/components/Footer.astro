@@ -6,43 +6,9 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 ---
 
 <Footer />
-<nav aria-label={locale === 'de' ? 'SecAtlas-Ressourcen' : 'SecAtlas resources'} data-pagefind-ignore>
+<nav class="sa-footer-resources" aria-label={locale === 'de' ? 'SecAtlas-Ressourcen' : 'SecAtlas resources'} data-pagefind-ignore>
 	<strong>SecAtlas</strong>
 	{apps.portal.topics.map(({ appId, paths, labels }) => (
 		<a href={appUrl(appId ?? 'portal', locale, paths[locale], import.meta.env.DEV)}>{labels[locale]}</a>
 	))}
 </nav>
-
-<style>
-	@layer secatlas.components {
-		nav {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: var(--sa-space-2) var(--sa-space-4);
-			padding-block: var(--sa-space-5);
-			border-block-start: var(--sa-hairline);
-			color: var(--sa-brand-strong);
-			font: var(--sa-type-nav);
-		}
-		:global(.sa-landing) nav {
-			padding: var(--sa-space-8) var(--sa-gutter);
-			column-gap: var(--sa-space-8);
-			background: var(--sa-surface-tint);
-		}
-		strong {
-			margin-inline-end: auto;
-			font: var(--sa-type-h4);
-		}
-		a {
-			color: var(--sa-brand-primary);
-			text-underline-offset: var(--sa-space-1);
-			text-decoration: none;
-			padding-block: var(--sa-space-1);
-		}
-		a:hover { text-decoration: underline; }
-		@media (width < 40rem) {
-			strong { flex-basis: 100%; }
-		}
-	}
-</style>

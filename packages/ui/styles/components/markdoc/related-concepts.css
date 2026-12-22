@@ -1,0 +1,36 @@
+@layer secatlas.components {
+	.related-concepts {
+		--related-border: var(--sa-brand-accent);
+		border-block: var(--sa-hairline);
+		padding-block: var(--sa-space-4);
+		margin-block: var(--sa-space-6);
+		overflow-wrap: anywhere;
+	}
+
+	.related-concepts > p {
+		display: flex;
+		align-items: center;
+		gap: var(--sa-space-2);
+		color: var(--related-border);
+		font: var(--sa-type-technical-label);
+		text-transform: uppercase;
+		letter-spacing: var(--sa-track-label);
+	}
+
+	@container reading (min-width: 36rem) {
+		.related-concepts {
+			display: grid;
+			grid-template-columns: var(--sa-index);
+			column-gap: var(--sa-space-4);
+			align-items: start;
+		}
+
+		.related-concepts > :not(:first-child) {
+			grid-column: 2;
+		}
+
+		.related-concepts > :nth-child(2) {
+			margin-block-start: 0;
+		}
+	}
+}
