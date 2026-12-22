@@ -163,3 +163,4 @@ __pycache__/
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+content-research/
