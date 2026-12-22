@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.5.0...sec-atlas-v0.5.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **incident-archive:** improve archive card layouts ([4f01d71](https://github.com/raynd/sec-atlas/commit/4f01d71d1081c24a541810f83ea61553eb6fcb3e))
+
 ## [0.5.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.4.0...sec-atlas-v0.5.0) (2026-12-21)
 
 
