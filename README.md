@@ -1,6 +1,7 @@
 # SecAtlas
 
-[![License](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-blue.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Status](https://img.shields.io/badge/status-in%20development-yellow.svg)](#)
 [![Astro](https://img.shields.io/badge/Astro-7-BC52EE.svg?logo=astro)](https://astro.build/)
 [![Starlight](https://img.shields.io/badge/Starlight-Documentation-7C3AED.svg)](https://starlight.astro.build/)
 [![Markdoc](https://img.shields.io/badge/Content-Markdoc-000000.svg)](https://markdoc.dev/)
@@ -519,13 +520,9 @@ The following repository documents provide additional information:
 
 ## Licensing and attribution
 
-SecAtlas is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)**.
+SecAtlas is licensed under the **MIT License**.
 
-You are free to share and adapt the material under the terms of this license:
-
-- **Attribution** – Give appropriate credit.
-- **NonCommercial** – Do not use the material for commercial purposes.
-- **ShareAlike** – Distribute adaptations under the same license.
+You are free to use, copy, modify, merge, publish, distribute, sublicense and sell copies of the software, subject to the terms and conditions in [LICENSE](LICENSE).
 
 Some third-party assets, references, trademarks, standards and other materials may be subject to separate copyright or licensing terms.
 
