@@ -339,10 +339,13 @@ def check_workspace():
     for app in APPS.values():
         root = ROOT / app["destination"]
         expected.add(root / "index.html")
+        # Starlight emits a /default/ bounce for cached pre-migration 301s.
+        expected.add(root / "default" / "index.html")
         for name in ("client", "server", "api", "sec-atlas"):
             if (root / name).exists():
                 errors.append(f"{root}: unexpected output directory: {name}")
         check_redirect(root / "index.html", app["base"] + "en/")
+        check_redirect(root / "default" / "index.html", app["base"] + "en/")
         check_search(app, root)
         check_notices(root)
         if any(p["diagrams"] for p in app["pages"]) and not any(
