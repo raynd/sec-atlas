@@ -44,8 +44,8 @@
 	}
 	.atlas-hero .actions {
 		flex-wrap: wrap;
-		gap: var(--sa-space-2) var(--sa-space-6);
-		margin-block-start: var(--sa-space-3);
+		gap: var(--sa-space-3) var(--sa-space-6);
+		margin-block-start: var(--sa-space-4);
 	}
 	.atlas-hero a {
 		padding-block: var(--sa-space-3);
@@ -57,7 +57,7 @@
 		flex-shrink: 0;
 	}
 	.atlas-hero a:first-child {
-		padding-inline: var(--sa-space-5);
+		padding: var(--sa-space-4) var(--sa-space-6);
 		color: var(--sa-brand-foreground);
 		background: var(--sa-brand-primary);
 		text-decoration: none;

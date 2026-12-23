@@ -38,10 +38,10 @@
 		display: grid;
 		grid-template-columns: var(--sa-pair);
 		align-items: center;
-		gap: var(--sa-space-1) var(--sa-grid-gap);
+		gap: var(--sa-space-3) var(--sa-grid-gap);
 		font: var(--sa-type-nav);
-		padding-block: var(--sa-space-3);
-		border-block: var(--sa-hairline);
+		padding: var(--sa-panel-pad);
+		background: var(--sa-card-surface);
 	}
 	nav.quicklinks span {
 		color: var(--sa-text-secondary);

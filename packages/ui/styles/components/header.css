@@ -45,7 +45,7 @@
 	.sa-header .portal {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--sa-space-1);
+		gap: var(--sa-space-2);
 		font: var(--sa-type-form-label);
 		color: var(--sa-brand-strong);
 		text-decoration: none;

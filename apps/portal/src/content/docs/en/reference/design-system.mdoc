@@ -29,6 +29,8 @@ Each swatch previews its **light / dark** primary colours. The application regis
 | App identity | `--sa-brand-primary`, `--sa-brand-subtle`, `--sa-brand-border` |
 | Tinted cards with strong text | `--sa-brand-wash`, `--sa-brand-strong` |
 | Filled and dark cards with light text | `--sa-brand-solid`, `--sa-brand-deep`, `--sa-on-solid` |
+| Card surfaces, three tiers | `--sa-card-surface-strong`, `--sa-card-surface`, `--sa-card-surface-quiet` |
+| Spacing rhythm | `--sa-gutter`, `--sa-section-space`, `--sa-chapter-gap`, `--sa-card-pad`, `--sa-panel-pad`, `--sa-grid-gap` |
 | Hero surface, text and drawing | `--sa-hero-surface`, `--sa-hero-ink`, `--sa-hero-line` |
 | Status, independent of app | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
 
@@ -52,6 +54,29 @@ In components, pair a font role such as `--sa-type-h2` with its tracking token, 
 Every edge is square. The shared `geometry` layer enforces `--sa-radius-default: 0`, including on badges, dialogs, images and search controls. Do not add local radii. Use a border or a different surface to separate controls and keep the focus outline clear.
 
 Landing pages use the full viewport width. Each app supplies its palette and drawing motif through the registry. Keep the graphic separate from the heading and introduction. The first topic is the featured entry; its question explains why to follow the link. On the Portal, keep each domain’s overview, quick links and sources independently focusable.
+
+### Spacing rhythm
+
+White space is guaranteed, never improvised. Every rhythm token is a `clamp()` over the `--sa-space-*` scale, so each step holds a floor at narrow viewports and grows toward a ceiling on wide ones. Components consume the roles only — never raw `--sa-space-*` values or literal lengths — so one edit re-tunes every surface that uses the role.
+
+| Role | Token | Use |
+| --- | --- | --- |
+| Page edge | `--sa-gutter` | Both edges of a full-bleed layout |
+| Section rhythm | `--sa-section-space` | Between major home or landing sections |
+| Chapter rhythm | `--sa-chapter-gap` | Between major content blocks inside one page |
+| Featured card | `--sa-card-pad` | Inside featured, full-bleed cards |
+| Panel and quiet card | `--sa-panel-pad` | Inside notes, panels and quiet cards |
+| Grid and stack | `--sa-grid-gap` | Between items of a grid or a stack of cards |
+
+### Card surfaces
+
+Every card is a full background — a real surface, never a border-only or tint-only outline. Three tiers, strongest first, so a grid of cards reads as a hierarchy:
+
+| Tier | Token | Treatment |
+| --- | --- | --- |
+| Featured | `--sa-card-surface-strong` | Solid brand fill with light text (`--sa-on-solid`) |
+| Standard | `--sa-card-surface` | Brand-tinted surface with brand ink |
+| Quiet | `--sa-card-surface-quiet` | Neutral surface; brand ink appears in links only |
 
 Use `--sa-gutter` at both edges, `--sa-section-space` between sections and `--sa-card-pad` inside featured cards. At 40rem the directory pairs entries. At 64rem the first domain sits beside two shorter summaries, followed by a row of entries separated by rules. Domain pages place headings beside the topic index at this width. Related links use the colours of their destinations.
 

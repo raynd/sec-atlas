@@ -2,7 +2,7 @@
 	.card,
 	.sl-link-card {
 		--card-border: var(--sa-divider);
-		--card-background: var(--sa-surface-subtle);
+		--card-background: var(--sa-card-surface-quiet);
 		padding: var(--sa-panel-pad);
 		background: var(--card-background);
 		border: 0;
@@ -12,7 +12,7 @@
 	}
 
 	.sl-link-card {
-		--card-background: var(--sa-surface-tint);
+		--card-background: var(--sa-card-surface);
 		column-gap: var(--sa-space-4);
 	}
 

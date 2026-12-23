@@ -1,7 +1,7 @@
 @layer secatlas.components {
 	.card-teaser {
 		--teaser-ink: var(--sa-brand-primary, var(--sa-blue-600));
-		--teaser-surface: var(--sa-surface-tint);
+		--teaser-surface: var(--sa-card-surface);
 		--teaser-copy: var(--sa-text-secondary);
 		--sa-focus-ring: var(--teaser-ink);
 		display: grid;
@@ -17,7 +17,7 @@
 	.directory .card-teaser:first-child {
 		--teaser-ink: var(--sa-on-solid);
 		--teaser-copy: var(--teaser-ink);
-		--teaser-surface: var(--sa-brand-solid);
+		--teaser-surface: var(--sa-card-surface-strong);
 		--teaser-padding: var(--sa-card-pad);
 	}
 
@@ -29,10 +29,9 @@
 		font: var(--sa-type-intro);
 	}
 
+	/* Secondary entries stay full-bleed cards on a quiet surface, not border-only rows. */
 	.directory .card-teaser:nth-child(n + 4) {
-		--teaser-surface: var(--sa-surface);
-		border-block-start: var(--sa-rule-width) solid var(--teaser-ink);
-		padding-inline: 0;
+		--teaser-surface: var(--sa-card-surface-quiet);
 	}
 
 	.card-teaser .overview {

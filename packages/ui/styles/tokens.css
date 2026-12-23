@@ -157,6 +157,21 @@
 		--sa-lead-measure: 46ch;
 		--sa-prose-gap: 1.125em;
 		--sa-heading-gap: 0.625em;
+
+		/*
+		 * Spacing rhythm. Every step is a clamp() over the --sa-space-* scale, so
+		 * each token guarantees a floor of white space at narrow viewports and grows
+		 * with the viewport toward a ceiling. Components consume these roles only —
+		 * never raw --sa-space-* or literal lengths — so the rhythm stays consistent
+		 * and a single edit re-tunes every surface that uses the role.
+		 *
+		 *   gutter        page edge inset (both sides of a full-bleed layout)
+		 *   section-space between major home/landing sections (largest rhythm)
+		 *   chapter-gap   between major content blocks inside one page
+		 *   card-pad      inside featured / full-bleed cards
+		 *   panel-pad     inside notes, panels and quiet cards
+		 *   grid-gap      between items of a grid or a stack of cards
+		 */
 		--sa-chapter-gap: clamp(var(--sa-space-8), 4vw, var(--sa-space-16));
 		--sa-panel-pad: clamp(var(--sa-space-4), 2vw, var(--sa-space-6));
 		--sa-panel-tint: 62%;
@@ -312,6 +327,20 @@
 		--sa-brand-wash: color-mix(in oklab, var(--sa-brand-primary) 13%, var(--sa-brand-subtle));
 		--sa-surface-tint: color-mix(in oklab, var(--sa-brand-subtle) 58%, var(--sa-surface));
 		--sa-surface-hover: var(--sa-brand-subtle);
+
+		/*
+		 * Card surfaces. Every card is a full background — a real surface, never a
+		 * border-only or tint-only outline. Three tiers, strongest first, so a grid
+		 * of cards reads as a hierarchy: featured, standard, quiet. Each tier is a
+		 * full-bleed background that carries the app brand where the tier is strong.
+		 *
+		 *   strong  featured entry: solid brand fill, light text (--sa-on-solid)
+		 *   (base)  standard card: brand-tinted surface, brand ink
+		 *   quiet   secondary card: neutral surface, brand ink via links only
+		 */
+		--sa-card-surface: var(--sa-surface-tint);
+		--sa-card-surface-quiet: var(--sa-surface-subtle);
+		--sa-card-surface-strong: var(--sa-brand-solid);
 		--sa-brand-deep: color-mix(
 			in oklab,
 			var(--sa-palette-light-hover, var(--sa-blue-800)) 58%,
@@ -343,8 +372,4 @@
 			var(--sa-neutral-975)
 		);
 	}
-}
-
-:root {
-	--sa-section-vertical-space: var(--sa-space-24);
 }

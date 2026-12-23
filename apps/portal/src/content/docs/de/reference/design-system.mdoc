@@ -29,6 +29,8 @@ Jedes Farbmuster zeigt die Primärfarben für **hell / dunkel**. Das Anwendungsv
 | Bereichsidentität | `--sa-brand-primary`, `--sa-brand-subtle`, `--sa-brand-border` |
 | Getönte Karten mit kontrastreichem Text | `--sa-brand-wash`, `--sa-brand-strong` |
 | Kräftige und dunkle Karten mit hellem Text | `--sa-brand-solid`, `--sa-brand-deep`, `--sa-on-solid` |
+| Kartenflächen, drei Stufen | `--sa-card-surface-strong`, `--sa-card-surface`, `--sa-card-surface-quiet` |
+| Abstandsrhythmus | `--sa-gutter`, `--sa-section-space`, `--sa-chapter-gap`, `--sa-card-pad`, `--sa-panel-pad`, `--sa-grid-gap` |
 | Hintergrund, Text und Grafik im Kopfbereich | `--sa-hero-surface`, `--sa-hero-ink`, `--sa-hero-line` |
 | Bereichsunabhängiger Status | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
 
@@ -52,6 +54,29 @@ Kombiniere in Komponenten die Schriftrolle mit der passenden Laufweite, etwa `--
 Alle Ecken sind rechtwinklig. Die gemeinsame CSS-Ebene `geometry` setzt `--sa-radius-default: 0` auch bei Kennzeichnungen, Dialogen, Bildern und Suchfeldern durch. Definiere keine lokalen Radien. Trenne Bedienelemente durch Rahmen oder unterschiedliche Flächen und halte den Fokusrahmen frei.
 
 Startseiten nutzen die volle Fensterbreite. Farbpalette und Grafikmotiv jedes Bereichs stammen aus dem Anwendungsverzeichnis. Halte die Grafik von Überschrift und Einleitung getrennt. Die Frage beim ersten Thema zeigt, was der verlinkte Artikel erklärt. Auf dem Portal müssen Übersicht, Schnellzugriffe und Quellen jeder Bereichskarte einzeln per Tastatur erreichbar sein.
+
+### Abstandsrhythmus
+
+Weißraum ist garantiert, nie improvisiert. Jeder Rhythmus-Token ist ein `clamp()` über der `--sa-space-*`-Skala: Jede Stufe behält auf schmalen Bildschirmen ein Minimum und wächst auf breiten bis zur Obergrenze. Komponenten nutzen nur diese Rollen — niemals rohe `--sa-space-*`-Werte oder feste Längen —, damit eine einzige Änderung jede Fläche nachstimmt, die die Rolle verwendet.
+
+| Rolle | Token | Verwendung |
+| --- | --- | --- |
+| Seitenrand | `--sa-gutter` | Beide Ränder eines randlosen Layouts |
+| Abschnittsrhythmus | `--sa-section-space` | Zwischen großen Startseiten- oder Landingpage-Abschnitten |
+| Kapitelrhythmus | `--sa-chapter-gap` | Zwischen großen Inhaltsblöcken innerhalb einer Seite |
+| Hervorgehobene Karte | `--sa-card-pad` | Innerhalb hervorgehobener, randloser Karten |
+| Kasten und ruhige Karte | `--sa-panel-pad` | Innerhalb von Hinweisen, Kästen und ruhigen Karten |
+| Raster und Stapel | `--sa-grid-gap` | Zwischen Elementen eines Rasters oder Stapels von Karten |
+
+### Kartenflächen
+
+Jede Karte ist ein voller Hintergrund — eine echte Fläche, nie nur ein Rahmen oder eine bloße Tönung. Drei Stufen, stärkste zuerst, damit ein Kartennetz als Hierarchie lesbar bleibt:
+
+| Stufe | Token | Gestaltung |
+| --- | --- | --- |
+| Hervorgehoben | `--sa-card-surface-strong` | Vollfarbige Markenfüllung mit hellem Text (`--sa-on-solid`) |
+| Standard | `--sa-card-surface` | Markengefärbte Fläche mit Marken-Schriftfarbe |
+| Ruhig | `--sa-card-surface-quiet` | Neutrale Fläche; Marken-Schriftfarbe nur in Links |
 
 Nutze `--sa-gutter` an beiden Seiten, `--sa-section-space` zwischen Abschnitten und `--sa-card-pad` innerhalb hervorgehobener Karten. Ab 40rem zeigt das Verzeichnis Einträge paarweise. Ab 64rem steht der erste Bereich neben zwei Kurzbeschreibungen. Darunter folgt eine Reihe von Einträgen mit Trennlinien. Auf den Bereichsseiten stehen die Überschriften ab dieser Breite neben dem Themenverzeichnis. Links zu verwandten Bereichen nutzen die Farben der Zielseiten.
 
