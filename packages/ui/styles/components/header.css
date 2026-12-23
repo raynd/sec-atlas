@@ -1,6 +1,8 @@
 @layer secatlas.components {
 	header.header {
 		border-block-end: var(--sa-hairline);
+		/* Palette-aware brand rule along the top edge of the masthead. */
+		box-shadow: inset 0 2px 0 var(--sa-brand-solid);
 	}
 	:root:not([data-has-sidebar]) header.header {
 		padding-inline: var(--sa-gutter);
@@ -20,6 +22,28 @@
 		background: var(--sa-surface-subtle);
 		color: var(--sa-text-secondary);
 		border: var(--sa-hairline);
+		border-radius: var(--sa-radius-default);
+	}
+	.sa-header .preferences select {
+		border-radius: var(--sa-radius-default);
+	}
+	/* Portal masthead: app name plus its context, mirroring the domain
+	 * identity pattern (name / separator / context). */
+	.sa-header .portal-identity {
+		display: flex;
+		align-items: center;
+		gap: var(--sa-space-4);
+	}
+	.sa-header .portal-context {
+		display: none;
+		padding-inline-start: var(--sa-space-4);
+		border-inline-start: var(--sa-hairline);
+		color: var(--sa-text-secondary);
+	}
+	@media (min-width: 72rem) {
+		.sa-header .portal-context {
+			display: inline;
+		}
 	}
 	.sa-header site-search button[data-open-modal]:hover {
 		color: var(--sa-brand-primary);

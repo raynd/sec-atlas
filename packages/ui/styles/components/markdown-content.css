@@ -34,36 +34,52 @@
 		text-underline-offset: var(--sa-underline-offset);
 	}
 
+	/*
+	 * Start-here rail: the entry points of the atlas, indexed like the domain
+	 * cards below. Deep card surface with near-white ink; destinations carry a
+	 * mono index, the in-page jump stays an unnumbered action.
+	 */
 	nav.quicklinks {
-		display: grid;
-		grid-template-columns: var(--sa-pair);
+		--sa-focus-ring: var(--sa-card-ink);
+		counter-reset: quicklink;
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--sa-space-3) var(--sa-grid-gap);
-		font: var(--sa-type-nav);
-		padding: var(--sa-panel-pad);
+		gap: var(--sa-space-3) var(--sa-card-pad);
+		padding: var(--sa-panel-pad) var(--sa-card-pad);
 		background: var(--sa-card-surface);
+		color: var(--sa-card-ink);
 	}
-	nav.quicklinks span {
-		color: var(--sa-text-secondary);
+	nav.quicklinks .sa-label {
+		color: var(--sa-card-ink-muted);
 	}
 	nav.quicklinks a {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sa-space-2);
-		color: inherit;
-		text-decoration: none;
 		min-height: var(--sa-target);
+		color: var(--sa-card-ink);
+		text-decoration: none;
 		text-underline-offset: var(--sa-space-1);
 	}
-	nav.quicklinks svg,
-	nav.quicklinks a:hover {
-		color: var(--sa-brand-primary);
+	nav.quicklinks a:not(:first-of-type) {
+		counter-increment: quicklink;
+	}
+	nav.quicklinks a:not(:first-of-type)::before {
+		content: counter(quicklink, decimal-leading-zero);
+		font: var(--sa-type-index);
+		color: var(--sa-card-ink-muted);
 	}
 	nav.quicklinks svg {
 		flex-shrink: 0;
+		color: var(--sa-card-ink-muted);
 	}
 	nav.quicklinks a:hover {
 		text-decoration: underline;
+	}
+	nav.quicklinks a:hover::before,
+	nav.quicklinks a:hover svg {
+		color: var(--sa-card-ink);
 	}
 
 	.home-section--introduction .starlight-aside__content {
@@ -77,19 +93,7 @@
 		color: var(--sa-text-secondary);
 	}
 
-	@media (width < 40rem) {
-		nav.quicklinks a {
-			justify-content: space-between;
-		}
-		nav.quicklinks span,
-		nav.quicklinks a:first-of-type {
-			grid-column: 1 / -1;
-		}
-	}
 	@media (min-width: 40rem) {
-		nav.quicklinks {
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
 		.directory {
 			grid-template-columns: var(--sa-pair);
 		}
@@ -101,10 +105,6 @@
 		}
 	}
 	@media (min-width: 64rem) {
-		nav.quicklinks {
-			grid-template-columns: minmax(0, 1fr) repeat(5, auto);
-			column-gap: var(--sa-card-pad);
-		}
 		.directory {
 			grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 3fr));
 		}

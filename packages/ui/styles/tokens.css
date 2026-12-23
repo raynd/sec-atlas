@@ -57,6 +57,7 @@
 		--sa-space-12: 3rem;
 		--sa-space-16: 4rem;
 		--sa-space-24: 6rem;
+		--sa-space-32: 8rem;
 		/* Astro supplies the self-hosted families and metric-adjusted fallbacks. */
 		--sa-font-sans: var(--sa-plex, system-ui, sans-serif);
 		--sa-font-mono:
@@ -73,7 +74,7 @@
 		--sa-size-lg: 1.0625rem;
 		--sa-size-intro: clamp(1.125rem, 1.0625rem + 0.2vw, 1.25rem);
 		--sa-size-lead: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
-		--sa-size-display-xl: clamp(2.25rem, 1.42rem + 3.55vw, 5.5rem);
+		--sa-size-display-xl: clamp(2.75rem, 1.5rem + 4.4vw, 6.5rem);
 		--sa-size-display-l: clamp(1.75rem, 1.35rem + 1.45vw, 3.125rem);
 		--sa-size-display-m: clamp(1.4375rem, 1.15rem + 0.92vw, 2.25rem);
 		--sa-size-h1: clamp(2rem, 1.625rem + 1.3vw, 3rem);
@@ -98,7 +99,7 @@
 
 		/* Each font shorthand resets style and width unless the role specifies them. */
 		--sa-type-display-xl:
-			var(--sa-weight-semibold) var(--sa-size-display-xl) / 1.04 var(--sa-font-sans);
+			var(--sa-weight-bold) var(--sa-size-display-xl) / 1.04 var(--sa-font-sans);
 		--sa-type-display-l:
 			var(--sa-weight-semibold) var(--sa-size-display-l) / 1.12 var(--sa-font-sans);
 		--sa-type-display-m:
@@ -178,7 +179,7 @@
 		--sa-underline-offset: 0.16em;
 		--sa-spread-width: 96rem;
 		--sa-gutter: max(var(--sa-space-5), 5vw, (100vw - var(--sa-spread-width)) / 2);
-		--sa-section-space: clamp(var(--sa-space-12), 5.5vw, var(--sa-space-24));
+		--sa-section-space: clamp(var(--sa-space-16), 7vw, var(--sa-space-32));
 		--sa-card-pad: clamp(var(--sa-space-5), 2.6vw, var(--sa-space-12));
 		--sa-grid-gap: clamp(var(--sa-space-4), 2vw, var(--sa-space-8));
 		--sa-pair: repeat(2, minmax(0, 1fr));
@@ -329,18 +330,25 @@
 		--sa-surface-hover: var(--sa-brand-subtle);
 
 		/*
-		 * Card surfaces. Every card is a full background — a real surface, never a
-		 * border-only or tint-only outline. Three tiers, strongest first, so a grid
-		 * of cards reads as a hierarchy: featured, standard, quiet. Each tier is a
-		 * full-bleed background that carries the app brand where the tier is strong.
+		 * Card surfaces — a three-tier solid system. Every card is a full, deep
+		 * surface carrying near-white text, so a grid reads as a hierarchy of brand
+		 * intensity rather than a row of pastel tints. Each tier mixes from
+		 * --sa-brand-deep (theme-adaptive) so the light and dark themes stay
+		 * cohesive; --sa-card-ink keeps the text near-white on all three tiers.
 		 *
-		 *   strong  featured entry: solid brand fill, light text (--sa-on-solid)
-		 *   (base)  standard card: brand-tinted surface, brand ink
-		 *   quiet   secondary card: neutral surface, brand ink via links only
+		 *   strong  featured entry: full brand fill
+		 *   (base)  standard card: deep brand, a step back in intensity
+		 *   quiet   secondary card: deep neutral, the calmest tier
 		 */
-		--sa-card-surface: var(--sa-surface-tint);
-		--sa-card-surface-quiet: var(--sa-surface-subtle);
+		--sa-card-surface: color-mix(
+			in oklab,
+			var(--sa-brand-deep) 68%,
+			var(--sa-palette-light-hover, var(--sa-blue-800))
+		);
+		--sa-card-surface-quiet: color-mix(in oklab, var(--sa-brand-deep) 82%, var(--sa-neutral-900));
 		--sa-card-surface-strong: var(--sa-brand-solid);
+		--sa-card-ink: var(--sa-neutral-0);
+		--sa-card-ink-muted: color-mix(in oklab, var(--sa-neutral-0) 78%, transparent);
 		--sa-brand-deep: color-mix(
 			in oklab,
 			var(--sa-palette-light-hover, var(--sa-blue-800)) 58%,
@@ -368,7 +376,7 @@
 	:root[data-theme="dark"] [data-palette] {
 		--sa-brand-deep: color-mix(
 			in oklab,
-			var(--sa-palette-dark-subtle, var(--sa-neutral-925)) 75%,
+			var(--sa-palette-dark-primary, var(--sa-blue-300)) 13%,
 			var(--sa-neutral-975)
 		);
 	}

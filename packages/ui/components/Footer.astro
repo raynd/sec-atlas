@@ -14,5 +14,8 @@ const home = Astro.url.pathname === siteTitleHref;
 		{apps.portal.topics.map(({ appId, paths, labels }) => (
 			<a href={appUrl(appId ?? 'portal', locale, paths[locale], import.meta.env.DEV)}>{labels[locale]}</a>
 		))}
+		<a href={appUrl('portal', locale, 'reference/design-system/', import.meta.env.DEV)}>
+			{locale === 'de' ? 'Designsystem' : 'Design system'}
+		</a>
 	</nav>
 </footer>

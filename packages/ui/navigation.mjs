@@ -118,7 +118,6 @@ const entries = [
 			topic('introduction/core-concepts', 'Foundations', 'Grundlagen'),
 			learningPaths,
 			topic('reference/glossary', 'Glossary', 'Glossar'),
-			topic('reference/design-system', 'Design system', 'Designsystem'),
 			appTopic('incident-archive', 'Incident Archive', 'Vorfallsarchiv', 'latest-incidents'),
 		],
 	},

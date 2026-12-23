@@ -13,7 +13,14 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 ---
 
 <div class="sa-header" data-application={app.id} data-brand={app.palette}>
-	{app.id === 'portal' ? <SiteTitle /> : (
+	{app.id === 'portal' ? (
+		<div class="identity portal-identity">
+			<SiteTitle />
+			<span class="sa-label portal-context">
+				{locale === 'de' ? 'Wissensportal' : 'Knowledge portal'}
+			</span>
+		</div>
+	) : (
 		<div class="identity">
 			<img src={logo.src} width="32" height="32" alt="" />
 			<a class="domain" href={siteTitleHref}>{app.labels[locale]}</a>

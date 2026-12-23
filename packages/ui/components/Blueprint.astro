@@ -66,6 +66,14 @@ function ridge(row: number) {
 	</g>
 	<path d="M16 24h16m-8-8v16 M528 24h16m-8-8v16 M16 316h16m-8-8v16 M528 316h16m-8-8v16" />
 	<path d={traces[motif]} stroke-dasharray={motif === 'chain' || motif === 'roles' ? undefined : '5 5'} stroke-width="2" />
+	{motif === 'atlas' && (
+		/* Story of the stack: raw signal enters at the base, structured
+		 * knowledge leaves the summit as a directed beam. */
+		<g stroke-width="2">
+			<path d="M16 239H122" stroke-dasharray="5 5" />
+			<path d="M438 94H532m0 0-8-5m8 5-8 5" />
+		</g>
+	)}
 	{motif === 'terrain' && Array.from({ length: 17 }, (_, i) => (
 		<polyline points={ridge(i)} fill="var(--drawing-base)" fill-opacity=".55" />
 	))}

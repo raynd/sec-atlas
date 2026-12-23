@@ -19,7 +19,7 @@
 	.sl-link-card:hover,
 	.sl-link-card:focus-within {
 		--card-border: var(--sa-brand-primary);
-		--card-background: var(--sa-surface-hover);
+		--card-background: color-mix(in oklab, var(--sa-brand-primary) 14%, var(--sa-card-surface));
 	}
 
 	.card .icon {
@@ -36,12 +36,12 @@
 
 	.sl-link-card .description {
 		font: var(--sa-type-body-sm);
-		color: var(--sa-text-secondary);
+		color: var(--sa-card-ink-muted);
 	}
 
 	.sl-link-card .title,
 	.sl-link-card .icon {
-		color: var(--sa-interactive-primary);
+		color: var(--sa-card-ink);
 	}
 
 	.sl-link-card:focus-within {

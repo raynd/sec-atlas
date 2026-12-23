@@ -1,8 +1,8 @@
 @layer secatlas.components {
 	.card-teaser {
-		--teaser-ink: var(--sa-brand-primary, var(--sa-blue-600));
+		--teaser-ink: var(--sa-card-ink);
 		--teaser-surface: var(--sa-card-surface);
-		--teaser-copy: var(--sa-text-secondary);
+		--teaser-copy: var(--sa-card-ink-muted);
 		--sa-focus-ring: var(--teaser-ink);
 		display: grid;
 		grid-template-columns: var(--teaser-columns, minmax(0, 1fr));

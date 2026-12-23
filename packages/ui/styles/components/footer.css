@@ -1,4 +1,63 @@
 @layer secatlas.components {
+	/*
+	 * Bottom-aligned footer. Starlight's .page is already a min-height:100vh
+	 * flex column; this threads flex down through the layout wrappers so the
+	 * footer can rest at the viewport bottom via margin-block-start:auto —
+	 * in normal flow, never sticky or fixed. Each wrapper both fills its
+	 * parent (flex:1) and becomes a column so the next wrapper can fill it.
+	 */
+	.main-frame {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+	.main-frame > .lg\:sl-flex {
+		flex: 1;
+	}
+	.main-pane {
+		display: flex;
+		flex-direction: column;
+	}
+	.main-pane > main {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+	/*
+	 * Only the panel that actually carries the footer grows. Inner pages render
+	 * two content panels (title + body); growing both would split the slack and
+	 * leave a hole under the page title, so :has() scopes the fill to the last.
+	 */
+	.sa-landing,
+	.content-panel:has(.sa-footer) {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+	.content-panel:has(.sa-footer) > .sl-container {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+	.sa-footer {
+		margin-block-start: auto;
+		padding-block-start: var(--sa-section-space);
+	}
+
+	/* Below the TOC breakpoint .lg:sl-flex is a block; make it a column so
+	   .main-pane can fill it. The mobile TOC nav is position:fixed (out of
+	   flow), so it does not participate. At >=72rem Starlight already lays
+	   .lg:sl-flex out as a row and .main-pane stretches to its height. */
+	@media (width < 72rem) {
+		.main-frame > .lg\:sl-flex {
+			display: flex;
+			flex-direction: column;
+		}
+		.main-pane {
+			flex: 1;
+		}
+	}
+
 	.sa-footer-resources {
 		display: flex;
 		flex-wrap: wrap;
