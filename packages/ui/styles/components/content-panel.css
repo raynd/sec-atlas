@@ -1,4 +1,16 @@
 @layer secatlas.components {
+	/*
+	 * Starlight right-aligns the reading column next to the TOC
+	 * (`--sl-content-margin-inline: auto 0`). Our flow is left-aligned —
+	 * headings and body share the same left edge — so pin the containers to
+	 * the start edge. This also keeps the footer panel's flex container
+	 * (footer.css) from shrinking to fit-content and drifting off the
+	 * heading's edge: an auto cross-axis margin disables flex stretch.
+	 */
+	.main-pane {
+		--sl-content-margin-inline: 0;
+	}
+
 	.sa-landing {
 		overflow-wrap: anywhere;
 		color: var(--sa-text-primary);
