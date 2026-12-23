@@ -40,17 +40,17 @@
 	:root:has(meta[name="secatlas-palette"][content="magenta"]) {
 		--brand: oklch(0.47 0.23 330);
 	}
-	[data-palette="crimson"],
-	:root:has(meta[name="secatlas-palette"][content="crimson"]) {
-		--brand: oklch(0.5 0.221 10);
+	[data-palette="pink"],
+	:root:has(meta[name="secatlas-palette"][content="pink"]) {
+		--brand: oklch(0.45 0.19 345);
 	}
-	[data-palette="green"],
-	:root:has(meta[name="secatlas-palette"][content="green"]) {
-		--brand: oklch(0.47 0.15 150);
+	[data-palette="graphite"],
+	:root:has(meta[name="secatlas-palette"][content="graphite"]) {
+		--brand: oklch(0.45 0.02 260);
 	}
 	[data-palette="amber"],
 	:root:has(meta[name="secatlas-palette"][content="amber"]) {
-		--brand: oklch(0.47 0.12 70);
+		--brand: oklch(0.47 0.14 68);
 	}
 	[data-palette="wine"],
 	:root:has(meta[name="secatlas-palette"][content="wine"]) {

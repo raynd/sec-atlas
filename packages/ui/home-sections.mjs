@@ -39,7 +39,6 @@ export const homeSections = [
 		title: { en: 'Explore SecAtlas', de: 'SecAtlas entdecken' },
 		anchor: { en: 'explore-secatlas', de: 'secatlas-entdecken' },
 	},
-	{ id: 'gallery', kind: 'gallery', title: { en: 'Gallery', de: 'Galerie' } },
 	{
 		id: 'glossary',
 		kind: 'glossary',

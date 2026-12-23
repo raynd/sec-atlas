@@ -89,10 +89,6 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0;
 	}
-	.gallery-placeholder p {
-		color: var(--sa-text-secondary);
-	}
-
 	@media (min-width: 40rem) {
 		.directory {
 			grid-template-columns: var(--sa-pair);
@@ -115,40 +111,6 @@
 			grid-column: span 2;
 			--teaser-columns: var(--sa-spread);
 			--teaser-padding: var(--sa-grid-gap);
-		}
-		/* Chapter layout: heading in the left column, content in the right. */
-		.home-section--heads-up,
-		.home-section--explore,
-		.home-section--gallery,
-		.home-section--glossary {
-			grid-template-columns: var(--sa-index);
-		}
-		:is(
-				.home-section--heads-up,
-				.home-section--explore,
-				.home-section--gallery,
-				.home-section--glossary
-			)
-			> .home-section__title {
-			grid-column: 1;
-		}
-		:is(
-				.home-section--heads-up,
-				.home-section--explore,
-				.home-section--gallery,
-				.home-section--glossary
-			)
-			> :not(.home-section__title) {
-			grid-column: 2;
-		}
-		:is(
-				.home-section--heads-up,
-				.home-section--explore,
-				.home-section--gallery,
-				.home-section--glossary
-			)
-			> p {
-			padding-block-start: var(--sa-space-4);
 		}
 		.home-section--explore .sl-link-card .stack {
 			display: grid;

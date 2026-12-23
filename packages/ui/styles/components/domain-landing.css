@@ -23,16 +23,22 @@
 	.domain-content :is(.topics, .references, .related) a svg {
 		flex-shrink: 0;
 	}
+	/* Same deep solid card tiers as the home grid: base tier for standard
+	   links, the featured first card keeps the strong tier, near-white ink. */
 	.domain-content .sa-grid > a {
 		padding: var(--sa-panel-pad);
-		background: var(--sa-surface-tint);
-		color: var(--sa-brand-strong);
+		background: var(--sa-card-surface);
+		color: var(--sa-card-ink);
 		text-decoration: none;
 		hyphens: auto;
 	}
 	.domain-content .sa-grid > a:hover {
-		background: var(--sa-brand-wash);
+		background: color-mix(in oklab, var(--sa-brand-primary) 14%, var(--sa-card-surface));
 		text-decoration: underline;
+	}
+	.domain-content .topics .index,
+	.domain-content .topics .topic small {
+		color: var(--sa-card-ink-muted);
 	}
 	.domain-content .topics a {
 		display: grid;
@@ -127,11 +133,6 @@
 	@media (min-width: 50rem) {
 		.domain-content .learning {
 			grid-template-columns: var(--sa-spread);
-		}
-	}
-	@media (min-width: 64rem) {
-		.domain-content .spread {
-			grid-template-columns: var(--sa-index);
 		}
 	}
 }

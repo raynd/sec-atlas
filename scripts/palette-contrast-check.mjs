@@ -60,7 +60,7 @@ function luminance([l, c, h]) {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
 }
 
-const palettes = ['blue', 'teal', 'violet', 'magenta', 'crimson', 'green', 'amber', 'wine'];
+const palettes = ['blue', 'teal', 'violet', 'magenta', 'pink', 'graphite', 'amber', 'wine'];
 for (const mode of ['light', 'dark']) {
 	console.log(`\n=== ${mode} ===`);
 	for (const p of palettes) {
