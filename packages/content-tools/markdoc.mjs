@@ -75,7 +75,7 @@ export default defineMarkdocConfig({
 			},
 		},
 		'app-card': {
-			render: component('@secatlas/ui/components/AppCard.astro'),
+			render: component('@secatlas/ui/components/CardTeaser.astro'),
 			attributes: {
 				id: {
 					...requiredText,

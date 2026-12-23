@@ -4,20 +4,23 @@ import { apps, appUrl, domainLabel, localeKey } from '../navigation.mjs';
 
 interface Props {
 	id: string;
+	showLabel?: boolean;
 }
 const app = apps[Astro.props.id];
-if (!app?.visible) throw new Error(`Unknown domain card: ${Astro.props.id}`);
+if (!app?.visible) throw new Error(`Unknown card teaser: ${Astro.props.id}`);
 const locale = localeKey(Astro.locals.starlightRoute.locale);
 const label = app.labels[locale];
 const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 ---
 
-<article class="app-card not-content" data-app-card={app.id} data-palette={app.palette}>
+<article class="card-teaser not-content" data-card-teaser={app.id} data-palette={app.palette}>
 	<div class="overview">
-		<div class="sa-label">
-			<Icon name={app.icon} size="1.35em" />
-			{domainLabel(app, locale)}
-		</div>
+		{Astro.props.showLabel && (
+			<div class="sa-label">
+				<Icon name={app.icon} size="1.35em" />
+				{domainLabel(app, locale)}
+			</div>
+		)}
 		<h3>
 			<a href={href()}>
 				<span>{label}<span class="sr-only">{locale === 'de' ? ' – Übersicht' : ' overview'}</span></span>

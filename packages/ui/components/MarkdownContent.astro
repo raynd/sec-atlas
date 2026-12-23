@@ -3,8 +3,7 @@ import Default from "@astrojs/starlight/components/MarkdownContent.astro";
 import { Aside, CardGrid, Icon, LinkCard } from "@astrojs/starlight/components";
 import { exploreCards, homeSections } from "../home-sections.mjs";
 import { activeApp, appUrl, apps, domains, localeKey } from "../navigation.mjs";
-import AppCard from "./AppCard.astro";
-import DomainCard from "./DomainCard.astro";
+import CardTeaser from "./CardTeaser.astro";
 import DomainLanding from "./DomainLanding.astro";
 import SecurityAlerts from "./markdoc/SecurityAlerts.astro";
 import ReviewStatus from "./ReviewStatus.astro";
@@ -86,7 +85,7 @@ const referencesUrl = appUrl(
                                 {domains
                                     .filter((app) => app.id !== "incident-archive")
                                     .map((app) => (
-                                        <DomainCard id={app.id} />
+                                        <CardTeaser id={app.id} showLabel />
                                     ))}
                             </div>
                         )}
@@ -95,7 +94,7 @@ const referencesUrl = appUrl(
                                 {domains
                                     .filter((app) => app.id === "incident-archive")
                                     .map((app) => (
-                                        <AppCard id={app.id} />
+                                        <CardTeaser id={app.id} />
                                     ))}
                             </div>
                         )}

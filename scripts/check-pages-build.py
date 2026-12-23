@@ -143,8 +143,8 @@ class Page(LinkChecker):
             self.heroes.append(data["data-hero"])
         if tag == "svg" and "data-motif" in data:
             self.motifs.append((data["data-motif"], data.get("aria-hidden")))
-        if "data-app-card" in data:
-            self.cards.append((data["data-app-card"], data.get("data-palette")))
+        if "data-card-teaser" in data:
+            self.cards.append((data["data-card-teaser"], data.get("data-palette")))
         if tag == "h1":
             self.headings += 1
         if tag == "html":
@@ -262,7 +262,7 @@ def check_article(app, article):
     markers = {"related-concepts": "related-concepts", "knowledge-answer": "knowledge-answer",
                "severity": "sev", "cardgrid": "card-grid", "steps": "sl-steps", "aside": "starlight-aside",
                "security-alerts": "security-alerts", "badge": "sl-badge", "linkcard": "sl-link-card",
-               "app-card": "app-card", "palette-guide": "swatches"}
+               "app-card": "card-teaser", "palette-guide": "swatches"}
     for tag, marker in markers.items():
         if tag in article["tags"] and not page.classes[marker]:
             errors.append(f"{path}: missing rendered {tag}")

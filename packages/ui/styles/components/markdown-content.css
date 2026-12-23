@@ -34,7 +34,7 @@
 		text-underline-offset: var(--sa-underline-offset);
 	}
 
-	.quicklinks {
+	nav.quicklinks {
 		display: grid;
 		grid-template-columns: var(--sa-pair);
 		align-items: center;
@@ -43,10 +43,10 @@
 		padding-block: var(--sa-space-3);
 		border-block: var(--sa-hairline);
 	}
-	.quicklinks span {
+	nav.quicklinks span {
 		color: var(--sa-text-secondary);
 	}
-	.quicklinks a {
+	nav.quicklinks a {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sa-space-2);
@@ -55,14 +55,14 @@
 		min-height: var(--sa-target);
 		text-underline-offset: var(--sa-space-1);
 	}
-	.quicklinks svg,
-	.quicklinks a:hover {
+	nav.quicklinks svg,
+	nav.quicklinks a:hover {
 		color: var(--sa-brand-primary);
 	}
-	.quicklinks svg {
+	nav.quicklinks svg {
 		flex-shrink: 0;
 	}
-	.quicklinks a:hover {
+	nav.quicklinks a:hover {
 		text-decoration: underline;
 	}
 
@@ -78,16 +78,16 @@
 	}
 
 	@media (width < 40rem) {
-		.quicklinks a {
+		nav.quicklinks a {
 			justify-content: space-between;
 		}
-		.quicklinks span,
-		.quicklinks a:first-of-type {
+		nav.quicklinks span,
+		nav.quicklinks a:first-of-type {
 			grid-column: 1 / -1;
 		}
 	}
 	@media (min-width: 40rem) {
-		.quicklinks {
+		nav.quicklinks {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 		.directory {
@@ -97,11 +97,11 @@
 	@media (40rem <= width < 64rem) {
 		.directory > :is(:first-child, :last-child:nth-child(even)) {
 			grid-column: 1 / -1;
-			--app-columns: var(--sa-pair);
+			--teaser-columns: var(--sa-pair);
 		}
 	}
 	@media (min-width: 64rem) {
-		.quicklinks {
+		nav.quicklinks {
 			grid-template-columns: minmax(0, 1fr) repeat(5, auto);
 			column-gap: var(--sa-card-pad);
 		}
@@ -113,8 +113,8 @@
 		}
 		.directory > :is(:nth-child(2), :nth-child(3)) {
 			grid-column: span 2;
-			--app-columns: var(--sa-spread);
-			--app-padding: var(--sa-grid-gap);
+			--teaser-columns: var(--sa-spread);
+			--teaser-padding: var(--sa-grid-gap);
 		}
 		/* Chapter layout: heading in the left column, content in the right. */
 		.home-section--heads-up,
