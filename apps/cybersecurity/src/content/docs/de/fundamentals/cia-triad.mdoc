@@ -9,7 +9,7 @@ sidebar:
 
 Die **CIA-Triade** beschreibt drei Schutzziele der Informationssicherheit: **Vertraulichkeit**, **Integrität** und **Verfügbarkeit**. Denk an ein Rezept auf Papier oder in einer App. Wer darf es lesen? Wer darf die Dosis ändern? Kann die Apotheke rechtzeitig darauf zugreifen?
 
-Diese Fragen zeigen, was verloren gehen könnte. Um das [Risiko zu bewerten](/de/introduction/core-concepts/), betrachte auch die Eintrittswahrscheinlichkeit und den möglichen Schaden. Die Patientensicherheit hängt zum Beispiel von mehr als der Informationssicherheit ab. Die folgenden Beispiele wenden die Triade auf [digitale Systeme](/de/cybersecurity-domain/fundamentals/overview/) im größeren Zusammenhang der [Sicherheitsdomäne](/de/introduction/overview/) an.
+Diese Fragen zeigen, was verloren gehen könnte. Um das [Risiko zu bewerten](/portal/de/introduction/core-concepts/), betrachte auch die Eintrittswahrscheinlichkeit und den möglichen Schaden. Die Patientensicherheit hängt zum Beispiel von mehr als der Informationssicherheit ab. Die folgenden Beispiele wenden die Triade auf [digitale Systeme](/cybersecurity/de/cybersecurity-domain/fundamentals/overview/) im größeren Zusammenhang der [Sicherheitsdomäne](/portal/de/introduction/overview/) an.
 
 ```mermaid
 flowchart TB
@@ -41,7 +41,7 @@ Informationen werden nur denjenigen offengelegt, die berechtigt sind, sie zu seh
 - **At Rest (im Ruhezustand):** Festplatten-/Datenbankverschlüsselung, verschlüsselte Backups, Secrets in einem Vault – niemals in Git.
 - **In Use (bei der Verarbeitung):** Least Privilege, kurzlebige Tokens, Maskierung/Schwärzung in Logs und UIs.
 
-Beispiel: Eine Profil-API sollte keine Passwort-Hashes ausgeben. Hier dürfen nur die Person, der das Konto gehört, und ausdrücklich berechtigte Administratoren das Profil lesen. Passe die [Berechtigungsprüfung](/de/backend/access-control/) und die Feldauswahl an deine Richtlinien an.
+Beispiel: Eine Profil-API sollte keine Passwort-Hashes ausgeben. Hier dürfen nur die Person, der das Konto gehört, und ausdrücklich berechtigte Administratoren das Profil lesen. Passe die [Berechtigungsprüfung](/cybersecurity/de/backend/access-control/) und die Feldauswahl an deine Richtlinien an.
 
 {% tabs syncKey="code-example" %}
 {% tabitem label="❌ Verwundbar" %}
@@ -73,7 +73,7 @@ app.get('/api/users/:id', requireAuth, async (req, res) => {
 
 Integrität bedeutet Schutz vor unzulässiger Veränderung oder Zerstörung, ob versehentlich oder absichtlich. Eine autorisierte Korrektur der Dosis kann die Integrität wahren. Auch auf einem unveränderten Rezept kann die falsche Dosis stehen.
 
-- **Änderungen erkennen:** Vergleiche einen Hash mit einem vertrauenswürdigen Referenzwert oder prüfe einen MAC oder eine digitale Signatur mit einem vertrauenswürdigen Schlüssel. Ein Hash neben der Datei reicht nicht, wenn sich beide ersetzen lassen. Siehe [Kryptografie und Schlüsselverwaltung](/de/backend/secrets-and-cryptography/).
+- **Änderungen erkennen:** Vergleiche einen Hash mit einem vertrauenswürdigen Referenzwert oder prüfe einen MAC oder eine digitale Signatur mit einem vertrauenswürdigen Schlüssel. Ein Hash neben der Datei reicht nicht, wenn sich beide ersetzen lassen. Siehe [Kryptografie und Schlüsselverwaltung](/cybersecurity/de/backend/secrets-and-cryptography/).
 - **Unbefugte Änderungen verhindern:** Autorisierung bei jedem Schreibzugriff, CSRF-Schutz, Validierung von Eingaben *und* von Zustandsübergängen.
 - **Deinem Code vertrauen:** Lockfiles, Subresource Integrity (SRI) für CDN-Assets, signierte Commits/Artefakte, Provenance (SLSA).
 
@@ -123,11 +123,11 @@ Die Begriffe variieren. Manche Definitionen von Integrität schließen Authentiz
 | **Zurechenbarkeit** (Accountability) | Handlungen lassen sich Verantwortlichen zuordnen | Geschützte Protokolle ordnen Handlungen individuellen Konten zu |
 | **Datenschutz** (Privacy) | Risiken der Datenverarbeitung für Betroffene begrenzen | Erhebung, Zwecke und Speicherdauer begrenzen; die anwendbare Rechtsgrundlage prüfen, statt pauschal von Einwilligung auszugehen |
 
-Wie ein Dienst Identitäten prüft, Zugriffe erlaubt und Aktivitäten protokolliert, erklärt das **AAA**-Modell in den [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/).
+Wie ein Dienst Identitäten prüft, Zugriffe erlaubt und Aktivitäten protokolliert, erklärt das **AAA**-Modell in den [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/).
 
 ## Übung: Ordne diese Vorfälle zu
 
-Bestimme die betroffenen Schutzziele, bevor du die zweite Spalte liest. Welche Belege würden deine Einschätzung ändern? Beurteile den Schweregrad anhand tatsächlicher oder plausibler Folgen, nicht anhand der Bezeichnung des Vorfalls. Beim [Threat Modeling](/de/fundamentals/threat-modeling/) zählt für die Bewertung künftiger Risiken auch die Eintrittswahrscheinlichkeit.
+Bestimme die betroffenen Schutzziele, bevor du die zweite Spalte liest. Welche Belege würden deine Einschätzung ändern? Beurteile den Schweregrad anhand tatsächlicher oder plausibler Folgen, nicht anhand der Bezeichnung des Vorfalls. Beim [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) zählt für die Bewertung künftiger Risiken auch die Eintrittswahrscheinlichkeit.
 
 | Beispielvorfall | Betroffene Schutzziele | Fragen zur Einschätzung des Schweregrads |
 | --- | --- | --- |

@@ -30,7 +30,7 @@ An **origin** is the triple *scheme + host + port*. A **site** is *scheme + regi
 | `https://example.org` | ❌ no | ❌ no |
 | `https://user.github.io` vs `https://other.github.io` | ❌ no | ❌ no (`github.io` is on the Public Suffix List) |
 
-The SOP blocks **reading** cross-origin responses, but it does **not** block **sending** requests: forms, images and `fetch()` in `no-cors` mode still reach the server, with cookies. That's why CSRF exists – see [CSRF & cookies](/en/frontend/csrf-and-cookies/).
+The SOP blocks **reading** cross-origin responses, but it does **not** block **sending** requests: forms, images and `fetch()` in `no-cors` mode still reach the server, with cookies. That's why CSRF exists – see [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/).
 
 ## How CORS works
 
@@ -169,7 +169,7 @@ function isSameOrigin(a, b) {
 
 ## Clickjacking
 
-An attacker may embed and disguise a page to trick a user into clicking. Restrict framing with an appropriate enforced response policy; see the [clickjacking guide](/en/frontend/clickjacking/) and its [framing-policy exercise](/en/practice/clickjacking/).
+An attacker may embed and disguise a page to trick a user into clicking. Restrict framing with an appropriate enforced response policy; see the [clickjacking guide](/cybersecurity/en/frontend/clickjacking/) and its [framing-policy exercise](/portal/en/practice/clickjacking/).
 
 ## Open redirects
 
@@ -212,7 +212,7 @@ location.assign(safeReturnTo(new URLSearchParams(location.search).get('returnTo'
 
 ## Reverse tabnabbing
 
-An opened page with an opener reference may navigate its opener to a phishing page. Modern browsers implicitly apply `noopener` to `_blank` links, but named targets, older browsers and `window.open()` need separate attention. See [reverse tabnabbing](/en/frontend/reverse-tabnabbing/) for examples and the distinction between `noopener` and `noreferrer`. COOP behavior depends on both documents: `same-origin-allow-popups` deliberately retains relationships with `unsafe-none` popups, so it is not a general tabnabbing defense.
+An opened page with an opener reference may navigate its opener to a phishing page. Modern browsers implicitly apply `noopener` to `_blank` links, but named targets, older browsers and `window.open()` need separate attention. See [reverse tabnabbing](/cybersecurity/en/frontend/reverse-tabnabbing/) for examples and the distinction between `noopener` and `noreferrer`. COOP behavior depends on both documents: `same-origin-allow-popups` deliberately retains relationships with `unsafe-none` popups, so it is not a general tabnabbing defense.
 
 ## Cross-Site WebSocket Hijacking (CSWSH)
 
@@ -245,7 +245,7 @@ server.on('upgrade', (req, socket, head) => {
 
 ## XS-Leaks in brief
 
-**Cross-site leaks** can infer information through observable behavior without reading a response. Applicable isolation measures depend on the technique and application; see the [XS-Leaks guide](/en/frontend/xs-leaks/) and its [side-channel exercise](/en/practice/xs-leaks/).
+**Cross-site leaks** can infer information through observable behavior without reading a response. Applicable isolation measures depend on the technique and application; see the [XS-Leaks guide](/cybersecurity/en/frontend/xs-leaks/) and its [side-channel exercise](/portal/en/practice/xs-leaks/).
 
 ## Prevention checklist
 

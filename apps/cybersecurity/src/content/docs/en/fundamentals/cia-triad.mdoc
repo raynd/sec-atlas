@@ -9,7 +9,7 @@ sidebar:
 
 The **CIA triad** describes three information security objectives: **confidentiality**, **integrity** and **availability**. Consider a prescription, on paper or in an app. Who may read it? Who may change the dose? Can the pharmacist retrieve it in time?
 
-These questions identify what could be lost. To [assess risk](/en/introduction/core-concepts/), also consider how likely the event is and what harm it could cause. Patient safety, for example, depends on more than information security. The examples below apply the triad to [digital systems](/en/cybersecurity-domain/fundamentals/overview/) within the broader [Security domain](/en/introduction/overview/).
+These questions identify what could be lost. To [assess risk](/portal/en/introduction/core-concepts/), also consider how likely the event is and what harm it could cause. Patient safety, for example, depends on more than information security. The examples below apply the triad to [digital systems](/cybersecurity/en/cybersecurity-domain/fundamentals/overview/) within the broader [Security domain](/portal/en/introduction/overview/).
 
 ```mermaid
 flowchart TB
@@ -41,7 +41,7 @@ Information is only disclosed to those who are authorized to see it.
 - **At rest:** disk/database encryption, encrypted backups, secrets in a vault – never in Git.
 - **In use:** least privilege, short-lived tokens, masking/redaction in logs and UIs.
 
-Example: a profile API should not expose password hashes. This illustration assumes only the account holder and designated administrators may read a profile. Adapt the [authorization check](/en/backend/access-control/) and field selection to your policy.
+Example: a profile API should not expose password hashes. This illustration assumes only the account holder and designated administrators may read a profile. Adapt the [authorization check](/cybersecurity/en/backend/access-control/) and field selection to your policy.
 
 {% tabs syncKey="code-example" %}
 {% tabitem label="❌ Vulnerable" %}
@@ -73,7 +73,7 @@ app.get('/api/users/:id', requireAuth, async (req, res) => {
 
 Integrity means guarding against improper modification or destruction, whether accidental or deliberate. An authorized dose correction can preserve integrity. An unchanged prescription can still contain the wrong dose.
 
-- **Detect changes:** compare a hash with a trusted reference or verify a MAC or digital signature with a trusted key. A hash stored alongside a file is not enough if both can be replaced. See [cryptography and key management](/en/backend/secrets-and-cryptography/).
+- **Detect changes:** compare a hash with a trusted reference or verify a MAC or digital signature with a trusted key. A hash stored alongside a file is not enough if both can be replaced. See [cryptography and key management](/cybersecurity/en/backend/secrets-and-cryptography/).
 - **Prevent unauthorized changes:** authorization on every write, CSRF protection, validation of input *and* of state transitions.
 - **Trust your code:** lockfiles, Subresource Integrity (SRI) for CDN assets, signed commits/artifacts, provenance (SLSA).
 
@@ -123,11 +123,11 @@ Terminology varies. Some definitions of integrity include authenticity and non-r
 | **Accountability** | Actions can be traced to a responsible party | Protected logs linking individual accounts to actions |
 | **Privacy** | Manage risks to people from processing their data | Limit collection, purposes and retention; determine the applicable legal basis rather than assuming consent |
 
-For how a service verifies identity, decides access and records activity, see **AAA** in [Cybersecurity Principles](/en/fundamentals/security-principles/).
+For how a service verifies identity, decides access and records activity, see **AAA** in [Cybersecurity Principles](/cybersecurity/en/fundamentals/security-principles/).
 
 ## Exercise: classify these incidents
 
-Identify the affected objectives before reading the second column. What evidence would change your judgment? Estimate severity from actual or plausible consequences, not from the incident label. [Threat modeling](/en/fundamentals/threat-modeling/) also considers likelihood when assessing future risk.
+Identify the affected objectives before reading the second column. What evidence would change your judgment? Estimate severity from actual or plausible consequences, not from the incident label. [Threat modeling](/cybersecurity/en/fundamentals/threat-modeling/) also considers likelihood when assessing future risk.
 
 | Example incident | Affected objectives | Evidence needed to judge severity |
 | --- | --- | --- |

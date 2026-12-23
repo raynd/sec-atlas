@@ -41,13 +41,13 @@ flowchart LR
 
 | Phase | Wichtige Aktivitäten | Ergebnis |
 | --- | --- | --- |
-| Planung / Design | Sicherheitsanforderungen (z. B. [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)), [Threat Modeling](/de/fundamentals/threat-modeling/), Abuse Cases | Risiken und Kontrollen im Backlog |
+| Planung / Design | Sicherheitsanforderungen (z. B. [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)), [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/), Abuse Cases | Risiken und Kontrollen im Backlog |
 | Code | Secure-Coding-Richtlinien, IDE-Plugins, Peer Review mit Security-Checkliste, Secrets-Scan per Pre-Commit | Geprüfter Code |
 | Build | SAST, SCA, SBOM-Erzeugung, IaC- und Container-Image-Scans | Findings, SBOM |
 | Test | DAST gegen Staging, IAST, Security-Regressionstests, Fuzzing für Parser | Verifizierte Fixes |
 | Release | Signieren von Artefakten, Provenance, Freigabe-Gates, Change Management | Vertrauenswürdige, nachvollziehbare Artefakte |
 | Deployment | Admission Policies (nur signierte Images), Secrets aus einem Vault, OIDC zur Cloud | Sicheres Deployment |
-| Betrieb / Monitoring | Patch-Management, Laufzeitschutz, Logging und Alarmierung, [Schwachstellenmanagement](/de/devsecops/vulnerability-management/), Incident Response | Kontinuierliche Verbesserung |
+| Betrieb / Monitoring | Patch-Management, Laufzeitschutz, Logging und Alarmierung, [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/), Incident Response | Kontinuierliche Verbesserung |
 
 ## Tool-Kategorien
 
@@ -285,8 +285,8 @@ Ein **Security Champion** ist eine Person aus dem Entwicklungsteam mit zusätzli
 ## Weiter
 
 {% cardgrid %}
-{% linkcard title="Schwachstellenmanagement" href="/de/devsecops/vulnerability-management/" description="CVSS v4.0, EPSS, KEV, VEX und wie du Findings priorisierst." /%}
-{% linkcard title="Abhängigkeiten & Supply Chain" href="/de/frontend/dependency-supply-chain/" description="npm-Supply-Chain-Risiken, Lockfiles, Install-Skripte und SRI." /%}
+{% linkcard title="Schwachstellenmanagement" href="/cybersecurity/de/devsecops/vulnerability-management/" description="CVSS v4.0, EPSS, KEV, VEX und wie du Findings priorisierst." /%}
+{% linkcard title="Abhängigkeiten & Supply Chain" href="/cybersecurity/de/frontend/dependency-supply-chain/" description="npm-Supply-Chain-Risiken, Lockfiles, Install-Skripte und SRI." /%}
 {% /cardgrid %}
 
 ## Quellen

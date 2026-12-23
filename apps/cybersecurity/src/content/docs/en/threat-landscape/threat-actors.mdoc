@@ -7,7 +7,7 @@ sidebar:
   label: Threat actors & hats
 ---
 
-The distinction between [actors, roles and motivations](/en/introduction/actors-and-motivations/) matters in cybersecurity. A ransomware affiliate and a state-sponsored group may use similar tools. A category can suggest scenarios to prepare for, but cannot establish identity, intent or effort.
+The distinction between [actors, roles and motivations](/portal/en/introduction/actors-and-motivations/) matters in cybersecurity. A ransomware affiliate and a state-sponsored group may use similar tools. A category can suggest scenarios to prepare for, but cannot establish identity, intent or effort.
 
 This page looks at attackers strictly from the **defender's perspective**: categories, motivations, typical targets and the legal framework for authorized testing.
 
@@ -53,7 +53,7 @@ mindmap
 | **Gray hat** | ❌ No | Not malicious – curiosity, recognition, "helping" | Probes systems without permission, then may notify the owner or publish | Still unauthorized access; offer a clear CVD channel so findings come to you, not to social media |
 | **Red hat** | ❌ No | Vigilante – fight black hats | Attacking criminal infrastructure | Informal pop-culture term; not to be confused with a **red team** or the company Red Hat |
 | **Blue hat** | ✅ / ❌ | (1) Invited external testers before a launch; (2) revenge | (1) Pre-release security review – Microsoft's BlueHat events popularised the term; (2) attacks against a specific person or company | Meaning (1) is a form of authorized testing; meaning (2) is a malicious actor |
-| **Green hat** | Varies | Learning | Tutorials, CTFs, labs | Point them to legal labs (see [Learning resources](/en/reference/learning-resources/)) |
+| **Green hat** | Varies | Learning | Tutorials, CTFs, labs | Point them to legal labs (see [Learning resources](/portal/en/reference/learning-resources/)) |
 
 {% aside type="caution" title="Good intentions are not authorization" %}
 A gray hat who "only wanted to help" has still accessed a system without permission. In Germany and many other jurisdictions intent to help does not by itself make unauthorized access lawful. Only **prior authorization** does – see the legal section below.
@@ -121,23 +121,23 @@ The positions are illustrative, not measured data. Note that malicious insiders 
 
 {% cardgrid %}
 {% card title="Opportunistic attackers" icon="random" %}
-Automated scanners hit every internet-facing app within hours. Patch dependencies, remove default credentials, don't expose admin panels, rate-limit logins. See [Vulnerability management](/en/devsecops/vulnerability-management/).
+Automated scanners hit every internet-facing app within hours. Patch dependencies, remove default credentials, don't expose admin panels, rate-limit logins. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
 {% /card %}
 {% card title="Financially motivated" icon="warning" %}
-Expect credential stuffing, account takeover, skimming via third-party scripts and ransomware. MFA/passkeys, CSP + SRI, backups, monitoring. See [Authentication & sessions](/en/backend/authentication-sessions/).
+Expect credential stuffing, account takeover, skimming via third-party scripts and ransomware. MFA/passkeys, CSP + SRI, backups, monitoring. See [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
 {% /card %}
 {% card title="Targeted / APT" icon="magnifier" %}
-Expect supply-chain and phishing attacks against developers and CI/CD. Protect build pipelines, signing keys and maintainer accounts. See [Dependency & supply chain](/en/frontend/dependency-supply-chain/).
+Expect supply-chain and phishing attacks against developers and CI/CD. Protect build pipelines, signing keys and maintainer accounts. See [Dependency & supply chain](/cybersecurity/en/frontend/dependency-supply-chain/).
 {% /card %}
 {% card title="Insiders" icon="seti:lock" %}
-Least privilege, separation of duties, prompt offboarding, audit logs and secrets scanning. See [Security principles](/en/fundamentals/security-principles/).
+Least privilege, separation of duties, prompt offboarding, audit logs and secrets scanning. See [Security principles](/cybersecurity/en/fundamentals/security-principles/).
 {% /card %}
 {% /cardgrid %}
 
-Use this context as the "who" input when you [threat model](/en/fundamentals/threat-modeling/) a feature.
+Use this context as the "who" input when you [threat model](/cybersecurity/en/fundamentals/threat-modeling/) a feature.
 
-For distinctions between state-sponsored activity, cybercrime, hacktivism and warfare, see [hybrid threats and resilience](/en/fundamentals/hybrid-warfare/).
-For the broader distinction between actors, motivations, targets, attacks and defense, start with [The Security Domain](/en/introduction/overview/).
+For distinctions between state-sponsored activity, cybercrime, hacktivism and warfare, see [hybrid threats and resilience](/strategic-security/en/fundamentals/hybrid-warfare/).
+For the broader distinction between actors, motivations, targets, attacks and defense, start with [The Security Domain](/portal/en/introduction/overview/).
 
 ## The legal line: authorization
 

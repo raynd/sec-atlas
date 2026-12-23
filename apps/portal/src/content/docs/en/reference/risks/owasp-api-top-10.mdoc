@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Learning connections" %}
-- **Standard and framework:** Use the [standards overview](/en/reference/standards-and-regulations/) to place risk lists in context.
-- **Attack and defense:** Study object-level authorization in [access control](/en/backend/access-control/).
-- **Practice:** Test a synthetic authorization scenario in the [isolated backend exercise](/en/practice/backend/).
+- **Standard and framework:** Use the [standards overview](/portal/en/reference/standards-and-regulations/) to place risk lists in context.
+- **Attack and defense:** Study object-level authorization in [access control](/cybersecurity/en/backend/access-control/).
+- **Practice:** Test a synthetic authorization scenario in the [isolated backend exercise](/portal/en/practice/backend/).
 {% /related-concepts %}
 
 SPAs, mobile apps and microservices all talk to **APIs** – and APIs expose object IDs, business logic and data structures far more directly than server-rendered pages. The **OWASP API Security Top 10:2023** (the current edition) lists the risks that are specific to, or especially severe in, APIs. As a frontend architect you design the contracts your UI consumes – many of these flaws are visible from the browser's network tab.
@@ -39,7 +39,7 @@ SPAs, mobile apps and microservices all talk to **APIs** – and APIs expose obj
 | API10 | **Unsafe Consumption of APIs** | Blindly trusting data from third-party APIs | C, I | [API10](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/) |
 
 {% aside type="note" title="How it relates to the web Top 10" %}
-API1, API3, API5 and API7 are all forms of [A01 Broken Access Control](/en/risks/owasp-top-10/#a01-broken-access-control) in the web list; API2 corresponds to A07 and API8 to A02. The API list splits authorization up because it is where most real-world API breaches happen.
+API1, API3, API5 and API7 are all forms of [A01 Broken Access Control](/portal/en/risks/owasp-top-10/#a01-broken-access-control) in the web list; API2 corresponds to A07 and API8 to A02. The API list splits authorization up because it is where most real-world API breaches happen.
 {% /aside %}
 
 ## API1 Broken Object Level Authorization (BOLA)
@@ -93,7 +93,7 @@ app.get('/api/orders/:id', requireAuth, async (req, res) => {
 - Use random, non-guessable IDs (UUIDv4) as an extra hurdle, not as the control.
 - Write automated tests with two users: user A must not access user B's objects.
 
-**CWEs:** [CWE-285](https://cwe.mitre.org/data/definitions/285.html) · [CWE-639](https://cwe.mitre.org/data/definitions/639.html) — **Deep dive:** [Access control](/en/backend/access-control/)
+**CWEs:** [CWE-285](https://cwe.mitre.org/data/definitions/285.html) · [CWE-639](https://cwe.mitre.org/data/definitions/639.html) — **Deep dive:** [Access control](/cybersecurity/en/backend/access-control/)
 
 ## API2 Broken Authentication
 
@@ -121,7 +121,7 @@ const claims = jwt.verify(token, publicKey, {
 - Rate-limit and monitor all authentication-related endpoints, including GraphQL mutations.
 - Short-lived access tokens; require re-authentication for sensitive changes; MFA where possible.
 
-**CWEs:** [CWE-204](https://cwe.mitre.org/data/definitions/204.html) · [CWE-307](https://cwe.mitre.org/data/definitions/307.html) — **Deep dive:** [Authentication & sessions](/en/backend/authentication-sessions/) · [Tokens & client storage](/en/frontend/tokens-and-client-storage/)
+**CWEs:** [CWE-204](https://cwe.mitre.org/data/definitions/204.html) · [CWE-307](https://cwe.mitre.org/data/definitions/307.html) — **Deep dive:** [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) · [Tokens & client storage](/cybersecurity/en/frontend/tokens-and-client-storage/)
 
 ## API3 Broken Object Property Level Authorization (BOPLA)
 
@@ -169,7 +169,7 @@ app.patch('/api/users/me', requireAuth, async (req, res) => {
 - Avoid generic `toJSON()` of entities; review GraphQL types for sensitive fields.
 - Keep response schemas in your OpenAPI spec and validate responses in tests.
 
-**CWEs:** [CWE-213](https://cwe.mitre.org/data/definitions/213.html) · [CWE-915](https://cwe.mitre.org/data/definitions/915.html) — **Deep dive:** [Access control](/en/backend/access-control/)
+**CWEs:** [CWE-213](https://cwe.mitre.org/data/definitions/213.html) · [CWE-915](https://cwe.mitre.org/data/definitions/915.html) — **Deep dive:** [Access control](/cybersecurity/en/backend/access-control/)
 
 ## API4 Unrestricted Resource Consumption
 
@@ -217,7 +217,7 @@ app.get('/api/products', apiLimiter, async (req, res) => {
 - Rate limits and quotas per user/API key/IP (at the gateway and in the app); `429 Too Many Requests` with `Retry-After`.
 - Timeouts, execution limits (containers), and spending limits/alerts with third-party providers.
 
-**CWEs:** [CWE-770](https://cwe.mitre.org/data/definitions/770.html) · [CWE-400](https://cwe.mitre.org/data/definitions/400.html) · [CWE-799](https://cwe.mitre.org/data/definitions/799.html) — **Deep dive:** [Network attacks (DDoS)](/en/network/network-attacks/)
+**CWEs:** [CWE-770](https://cwe.mitre.org/data/definitions/770.html) · [CWE-400](https://cwe.mitre.org/data/definitions/400.html) · [CWE-799](https://cwe.mitre.org/data/definitions/799.html) — **Deep dive:** [Network attacks (DDoS)](/cybersecurity/en/network/network-attacks/)
 
 ## API5 Broken Function Level Authorization (BFLA)
 
@@ -261,14 +261,14 @@ app.use('/api/admin', admin);
 - Separate admin APIs (router, gateway policy, or network boundary); review the route table regularly.
 - Remember that everything in your frontend bundle – including "hidden" routes – is public.
 
-**CWEs:** [CWE-285](https://cwe.mitre.org/data/definitions/285.html) — **Deep dive:** [Access control](/en/backend/access-control/)
+**CWEs:** [CWE-285](https://cwe.mitre.org/data/definitions/285.html) — **Deep dive:** [Access control](/cybersecurity/en/backend/access-control/)
 
 ## API6 Unrestricted Access to Sensitive Business Flows
 
 The API works exactly as designed – but an attacker automates a legitimate business flow in a way that hurts the business: buying all limited items for resale, creating mass accounts for referral bonuses, spamming comments, or reserving all appointment slots without paying. No single request is "malicious".
 
 **Prevention**
-- Identify sensitive flows during design and threat modeling ([threat modeling](/en/fundamentals/threat-modeling/)).
+- Identify sensitive flows during design and threat modeling ([threat modeling](/cybersecurity/en/fundamentals/threat-modeling/)).
 - Add friction proportional to the risk: device fingerprinting, CAPTCHA or other human checks, per-account and per-flow limits.
 - Detect non-human patterns (timing, sequence, volume); consider blocking known automation sources.
 - Secure machine-to-machine APIs separately – they often bypass these protections.
@@ -317,7 +317,7 @@ app.post('/api/webhooks/test', requireAuth, async (req, res) => {
 - Isolate fetchers in a network segment without access to internal services; require IMDSv2 on AWS.
 - Never return raw responses from fetched URLs to the client.
 
-**CWEs:** [CWE-918](https://cwe.mitre.org/data/definitions/918.html) — **Deep dive:** [SSRF](/en/backend/ssrf/)
+**CWEs:** [CWE-918](https://cwe.mitre.org/data/definitions/918.html) — **Deep dive:** [SSRF](/cybersecurity/en/backend/ssrf/)
 
 ## API8 Security Misconfiguration
 
@@ -329,7 +329,7 @@ APIs and their supporting stack (gateway, server, framework, cloud) are misconfi
 - Generic error responses; `Cache-Control: no-store` for responses with sensitive data.
 - Accept only the content types and HTTP methods you actually support.
 
-**CWEs:** [CWE-16](https://cwe.mitre.org/data/definitions/16.html) · [CWE-209](https://cwe.mitre.org/data/definitions/209.html) · [CWE-319](https://cwe.mitre.org/data/definitions/319.html) · [CWE-942](https://cwe.mitre.org/data/definitions/942.html) · [CWE-444](https://cwe.mitre.org/data/definitions/444.html) — **Deep dive:** [CORS](/en/frontend/cors-and-cross-origin/) · [Security headers](/en/frontend/security-headers-csp/)
+**CWEs:** [CWE-16](https://cwe.mitre.org/data/definitions/16.html) · [CWE-209](https://cwe.mitre.org/data/definitions/209.html) · [CWE-319](https://cwe.mitre.org/data/definitions/319.html) · [CWE-942](https://cwe.mitre.org/data/definitions/942.html) · [CWE-444](https://cwe.mitre.org/data/definitions/444.html) — **Deep dive:** [CORS](/cybersecurity/en/frontend/cors-and-cross-origin/) · [Security headers](/cybersecurity/en/frontend/security-headers-csp/)
 
 ## API9 Improper Inventory Management
 
@@ -340,7 +340,7 @@ You can't protect endpoints you don't know about. Old API versions (`/v1` next t
 - Retire old versions on a schedule; apply the same protections to every exposed version.
 - Document data flows to third parties; never use production data in non-production environments.
 
-**CWEs:** [CWE-1059](https://cwe.mitre.org/data/definitions/1059.html) — **Deep dive:** [Secure SDLC](/en/devsecops/secure-sdlc/)
+**CWEs:** [CWE-1059](https://cwe.mitre.org/data/definitions/1059.html) — **Deep dive:** [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/)
 
 ## API10 Unsafe Consumption of APIs
 

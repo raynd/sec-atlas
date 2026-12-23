@@ -7,9 +7,9 @@ sidebar:
 ---
 
 **Learning objective:** Distinguish parsing untrusted HTML from rendering plain text.
-**Prerequisites:** Basic JavaScript and the [XSS overview](/en/frontend/xss/).
+**Prerequisites:** Basic JavaScript and the [XSS overview](/cybersecurity/en/frontend/xss/).
 
-**Scenario:** A page displays a name supplied by someone else. If it treats the name as HTML, the browser parses markup instead of displaying it as text. Real untrusted markup can create an [XSS risk](/en/frontend/xss/).
+**Scenario:** A page displays a name supplied by someone else. If it treats the name as HTML, the browser parses markup instead of displaying it as text. Real untrusted markup can create an [XSS risk](/cybersecurity/en/frontend/xss/).
 
 ## Try it locally
 
@@ -36,7 +36,7 @@ console.log(plain.textContent); // "<strong>Guest</strong>"
 
 - For plain text in ordinary elements, use `textContent` or your framework's default text interpolation rather than an HTML-rendering API.
 - If users must author rich HTML, use an appropriate, maintained HTML sanitizer and follow your framework's security guidance. Do not write a sanitizer with a few string replacements.
-- `textContent` is not a universal sanitizer: URLs, CSS and JavaScript contexts need their own defenses. Also review [Content Security Policy](/en/frontend/security-headers-csp/) as defense in depth.
+- `textContent` is not a universal sanitizer: URLs, CSS and JavaScript contexts need their own defenses. Also review [Content Security Policy](/cybersecurity/en/frontend/security-headers-csp/) as defense in depth.
 
 **Verify the fix:** Replace the HTML-parsing assignment with `parsed.textContent = nameFromInput` and run the example again. Both `firstElementChild` values should now be `null`; the markup should remain visible as literal text.
 
@@ -44,4 +44,4 @@ console.log(plain.textContent); // "<strong>Guest</strong>"
 
 Sources: [MDN: XSS](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS), [MDN: `textContent`](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent).
 
-Next: [Prototype pollution example](/en/practice/prototype-pollution/) · [Backend: object-level authorization](/en/practice/backend/) · [Network: TLS hostname checks](/en/practice/network/)
+Next: [Prototype pollution example](/portal/en/practice/prototype-pollution/) · [Backend: object-level authorization](/portal/en/practice/backend/) · [Network: TLS hostname checks](/portal/en/practice/network/)

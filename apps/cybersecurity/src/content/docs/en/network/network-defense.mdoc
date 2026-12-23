@@ -9,7 +9,7 @@ sidebar:
 
 No single network control stops every attack. Effective network security combines **several layers** – each one assuming the one in front of it might fail (defense in depth) – and increasingly moves trust decisions from "where is the request coming from?" to "who is making it, from which device, and is it allowed?" (zero trust).
 
-For connected devices and industrial environments, see [IoT and OT security](/en/network/iot-security/): controls must be adapted to operational safety and continuity.
+For connected devices and industrial environments, see [IoT and OT security](/ot-iot-supply-chain/en/network/iot-security/): controls must be adapted to operational safety and continuity.
 
 {% aside type="tip" title="TL;DR" %}
 - **Default deny** in both directions (ingress *and* egress), then allow only what's needed.
@@ -169,7 +169,7 @@ spec:
 - **IPsec:** standard suite for site-to-site and remote access tunnels; complex configuration.
 - **[WireGuard](https://www.wireguard.com/):** modern, minimal VPN protocol with a small codebase and fixed modern cryptography (Curve25519, ChaCha20-Poly1305) – easier to audit and configure.
 
-**Zero trust architecture** ([NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final)) assumes the network is hostile: no implicit trust based on network location, every access request is authenticated, authorised and encrypted, using least privilege and continuous evaluation. Its logical components are the **Policy Engine** (decides), **Policy Administrator** (executes the decision) and **Policy Enforcement Point** (gateway/proxy in the data path). CISA's [Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model) organises the journey into five pillars: Identity, Devices, Networks, Applications & Workloads, and Data. Read more in [security principles](/en/fundamentals/security-principles/).
+**Zero trust architecture** ([NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final)) assumes the network is hostile: no implicit trust based on network location, every access request is authenticated, authorised and encrypted, using least privilege and continuous evaluation. Its logical components are the **Policy Engine** (decides), **Policy Administrator** (executes the decision) and **Policy Enforcement Point** (gateway/proxy in the data path). CISA's [Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model) organises the journey into five pillars: Identity, Devices, Networks, Applications & Workloads, and Data. Read more in [security principles](/cybersecurity/en/fundamentals/security-principles/).
 
 ## mTLS and service mesh
 
@@ -235,7 +235,7 @@ LogLevel VERBOSE
 
 ## TLS hardening and rate limiting at the edge
 
-The [TLS hostname example](/en/practice/network/) demonstrates hostname matching offline; it does not validate a real TLS connection.
+The [TLS hostname example](/portal/en/practice/network/) demonstrates hostname matching offline; it does not validate a real TLS connection.
 
 Example nginx configuration (based on the Mozilla "intermediate" profile) combining TLS hardening, HSTS, request limits and per-IP rate limiting:
 
@@ -335,7 +335,7 @@ Most attention goes to inbound traffic, but **outbound** control is just as valu
 | Firewall / WAF / proxy logs | Blocked and allowed connections, attack attempts | Vendor consoles, SIEM |
 | TLS metadata | SNI, certificate details, client fingerprints | Zeek `ssl.log`, NGFW |
 
-Centralise logs in a **SIEM** (e.g. Elastic Security, Splunk, Microsoft Sentinel, Wazuh), correlate them with application and identity logs, and alert on use cases such as "database port reached from outside the app subnet" or "new outbound destination from a production server". See [errors, logging & monitoring](/en/backend/errors-logging-monitoring/).
+Centralise logs in a **SIEM** (e.g. Elastic Security, Splunk, Microsoft Sentinel, Wazuh), correlate them with application and identity logs, and alert on use cases such as "database port reached from outside the app subnet" or "new outbound destination from a production server". See [errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
 
 ## Defense checklist
 

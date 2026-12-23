@@ -7,9 +7,9 @@ sidebar:
   label: Cybersecurity principles
 ---
 
-The [CIA triad](/en/fundamentals/cia-triad/) describes what to protect. Design principles guide how to do it. For example, separating payment approval from payment creation works on paper too. In software, the [access control](/en/backend/access-control/) decision belongs on the server, not just in the interface.
+The [CIA triad](/cybersecurity/en/fundamentals/cia-triad/) describes what to protect. Design principles guide how to do it. For example, separating payment approval from payment creation works on paper too. In software, the [access control](/cybersecurity/en/backend/access-control/) decision belongs on the server, not just in the interface.
 
-Saltzer and Schroeder (1975) describe least privilege, complete mediation and open design for computer systems. Zero trust (NIST SP 800-207) and CISA's Secure by Design guidance address modern architectures and product decisions. The examples below illustrate [cybersecurity fundamentals](/en/cybersecurity-domain/fundamentals/overview/); adapt them to your threat model and policy.
+Saltzer and Schroeder (1975) describe least privilege, complete mediation and open design for computer systems. Zero trust (NIST SP 800-207) and CISA's Secure by Design guidance address modern architectures and product decisions. The examples below illustrate [cybersecurity fundamentals](/cybersecurity/en/cybersecurity-domain/fundamentals/overview/); adapt them to your threat model and policy.
 
 {% aside type="tip" title="TL;DR" %}
 - **Give the minimum** – least privilege, need-to-know, minimal attack surface.
@@ -66,7 +66,7 @@ These are alternatives: a narrower `GRANT` does not revoke earlier privileges. C
 
 ## Defense in depth
 
-This example applies [defense and resilience](/en/introduction/defense-and-resilience/) to a web service. Combine safeguards so a failure in one layer can be detected or contained by another.
+This example applies [defense and resilience](/portal/en/introduction/defense-and-resilience/) to a web service. Combine safeguards so a failure in one layer can be detected or contained by another.
 
 ```mermaid
 flowchart TB
@@ -112,7 +112,7 @@ flowchart LR
     PEP --> R[("Resource")]
 ```
 
-- **Frontend:** the server checks the [session or token](/en/backend/authentication-sessions/) for protected requests. Being called by an internal app is not proof of identity.
+- **Frontend:** the server checks the [session or token](/cybersecurity/en/backend/authentication-sessions/) for protected requests. Being called by an internal app is not proof of identity.
 - **Backend:** service-to-service authentication (mTLS, workload identity), per-request authorization, micro-segmentation, short-lived credentials, continuous verification instead of "VPN = trusted".
 
 ## Secure by default & secure by design
@@ -277,11 +277,11 @@ el.textContent = `Hello ${name}`;                              // HTML: text nod
 {% /tabs %}
 
 - Blocklists are trivially bypassed (`<ScRiPt>`, `<img onerror=…>`), and the same string is then used unsafely in two different contexts.
-- Validation and encoding together form defense in depth; details in [XSS](/en/frontend/xss/) and [Injection](/en/backend/injection/).
+- Validation and encoding together form defense in depth; details in [XSS](/cybersecurity/en/frontend/xss/) and [Injection](/cybersecurity/en/backend/injection/).
 
 ## Trust boundaries
 
-A **trust boundary** separates components with different assumptions about data or authority. During [threat modeling](/en/fundamentals/threat-modeling/), identify what crosses it and which checks apply. A public catalog may accept anonymous searches but still needs input limits. Changing a price also requires checking identity and permission.
+A **trust boundary** separates components with different assumptions about data or authority. During [threat modeling](/cybersecurity/en/fundamentals/threat-modeling/), identify what crosses it and which checks apply. A public catalog may accept anonymous searches but still needs input limits. Changing a price also requires checking identity and permission.
 
 | Boundary | Typical checks |
 | --- | --- |
@@ -293,7 +293,7 @@ A **trust boundary** separates components with different assumptions about data 
 
 ## Mapping
 
-These are illustrative review prompts, not official one-to-one mappings. Classify the actual weakness using [CWE](/en/risks/cwe-top-25/) and consult the [OWASP Top 10:2025](/en/risks/owasp-top-10/) for broader risk categories. Neither assigns a severity to your system; consider affected assets, exposure and consequences.
+These are illustrative review prompts, not official one-to-one mappings. Classify the actual weakness using [CWE](/portal/en/risks/cwe-top-25/) and consult the [OWASP Top 10:2025](/portal/en/risks/owasp-top-10/) for broader risk categories. Neither assigns a severity to your system; consider affected assets, exposure and consequences.
 
 | Principle | Example CWE | Related OWASP topic | Review question |
 | --- | --- | --- | --- |

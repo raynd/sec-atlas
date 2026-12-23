@@ -28,7 +28,7 @@ Single-page apps constantly handle credentials: session cookies, OAuth access an
 | `HttpOnly` cookie | ❌ not readable by JS | Yes – needs `SameSite` + CSRF defenses | Per `Max-Age`/`Expires` | Yes |
 
 {% aside type="caution" title="HttpOnly does not make XSS harmless" %}
-With XSS, an attacker can't **exfiltrate** an `HttpOnly` cookie, but they can still **ride** the session: send requests from the victim's browser while the page is open. `HttpOnly` cookies limit token theft (persistent, offline abuse); preventing XSS is still mandatory – see [XSS](/en/frontend/xss/).
+With XSS, an attacker can't **exfiltrate** an `HttpOnly` cookie, but they can still **ride** the session: send requests from the victim's browser while the page is open. `HttpOnly` cookies limit token theft (persistent, offline abuse); preventing XSS is still mandatory – see [XSS](/cybersecurity/en/frontend/xss/).
 {% /aside %}
 
 ## Recommended: Backend-for-Frontend (BFF)
@@ -60,7 +60,7 @@ Set-Cookie: __Host-session=9f8c1e…; Path=/; Secure; HttpOnly; SameSite=Lax
 ```
 
 - The `__Host-` prefix forces `Secure`, `Path=/` and no `Domain` – the cookie can't be set or overwritten by sibling subdomains.
-- The BFF must protect its endpoints against CSRF (SameSite + Origin/Fetch Metadata checks or a custom header) – see [CSRF & cookies](/en/frontend/csrf-and-cookies/).
+- The BFF must protect its endpoints against CSRF (SameSite + Origin/Fetch Metadata checks or a custom header) – see [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/).
 - Refresh tokens and client secrets never touch the browser.
 
 ## OAuth 2.0 in the browser: Authorization Code + PKCE
@@ -135,8 +135,8 @@ const { payload } = await jwtVerify(token, JWKS, {
 {% /tabs %}
 
 - A JWT payload is **base64url-encoded, not encrypted** – never put secrets or personal data into it.
-- **`alg: none`** and **algorithm confusion** (RS256 public key used as HS256 secret) are server-side bugs – pin allowed algorithms (RFC 8725); see [Authentication & sessions](/en/backend/authentication-sessions/).
-- Hiding a button is not authorization. Every API must enforce permissions – see [Access control](/en/backend/access-control/).
+- **`alg: none`** and **algorithm confusion** (RS256 public key used as HS256 secret) are server-side bugs – pin allowed algorithms (RFC 8725); see [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+- Hiding a button is not authorization. Every API must enforce permissions – see [Access control](/cybersecurity/en/backend/access-control/).
 - JWTs can't easily be revoked; keep them short-lived.
 
 ## Secrets in frontend bundles

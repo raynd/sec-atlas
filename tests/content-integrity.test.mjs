@@ -365,10 +365,12 @@ test('learning connections link to matching localized concepts', () => {
 			...englishContent.matchAll(
 				/\{% related-concepts\b[^%]*%\}([\s\S]*?)\{% \/related-concepts %\}/g,
 			),
-		].map((match) => markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\//, '/en/')));
+		].map((match) =>
+			markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\/[^/]+\//, '/en/')),
+		);
 		const blocks = (text) =>
 			[...text.matchAll(/\{% related-concepts\b[^%]*%\}([\s\S]*?)\{% \/related-concepts %\}/g)].map(
-				(match) => markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\//, '/en/')),
+				(match) => markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\/[^/]+\//, '/en/')),
 			);
 		for (const [locale, pages] of pagesByLocale) {
 			if (locale === 'en') continue;

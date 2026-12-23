@@ -158,7 +158,7 @@ process.on('unhandledRejection', (reason) => {
 | Datenbankfehler | `ERROR: column "passwrd" does not exist` verrät das Schema und bestätigt SQLi | DB-Fehler auf generisches 500 abbilden, Details loggen |
 | Debug-Modus | Flask/Werkzeug-Debugger (interaktive Konsole → Codeausführung), Django `DEBUG=True`, öffentlich erreichbarer Spring Boot Actuator | In Produktion deaktivieren; Deployment fehlschlagen lassen, wenn aktiv |
 | Framework-Banner | `X-Powered-By: Express`, Server-Versions-Header | `app.disable('x-powered-by')`, Versions-Header am Proxy entfernen |
-| Unterschiedliche Fehler für unterschiedliche Zustände | „User nicht gefunden“ vs. „Falsches Passwort“ | Generische Meldungen (siehe [User Enumeration](/de/backend/authentication-sessions/)) |
+| Unterschiedliche Fehler für unterschiedliche Zustände | „User nicht gefunden“ vs. „Falsches Passwort“ | Generische Meldungen (siehe [User Enumeration](/cybersecurity/de/backend/authentication-sessions/)) |
 
 In Spring Boot: Lass `server.error.include-stacktrace=never` (der Default) und mach Actuator-Endpunkte nicht öffentlich zugänglich.
 
@@ -275,7 +275,7 @@ app.post('/login', async (req, res) => {
 {% /tabitem %}
 {% /tabs %}
 
-- **Strukturierte (JSON-)Logs** sind für das SIEM maschinenlesbar und neutralisieren [Log Injection](/de/backend/injection/), weil Zeilenumbrüche in Werten escaped werden. Bei Klartext-Logs musst du CR/LF selbst kodieren ([CWE-117](https://cwe.mitre.org/data/definitions/117.html)).
+- **Strukturierte (JSON-)Logs** sind für das SIEM maschinenlesbar und neutralisieren [Log Injection](/cybersecurity/de/backend/injection/), weil Zeilenumbrüche in Werten escaped werden. Bei Klartext-Logs musst du CR/LF selbst kodieren ([CWE-117](https://cwe.mitre.org/data/definitions/117.html)).
 - **Redaction** ist ein Sicherheitsnetz, keine Strategie: Besser ist, Secrets gar nicht erst an den Logger zu übergeben.
 - Vorsicht beim Loggen ganzer Error-Objekte, die Request-Konfigurationen enthalten (Fehler von HTTP-Clients enthalten z. B. oft den `Authorization`-Header).
 
@@ -333,7 +333,7 @@ IP-Adressen, User-IDs und E-Mail-Adressen sind personenbezogene Daten. Dokumenti
 | Sensible Informationen in Logdateien | [CWE-532](https://cwe.mitre.org/data/definitions/532.html) | A09 | C | {% severity level="medium" /%} |
 | Log Injection | [CWE-117](https://cwe.mitre.org/data/definitions/117.html) | A09 | I | {% severity level="medium" /%} |
 
-{% linkcard title="Weiter: Netzwerk-Grundlagen" href="/de/network/network-fundamentals/" description="OSI/TCP-IP, Ports, DNS, der TLS-Handshake und HTTP/2/3 – die Schicht unter deiner Anwendung." /%}
+{% linkcard title="Weiter: Netzwerk-Grundlagen" href="/cybersecurity/de/network/network-fundamentals/" description="OSI/TCP-IP, Ports, DNS, der TLS-Handshake und HTTP/2/3 – die Schicht unter deiner Anwendung." /%}
 
 ## Quellen
 

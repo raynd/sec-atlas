@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Wissensverknüpfungen" %}
-- **Voraussetzung:** [Authentifizierung](/de/backend/authentication-sessions/) stellt die Identität fest, erteilt aber keinen Objektzugriff.
-- **Angriffsfläche:** [API-Risiken](/de/risks/owasp-api-top-10/) erklären Fehler bei Objektberechtigungen.
-- **Praxis:** Prüfe den Objektzugriff mit synthetischen Konten in der [isolierten Backend-Übung](/de/practice/backend/).
+- **Voraussetzung:** [Authentifizierung](/cybersecurity/de/backend/authentication-sessions/) stellt die Identität fest, erteilt aber keinen Objektzugriff.
+- **Angriffsfläche:** [API-Risiken](/portal/de/risks/owasp-api-top-10/) erklären Fehler bei Objektberechtigungen.
+- **Praxis:** Prüfe den Objektzugriff mit synthetischen Konten in der [isolierten Backend-Übung](/portal/de/practice/backend/).
 {% /related-concepts %}
 
 Broken Access Control ist **Platz 1 der OWASP Top 10:2025** – und die Bug-Klasse, die Scanner am schlechtesten finden, weil nur deine Geschäftslogik weiß, *wer was mit welchem Objekt tun darf*.
@@ -56,7 +56,7 @@ Die meisten realen Systeme kombinieren sie: RBAC für Funktionen (*darf* `DELETE
 
 ## IDOR / BOLA – Broken Object Level Authorization
 
-Das [Beispiel zum Objektzugriff](/de/practice/backend/) vergleicht eine ungeprüfte Abfrage mit einer Prüfung der Eigentümerschaft.
+Das [Beispiel zum Objektzugriff](/portal/de/practice/backend/) vergleicht eine ungeprüfte Abfrage mit einer Prüfung der Eigentümerschaft.
 
 Eine **Insecure Direct Object Reference** (IDOR) – in den OWASP API Security Top 10 **BOLA** genannt (API1:2023) – liegt vor, wenn der Server mit einer vom Client gelieferten ID ein Objekt lädt, ohne zu prüfen, ob der Aufrufer darauf zugreifen darf. Aus `/invoices/1001` wird `/invoices/1002` – und schon siehst du die Rechnung eines anderen.
 
@@ -249,7 +249,7 @@ await db.$transaction(async (tx) => {
 
 ## Vertrauen in JWT-Claims
 
-- Vertraue Claims nur aus einem Token, dessen **Signatur, Issuer, Audience und Ablaufzeit** du geprüft hast (siehe [Authentifizierung & Sessions](/de/backend/authentication-sessions/)).
+- Vertraue Claims nur aus einem Token, dessen **Signatur, Issuer, Audience und Ablaufzeit** du geprüft hast (siehe [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)).
 - Claims sind ein **Schnappschuss**: Ein Claim `role: admin` bleibt gültig, bis das Token abläuft – auch wenn der Nutzer längst herabgestuft wurde. Halte Access Tokens kurzlebig und prüfe kritische Berechtigungen gegen die Source of Truth.
 - Akzeptiere autorisierungsrelevante Daten (`role`, `tenantId`, `isAdmin`) nie aus unsignierten Quellen – Request-Bodies, Query-Strings, eigene Header oder dekodierte, aber nicht verifizierte JWTs.
 
@@ -306,7 +306,7 @@ app.use('/api', (_req, res) => res.sendStatus(403));
 - Leite Identität, Rolle und Mandant ausschließlich aus verifizierten Session-/Token-Daten ab.
 - Wende Regeln auf alle HTTP-Methoden an; entferne Method-Override- und URL-Rewrite-Header am Edge.
 - Ergänze Leitplanken auf Datenbankebene (RLS, separate Schemas oder Datenbanken für Mandanten mit hohem Isolationsbedarf).
-- Logge Autorisierungsfehler mit Nutzer, Ressource und Aktion und alarmiere bei Spitzen (siehe [A09](/de/backend/errors-logging-monitoring/)).
+- Logge Autorisierungsfehler mit Nutzer, Ressource und Aktion und alarmiere bei Spitzen (siehe [A09](/cybersecurity/de/backend/errors-logging-monitoring/)).
 - Begrenze die Rate an enumerationsanfälligen Endpunkten (`/api/users/:id`, `/api/orders/:id`).
 
 ## Testen / Erkennen
@@ -330,9 +330,9 @@ app.use('/api', (_req, res) => res.sendStatus(403));
 | Forced Browsing | [CWE-425](https://cwe.mitre.org/data/definitions/425.html) | A01 | C | {% severity level="medium" /%} |
 | Unzureichende Zugriffskontrolle (allgemein) | [CWE-284](https://cwe.mitre.org/data/definitions/284.html) | A01 | C, I, A | {% severity level="high" /%} |
 
-Fehlende Autorisierung (CWE-862) ist in den [CWE Top 25 2025](/de/risks/cwe-top-25/) auf **Platz 4** gestiegen; auch CWE-863, CWE-284 und CWE-639 stehen auf der Liste.
+Fehlende Autorisierung (CWE-862) ist in den [CWE Top 25 2025](/portal/de/risks/cwe-top-25/) auf **Platz 4** gestiegen; auch CWE-863, CWE-284 und CWE-639 stehen auf der Liste.
 
-{% linkcard title="Weiter: Authentifizierung & Sessions" href="/de/backend/authentication-sessions/" description="Passwort-Hashing, MFA, Passkeys, Session-Management und JWT-Fallstricke." /%}
+{% linkcard title="Weiter: Authentifizierung & Sessions" href="/cybersecurity/de/backend/authentication-sessions/" description="Passwort-Hashing, MFA, Passkeys, Session-Management und JWT-Fallstricke." /%}
 
 ## Quellen
 

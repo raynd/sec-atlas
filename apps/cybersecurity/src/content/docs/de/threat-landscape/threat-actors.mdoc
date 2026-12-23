@@ -7,7 +7,7 @@ sidebar:
   label: Bedrohungsakteure & Hüte
 ---
 
-Die Unterscheidung zwischen [Akteuren, Rollen und Motiven](/de/introduction/actors-and-motivations/) ist auch in der Cybersicherheit wichtig. Ein Ransomware-Affiliate und eine staatlich unterstützte Gruppe können ähnliche Werkzeuge nutzen. Eine Kategorie liefert Anhaltspunkte für mögliche Szenarien, belegt aber weder Identität noch Absicht oder Aufwand.
+Die Unterscheidung zwischen [Akteuren, Rollen und Motiven](/portal/de/introduction/actors-and-motivations/) ist auch in der Cybersicherheit wichtig. Ein Ransomware-Affiliate und eine staatlich unterstützte Gruppe können ähnliche Werkzeuge nutzen. Eine Kategorie liefert Anhaltspunkte für mögliche Szenarien, belegt aber weder Identität noch Absicht oder Aufwand.
 
 Diese Seite betrachtet Angreifer ausschließlich aus **Verteidigersicht**: Kategorien, Motive, typische Ziele und den rechtlichen Rahmen für autorisierte Tests.
 
@@ -53,7 +53,7 @@ mindmap
 | **Gray Hat** | ❌ Nein | Nicht böswillig – Neugier, Anerkennung, „Helfen“ | Testet Systeme ohne Erlaubnis und benachrichtigt danach evtl. den Betreiber oder veröffentlicht | Trotzdem unbefugter Zugriff; biete einen klaren CVD-Kanal an, damit Funde bei dir landen und nicht in Social Media |
 | **Red Hat** | ❌ Nein | Selbstjustiz – Black Hats bekämpfen | Angriffe auf kriminelle Infrastruktur | Informeller Popkultur-Begriff; nicht verwechseln mit einem **Red Team** oder der Firma Red Hat |
 | **Blue Hat** | ✅ / ❌ | (1) Eingeladene externe Tester vor einem Launch; (2) Rache | (1) Sicherheitsreview vor dem Release – Microsofts BlueHat-Events haben den Begriff populär gemacht; (2) Angriffe gegen eine bestimmte Person oder Firma | Bedeutung (1) ist eine Form autorisierter Tests; Bedeutung (2) ist ein böswilliger Akteur |
-| **Green Hat** | Unterschiedlich | Lernen | Tutorials, CTFs, Labs | Verweise auf legale Labs (siehe [Lernressourcen](/de/reference/learning-resources/)) |
+| **Green Hat** | Unterschiedlich | Lernen | Tutorials, CTFs, Labs | Verweise auf legale Labs (siehe [Lernressourcen](/portal/de/reference/learning-resources/)) |
 
 {% aside type="caution" title="Gute Absichten sind keine Autorisierung" %}
 Ein Gray Hat, der „nur helfen wollte“, hat trotzdem ohne Erlaubnis auf ein System zugegriffen. In Deutschland und vielen anderen Rechtsordnungen macht eine Hilfsabsicht unbefugten Zugriff nicht automatisch rechtmäßig. Das schafft nur eine **vorherige Autorisierung** – siehe den rechtlichen Abschnitt unten.
@@ -121,23 +121,23 @@ Die Positionen sind illustrativ, keine Messdaten. Beachte, dass böswillige Insi
 
 {% cardgrid %}
 {% card title="Opportunistische Angreifer" icon="random" %}
-Automatisierte Scanner treffen jede aus dem Internet erreichbare App innerhalb von Stunden. Dependencies patchen, Default-Zugangsdaten entfernen, keine Admin-Panels exponieren, Logins rate-limitieren. Siehe [Schwachstellenmanagement](/de/devsecops/vulnerability-management/).
+Automatisierte Scanner treffen jede aus dem Internet erreichbare App innerhalb von Stunden. Dependencies patchen, Default-Zugangsdaten entfernen, keine Admin-Panels exponieren, Logins rate-limitieren. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
 {% /card %}
 {% card title="Finanziell motiviert" icon="warning" %}
-Rechne mit Credential Stuffing, Account Takeover, Skimming über Drittanbieter-Skripte und Ransomware. MFA/Passkeys, CSP + SRI, Backups, Monitoring. Siehe [Authentifizierung & Sessions](/de/backend/authentication-sessions/).
+Rechne mit Credential Stuffing, Account Takeover, Skimming über Drittanbieter-Skripte und Ransomware. MFA/Passkeys, CSP + SRI, Backups, Monitoring. Siehe [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/).
 {% /card %}
 {% card title="Gezielt / APT" icon="magnifier" %}
-Rechne mit Supply-Chain- und Phishing-Angriffen gegen Entwickler und CI/CD. Schütze Build-Pipelines, Signierschlüssel und Maintainer-Accounts. Siehe [Abhängigkeiten & Supply Chain](/de/frontend/dependency-supply-chain/).
+Rechne mit Supply-Chain- und Phishing-Angriffen gegen Entwickler und CI/CD. Schütze Build-Pipelines, Signierschlüssel und Maintainer-Accounts. Siehe [Abhängigkeiten & Supply Chain](/cybersecurity/de/frontend/dependency-supply-chain/).
 {% /card %}
 {% card title="Insider" icon="seti:lock" %}
-Least Privilege, Funktionstrennung, zügiges Offboarding, Audit-Logs und Secrets Scanning. Siehe [Sicherheitsprinzipien](/de/fundamentals/security-principles/).
+Least Privilege, Funktionstrennung, zügiges Offboarding, Audit-Logs und Secrets Scanning. Siehe [Sicherheitsprinzipien](/cybersecurity/de/fundamentals/security-principles/).
 {% /card %}
 {% /cardgrid %}
 
-Nutze diesen Kontext als „Wer“-Input, wenn du ein Feature per [Threat Modeling](/de/fundamentals/threat-modeling/) analysierst.
+Nutze diesen Kontext als „Wer“-Input, wenn du ein Feature per [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) analysierst.
 
-Zur Unterscheidung staatlich unterstützter Aktivitäten, Cyberkriminalität, Hacktivismus und Kriegführung siehe [hybride Bedrohungen und Resilienz](/de/fundamentals/hybrid-warfare/).
-Für die größere Einordnung von Akteuren, Motiven, Zielen, Angriffen und Verteidigung beginne mit [Die Sicherheitsdomäne](/de/introduction/overview/).
+Zur Unterscheidung staatlich unterstützter Aktivitäten, Cyberkriminalität, Hacktivismus und Kriegführung siehe [hybride Bedrohungen und Resilienz](/strategic-security/de/fundamentals/hybrid-warfare/).
+Für die größere Einordnung von Akteuren, Motiven, Zielen, Angriffen und Verteidigung beginne mit [Die Sicherheitsdomäne](/portal/de/introduction/overview/).
 
 ## Die rechtliche Grenze: Autorisierung
 

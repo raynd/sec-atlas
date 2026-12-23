@@ -222,7 +222,7 @@ app.post('/webhook', async (req, res) => {
 
 - **Auswirkung:** Vertraulichkeit und Integrität des Opfer-Accounts.
 - **Erkennung:** dieselbe Session parallel von verschiedenen IPs/Ländern/User Agents, „Impossible Travel“, plötzliche Nutzung von Privilegien.
-- **Gegenmaßnahmen:** Cookies mit `Secure; HttpOnly; SameSite=Lax` (oder `Strict`) und dem Präfix `__Host-`, **Session-ID beim Login** und bei Rechteänderungen **neu erzeugen**, Idle- und absolute Timeouts, erneute Authentifizierung für sensible Aktionen, Sessions vorsichtig an Gerätesignale binden, XSS verhindern. Details: [CSRF & Cookies](/de/frontend/csrf-and-cookies/) und [Authentifizierung & Sessions](/de/backend/authentication-sessions/).
+- **Gegenmaßnahmen:** Cookies mit `Secure; HttpOnly; SameSite=Lax` (oder `Strict`) und dem Präfix `__Host-`, **Session-ID beim Login** und bei Rechteänderungen **neu erzeugen**, Idle- und absolute Timeouts, erneute Authentifizierung für sensible Aktionen, Sessions vorsichtig an Gerätesignale binden, XSS verhindern. Details: [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/) und [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/).
 
 ## BGP-Hijacking
 

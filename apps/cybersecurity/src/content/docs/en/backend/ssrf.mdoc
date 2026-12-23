@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Learning connections" %}
-- **Prerequisite:** [Network fundamentals](/en/network/network-fundamentals/) help explain destinations and address ranges.
-- **Detection:** [Logging and monitoring](/en/backend/errors-logging-monitoring/) support investigation of unexpected outbound requests.
-- **Defense:** Combine application restrictions with [network defense](/en/network/network-defense/).
+- **Prerequisite:** [Network fundamentals](/cybersecurity/en/network/network-fundamentals/) help explain destinations and address ranges.
+- **Detection:** [Logging and monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) support investigation of unexpected outbound requests.
+- **Defense:** Combine application restrictions with [network defense](/cybersecurity/en/network/network-defense/).
 {% /related-concepts %}
 
 **Server-side request forgery (SSRF)** happens when an attacker makes *your server* send a request to a destination of their choosing. Your server sits inside the trusted network, so it can reach things the attacker cannot: cloud metadata endpoints, admin panels, databases and `localhost`-only services.
@@ -170,7 +170,7 @@ Application checks can have bugs; the network should not trust the application.
 - **Egress filtering:** app servers may only reach the destinations they need (e.g. via security groups, Kubernetes `NetworkPolicy`, or an egress proxy with an allowlist).
 - **Isolate URL fetching:** run link previews, webhooks and renderers in a **separate service/network segment** with no route to internal systems and no cloud credentials.
 - **Block metadata access** from workloads that do not need it (IMDSv2 with hop limit, or firewall rules to `169.254.169.254`).
-- **Authenticate internal services** – "it's only reachable internally" is not authentication (see [zero trust](/en/fundamentals/security-principles/)).
+- **Authenticate internal services** – "it's only reachable internally" is not authentication (see [zero trust](/cybersecurity/en/fundamentals/security-principles/)).
 
 ## Prevention checklist
 
@@ -179,7 +179,7 @@ Application checks can have bugs; the network should not trust the application.
 - Resolve DNS, reject private/loopback/link-local/unique-local/IPv4-mapped addresses, and **pin** the connection to the validated IP.
 - Disable automatic redirects or re-validate every hop.
 - Set timeouts and response size limits; do not return raw upstream responses or errors.
-- Disable unused URL schemes in HTTP/XML/PDF libraries (`file://`, `gopher://`, external entities – see [XXE](/en/backend/files-and-deserialization/)).
+- Disable unused URL schemes in HTTP/XML/PDF libraries (`file://`, `gopher://`, external entities – see [XXE](/cybersecurity/en/backend/files-and-deserialization/)).
 - Enforce IMDSv2; give workloads least-privilege IAM roles.
 - Egress firewall / proxy; isolate URL-fetching components.
 - Log outbound requests from fetchers and alert on internal destinations.
@@ -199,9 +199,9 @@ Application checks can have bugs; the network should not trust the application.
 | Server-side request forgery | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | [A01:2025 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) · [API7:2023](https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/) | C, I, A | {% severity level="high" /%} – {% severity level="critical" /%} in cloud with IMDSv1 |
 | Improper input validation | [CWE-20](https://cwe.mitre.org/data/definitions/20.html) | A05:2025 Injection | I | {% severity level="medium" /%} |
 
-SSRF (CWE-918) is **#22** in the [2025 CWE Top 25](/en/risks/cwe-top-25/).
+SSRF (CWE-918) is **#22** in the [2025 CWE Top 25](/portal/en/risks/cwe-top-25/).
 
-{% linkcard title="Next: Files & deserialization" href="/en/backend/files-and-deserialization/" description="Path traversal, file uploads, insecure deserialization and XXE." /%}
+{% linkcard title="Next: Files & deserialization" href="/cybersecurity/en/backend/files-and-deserialization/" description="Path traversal, file uploads, insecure deserialization and XXE." /%}
 
 ## References
 

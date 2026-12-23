@@ -6,7 +6,7 @@ sidebar:
   label: Secure frontend
 ---
 
-This path focuses on browser-side implementation. Use the canonical [Frontend Security guides](/en/frontend/xss/) for concept detail and the [frontend practice hub](/en/practice/frontend/) for local exercises.
+This path focuses on browser-side implementation. Use the canonical [Frontend Security guides](/cybersecurity/en/frontend/xss/) for concept detail and the [frontend practice hub](/portal/en/practice/frontend/) for local exercises.
 
 ## Objectives and prerequisites
 
@@ -15,10 +15,10 @@ You will map browser trust boundaries, reduce unsafe handling of untrusted data,
 ## Implementation sequence
 
 1. Draw the data flow from user input and URLs through client code, APIs, storage and rendered output.
-2. Treat untrusted content as data. Use context-appropriate safe rendering and review any HTML interpretation or DOM sinks; see [XSS](/en/frontend/xss/).
-3. Define session and state handling deliberately. Review [cookies and CSRF](/en/frontend/csrf-and-cookies/) and [tokens and client storage](/en/frontend/tokens-and-client-storage/); do not store long-lived secrets in browser-accessible storage without understanding the threat model.
-4. Set a restrictive, tested [Content Security Policy](/en/frontend/security-headers-csp/) and review cross-origin behavior in [CORS and cross-origin security](/en/frontend/cors-and-cross-origin/).
-5. Review dependencies, framing and browser side channels using [supply-chain security](/en/frontend/dependency-supply-chain/), [clickjacking](/en/frontend/clickjacking/) and [XS-Leaks](/en/frontend/xs-leaks/).
+2. Treat untrusted content as data. Use context-appropriate safe rendering and review any HTML interpretation or DOM sinks; see [XSS](/cybersecurity/en/frontend/xss/).
+3. Define session and state handling deliberately. Review [cookies and CSRF](/cybersecurity/en/frontend/csrf-and-cookies/) and [tokens and client storage](/cybersecurity/en/frontend/tokens-and-client-storage/); do not store long-lived secrets in browser-accessible storage without understanding the threat model.
+4. Set a restrictive, tested [Content Security Policy](/cybersecurity/en/frontend/security-headers-csp/) and review cross-origin behavior in [CORS and cross-origin security](/cybersecurity/en/frontend/cors-and-cross-origin/).
+5. Review dependencies, framing and browser side channels using [supply-chain security](/cybersecurity/en/frontend/dependency-supply-chain/), [clickjacking](/cybersecurity/en/frontend/clickjacking/) and [XS-Leaks](/cybersecurity/en/frontend/xs-leaks/).
 
 ## Example and good practice
 
@@ -32,6 +32,6 @@ Typical misses include untrusted data reaching a DOM sink indirectly, overbroad 
 
 ## Exercise and validation
 
-Use the [frontend exercises](/en/practice/frontend/) only in their local learning setup. Trace one untrusted value to its output, add or identify a safe handling control, then test normal and adversarial inputs. Verify headers and cookie attributes in a controlled browser and confirm server-side authorization independently.
+Use the [frontend exercises](/portal/en/practice/frontend/) only in their local learning setup. Trace one untrusted value to its output, add or identify a safe handling control, then test normal and adversarial inputs. Verify headers and cookie attributes in a controlled browser and confirm server-side authorization independently.
 
-Continue to the [Frontend Security reference articles](/en/technical-security/overview/) for related architecture, or the [Application Security path](/en/learning-paths/application-security/) for end-to-end software assurance.
+Continue to the [Frontend Security reference articles](/cybersecurity/en/technical-security/overview/) for related architecture, or the [Application Security path](/portal/en/learning-paths/application-security/) for end-to-end software assurance.

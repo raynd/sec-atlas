@@ -165,7 +165,7 @@ res.json({ text: answer.text });                    // client renders as text / 
 - Keep an inventory (SBOM / [CycloneDX ML-BOM](https://cyclonedx.org/capabilities/mlbom/)) of models, datasets and AI packages; patch AI libraries like any dependency.
 - Red-team third-party models before use; check licenses and terms.
 
-See also [A03 Software Supply Chain Failures](/en/risks/owasp-top-10/#a03-software-supply-chain-failures) and [Dependency & supply chain](/en/frontend/dependency-supply-chain/).
+See also [A03 Software Supply Chain Failures](/portal/en/risks/owasp-top-10/#a03-software-supply-chain-failures) and [Dependency & supply chain](/cybersecurity/en/frontend/dependency-supply-chain/).
 
 ## LLM04 Data and Model Poisoning
 
@@ -223,7 +223,7 @@ function RichMessage({ text }: { text: string }) {
 **Mitigations**
 - Treat the model like an untrusted user: context-aware encoding for HTML, parameterized queries for SQL, no shell/`eval` with model output.
 - Validate structured output against a schema before using it.
-- Strict CSP (no inline scripts, restrictive `img-src`/`connect-src`) as defense in depth; see [Security headers & CSP](/en/frontend/security-headers-csp/) and [XSS](/en/frontend/xss/).
+- Strict CSP (no inline scripts, restrictive `img-src`/`connect-src`) as defense in depth; see [Security headers & CSP](/cybersecurity/en/frontend/security-headers-csp/) and [XSS](/cybersecurity/en/frontend/xss/).
 
 ## LLM06 Excessive Agency
 

@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Learning connections" %}
-- **Attack technique:** Use [threat modeling](/en/fundamentals/threat-modeling/) to map dependency and build-pipeline trust boundaries.
-- **Detection:** Prioritize findings with [vulnerability management](/en/devsecops/vulnerability-management/).
-- **Defense and verification:** Integrate dependency review and testing into the [secure development lifecycle](/en/devsecops/secure-sdlc/).
+- **Attack technique:** Use [threat modeling](/cybersecurity/en/fundamentals/threat-modeling/) to map dependency and build-pipeline trust boundaries.
+- **Detection:** Prioritize findings with [vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- **Defense and verification:** Integrate dependency review and testing into the [secure development lifecycle](/cybersecurity/en/devsecops/secure-sdlc/).
 {% /related-concepts %}
 
 A typical frontend project pulls in hundreds or thousands of transitive npm packages, plus build tools, CI actions and third-party scripts from CDNs. Every one of them runs with **your** privileges – on developer laptops, in CI (with access to publish tokens and cloud credentials) and in your users' browsers. **A03:2025 Software Supply Chain Failures** is now its own OWASP Top 10 category.
@@ -192,13 +192,13 @@ curl -s https://cdn.jsdelivr.net/npm/some-lib@4.2.1/dist/lib.min.js | openssl dg
 ```
 
 - SRI only works for **versioned, immutable** URLs; dynamic scripts (analytics tags) can't use it – isolate them (sandboxed iframe) or self-host.
-- A strict CSP limits what an injected or compromised script can load – see [Security headers & CSP](/en/frontend/security-headers-csp/).
+- A strict CSP limits what an injected or compromised script can load – see [Security headers & CSP](/cybersecurity/en/frontend/security-headers-csp/).
 
 ## Prototype pollution
 
 An unsafe merge or path setter can let untrusted keys modify a prototype. Objects inheriting from that prototype may then expose unexpected properties. Impact depends on how those properties are later used; code execution is not automatic.
 
-See the [prototype pollution guide](/en/frontend/prototype-pollution/) for a safe local demonstration, defenses, and review questions. Keep merge and clone dependencies updated and validate input against an explicit schema.
+See the [prototype pollution guide](/cybersecurity/en/frontend/prototype-pollution/) for a safe local demonstration, defenses, and review questions. Keep merge and clone dependencies updated and validate input against an explicit schema.
 
 ## Prevention checklist
 
@@ -218,7 +218,7 @@ See the [prototype pollution guide](/en/frontend/prototype-pollution/) for a saf
 - `npm audit signatures` – verify registry signatures and provenance attestations.
 - `osv-scanner`, OWASP Dependency-Check, GitHub Dependabot alerts, Semgrep Supply Chain – known vulnerabilities.
 - Behavioral analysis tools for npm packages flag new install scripts, network access or obfuscation in updates.
-- Prototype pollution: in an authorized, isolated test environment, check whether untrusted paths can alter a shared prototype and trace any affected property reads. See the [local example](/en/frontend/prototype-pollution/#try-it-locally).
+- Prototype pollution: in an authorized, isolated test environment, check whether untrusted paths can alter a shared prototype and trace any affected property reads. See the [local example](/cybersecurity/en/frontend/prototype-pollution/#try-it-locally).
 
 ## Mapping
 

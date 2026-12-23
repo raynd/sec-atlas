@@ -158,7 +158,7 @@ process.on('unhandledRejection', (reason) => {
 | Database errors | `ERROR: column "passwrd" does not exist` reveals schema and confirms SQLi | Map DB errors to generic 500, log the details |
 | Debug mode | Flask/Werkzeug debugger (interactive console → code execution), Django `DEBUG=True`, Spring Boot Actuator exposed | Disable in production; fail the deployment if enabled |
 | Framework banners | `X-Powered-By: Express`, server version headers | `app.disable('x-powered-by')`, strip version headers at the proxy |
-| Different errors for different states | "User not found" vs. "Wrong password" | Generic messages (see [user enumeration](/en/backend/authentication-sessions/)) |
+| Different errors for different states | "User not found" vs. "Wrong password" | Generic messages (see [user enumeration](/cybersecurity/en/backend/authentication-sessions/)) |
 
 In Spring Boot, keep `server.error.include-stacktrace=never` (the default) and don't expose Actuator endpoints publicly.
 
@@ -275,7 +275,7 @@ app.post('/login', async (req, res) => {
 {% /tabitem %}
 {% /tabs %}
 
-- **Structured (JSON) logs** are machine-parseable for the SIEM and neutralise [log injection](/en/backend/injection/) because newlines in values are escaped. With plain-text logs, encode CR/LF yourself ([CWE-117](https://cwe.mitre.org/data/definitions/117.html)).
+- **Structured (JSON) logs** are machine-parseable for the SIEM and neutralise [log injection](/cybersecurity/en/backend/injection/) because newlines in values are escaped. With plain-text logs, encode CR/LF yourself ([CWE-117](https://cwe.mitre.org/data/definitions/117.html)).
 - **Redaction** is a safety net, not a strategy: the better fix is not to pass secrets to the logger in the first place.
 - Beware of logging whole error objects that contain request configs (e.g. HTTP client errors often include the `Authorization` header).
 
@@ -333,7 +333,7 @@ IP addresses, user IDs and email addresses are personal data. Document the purpo
 | Sensitive information in log file | [CWE-532](https://cwe.mitre.org/data/definitions/532.html) | A09 | C | {% severity level="medium" /%} |
 | Log injection | [CWE-117](https://cwe.mitre.org/data/definitions/117.html) | A09 | I | {% severity level="medium" /%} |
 
-{% linkcard title="Next: Network fundamentals" href="/en/network/network-fundamentals/" description="OSI/TCP-IP, ports, DNS, the TLS handshake and HTTP/2/3 – the layer below your application." /%}
+{% linkcard title="Next: Network fundamentals" href="/cybersecurity/en/network/network-fundamentals/" description="OSI/TCP-IP, ports, DNS, the TLS handshake and HTTP/2/3 – the layer below your application." /%}
 
 ## References
 

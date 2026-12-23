@@ -8,13 +8,13 @@ sidebar:
 ---
 
 {% related-concepts title="Wissensverknüpfungen" %}
-- **Verwandte Kontrolle:** [Autorisierung](/de/backend/access-control/) entscheidet, worauf eine authentifizierte Person zugreifen darf.
-- **Erkennung:** Überwache Authentifizierungsereignisse mit [Security-Logging](/de/backend/errors-logging-monitoring/), ohne Zugangsdaten zu protokollieren.
-- **Verwandte Schwachstelle:** [CSRF und Cookies](/de/frontend/csrf-and-cookies/) erklären Risiken bei Browser-Sessions.
+- **Verwandte Kontrolle:** [Autorisierung](/cybersecurity/de/backend/access-control/) entscheidet, worauf eine authentifizierte Person zugreifen darf.
+- **Erkennung:** Überwache Authentifizierungsereignisse mit [Security-Logging](/cybersecurity/de/backend/errors-logging-monitoring/), ohne Zugangsdaten zu protokollieren.
+- **Verwandte Schwachstelle:** [CSRF und Cookies](/cybersecurity/de/frontend/csrf-and-cookies/) erklären Risiken bei Browser-Sessions.
 {% /related-concepts %}
 
 Authentifizierung beweist, *wer* einen Request stellt; Session-Management hält diesen Nachweis über mehrere Requests hinweg aufrecht. Beides sind Lieblingsziele, denn ein einziger Fehler – ein schneller Hash, ein wiederverwendbares Reset-Token, eine Session-ID, die den Login überlebt, ein JWT, dessen Algorithmus der Angreifer wählt – liefert komplette Accounts aus.
-Diese Seite behandelt die Serverseite. Zur Token-Speicherung im Browser siehe [Tokens & Client-Speicher](/de/frontend/tokens-and-client-storage/).
+Diese Seite behandelt die Serverseite. Zur Token-Speicherung im Browser siehe [Tokens & Client-Speicher](/cybersecurity/de/frontend/tokens-and-client-storage/).
 
 {% aside type="tip" title="TL;DR" %}
 - Speichere Passwörter mit **Argon2id** (min. 19 MiB, 2 Iterationen, Parallelität 1), scrypt oder – Legacy – bcrypt. Nie MD5/SHA-x allein.
@@ -263,7 +263,7 @@ Setze auf der Reset-Seite `Referrer-Policy: no-referrer` (oder `strict-origin`),
 | Anforderung | Warum |
 | --- | --- |
 | **Session-ID erneuern** bei Login und Rechteänderung | Verhindert **Session Fixation** (Angreifer setzt vor dem Login eine bekannte ID) |
-| Cookie-Flags `HttpOnly`, `Secure`, `SameSite=Lax`/`Strict`, Präfix `__Host-` | Verhindert Diebstahl per XSS, Klartext-Transport und Cross-Site-Versand (siehe [CSRF & Cookies](/de/frontend/csrf-and-cookies/)) |
+| Cookie-Flags `HttpOnly`, `Secure`, `SameSite=Lax`/`Strict`, Präfix `__Host-` | Verhindert Diebstahl per XSS, Klartext-Transport und Cross-Site-Versand (siehe [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/)) |
 | **Idle-Timeout** (OWASP: üblich 2–5 Min. bei hochwertigen, 15–30 Min. bei risikoarmen Apps) | Begrenzt das Zeitfenster bei unbeaufsichtigten Geräten |
 | **Absoluter Timeout** (z. B. 4–8 h für eine Anwendung über einen Büro-Arbeitstag) | Begrenzt die Lebensdauer einer gestohlenen Session |
 | **Serverseitige Invalidierung** bei Logout, Passwort- und MFA-Änderung | Ein gelöschtes Cookie beendet keine kopierte Session |
@@ -411,7 +411,7 @@ const claims = jwt.verify(token, publicKeyPem, {
 - **JWT:** Burps JWT-Editor-Extension oder `jwt_tool`, um `alg: none`, Algorithm Confusion, `kid`-Injection, abgelaufene Tokens und Tokens einer anderen Audience zu probieren.
 - **Reset-Flow:** Token zweimal verwenden, nach Ablauf verwenden, `Host`-Header beim Reset-Request ändern, prüfen, ob alte Sessions überleben.
 - **Code-Review / SAST:** Semgrep-Regeln für `jwt.decode` in Autorisierungsentscheidungen, `createHash('md5'|'sha1')` in der Nähe von Passwörtern, fehlendes `regenerate()`.
-- **Monitoring:** Alarme bei Spitzen fehlgeschlagener Logins, vielen Accounts pro IP und Logins von neuen Geräten (siehe [Fehler, Logging & Monitoring](/de/backend/errors-logging-monitoring/)).
+- **Monitoring:** Alarme bei Spitzen fehlgeschlagener Logins, vielen Accounts pro IP und Logins von neuen Geräten (siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/)).
 
 ## Zuordnung
 
@@ -427,7 +427,7 @@ const claims = jwt.verify(token, publicKeyPem, {
 | Schwacher Reset-Mechanismus | [CWE-640](https://cwe.mitre.org/data/definitions/640.html) | A07 | C, I | {% severity level="high" /%} |
 | User Enumeration (beobachtbare Diskrepanz) | [CWE-204](https://cwe.mitre.org/data/definitions/204.html) | A07 (verwandt) | C | {% severity level="low" /%} |
 
-{% linkcard title="Weiter: SSRF" href="/de/backend/ssrf/" description="Server-Side Request Forgery, Cloud-Metadaten und sicheres Abrufen von URLs." /%}
+{% linkcard title="Weiter: SSRF" href="/cybersecurity/de/backend/ssrf/" description="Server-Side Request Forgery, Cloud-Metadaten und sicheres Abrufen von URLs." /%}
 
 ## Quellen
 

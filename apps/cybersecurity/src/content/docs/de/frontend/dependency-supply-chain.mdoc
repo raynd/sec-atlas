@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Wissensverknüpfungen" %}
-- **Angriffstechnik:** Nutze [Threat Modeling](/de/fundamentals/threat-modeling/), um Vertrauensgrenzen bei Abhängigkeiten und Build-Pipelines abzubilden.
-- **Erkennung:** Priorisiere Findings mit dem [Schwachstellenmanagement](/de/devsecops/vulnerability-management/).
-- **Abwehr und Überprüfung:** Integriere Dependency-Reviews und Tests in den [sicheren Entwicklungsprozess](/de/devsecops/secure-sdlc/).
+- **Angriffstechnik:** Nutze [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/), um Vertrauensgrenzen bei Abhängigkeiten und Build-Pipelines abzubilden.
+- **Erkennung:** Priorisiere Findings mit dem [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- **Abwehr und Überprüfung:** Integriere Dependency-Reviews und Tests in den [sicheren Entwicklungsprozess](/cybersecurity/de/devsecops/secure-sdlc/).
 {% /related-concepts %}
 
 Ein typisches Frontend-Projekt zieht Hunderte oder Tausende transitive npm-Pakete herein, dazu Build-Tools, CI-Actions und Third-Party-Skripte von CDNs. Jedes davon läuft mit **deinen** Rechten – auf Entwickler-Laptops, in der CI (mit Zugriff auf Publish-Tokens und Cloud-Credentials) und in den Browsern deiner Nutzer. **A03:2025 Software Supply Chain Failures** ist jetzt eine eigene Kategorie der OWASP Top 10.
@@ -192,13 +192,13 @@ curl -s https://cdn.jsdelivr.net/npm/some-lib@4.2.1/dist/lib.min.js | openssl dg
 ```
 
 - SRI funktioniert nur für **versionierte, unveränderliche** URLs; dynamische Skripte (Analytics-Tags) können es nicht nutzen – isoliere sie (sandboxed iframe) oder hoste sie selbst.
-- Eine strikte CSP begrenzt, was ein eingeschleustes oder kompromittiertes Skript nachladen kann – siehe [Security-Header & CSP](/de/frontend/security-headers-csp/).
+- Eine strikte CSP begrenzt, was ein eingeschleustes oder kompromittiertes Skript nachladen kann – siehe [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/).
 
 ## Prototype Pollution
 
 Ein unsicherer Merge oder Pfad-Setter kann es ermöglichen, dass fremde Schlüssel einen Prototyp verändern. Objekte, die davon erben, können anschließend unerwartete Properties aufweisen. Die Auswirkungen hängen davon ab, wie diese Properties später verwendet werden; Codeausführung ist keine automatische Folge.
 
-Der [Prototype-Pollution-Guide](/de/frontend/prototype-pollution/) enthält eine sichere lokale Demonstration, Schutzmaßnahmen und Review-Fragen. Halte Merge- und Clone-Dependencies aktuell und validiere Eingaben gegen ein explizites Schema.
+Der [Prototype-Pollution-Guide](/cybersecurity/de/frontend/prototype-pollution/) enthält eine sichere lokale Demonstration, Schutzmaßnahmen und Review-Fragen. Halte Merge- und Clone-Dependencies aktuell und validiere Eingaben gegen ein explizites Schema.
 
 ## Präventions-Checkliste
 
@@ -218,7 +218,7 @@ Der [Prototype-Pollution-Guide](/de/frontend/prototype-pollution/) enthält eine
 - `npm audit signatures` – Registry-Signaturen und Provenance-Attestierungen prüfen.
 - `osv-scanner`, OWASP Dependency-Check, GitHub-Dependabot-Alerts, Semgrep Supply Chain – bekannte Schwachstellen.
 - Tools zur Verhaltensanalyse von npm-Paketen melden neue Install-Skripte, Netzwerkzugriffe oder Obfuskation in Updates.
-- Prototype Pollution: Prüfe in einer autorisierten, isolierten Testumgebung, ob fremde Pfade einen gemeinsamen Prototyp verändern können, und verfolge betroffene Property-Zugriffe. Siehe das [lokale Beispiel](/de/frontend/prototype-pollution/#lokal-ausprobieren).
+- Prototype Pollution: Prüfe in einer autorisierten, isolierten Testumgebung, ob fremde Pfade einen gemeinsamen Prototyp verändern können, und verfolge betroffene Property-Zugriffe. Siehe das [lokale Beispiel](/cybersecurity/de/frontend/prototype-pollution/#lokal-ausprobieren).
 
 ## Zuordnung
 

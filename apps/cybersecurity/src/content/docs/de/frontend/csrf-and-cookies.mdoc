@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Wissensverknüpfungen" %}
-- **Voraussetzung:** [Authentifizierung und Sessions](/de/backend/authentication-sessions/) erklären, wie Browser Identität beibehalten.
-- **Verwandte Schwachstelle:** [XSS](/de/frontend/xss/) kann CSRF-Schutz umgehen und erfordert eigene Gegenmaßnahmen.
-- **Abwehr:** Kombiniere geeignete Kontrollen und überprüfe sie im [sicheren Entwicklungsprozess](/de/devsecops/secure-sdlc/).
+- **Voraussetzung:** [Authentifizierung und Sessions](/cybersecurity/de/backend/authentication-sessions/) erklären, wie Browser Identität beibehalten.
+- **Verwandte Schwachstelle:** [XSS](/cybersecurity/de/frontend/xss/) kann CSRF-Schutz umgehen und erfordert eigene Gegenmaßnahmen.
+- **Abwehr:** Kombiniere geeignete Kontrollen und überprüfe sie im [sicheren Entwicklungsprozess](/cybersecurity/de/devsecops/secure-sdlc/).
 {% /related-concepts %}
 
 Cross-Site Request Forgery (CSRF) bringt den Browser eines eingeloggten Nutzers dazu, von einer fremden Website aus einen **zustandsändernden Request** an deine App zu senden. Der Browser hängt die Cookies des Nutzers automatisch an („Ambient Credentials“), daher kann der Server einen gefälschten Request nicht von einem echten unterscheiden – außer du sorgst dafür. CWE-352 steht auf **Platz 3 der CWE Top 25 2025**.
@@ -51,7 +51,7 @@ Der Angreifer sieht die Response nie (Same-Origin Policy) – das muss er auch n
 <script>document.getElementById('f').submit();</script>
 ```
 
-**Nicht von klassischem CSRF betroffen:** APIs, die nur über einen per JavaScript gesetzten `Authorization: Bearer …`-Header authentifizieren (keine Ambient Credentials). Sie tauschen CSRF-Risiko gegen höhere XSS-Exposition – siehe [Tokens & Client-Storage](/de/frontend/tokens-and-client-storage/).
+**Nicht von klassischem CSRF betroffen:** APIs, die nur über einen per JavaScript gesetzten `Authorization: Bearer …`-Header authentifizieren (keine Ambient Credentials). Sie tauschen CSRF-Risiko gegen höhere XSS-Exposition – siehe [Tokens & Client-Storage](/cybersecurity/de/frontend/tokens-and-client-storage/).
 
 ## Warum `SameSite=Lax` als Default kein vollständiger Schutz ist
 
@@ -183,7 +183,7 @@ await fetch('/api/transfer', {
 ```
 
 - Lehne Requests mit anderen Content-Types ab, statt `text/plain`-Bodys „hilfsbereit“ als JSON zu parsen.
-- Das gilt nur, solange deine CORS-Policy **keine** beliebigen Origins mit Credentials erlaubt – siehe [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/).
+- Das gilt nur, solange deine CORS-Policy **keine** beliebigen Origins mit Credentials erlaubt – siehe [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/).
 
 ### 5. Fetch-Metadata-Resource-Isolation-Policy
 

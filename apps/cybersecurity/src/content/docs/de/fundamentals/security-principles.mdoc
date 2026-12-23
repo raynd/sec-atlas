@@ -7,9 +7,9 @@ sidebar:
   label: Cybersecurity-Prinzipien
 ---
 
-Die [CIA-Triade](/de/fundamentals/cia-triad/) beschreibt, was zu schützen ist. Entwurfsprinzipien helfen bei der Umsetzung. So lässt sich die Freigabe einer Zahlung auch auf Papier von ihrer Erfassung trennen. In Software gehört die Entscheidung über den [Zugriff](/de/backend/access-control/) auf den Server, nicht nur in die Benutzeroberfläche.
+Die [CIA-Triade](/cybersecurity/de/fundamentals/cia-triad/) beschreibt, was zu schützen ist. Entwurfsprinzipien helfen bei der Umsetzung. So lässt sich die Freigabe einer Zahlung auch auf Papier von ihrer Erfassung trennen. In Software gehört die Entscheidung über den [Zugriff](/cybersecurity/de/backend/access-control/) auf den Server, nicht nur in die Benutzeroberfläche.
 
-Saltzer und Schroeder (1975) beschreiben minimale Rechte, vollständige Zugriffskontrolle und offenes Design für Computersysteme. Zero Trust (NIST SP 800-207) und die CISA-Empfehlungen zu Secure by Design betreffen moderne Architekturen und Produktentscheidungen. Die Beispiele veranschaulichen [Grundlagen der Cybersicherheit](/de/cybersecurity-domain/fundamentals/overview/). Passe sie an dein Bedrohungsmodell und deine Richtlinien an.
+Saltzer und Schroeder (1975) beschreiben minimale Rechte, vollständige Zugriffskontrolle und offenes Design für Computersysteme. Zero Trust (NIST SP 800-207) und die CISA-Empfehlungen zu Secure by Design betreffen moderne Architekturen und Produktentscheidungen. Die Beispiele veranschaulichen [Grundlagen der Cybersicherheit](/cybersecurity/de/cybersecurity-domain/fundamentals/overview/). Passe sie an dein Bedrohungsmodell und deine Richtlinien an.
 
 {% aside type="tip" title="TL;DR" %}
 - **Gib das Minimum** – Least Privilege, Need-to-know, minimale Angriffsfläche.
@@ -66,7 +66,7 @@ Das sind Alternativen: Ein enger gefasstes `GRANT` entzieht keine früheren Rech
 
 ## Defense in Depth
 
-Dieses Beispiel überträgt [Verteidigung und Resilienz](/de/introduction/defense-and-resilience/) auf einen Webdienst. Kombiniere Maßnahmen so, dass eine andere Schicht das Versagen einer Maßnahme erkennen oder die Folgen begrenzen kann.
+Dieses Beispiel überträgt [Verteidigung und Resilienz](/portal/de/introduction/defense-and-resilience/) auf einen Webdienst. Kombiniere Maßnahmen so, dass eine andere Schicht das Versagen einer Maßnahme erkennen oder die Folgen begrenzen kann.
 
 ```mermaid
 flowchart TB
@@ -112,7 +112,7 @@ flowchart LR
     PEP --> R[("Ressource")]
 ```
 
-- **Frontend:** Bei geschützten Anfragen prüft der Server die [Sitzung oder das Token](/de/backend/authentication-sessions/). Der Aufruf durch eine interne App ist kein Identitätsnachweis.
+- **Frontend:** Bei geschützten Anfragen prüft der Server die [Sitzung oder das Token](/cybersecurity/de/backend/authentication-sessions/). Der Aufruf durch eine interne App ist kein Identitätsnachweis.
 - **Backend:** Service-zu-Service-Authentifizierung (mTLS, Workload Identity), Autorisierung pro Request, Mikrosegmentierung, kurzlebige Credentials, kontinuierliche Verifikation statt „VPN = vertrauenswürdig“.
 
 ## Secure by Default & Secure by Design
@@ -277,11 +277,11 @@ el.textContent = `Hallo ${name}`;                              // HTML: Textknot
 {% /tabs %}
 
 - Blocklists lassen sich trivial umgehen (`<ScRiPt>`, `<img onerror=…>`), und derselbe String wird dann in zwei verschiedenen Kontexten unsicher verwendet.
-- Validierung und Encoding bilden zusammen Defense in Depth; Details unter [XSS](/de/frontend/xss/) und [Injection](/de/backend/injection/).
+- Validierung und Encoding bilden zusammen Defense in Depth; Details unter [XSS](/cybersecurity/de/frontend/xss/) und [Injection](/cybersecurity/de/backend/injection/).
 
 ## Vertrauensgrenzen (Trust Boundaries)
 
-Eine **Vertrauensgrenze** trennt Komponenten mit unterschiedlichen Annahmen über Daten oder Befugnisse. Kläre beim [Threat Modeling](/de/fundamentals/threat-modeling/), was die Grenze passiert und welche Prüfungen nötig sind. Ein öffentlicher Katalog kann anonyme Suchen erlauben und trotzdem Eingaben begrenzen. Für eine Preisänderung sind zusätzlich Identität und Berechtigung zu prüfen.
+Eine **Vertrauensgrenze** trennt Komponenten mit unterschiedlichen Annahmen über Daten oder Befugnisse. Kläre beim [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/), was die Grenze passiert und welche Prüfungen nötig sind. Ein öffentlicher Katalog kann anonyme Suchen erlauben und trotzdem Eingaben begrenzen. Für eine Preisänderung sind zusätzlich Identität und Berechtigung zu prüfen.
 
 | Grenze | Typische Prüfungen |
 | --- | --- |
@@ -293,7 +293,7 @@ Eine **Vertrauensgrenze** trennt Komponenten mit unterschiedlichen Annahmen übe
 
 ## Zuordnung
 
-Die Beispiele sind Prüffragen, keine offiziellen Eins-zu-eins-Zuordnungen. Klassifiziere die konkrete Schwachstelle anhand von [CWE](/de/risks/cwe-top-25/) und nutze die [OWASP Top 10:2025](/de/risks/owasp-top-10/) für übergeordnete Risikokategorien. Beide legen keinen Schweregrad für dein System fest. Berücksichtige betroffene Assets, Exposition und Folgen.
+Die Beispiele sind Prüffragen, keine offiziellen Eins-zu-eins-Zuordnungen. Klassifiziere die konkrete Schwachstelle anhand von [CWE](/portal/de/risks/cwe-top-25/) und nutze die [OWASP Top 10:2025](/portal/de/risks/owasp-top-10/) für übergeordnete Risikokategorien. Beide legen keinen Schweregrad für dein System fest. Berücksichtige betroffene Assets, Exposition und Folgen.
 
 | Prinzip | Beispiel-CWE | Verwandtes OWASP-Thema | Prüffrage |
 | --- | --- | --- | --- |

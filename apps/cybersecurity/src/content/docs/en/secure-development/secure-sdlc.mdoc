@@ -41,13 +41,13 @@ flowchart LR
 
 | Phase | Key activities | Output |
 | --- | --- | --- |
-| Plan / design | Security requirements (e.g. [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)), [threat modeling](/en/fundamentals/threat-modeling/), abuse cases | Risks and controls in the backlog |
+| Plan / design | Security requirements (e.g. [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)), [threat modeling](/cybersecurity/en/fundamentals/threat-modeling/), abuse cases | Risks and controls in the backlog |
 | Code | Secure coding guidelines, IDE plugins, peer review with security checklist, pre-commit secrets scanning | Reviewed code |
 | Build | SAST, SCA, SBOM generation, IaC and container image scanning | Findings, SBOM |
 | Test | DAST against staging, IAST, security regression tests, fuzzing for parsers | Verified fixes |
 | Release | Artifact signing, provenance, approval gates, change management | Trusted, traceable artifacts |
 | Deploy | Admission policies (only signed images), secrets from a vault, OIDC to cloud | Secure deployment |
-| Operate / monitor | Patch management, runtime protection, logging and alerting, [vulnerability management](/en/devsecops/vulnerability-management/), incident response | Continuous improvement |
+| Operate / monitor | Patch management, runtime protection, logging and alerting, [vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/), incident response | Continuous improvement |
 
 ## Tool categories
 
@@ -285,8 +285,8 @@ A **security champion** is a developer in each team with extra security training
 ## Continue
 
 {% cardgrid %}
-{% linkcard title="Vulnerability management" href="/en/devsecops/vulnerability-management/" description="CVSS v4.0, EPSS, KEV, VEX and how to prioritise findings." /%}
-{% linkcard title="Dependency & supply chain" href="/en/frontend/dependency-supply-chain/" description="npm supply-chain risks, lockfiles, install scripts and SRI." /%}
+{% linkcard title="Vulnerability management" href="/cybersecurity/en/devsecops/vulnerability-management/" description="CVSS v4.0, EPSS, KEV, VEX and how to prioritise findings." /%}
+{% linkcard title="Dependency & supply chain" href="/cybersecurity/en/frontend/dependency-supply-chain/" description="npm supply-chain risks, lockfiles, install scripts and SRI." /%}
 {% /cardgrid %}
 
 ## References

@@ -8,13 +8,13 @@ sidebar:
 ---
 
 {% related-concepts title="Learning connections" %}
-- **Related control:** [Authorization](/en/backend/access-control/) decides what an authenticated user may access.
-- **Detection:** Monitor authentication events using [security logging](/en/backend/errors-logging-monitoring/), without recording credentials.
-- **Related vulnerability:** [CSRF and cookies](/en/frontend/csrf-and-cookies/) explain risks in browser session handling.
+- **Related control:** [Authorization](/cybersecurity/en/backend/access-control/) decides what an authenticated user may access.
+- **Detection:** Monitor authentication events using [security logging](/cybersecurity/en/backend/errors-logging-monitoring/), without recording credentials.
+- **Related vulnerability:** [CSRF and cookies](/cybersecurity/en/frontend/csrf-and-cookies/) explain risks in browser session handling.
 {% /related-concepts %}
 
 Authentication proves *who* is making a request; session management keeps that proof alive across requests. Both are favourite targets because a single flaw – a fast hash, a reusable reset token, a session ID that survives login, a JWT whose algorithm the attacker picks – hands over whole accounts.
-This page covers the server side. For token storage in the browser, see [Tokens & client storage](/en/frontend/tokens-and-client-storage/).
+This page covers the server side. For token storage in the browser, see [Tokens & client storage](/cybersecurity/en/frontend/tokens-and-client-storage/).
 
 {% aside type="tip" title="TL;DR" %}
 - Store passwords with **Argon2id** (min. 19 MiB, 2 iterations, parallelism 1), scrypt or – legacy – bcrypt. Never MD5/SHA-x alone.
@@ -263,7 +263,7 @@ Set `Referrer-Policy: no-referrer` (or `strict-origin`) on the reset page so the
 | Requirement | Why |
 | --- | --- |
 | **Regenerate the session ID** on login and privilege change | Prevents **session fixation** (attacker plants a known ID before the victim logs in) |
-| Cookie flags `HttpOnly`, `Secure`, `SameSite=Lax`/`Strict`, `__Host-` prefix | Prevents theft via XSS, plaintext transport and cross-site sending (see [CSRF & cookies](/en/frontend/csrf-and-cookies/)) |
+| Cookie flags `HttpOnly`, `Secure`, `SameSite=Lax`/`Strict`, `__Host-` prefix | Prevents theft via XSS, plaintext transport and cross-site sending (see [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/)) |
 | **Idle timeout** (OWASP: commonly 2–5 min for high-value, 15–30 min for low-risk apps) | Limits the window for unattended devices |
 | **Absolute timeout** (e.g. 4–8 h for an office-day application) | Limits the lifetime of a stolen session |
 | **Server-side invalidation** on logout, password change, MFA change | A deleted cookie does not kill a copied session |
@@ -411,7 +411,7 @@ const claims = jwt.verify(token, publicKeyPem, {
 - **JWT:** Burp's JWT Editor extension or `jwt_tool` to try `alg: none`, algorithm confusion, `kid` injection, expired tokens and tokens from another audience.
 - **Reset flow:** reuse a token twice, use it after expiry, change the `Host` header on the reset request, check whether old sessions survive.
 - **Code review / SAST:** Semgrep rules for `jwt.decode` used for authorization, `createHash('md5'|'sha1')` near passwords, missing `regenerate()`.
-- **Monitoring:** alert on spikes of failed logins, many accounts per IP, and logins from new devices (see [Errors, logging & monitoring](/en/backend/errors-logging-monitoring/)).
+- **Monitoring:** alert on spikes of failed logins, many accounts per IP, and logins from new devices (see [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/)).
 
 ## Mapping
 
@@ -427,7 +427,7 @@ const claims = jwt.verify(token, publicKeyPem, {
 | Weak reset mechanism | [CWE-640](https://cwe.mitre.org/data/definitions/640.html) | A07 | C, I | {% severity level="high" /%} |
 | User enumeration (observable discrepancy) | [CWE-204](https://cwe.mitre.org/data/definitions/204.html) | A07 (related) | C | {% severity level="low" /%} |
 
-{% linkcard title="Next: SSRF" href="/en/backend/ssrf/" description="Server-side request forgery, cloud metadata and safe URL fetching." /%}
+{% linkcard title="Next: SSRF" href="/cybersecurity/en/backend/ssrf/" description="Server-side request forgery, cloud metadata and safe URL fetching." /%}
 
 ## References
 

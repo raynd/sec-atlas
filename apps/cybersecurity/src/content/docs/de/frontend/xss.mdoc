@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Wissensverknüpfungen" %}
-- **Voraussetzung:** [Sicherheitsprinzipien](/de/fundamentals/security-principles/) erklären Vertrauensgrenzen.
-- **Abwehr:** [CSP](/de/frontend/security-headers-csp/) ergänzt sicheres Rendering als weitere Schutzschicht.
-- **Praxis:** Vergleiche HTML-Parsing und Textausgabe in der [isolierten Übung](/de/practice/frontend/).
+- **Voraussetzung:** [Sicherheitsprinzipien](/cybersecurity/de/fundamentals/security-principles/) erklären Vertrauensgrenzen.
+- **Abwehr:** [CSP](/cybersecurity/de/frontend/security-headers-csp/) ergänzt sicheres Rendering als weitere Schutzschicht.
+- **Praxis:** Vergleiche HTML-Parsing und Textausgabe in der [isolierten Übung](/portal/de/practice/frontend/).
 {% /related-concepts %}
 
 Cross-Site Scripting (XSS) entsteht, wenn vom Angreifer kontrollierte Daten im Browser deiner Nutzer **als Code interpretiert** werden (HTML, JavaScript, URLs). Das eingeschleuste Skript läuft mit allen Rechten deines Origins: Es kann das DOM lesen, deine APIs mit den Cookies des Nutzers aufrufen und die Oberfläche umschreiben. CWE-79 steht auf **Platz 1 der CWE Top 25 2025**, und XSS gehört zu **A05:2025 Injection**.
@@ -32,7 +32,7 @@ Cross-Site Scripting (XSS) entsteht, wenn vom Angreifer kontrollierte Daten im B
 | **DOM-based** | In einer clientseitigen **Source** (`location.hash`, `postMessage`, Storage) | Dein JavaScript schreibt ihn in einen gefährlichen **Sink** | `el.innerHTML = location.hash.slice(1)` |
 | **Mutation XSS (mXSS)** | In HTML, das nach dem Sanitizing harmlos *aussieht* | Der Parser des Browsers interpretiert es nach Serialisierung/erneutem Parsen anders | Namespace-Verwirrung mit `svg`/`math`, `noscript`, verschachtelte `form` |
 
-Für SVG-spezifische Parsing-, Einbettungs- und Upload-Risiken siehe [SVG-Sicherheit](/de/frontend/svg-security/).
+Für SVG-spezifische Parsing-, Einbettungs- und Upload-Risiken siehe [SVG-Sicherheit](/cybersecurity/de/frontend/svg-security/).
 
 ### Stored XSS Schritt für Schritt
 
@@ -79,7 +79,7 @@ DOM-based XSS taucht nie in deinen Server-Logs auf, daher sehen serverseitige WA
 
 ## Wie es im Code entsteht
 
-Das [Beispiel für fremden Text](/de/practice/frontend/) zeigt lokal den Unterschied zwischen HTML-Parsing und reiner Textausgabe.
+Das [Beispiel für fremden Text](/portal/de/practice/frontend/) zeigt lokal den Unterschied zwischen HTML-Parsing und reiner Textausgabe.
 
 ### Vanilla JavaScript: `innerHTML` vs. `textContent` vs. `setHTML()`
 
@@ -414,7 +414,7 @@ Content-Security-Policy: require-trusted-types-for 'script'; trusted-types app-h
 
 ### 4. CSP als Defense in Depth
 
-Eine **strikte CSP** (Nonces pro Response oder Hashes + `'strict-dynamic'`, `object-src 'none'`, `base-uri 'none'`) blockiert eingeschleuste Inline-Skripte und Event-Handler, selbst wenn ein Injection-Bug existiert. Sie ist dein Sicherheitsnetz, nicht dein primärer Fix – siehe [Security-Header & CSP](/de/frontend/security-headers-csp/).
+Eine **strikte CSP** (Nonces pro Response oder Hashes + `'strict-dynamic'`, `object-src 'none'`, `base-uri 'none'`) blockiert eingeschleuste Inline-Skripte und Event-Handler, selbst wenn ein Injection-Bug existiert. Sie ist dein Sicherheitsnetz, nicht dein primärer Fix – siehe [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/).
 
 ```http
 Content-Security-Policy: script-src 'nonce-R4nd0mPerResponse' 'strict-dynamic' 'report-sample'; object-src 'none'; base-uri 'none'; require-trusted-types-for 'script'; report-to csp
@@ -422,8 +422,8 @@ Content-Security-Policy: script-src 'nonce-R4nd0mPerResponse' 'strict-dynamic' '
 
 ### 5. Den Schadensradius verkleinern
 
-- Session-Cookies mit `HttpOnly; Secure; SameSite=Lax` und dem Präfix `__Host-` – siehe [CSRF & Cookies](/de/frontend/csrf-and-cookies/).
-- Keine langlebigen Tokens in `localStorage` – siehe [Tokens & Client-Storage](/de/frontend/tokens-and-client-storage/).
+- Session-Cookies mit `HttpOnly; Secure; SameSite=Lax` und dem Präfix `__Host-` – siehe [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/).
+- Keine langlebigen Tokens in `localStorage` – siehe [Tokens & Client-Storage](/cybersecurity/de/frontend/tokens-and-client-storage/).
 - Vor sensiblen Aktionen erneut authentifizieren (Passwortänderung, Auszahlung, neuen Admin hinzufügen).
 
 ## Präventions-Checkliste
@@ -436,7 +436,7 @@ Content-Security-Policy: script-src 'nonce-R4nd0mPerResponse' 'strict-dynamic' '
 - Server-Templates haben Auto-Escaping aktiviert; kein `|safe`, `<%-`, `{{{ }}}`, `th:utext` mit Nutzerdaten.
 - Kein `eval`, `new Function`, keine String-Timer; ESLint-Regeln erzwingen das.
 - Trusted Types erzwungen (oder mindestens Report-Only) und strikte CSP mit Reporting ausgerollt.
-- Eingehende `postMessage`-Daten werden vor der Verwendung auf Origin geprüft und validiert – siehe [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/).
+- Eingehende `postMessage`-Daten werden vor der Verwendung auf Origin geprüft und validiert – siehe [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/).
 
 ## Testen / Erkennen
 

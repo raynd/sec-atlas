@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Wissensverknüpfungen" %}
-- **Verwandte Schwachstelle:** Auch bei [XSS](/de/frontend/xss/) werden fremde Daten im falschen Kontext interpretiert.
-- **Erkennung:** Untersuche verdächtige Eingaben mit [Security-Logging](/de/backend/errors-logging-monitoring/), ohne Secrets zu protokollieren.
-- **Abwehr und Überprüfung:** Nimm Injection-Tests in den [sicheren Entwicklungsprozess](/de/devsecops/secure-sdlc/) auf.
+- **Verwandte Schwachstelle:** Auch bei [XSS](/cybersecurity/de/frontend/xss/) werden fremde Daten im falschen Kontext interpretiert.
+- **Erkennung:** Untersuche verdächtige Eingaben mit [Security-Logging](/cybersecurity/de/backend/errors-logging-monitoring/), ohne Secrets zu protokollieren.
+- **Abwehr und Überprüfung:** Nimm Injection-Tests in den [sicheren Entwicklungsprozess](/cybersecurity/de/devsecops/secure-sdlc/) auf.
 {% /related-concepts %}
 
 Jeder Injection-Bug hat dieselbe Ursache: **Nicht vertrauenswürdige Daten werden in etwas eingefügt, das ein Interpreter als Code parst** – ein SQL-Statement, einen MongoDB-Filter, eine Shell-Kommandozeile, ein Template, einen LDAP-Filter oder eine Logzeile.
@@ -367,7 +367,7 @@ log.warn({ event: 'auth.login_failed', username: String(req.body.username).slice
 {% /tabitem %}
 {% /tabs %}
 
-- **Log-Injection (CWE-117):** CR/LF in Eingaben fälscht Logzeilen, verschleiert Angriffe oder greift Log-Viewer an (z. B. HTML/JS in einer webbasierten Log-UI). Strukturierte (JSON-)Logs und Encoding bei der Ausgabe lösen das – siehe [Fehler, Logging & Monitoring](/de/backend/errors-logging-monitoring/).
+- **Log-Injection (CWE-117):** CR/LF in Eingaben fälscht Logzeilen, verschleiert Angriffe oder greift Log-Viewer an (z. B. HTML/JS in einer webbasierten Log-UI). Strukturierte (JSON-)Logs und Encoding bei der Ausgabe lösen das – siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
 - **HTTP-Header-Injection / Response Splitting (CWE-113):** CR/LF in einem Header-Wert kann neue Header oder eine neue Response beginnen. Moderne Runtimes (z. B. Node.js `res.setHeader`) lehnen CR/LF in Header-Werten ab – validiere trotzdem Redirect-Ziele und alles, was du in Header kopierst.
 - **E-Mail-Header-Injection:** `\r\nBcc: opfer@…` in einem „Name“- oder „Betreff“-Feld, das an eine rohe Mail-API geht (z. B. PHP `mail()` mit zusätzlichen Headern). Nutze eine Mail-Bibliothek, die Header für dich baut.
 
@@ -417,9 +417,9 @@ Handgeschriebenes Escaping (`replace("'", "''")`) übersieht Randfälle (Zeichen
 | Log-Injection | [CWE-117](https://cwe.mitre.org/data/definitions/117.html) | A09 Security Logging and Alerting Failures | I | {% severity level="medium" /%} |
 | HTTP-Header-Injection / CRLF | [CWE-113](https://cwe.mitre.org/data/definitions/113.html), [CWE-93](https://cwe.mitre.org/data/definitions/93.html) | A05 Injection | I | {% severity level="medium" /%} |
 
-SQL-Injection (CWE-89) steht auf **Platz 2** und OS-Command-Injection (CWE-78) auf **Platz 9** der [CWE Top 25 2025](/de/risks/cwe-top-25/).
+SQL-Injection (CWE-89) steht auf **Platz 2** und OS-Command-Injection (CWE-78) auf **Platz 9** der [CWE Top 25 2025](/portal/de/risks/cwe-top-25/).
 
-{% linkcard title="Weiter: Zugriffskontrolle" href="/de/backend/access-control/" description="IDOR/BOLA, BFLA, Mass Assignment und Mandantentrennung." /%}
+{% linkcard title="Weiter: Zugriffskontrolle" href="/cybersecurity/de/backend/access-control/" description="IDOR/BOLA, BFLA, Mass Assignment und Mandantentrennung." /%}
 
 ## Quellen
 

@@ -6,7 +6,7 @@ sidebar:
   label: Sicheres Frontend
 ---
 
-Dieser Pfad konzentriert sich auf die Implementierung im Browser. Die kanonischen [Frontend-Sicherheitsleitfäden](/de/frontend/xss/) erläutern Konzepte; der [Frontend-Praxisbereich](/de/practice/frontend/) enthält lokale Übungen.
+Dieser Pfad konzentriert sich auf die Implementierung im Browser. Die kanonischen [Frontend-Sicherheitsleitfäden](/cybersecurity/de/frontend/xss/) erläutern Konzepte; der [Frontend-Praxisbereich](/portal/de/practice/frontend/) enthält lokale Übungen.
 
 ## Lernziele und Voraussetzungen
 
@@ -15,10 +15,10 @@ Du erfasst Vertrauensgrenzen im Browser, verringerst unsichere Verarbeitung nich
 ## Reihenfolge der Umsetzung
 
 1. Zeichne den Datenfluss von Nutzereingaben und URLs über Client-Code, APIs und Speicher bis zur Darstellung.
-2. Behandle nicht vertrauenswürdige Inhalte als Daten. Nutze kontextgerechte sichere Darstellung und prüfe HTML-Interpretation sowie DOM-Sinks; siehe [XSS](/de/frontend/xss/).
-3. Lege Sitzungs- und Zustandsverwaltung bewusst fest. Prüfe [Cookies und CSRF](/de/frontend/csrf-and-cookies/) sowie [Tokens und Client-Speicher](/de/frontend/tokens-and-client-storage/); langfristige Geheimnisse gehören nicht ohne passendes Threat Model in browserzugänglichen Speicher.
-4. Setze eine restriktive, getestete [Content Security Policy](/de/frontend/security-headers-csp/) und prüfe Cross-Origin-Verhalten unter [CORS und Cross-Origin-Sicherheit](/de/frontend/cors-and-cross-origin/).
-5. Prüfe Abhängigkeiten, Einbettung und Browser-Seitenkanäle anhand von [Supply-Chain-Sicherheit](/de/frontend/dependency-supply-chain/), [Clickjacking](/de/frontend/clickjacking/) und [XS-Leaks](/de/frontend/xs-leaks/).
+2. Behandle nicht vertrauenswürdige Inhalte als Daten. Nutze kontextgerechte sichere Darstellung und prüfe HTML-Interpretation sowie DOM-Sinks; siehe [XSS](/cybersecurity/de/frontend/xss/).
+3. Lege Sitzungs- und Zustandsverwaltung bewusst fest. Prüfe [Cookies und CSRF](/cybersecurity/de/frontend/csrf-and-cookies/) sowie [Tokens und Client-Speicher](/cybersecurity/de/frontend/tokens-and-client-storage/); langfristige Geheimnisse gehören nicht ohne passendes Threat Model in browserzugänglichen Speicher.
+4. Setze eine restriktive, getestete [Content Security Policy](/cybersecurity/de/frontend/security-headers-csp/) und prüfe Cross-Origin-Verhalten unter [CORS und Cross-Origin-Sicherheit](/cybersecurity/de/frontend/cors-and-cross-origin/).
+5. Prüfe Abhängigkeiten, Einbettung und Browser-Seitenkanäle anhand von [Supply-Chain-Sicherheit](/cybersecurity/de/frontend/dependency-supply-chain/), [Clickjacking](/cybersecurity/de/frontend/clickjacking/) und [XS-Leaks](/cybersecurity/de/frontend/xs-leaks/).
 
 ## Beispiel und gute Praxis
 
@@ -32,6 +32,6 @@ Typische Lücken sind indirekt in einen DOM-Sink gelangende Eingaben, zu breites
 
 ## Übung und Validierung
 
-Nutze die [Frontend-Übungen](/de/practice/frontend/) ausschließlich in ihrer lokalen Lernumgebung. Verfolge einen nicht vertrauenswürdigen Wert bis zur Ausgabe, ergänze oder identifiziere eine sichere Kontrolle und prüfe normale sowie fehlerhafte Eingaben. Verifiziere Header und Cookie-Attribute in einem kontrollierten Browser und prüfe serverseitige Autorisierung separat.
+Nutze die [Frontend-Übungen](/portal/de/practice/frontend/) ausschließlich in ihrer lokalen Lernumgebung. Verfolge einen nicht vertrauenswürdigen Wert bis zur Ausgabe, ergänze oder identifiziere eine sichere Kontrolle und prüfe normale sowie fehlerhafte Eingaben. Verifiziere Header und Cookie-Attribute in einem kontrollierten Browser und prüfe serverseitige Autorisierung separat.
 
-Die [Frontend-Sicherheitsartikel](/de/technical-security/overview/) ergänzen die Architekturthemen; der [Lernpfad Anwendungssicherheit](/de/learning-paths/application-security/) behandelt umfassende Software-Assurance.
+Die [Frontend-Sicherheitsartikel](/cybersecurity/de/technical-security/overview/) ergänzen die Architekturthemen; der [Lernpfad Anwendungssicherheit](/portal/de/learning-paths/application-security/) behandelt umfassende Software-Assurance.

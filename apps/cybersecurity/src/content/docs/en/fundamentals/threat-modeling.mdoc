@@ -9,7 +9,7 @@ sidebar:
 
 Threat modeling is a structured way to answer *"what can go wrong with what we are building, and what do we do about it?"* – **before** the code is written or while it changes. It is the main practice behind OWASP Top 10:2025 [A06 Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/): no amount of perfect implementation fixes a flawed design.
 
-Start with the [Security domain](/en/introduction/overview/). For each system, identify [assets, exposure and potential impact](/en/introduction/core-concepts/). Treat assumptions about [actors and motives](/en/introduction/actors-and-motivations/) as hypotheses, not evidence. Include failures that need no adversary.
+Start with the [Security domain](/portal/en/introduction/overview/). For each system, identify [assets, exposure and potential impact](/portal/en/introduction/core-concepts/). Treat assumptions about [actors and motives](/portal/en/introduction/actors-and-motivations/) as hypotheses, not evidence. Include failures that need no adversary.
 
 {% aside type="tip" title="TL;DR" %}
 - Use **Shostack's four questions**: What are we working on? What can go wrong? What are we going to do about it? Did we do a good job?
@@ -34,7 +34,7 @@ Adam Shostack's **Four Question Framework** is the backbone of almost every meth
 
 {% steps %}
 1. **What are we working on?** – Scope and model the system: a DFD, a sequence diagram, or a user story with its data and actors.
-2. **What can go wrong?** – Brainstorm threats with a structure: STRIDE per element, attack trees, kill chain, abuse cases, threat intel (who attacks systems like ours? see [Threat actors](/en/fundamentals/threat-actors/)).
+2. **What can go wrong?** – Brainstorm threats with a structure: STRIDE per element, attack trees, kill chain, abuse cases, threat intel (who attacks systems like ours? see [Threat actors](/cybersecurity/en/fundamentals/threat-actors/)).
 3. **What are we going to do about it?** – For each threat decide: mitigate, avoid, transfer or accept. Create tickets with owners.
 4. **Did we do a good job?** – Review the model: is every boundary covered? Were the mitigations implemented and tested? Revisit when the design changes.
 {% /steps %}
@@ -178,7 +178,7 @@ Since ATT&CK v19 (2026), the former **Defense Evasion** tactic (TA0005) is split
 | [TA0010](https://attack.mitre.org/tactics/TA0010/) | Exfiltration | Steal data | Exfiltration Over Web Service (T1567) |
 | [TA0040](https://attack.mitre.org/tactics/TA0040/) | Impact | Disrupt, destroy or manipulate | Data Encrypted for Impact (T1486), Endpoint Denial of Service (T1499), Defacement (T1491) |
 
-**How to use it as a developer:** when you threat model, ask "which ATT&CK techniques could reach this component?" and "would we *detect* them?" (logging, alerting – see [Errors, logging & monitoring](/en/backend/errors-logging-monitoring/)).
+**How to use it as a developer:** when you threat model, ask "which ATT&CK techniques could reach this component?" and "would we *detect* them?" (logging, alerting – see [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/)).
 
 ## Step 3: assess risk in your context
 
@@ -234,12 +234,12 @@ Do a 30–60 minute session during refinement for every feature that touches aut
 
 **What can go wrong?** (frontend-focused prompts)
 
-- **Rendering:** does user-controlled content reach `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `[innerHTML]`, Markdown or URLs (`href`, `src`)? → [XSS](/en/frontend/xss/)
-- **AuthZ:** is every action enforced on the server, or only hidden in the UI? → [Access control](/en/backend/access-control/)
-- **State-changing requests:** CSRF protection and `SameSite` cookies in place? → [CSRF & cookies](/en/frontend/csrf-and-cookies/)
-- **Tokens & secrets:** where are tokens stored? Any secret in env vars that get bundled (`VITE_*`, `NEXT_PUBLIC_*`)? → [Tokens & client storage](/en/frontend/tokens-and-client-storage/)
-- **Cross-origin:** new `postMessage` listeners, iframes, CORS changes, redirects to user-supplied URLs? → [CORS & cross-origin](/en/frontend/cors-and-cross-origin/)
-- **3rd-party code:** new npm packages, SDKs or script tags? Maintained, pinned, SRI, CSP updated? → [Supply chain](/en/frontend/dependency-supply-chain/)
+- **Rendering:** does user-controlled content reach `innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `[innerHTML]`, Markdown or URLs (`href`, `src`)? → [XSS](/cybersecurity/en/frontend/xss/)
+- **AuthZ:** is every action enforced on the server, or only hidden in the UI? → [Access control](/cybersecurity/en/backend/access-control/)
+- **State-changing requests:** CSRF protection and `SameSite` cookies in place? → [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/)
+- **Tokens & secrets:** where are tokens stored? Any secret in env vars that get bundled (`VITE_*`, `NEXT_PUBLIC_*`)? → [Tokens & client storage](/cybersecurity/en/frontend/tokens-and-client-storage/)
+- **Cross-origin:** new `postMessage` listeners, iframes, CORS changes, redirects to user-supplied URLs? → [CORS & cross-origin](/cybersecurity/en/frontend/cors-and-cross-origin/)
+- **3rd-party code:** new npm packages, SDKs or script tags? Maintained, pinned, SRI, CSP updated? → [Supply chain](/cybersecurity/en/frontend/dependency-supply-chain/)
 - **Abuse cases:** enumeration, scraping, automation, unbounded requests from the UI?
 
 **What are we going to do about it?**

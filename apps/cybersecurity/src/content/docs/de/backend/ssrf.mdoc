@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Wissensverknüpfungen" %}
-- **Voraussetzung:** [Netzwerkgrundlagen](/de/network/network-fundamentals/) erklären Zielsysteme und Adressbereiche.
-- **Erkennung:** [Logging und Monitoring](/de/backend/errors-logging-monitoring/) helfen bei der Untersuchung unerwarteter ausgehender Requests.
-- **Abwehr:** Kombiniere Einschränkungen in der Anwendung mit [Netzwerkverteidigung](/de/network/network-defense/).
+- **Voraussetzung:** [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/) erklären Zielsysteme und Adressbereiche.
+- **Erkennung:** [Logging und Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/) helfen bei der Untersuchung unerwarteter ausgehender Requests.
+- **Abwehr:** Kombiniere Einschränkungen in der Anwendung mit [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/).
 {% /related-concepts %}
 
 **Server-Side Request Forgery (SSRF)** liegt vor, wenn ein Angreifer *deinen Server* dazu bringt, einen Request an ein Ziel seiner Wahl zu senden. Dein Server steht im vertrauenswürdigen Netz und erreicht damit Dinge, die der Angreifer nicht erreicht: Cloud-Metadaten-Endpunkte, Admin-Panels, Datenbanken und Dienste, die nur auf `localhost` lauschen.
@@ -170,7 +170,7 @@ Prüfungen in der Anwendung können Bugs haben; das Netzwerk sollte der Anwendun
 - **Egress-Filterung:** App-Server dürfen nur die Ziele erreichen, die sie brauchen (z. B. per Security Groups, Kubernetes-`NetworkPolicy` oder einem Egress-Proxy mit Allowlist).
 - **URL-Abrufe isolieren:** Betreibe Link-Vorschauen, Webhooks und Renderer in einem **separaten Dienst/Netzsegment** ohne Route zu internen Systemen und ohne Cloud-Credentials.
 - **Metadaten-Zugriff blockieren** für Workloads, die ihn nicht brauchen (IMDSv2 mit Hop-Limit oder Firewall-Regeln zu `169.254.169.254`).
-- **Interne Dienste authentifizieren** – „nur intern erreichbar“ ist keine Authentifizierung (siehe [Zero Trust](/de/fundamentals/security-principles/)).
+- **Interne Dienste authentifizieren** – „nur intern erreichbar“ ist keine Authentifizierung (siehe [Zero Trust](/cybersecurity/de/fundamentals/security-principles/)).
 
 ## Präventions-Checkliste
 
@@ -179,7 +179,7 @@ Prüfungen in der Anwendung können Bugs haben; das Netzwerk sollte der Anwendun
 - DNS auflösen, private/Loopback-/Link-Local-/Unique-Local-/IPv4-mapped-Adressen ablehnen und die Verbindung auf die geprüfte IP **pinnen**.
 - Automatische Redirects deaktivieren oder jeden Hop neu prüfen.
 - Timeouts und Größenlimits für Antworten setzen; keine rohen Upstream-Antworten oder -Fehler zurückgeben.
-- Ungenutzte URL-Schemes in HTTP-/XML-/PDF-Bibliotheken deaktivieren (`file://`, `gopher://`, externe Entities – siehe [XXE](/de/backend/files-and-deserialization/)).
+- Ungenutzte URL-Schemes in HTTP-/XML-/PDF-Bibliotheken deaktivieren (`file://`, `gopher://`, externe Entities – siehe [XXE](/cybersecurity/de/backend/files-and-deserialization/)).
 - IMDSv2 erzwingen; Workloads IAM-Rollen mit minimalen Rechten geben.
 - Egress-Firewall / -Proxy; URL-abrufende Komponenten isolieren.
 - Ausgehende Requests der Fetcher loggen und bei internen Zielen alarmieren.
@@ -199,9 +199,9 @@ Prüfungen in der Anwendung können Bugs haben; das Netzwerk sollte der Anwendun
 | Server-Side Request Forgery | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | [A01:2025 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) · [API7:2023](https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/) | C, I, A | {% severity level="high" /%} – {% severity level="critical" /%} in der Cloud mit IMDSv1 |
 | Unzureichende Eingabevalidierung | [CWE-20](https://cwe.mitre.org/data/definitions/20.html) | A05:2025 Injection | I | {% severity level="medium" /%} |
 
-SSRF (CWE-918) steht auf **Platz 22** der [CWE Top 25 2025](/de/risks/cwe-top-25/).
+SSRF (CWE-918) steht auf **Platz 22** der [CWE Top 25 2025](/portal/de/risks/cwe-top-25/).
 
-{% linkcard title="Weiter: Dateien & Deserialisierung" href="/de/backend/files-and-deserialization/" description="Path Traversal, Datei-Uploads, unsichere Deserialisierung und XXE." /%}
+{% linkcard title="Weiter: Dateien & Deserialisierung" href="/cybersecurity/de/backend/files-and-deserialization/" description="Path Traversal, Datei-Uploads, unsichere Deserialisierung und XXE." /%}
 
 ## Quellen
 

@@ -7,9 +7,9 @@ sidebar:
 ---
 
 **Lernziel:** Unterscheiden, ob fremdes HTML interpretiert oder als reiner Text angezeigt wird.
-**Voraussetzungen:** JavaScript-Grundkenntnisse und der [XSS-Überblick](/de/frontend/xss/).
+**Voraussetzungen:** JavaScript-Grundkenntnisse und der [XSS-Überblick](/cybersecurity/de/frontend/xss/).
 
-**Szenario:** Eine Seite zeigt einen Namen an, den eine andere Person eingegeben hat. Wenn sie ihn als HTML behandelt, interpretiert der Browser Markup statt Text anzuzeigen. Echtes fremdes Markup kann ein [XSS-Risiko](/de/frontend/xss/) darstellen.
+**Szenario:** Eine Seite zeigt einen Namen an, den eine andere Person eingegeben hat. Wenn sie ihn als HTML behandelt, interpretiert der Browser Markup statt Text anzuzeigen. Echtes fremdes Markup kann ein [XSS-Risiko](/cybersecurity/de/frontend/xss/) darstellen.
 
 ## Lokal ausprobieren
 
@@ -36,7 +36,7 @@ console.log(plain.textContent); // "<strong>Guest</strong>"
 
 - Nutze für reinen Text in normalen Elementen `textContent` oder die standardmäßige Textinterpolation deines Frameworks statt einer HTML-Rendering-API.
 - Wenn Nutzer:innen HTML mit Formatierungen erstellen müssen, verwende einen geeigneten, gepflegten HTML-Sanitizer und beachte die Sicherheitshinweise deines Frameworks. Ein paar String-Ersetzungen sind kein zuverlässiger Sanitizer.
-- `textContent` ist kein universeller Sanitizer: Für URLs, CSS und JavaScript-Kontexte sind eigene Schutzmaßnahmen erforderlich. Prüfe zusätzlich eine [Content Security Policy](/de/frontend/security-headers-csp/) als weitere Schutzschicht.
+- `textContent` ist kein universeller Sanitizer: Für URLs, CSS und JavaScript-Kontexte sind eigene Schutzmaßnahmen erforderlich. Prüfe zusätzlich eine [Content Security Policy](/cybersecurity/de/frontend/security-headers-csp/) als weitere Schutzschicht.
 
 **Fix überprüfen:** Ersetze die HTML-Parsing-Zuweisung durch `parsed.textContent = nameFromInput` und führe das Beispiel erneut aus. Beide `firstElementChild`-Werte sollten nun `null` sein; das Markup bleibt als wörtlicher Text sichtbar.
 
@@ -44,4 +44,4 @@ console.log(plain.textContent); // "<strong>Guest</strong>"
 
 Quellen: [MDN: XSS](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS), [MDN: `textContent`](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent).
 
-Weiter: [Prototype-Pollution-Beispiel](/de/practice/prototype-pollution/) · [Backend: Objektberechtigung](/de/practice/backend/) · [Netzwerk: TLS-Hostname prüfen](/de/practice/network/)
+Weiter: [Prototype-Pollution-Beispiel](/portal/de/practice/prototype-pollution/) · [Backend: Objektberechtigung](/portal/de/practice/backend/) · [Netzwerk: TLS-Hostname prüfen](/portal/de/practice/network/)

@@ -222,7 +222,7 @@ app.post('/webhook', async (req, res) => {
 
 - **Impact:** Confidentiality and Integrity of the victim's account.
 - **Detection:** the same session used from different IPs/countries/user agents in parallel, impossible travel, sudden privilege use.
-- **Mitigation:** cookies with `Secure; HttpOnly; SameSite=Lax` (or `Strict`) and the `__Host-` prefix, **regenerate the session ID on login** and privilege change, idle and absolute timeouts, re-authentication for sensitive actions, bind sessions to device signals carefully, prevent XSS. Details: [CSRF & cookies](/en/frontend/csrf-and-cookies/) and [authentication & sessions](/en/backend/authentication-sessions/).
+- **Mitigation:** cookies with `Secure; HttpOnly; SameSite=Lax` (or `Strict`) and the `__Host-` prefix, **regenerate the session ID on login** and privilege change, idle and absolute timeouts, re-authentication for sensitive actions, bind sessions to device signals carefully, prevent XSS. Details: [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/) and [authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
 
 ## BGP hijacking
 

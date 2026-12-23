@@ -76,7 +76,7 @@ Content-Security-Policy: script-src 'nonce-4AEemGb0xJptoIGFP3Nd' 'strict-dynamic
 | `object-src 'none'` | Blockiert Plugin-Inhalte über `<object>`/`<embed>`. |
 | `base-uri 'none'` | Blockiert `<base href>`-Injection, die alle relativen Skript-URLs umleiten würde. |
 | `frame-ancestors 'none'` | Clickjacking-Schutz (nur als Header – in `<meta>` ignoriert). |
-| `require-trusted-types-for 'script'` | Erzwingt Trusted Types für DOM-XSS-Sinks – siehe [XSS](/de/frontend/xss/). |
+| `require-trusted-types-for 'script'` | Erzwingt Trusted Types für DOM-XSS-Sinks – siehe [XSS](/cybersecurity/de/frontend/xss/). |
 | `report-to csp` | Sendet Verstöße an den in `Reporting-Endpoints` benannten Endpoint. |
 
 Erzeuge die Nonce **pro Response** in einer Middleware und reiche sie an deine Templates weiter:

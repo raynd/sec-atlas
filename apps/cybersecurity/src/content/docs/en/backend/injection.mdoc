@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Learning connections" %}
-- **Related vulnerability:** [XSS](/en/frontend/xss/) is another case of untrusted data interpreted in the wrong context.
-- **Detection:** Use [security logging](/en/backend/errors-logging-monitoring/) to investigate suspicious input without logging secrets.
-- **Defense and verification:** Include injection tests in the [secure development lifecycle](/en/devsecops/secure-sdlc/).
+- **Related vulnerability:** [XSS](/cybersecurity/en/frontend/xss/) is another case of untrusted data interpreted in the wrong context.
+- **Detection:** Use [security logging](/cybersecurity/en/backend/errors-logging-monitoring/) to investigate suspicious input without logging secrets.
+- **Defense and verification:** Include injection tests in the [secure development lifecycle](/cybersecurity/en/devsecops/secure-sdlc/).
 {% /related-concepts %}
 
 Every injection bug has the same root cause: **untrusted data is concatenated into something that an interpreter parses as code** – a SQL statement, a MongoDB filter, a shell command line, a template, an LDAP filter or a log line.
@@ -367,7 +367,7 @@ log.warn({ event: 'auth.login_failed', username: String(req.body.username).slice
 {% /tabitem %}
 {% /tabs %}
 
-- **Log injection (CWE-117):** CR/LF in input forges fake log lines, hides attacks or exploits log viewers (e.g. HTML/JS in a web-based log UI). Structured (JSON) logs and encoding on output fix it – see [Errors, logging & monitoring](/en/backend/errors-logging-monitoring/).
+- **Log injection (CWE-117):** CR/LF in input forges fake log lines, hides attacks or exploits log viewers (e.g. HTML/JS in a web-based log UI). Structured (JSON) logs and encoding on output fix it – see [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
 - **HTTP header injection / response splitting (CWE-113):** CR/LF in a header value can start new headers or a new response. Modern runtimes (e.g. Node.js `res.setHeader`) reject CR/LF in header values, but still validate redirect targets and anything you copy into headers.
 - **E-mail header injection:** `\r\nBcc: victims@…` in a "name" or "subject" field passed to a raw mail API (e.g. PHP `mail()` additional headers). Use a mail library that builds headers for you.
 
@@ -417,9 +417,9 @@ Hand-written escaping (`replace("'", "''")`) misses edge cases (character sets, 
 | Log injection | [CWE-117](https://cwe.mitre.org/data/definitions/117.html) | A09 Security Logging and Alerting Failures | I | {% severity level="medium" /%} |
 | HTTP header injection / CRLF | [CWE-113](https://cwe.mitre.org/data/definitions/113.html), [CWE-93](https://cwe.mitre.org/data/definitions/93.html) | A05 Injection | I | {% severity level="medium" /%} |
 
-SQL injection (CWE-89) ranks **#2** and OS command injection (CWE-78) **#9** in the [2025 CWE Top 25](/en/risks/cwe-top-25/).
+SQL injection (CWE-89) ranks **#2** and OS command injection (CWE-78) **#9** in the [2025 CWE Top 25](/portal/en/risks/cwe-top-25/).
 
-{% linkcard title="Next: Access control" href="/en/backend/access-control/" description="IDOR/BOLA, BFLA, mass assignment and multi-tenant isolation." /%}
+{% linkcard title="Next: Access control" href="/cybersecurity/en/backend/access-control/" description="IDOR/BOLA, BFLA, mass assignment and multi-tenant isolation." /%}
 
 ## References
 

@@ -9,7 +9,7 @@ sidebar:
 
 Keine einzelne Netzwerkkontrolle stoppt jeden Angriff. Wirksame Netzwerksicherheit kombiniert **mehrere Schichten** – jede geht davon aus, dass die davorliegende versagen kann (Defense in Depth) – und verlagert Vertrauensentscheidungen zunehmend von „Woher kommt der Request?“ zu „Wer stellt ihn, von welchem Gerät, und ist das erlaubt?“ (Zero Trust).
 
-Für vernetzte Geräte und industrielle Umgebungen siehe [IoT- und OT-Sicherheit](/de/network/iot-security/): Schutzmaßnahmen müssen an Betriebssicherheit und Kontinuität angepasst werden.
+Für vernetzte Geräte und industrielle Umgebungen siehe [IoT- und OT-Sicherheit](/ot-iot-supply-chain/de/network/iot-security/): Schutzmaßnahmen müssen an Betriebssicherheit und Kontinuität angepasst werden.
 
 {% aside type="tip" title="TL;DR" %}
 - **Default Deny** in beide Richtungen (Ingress *und* Egress), dann nur das Nötige erlauben.
@@ -169,7 +169,7 @@ spec:
 - **IPsec:** Standard-Suite für Site-to-Site- und Remote-Access-Tunnel; komplexe Konfiguration.
 - **[WireGuard](https://www.wireguard.com/):** modernes, minimalistisches VPN-Protokoll mit kleiner Codebasis und fest vorgegebener moderner Kryptografie (Curve25519, ChaCha20-Poly1305) – leichter zu auditieren und zu konfigurieren.
 
-Eine **Zero-Trust-Architektur** ([NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final)) geht davon aus, dass das Netz feindlich ist: kein implizites Vertrauen aufgrund des Netzwerkstandorts; jede Zugriffsanfrage wird authentifiziert, autorisiert und verschlüsselt – mit Least Privilege und kontinuierlicher Bewertung. Ihre logischen Komponenten sind die **Policy Engine** (entscheidet), der **Policy Administrator** (setzt die Entscheidung um) und der **Policy Enforcement Point** (Gateway/Proxy im Datenpfad). Das [Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model) der CISA gliedert den Weg in fünf Säulen: Identity, Devices, Networks, Applications & Workloads und Data. Mehr dazu unter [Sicherheitsprinzipien](/de/fundamentals/security-principles/).
+Eine **Zero-Trust-Architektur** ([NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final)) geht davon aus, dass das Netz feindlich ist: kein implizites Vertrauen aufgrund des Netzwerkstandorts; jede Zugriffsanfrage wird authentifiziert, autorisiert und verschlüsselt – mit Least Privilege und kontinuierlicher Bewertung. Ihre logischen Komponenten sind die **Policy Engine** (entscheidet), der **Policy Administrator** (setzt die Entscheidung um) und der **Policy Enforcement Point** (Gateway/Proxy im Datenpfad). Das [Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity-model) der CISA gliedert den Weg in fünf Säulen: Identity, Devices, Networks, Applications & Workloads und Data. Mehr dazu unter [Sicherheitsprinzipien](/cybersecurity/de/fundamentals/security-principles/).
 
 ## mTLS und Service Mesh
 
@@ -235,7 +235,7 @@ LogLevel VERBOSE
 
 ## TLS-Härtung und Rate Limiting am Edge
 
-Das [TLS-Hostname-Beispiel](/de/practice/network/) zeigt den Hostnamen-Abgleich offline; es prüft keine echte TLS-Verbindung.
+Das [TLS-Hostname-Beispiel](/portal/de/practice/network/) zeigt den Hostnamen-Abgleich offline; es prüft keine echte TLS-Verbindung.
 
 Beispielkonfiguration für nginx (basierend auf dem Mozilla-Profil „intermediate“) mit TLS-Härtung, HSTS, Request-Limits und Rate Limiting pro IP:
 
@@ -335,7 +335,7 @@ Die meiste Aufmerksamkeit gilt eingehendem Traffic, aber die Kontrolle des **aus
 | Firewall-/WAF-/Proxy-Logs | Geblockte und erlaubte Verbindungen, Angriffsversuche | Hersteller-Konsolen, SIEM |
 | TLS-Metadaten | SNI, Zertifikatsdetails, Client-Fingerprints | Zeek `ssl.log`, NGFW |
 
-Zentralisiere Logs in einem **SIEM** (z. B. Elastic Security, Splunk, Microsoft Sentinel, Wazuh), korreliere sie mit Anwendungs- und Identitäts-Logs und alarmiere bei Use Cases wie „Datenbank-Port von außerhalb des App-Subnetzes erreicht“ oder „neues ausgehendes Ziel von einem Produktionsserver“. Siehe [Fehler, Logging & Monitoring](/de/backend/errors-logging-monitoring/).
+Zentralisiere Logs in einem **SIEM** (z. B. Elastic Security, Splunk, Microsoft Sentinel, Wazuh), korreliere sie mit Anwendungs- und Identitäts-Logs und alarmiere bei Use Cases wie „Datenbank-Port von außerhalb des App-Subnetzes erreicht“ oder „neues ausgehendes Ziel von einem Produktionsserver“. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
 
 ## Checkliste für die Verteidigung
 

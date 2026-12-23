@@ -136,20 +136,20 @@ For web applications, focus on these **18 weaknesses**:
 
 | CWE | How it shows up in web apps | SecAtlas deep dive |
 | --- | --- | --- |
-| [79](https://cwe.mitre.org/data/definitions/79.html) XSS | `innerHTML`, `v-html`, `dangerouslySetInnerHTML`, unescaped templates, rendering LLM output | [XSS](/en/frontend/xss/) |
-| [89](https://cwe.mitre.org/data/definitions/89.html) SQL Injection | String-concatenated SQL, raw ORM queries | [Injection](/en/backend/injection/) |
-| [352](https://cwe.mitre.org/data/definitions/352.html) CSRF | Cookie-authenticated state changes without SameSite/token | [CSRF & cookies](/en/frontend/csrf-and-cookies/) |
-| [862](https://cwe.mitre.org/data/definitions/862.html) / [863](https://cwe.mitre.org/data/definitions/863.html) / [284](https://cwe.mitre.org/data/definitions/284.html) / [639](https://cwe.mitre.org/data/definitions/639.html) Authorization | Missing or wrong checks, IDOR/BOLA, admin routes without role checks | [Access control](/en/backend/access-control/) |
-| [306](https://cwe.mitre.org/data/definitions/306.html) Missing Authentication | Unprotected admin, debug or internal endpoints | [Authentication & sessions](/en/backend/authentication-sessions/) |
-| [22](https://cwe.mitre.org/data/definitions/22.html) Path Traversal | `../` in file names, download endpoints, archive extraction | [Files & deserialization](/en/backend/files-and-deserialization/) |
-| [434](https://cwe.mitre.org/data/definitions/434.html) Dangerous Upload | Uploading `.php`/`.html`/`.svg` that is served or executed | [Files & deserialization](/en/backend/files-and-deserialization/) |
-| [502](https://cwe.mitre.org/data/definitions/502.html) Deserialization | Java/PHP/.NET native serialization, Python `pickle`, unsafe YAML | [Files & deserialization](/en/backend/files-and-deserialization/) |
-| [78](https://cwe.mitre.org/data/definitions/78.html) / [77](https://cwe.mitre.org/data/definitions/77.html) Command Injection | `exec()` with user input, shelling out to ImageMagick/ffmpeg/git | [Injection](/en/backend/injection/) |
-| [94](https://cwe.mitre.org/data/definitions/94.html) Code Injection | `eval`, `new Function`, server-side template injection | [Injection](/en/backend/injection/) |
-| [918](https://cwe.mitre.org/data/definitions/918.html) SSRF | Webhooks, URL previews, PDF renderers fetching attacker URLs | [SSRF](/en/backend/ssrf/) |
-| [20](https://cwe.mitre.org/data/definitions/20.html) Input Validation | Missing schema/type/length checks at trust boundaries | [Injection](/en/backend/injection/) |
-| [200](https://cwe.mitre.org/data/definitions/200.html) Information Exposure | Over-fetching APIs, stack traces, source maps, verbose errors | [Errors, logging & monitoring](/en/backend/errors-logging-monitoring/) |
-| [770](https://cwe.mitre.org/data/definitions/770.html) No Limits | Unbounded pagination, uploads, GraphQL depth, missing rate limits | [API Top 10 – API4](/en/risks/owasp-api-top-10/#api4-unrestricted-resource-consumption) |
+| [79](https://cwe.mitre.org/data/definitions/79.html) XSS | `innerHTML`, `v-html`, `dangerouslySetInnerHTML`, unescaped templates, rendering LLM output | [XSS](/cybersecurity/en/frontend/xss/) |
+| [89](https://cwe.mitre.org/data/definitions/89.html) SQL Injection | String-concatenated SQL, raw ORM queries | [Injection](/cybersecurity/en/backend/injection/) |
+| [352](https://cwe.mitre.org/data/definitions/352.html) CSRF | Cookie-authenticated state changes without SameSite/token | [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/) |
+| [862](https://cwe.mitre.org/data/definitions/862.html) / [863](https://cwe.mitre.org/data/definitions/863.html) / [284](https://cwe.mitre.org/data/definitions/284.html) / [639](https://cwe.mitre.org/data/definitions/639.html) Authorization | Missing or wrong checks, IDOR/BOLA, admin routes without role checks | [Access control](/cybersecurity/en/backend/access-control/) |
+| [306](https://cwe.mitre.org/data/definitions/306.html) Missing Authentication | Unprotected admin, debug or internal endpoints | [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) |
+| [22](https://cwe.mitre.org/data/definitions/22.html) Path Traversal | `../` in file names, download endpoints, archive extraction | [Files & deserialization](/cybersecurity/en/backend/files-and-deserialization/) |
+| [434](https://cwe.mitre.org/data/definitions/434.html) Dangerous Upload | Uploading `.php`/`.html`/`.svg` that is served or executed | [Files & deserialization](/cybersecurity/en/backend/files-and-deserialization/) |
+| [502](https://cwe.mitre.org/data/definitions/502.html) Deserialization | Java/PHP/.NET native serialization, Python `pickle`, unsafe YAML | [Files & deserialization](/cybersecurity/en/backend/files-and-deserialization/) |
+| [78](https://cwe.mitre.org/data/definitions/78.html) / [77](https://cwe.mitre.org/data/definitions/77.html) Command Injection | `exec()` with user input, shelling out to ImageMagick/ffmpeg/git | [Injection](/cybersecurity/en/backend/injection/) |
+| [94](https://cwe.mitre.org/data/definitions/94.html) Code Injection | `eval`, `new Function`, server-side template injection | [Injection](/cybersecurity/en/backend/injection/) |
+| [918](https://cwe.mitre.org/data/definitions/918.html) SSRF | Webhooks, URL previews, PDF renderers fetching attacker URLs | [SSRF](/cybersecurity/en/backend/ssrf/) |
+| [20](https://cwe.mitre.org/data/definitions/20.html) Input Validation | Missing schema/type/length checks at trust boundaries | [Injection](/cybersecurity/en/backend/injection/) |
+| [200](https://cwe.mitre.org/data/definitions/200.html) Information Exposure | Over-fetching APIs, stack traces, source maps, verbose errors | [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) |
+| [770](https://cwe.mitre.org/data/definitions/770.html) No Limits | Unbounded pagination, uploads, GraphQL depth, missing rate limits | [API Top 10 – API4](/portal/en/risks/owasp-api-top-10/#api4-unrestricted-resource-consumption) |
 
 {% cardgrid %}
 {% card title="Turn it into SAST rules" icon="magnifier" %}
@@ -168,4 +168,4 @@ Pick the top five for your stack and run short secure-coding sessions with real 
 - [About CWE](https://cwe.mitre.org/about/index.html) · [CAPEC](https://capec.mitre.org/) · [CVE](https://www.cve.org/)
 - [CISA Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 - [CISA Secure by Design](https://www.cisa.gov/securebydesign)
-- [Vulnerability databases on SecAtlas](/en/reference/vulnerability-databases/)
+- [Vulnerability databases on SecAtlas](/portal/en/reference/vulnerability-databases/)

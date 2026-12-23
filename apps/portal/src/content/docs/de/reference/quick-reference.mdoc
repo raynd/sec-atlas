@@ -24,7 +24,7 @@ Zwölf kompakte Tabellen für den Alltag. Jede Zeile verlinkt auf die Vertiefung
 | **I** – Integrität (Integrity) | Schutz vor unzulässiger Veränderung oder Zerstörung | Manipulation, CSRF, MITM, Supply-Chain-Angriffe | Signaturen, MACs, Validierung, SRI |
 | **A** – Verfügbarkeit (Availability) | Berechtigte können bei Bedarf auf Informationen zugreifen und sie nutzen | DDoS, Ransomware, ReDoS, Ressourcenerschöpfung | Redundanz, Backups, Rate Limits, Timeouts |
 
-Vertiefung: [CIA-Triade](/de/fundamentals/cia-triad/) · [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/)
+Vertiefung: [CIA-Triade](/cybersecurity/de/fundamentals/cia-triad/) · [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/)
 
 ## 2. Hacker-Hüte & Teams
 
@@ -40,43 +40,43 @@ Vertiefung: [CIA-Triade](/de/fundamentals/cia-triad/) · [Cybersecurity-Prinzipi
 | 🟦 **Blue Team** | Verteidiger – SOC, Monitoring, Incident Response, Härtung |
 | 🟪 **Purple Team** | Red und Blue arbeiten zusammen, um Angriffserkenntnisse in bessere Erkennung zu verwandeln |
 
-Hutfarben jenseits von White/Black/Gray sind informell, die Definitionen variieren. Vertiefung: [Bedrohungsakteure](/de/fundamentals/threat-actors/)
+Hutfarben jenseits von White/Black/Gray sind informell, die Definitionen variieren. Vertiefung: [Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/)
 
 ## 3. OWASP Top 10:2025
 
 | # | Kategorie | In einem Satz | Erster Fix | Vertiefung |
 | --- | --- | --- | --- | --- |
-| A01 | [Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) | Nutzer handeln außerhalb ihrer Rechte (IDOR, fehlende Checks, jetzt inkl. SSRF) | Deny by Default, Autorisierung serverseitig bei jedem Objekt prüfen | [Zugriffskontrolle](/de/backend/access-control/), [SSRF](/de/backend/ssrf/) |
-| A02 | [Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/) | Unsichere Defaults, Debug-Modus, offene Buckets, fehlende Header | Gehärtete Konfiguration als Code + Header-Baseline | [Header & CSP](/de/frontend/security-headers-csp/) |
-| A03 | [Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/) {% badge text="Neu" variant="tip" /%} | Verwundbare oder kompromittierte Abhängigkeiten, Build-Tools, CI/CD | Lockfiles, SCA, SBOM, gepinnte und verifizierte Actions | [Supply Chain](/de/frontend/dependency-supply-chain/), [Secure SDLC](/de/devsecops/secure-sdlc/) |
-| A04 | [Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) | Sensible Daten unverschlüsselt oder schwach geschützt | TLS überall, geprüfte Bibliotheken, Argon2id für Passwörter | [Secrets & Krypto](/de/backend/secrets-and-cryptography/) |
-| A05 | [Injection](https://owasp.org/Top10/2025/A05_2025-Injection/) | Nicht vertrauenswürdige Daten werden als Code oder Query interpretiert (SQLi, XSS, Command) | Parametrisierte Queries, kontextabhängiges Encoding, sichere Sinks | [Injection](/de/backend/injection/), [XSS](/de/frontend/xss/) |
-| A06 | [Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/) | Sicherheitskontrollen fehlen schon im Design – kein Code-Fix kann sie ergänzen | Jedes Feature per Threat Modeling analysieren | [Threat Modeling](/de/fundamentals/threat-modeling/) |
-| A07 | [Authentication Failures](https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/) | Schwacher Login, Credential Stuffing, kaputte Sessions | MFA/Passkeys, Rate Limiting, sicheres Session-Handling | [Auth & Sessions](/de/backend/authentication-sessions/) |
-| A08 | [Software or Data Integrity Failures](https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/) | Vertrauen in unsignierten Code, Updates oder serialisierte Daten | Signaturen/SRI prüfen, niemals nicht vertrauenswürdige Daten deserialisieren | [Dateien & Deserialisierung](/de/backend/files-and-deserialization/) |
-| A09 | [Security Logging and Alerting Failures](https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/) | Angriffe passieren, aber niemand bemerkt sie | Security-Events zentral loggen und darauf alarmieren | [Logging & Monitoring](/de/backend/errors-logging-monitoring/) |
-| A10 | [Mishandling of Exceptional Conditions](https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/) {% badge text="Neu" variant="tip" /%} | Fehler schlagen offen fehl (fail open) oder verraten Interna | Fail closed, zentrales Error-Handling, generische Meldungen | [Fehler & Logging](/de/backend/errors-logging-monitoring/) |
+| A01 | [Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) | Nutzer handeln außerhalb ihrer Rechte (IDOR, fehlende Checks, jetzt inkl. SSRF) | Deny by Default, Autorisierung serverseitig bei jedem Objekt prüfen | [Zugriffskontrolle](/cybersecurity/de/backend/access-control/), [SSRF](/cybersecurity/de/backend/ssrf/) |
+| A02 | [Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/) | Unsichere Defaults, Debug-Modus, offene Buckets, fehlende Header | Gehärtete Konfiguration als Code + Header-Baseline | [Header & CSP](/cybersecurity/de/frontend/security-headers-csp/) |
+| A03 | [Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/) {% badge text="Neu" variant="tip" /%} | Verwundbare oder kompromittierte Abhängigkeiten, Build-Tools, CI/CD | Lockfiles, SCA, SBOM, gepinnte und verifizierte Actions | [Supply Chain](/cybersecurity/de/frontend/dependency-supply-chain/), [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/) |
+| A04 | [Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) | Sensible Daten unverschlüsselt oder schwach geschützt | TLS überall, geprüfte Bibliotheken, Argon2id für Passwörter | [Secrets & Krypto](/cybersecurity/de/backend/secrets-and-cryptography/) |
+| A05 | [Injection](https://owasp.org/Top10/2025/A05_2025-Injection/) | Nicht vertrauenswürdige Daten werden als Code oder Query interpretiert (SQLi, XSS, Command) | Parametrisierte Queries, kontextabhängiges Encoding, sichere Sinks | [Injection](/cybersecurity/de/backend/injection/), [XSS](/cybersecurity/de/frontend/xss/) |
+| A06 | [Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/) | Sicherheitskontrollen fehlen schon im Design – kein Code-Fix kann sie ergänzen | Jedes Feature per Threat Modeling analysieren | [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) |
+| A07 | [Authentication Failures](https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/) | Schwacher Login, Credential Stuffing, kaputte Sessions | MFA/Passkeys, Rate Limiting, sicheres Session-Handling | [Auth & Sessions](/cybersecurity/de/backend/authentication-sessions/) |
+| A08 | [Software or Data Integrity Failures](https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/) | Vertrauen in unsignierten Code, Updates oder serialisierte Daten | Signaturen/SRI prüfen, niemals nicht vertrauenswürdige Daten deserialisieren | [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/) |
+| A09 | [Security Logging and Alerting Failures](https://owasp.org/Top10/2025/A09_2025-Security_Logging_and_Alerting_Failures/) | Angriffe passieren, aber niemand bemerkt sie | Security-Events zentral loggen und darauf alarmieren | [Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/) |
+| A10 | [Mishandling of Exceptional Conditions](https://owasp.org/Top10/2025/A10_2025-Mishandling_of_Exceptional_Conditions/) {% badge text="Neu" variant="tip" /%} | Fehler schlagen offen fehl (fail open) oder verraten Interna | Fail closed, zentrales Error-Handling, generische Meldungen | [Fehler & Logging](/cybersecurity/de/backend/errors-logging-monitoring/) |
 
-Vertiefung: [OWASP Top 10:2025](/de/risks/owasp-top-10/) · [API Top 10](/de/risks/owasp-api-top-10/) · [CWE Top 25](/de/risks/cwe-top-25/) · [LLM Top 10](/de/risks/owasp-llm-top-10/)
+Vertiefung: [OWASP Top 10:2025](/portal/de/risks/owasp-top-10/) · [API Top 10](/portal/de/risks/owasp-api-top-10/) · [CWE Top 25](/portal/de/risks/cwe-top-25/) · [LLM Top 10](/portal/de/risks/owasp-llm-top-10/)
 
 ## 4. Die wichtigsten Web-Schwachstellen
 
 | Schwachstelle | CWE | Ursache | Fix in einem Satz | Vertiefung |
 | --- | --- | --- | --- | --- |
-| **XSS** | [79](https://cwe.mitre.org/data/definitions/79.html) | Nicht vertrauenswürdige Daten erreichen unencodiert einen HTML/JS-Sink | Auto-Escaping des Frameworks, HTML sanitisieren (`setHTML()`/DOMPurify), strikte CSP + Trusted Types | [XSS](/de/frontend/xss/) |
-| **SQL-Injection** | [89](https://cwe.mitre.org/data/definitions/89.html) | Query per String-Verkettung gebaut | Parametrisierte Queries / Prepared Statements | [Injection](/de/backend/injection/) |
-| **CSRF** | [352](https://cwe.mitre.org/data/definitions/352.html) | Browser sendet Cookies bei Cross-Site-Requests automatisch mit | `SameSite`-Cookies + CSRF-Token oder Fetch-Metadata-Prüfung | [CSRF & Cookies](/de/frontend/csrf-and-cookies/) |
-| **SSRF** | [918](https://cwe.mitre.org/data/definitions/918.html) | Server ruft eine nutzergelieferte URL ab | Ziele per Allowlist, interne/Metadata-IPs nach DNS-Auflösung blockieren | [SSRF](/de/backend/ssrf/) |
-| **IDOR / BOLA** | [639](https://cwe.mitre.org/data/definitions/639.html) | Objekt-ID vom Client wird ohne Eigentumsprüfung vertraut | Jeden Objektzugriff serverseitig autorisieren | [Zugriffskontrolle](/de/backend/access-control/) |
-| **Path Traversal** | [22](https://cwe.mitre.org/data/definitions/22.html) | Nutzereingabe baut einen Dateipfad (`../`) | IDs auf Dateien mappen, kanonisieren und Basisverzeichnis prüfen | [Dateien & Deserialisierung](/de/backend/files-and-deserialization/) |
-| **OS Command Injection** | [78](https://cwe.mitre.org/data/definitions/78.html) | Nutzereingabe erreicht eine Shell | Shell vermeiden, Argument-Arrays übergeben, Werte per Allowlist | [Injection](/de/backend/injection/) |
-| **Open Redirect** | [601](https://cwe.mitre.org/data/definitions/601.html) | Redirect-Ziel stammt aus einem Parameter | Ziele per Allowlist oder nur relative Pfade | [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/) |
-| **Clickjacking** | [1021](https://cwe.mitre.org/data/definitions/1021.html) | Seite kann von einer fremden Site eingebettet werden | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/) |
-| **XXE** | [611](https://cwe.mitre.org/data/definitions/611.html) | XML-Parser löst externe Entities auf | DTDs/externe Entities im Parser deaktivieren | [Dateien & Deserialisierung](/de/backend/files-and-deserialization/) |
-| **Unsichere Deserialisierung** | [502](https://cwe.mitre.org/data/definitions/502.html) | Native Objektformate aus nicht vertrauenswürdiger Eingabe deserialisiert | JSON + Schema-Validierung, nie native Serialisierung für fremde Daten | [Dateien & Deserialisierung](/de/backend/files-and-deserialization/) |
-| **Prototype Pollution** | [1321](https://cwe.mitre.org/data/definitions/1321.html) | Deep Merge/Assign kopiert `__proto__`/`constructor`-Keys | Diese Keys blockieren, `Map` oder `Object.create(null)`, Schema-Validierung | [Supply Chain](/de/frontend/dependency-supply-chain/) |
-| **Mass Assignment** | [915](https://cwe.mitre.org/data/definitions/915.html) | Request-Body direkt an ein Model gebunden (`role: "admin"`) | Schreibbare Felder per DTO/Schema allowlisten | [Zugriffskontrolle](/de/backend/access-control/) |
-| **JWT Algorithm Confusion** | [347](https://cwe.mitre.org/data/definitions/347.html) | Server vertraut dem `alg`-Header des Tokens (`none`, RS256 → HS256) | Erwartete(n) Algorithmus/Algorithmen und Key serverseitig festlegen, `none` ablehnen | [Auth & Sessions](/de/backend/authentication-sessions/) |
+| **XSS** | [79](https://cwe.mitre.org/data/definitions/79.html) | Nicht vertrauenswürdige Daten erreichen unencodiert einen HTML/JS-Sink | Auto-Escaping des Frameworks, HTML sanitisieren (`setHTML()`/DOMPurify), strikte CSP + Trusted Types | [XSS](/cybersecurity/de/frontend/xss/) |
+| **SQL-Injection** | [89](https://cwe.mitre.org/data/definitions/89.html) | Query per String-Verkettung gebaut | Parametrisierte Queries / Prepared Statements | [Injection](/cybersecurity/de/backend/injection/) |
+| **CSRF** | [352](https://cwe.mitre.org/data/definitions/352.html) | Browser sendet Cookies bei Cross-Site-Requests automatisch mit | `SameSite`-Cookies + CSRF-Token oder Fetch-Metadata-Prüfung | [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/) |
+| **SSRF** | [918](https://cwe.mitre.org/data/definitions/918.html) | Server ruft eine nutzergelieferte URL ab | Ziele per Allowlist, interne/Metadata-IPs nach DNS-Auflösung blockieren | [SSRF](/cybersecurity/de/backend/ssrf/) |
+| **IDOR / BOLA** | [639](https://cwe.mitre.org/data/definitions/639.html) | Objekt-ID vom Client wird ohne Eigentumsprüfung vertraut | Jeden Objektzugriff serverseitig autorisieren | [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) |
+| **Path Traversal** | [22](https://cwe.mitre.org/data/definitions/22.html) | Nutzereingabe baut einen Dateipfad (`../`) | IDs auf Dateien mappen, kanonisieren und Basisverzeichnis prüfen | [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/) |
+| **OS Command Injection** | [78](https://cwe.mitre.org/data/definitions/78.html) | Nutzereingabe erreicht eine Shell | Shell vermeiden, Argument-Arrays übergeben, Werte per Allowlist | [Injection](/cybersecurity/de/backend/injection/) |
+| **Open Redirect** | [601](https://cwe.mitre.org/data/definitions/601.html) | Redirect-Ziel stammt aus einem Parameter | Ziele per Allowlist oder nur relative Pfade | [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/) |
+| **Clickjacking** | [1021](https://cwe.mitre.org/data/definitions/1021.html) | Seite kann von einer fremden Site eingebettet werden | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/) |
+| **XXE** | [611](https://cwe.mitre.org/data/definitions/611.html) | XML-Parser löst externe Entities auf | DTDs/externe Entities im Parser deaktivieren | [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/) |
+| **Unsichere Deserialisierung** | [502](https://cwe.mitre.org/data/definitions/502.html) | Native Objektformate aus nicht vertrauenswürdiger Eingabe deserialisiert | JSON + Schema-Validierung, nie native Serialisierung für fremde Daten | [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/) |
+| **Prototype Pollution** | [1321](https://cwe.mitre.org/data/definitions/1321.html) | Deep Merge/Assign kopiert `__proto__`/`constructor`-Keys | Diese Keys blockieren, `Map` oder `Object.create(null)`, Schema-Validierung | [Supply Chain](/cybersecurity/de/frontend/dependency-supply-chain/) |
+| **Mass Assignment** | [915](https://cwe.mitre.org/data/definitions/915.html) | Request-Body direkt an ein Model gebunden (`role: "admin"`) | Schreibbare Felder per DTO/Schema allowlisten | [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) |
+| **JWT Algorithm Confusion** | [347](https://cwe.mitre.org/data/definitions/347.html) | Server vertraut dem `alg`-Header des Tokens (`none`, RS256 → HS256) | Erwartete(n) Algorithmus/Algorithmen und Key serverseitig festlegen, `none` ablehnen | [Auth & Sessions](/cybersecurity/de/backend/authentication-sessions/) |
 
 ## 5. Security-Header-Baseline
 
@@ -109,7 +109,7 @@ Clear-Site-Data: "cookies", "storage", "cache"
 | `Cross-Origin-Resource-Policy` | Verhindert, dass andere Sites deine Responses einbetten | `cross-origin` für öffentliche CDN-Assets |
 
 Entfernen: `X-Powered-By` und Versions-Banner. Den veralteten `X-XSS-Protection`-Filter nicht aktivieren (weglassen oder `0` senden).
-Vertiefung: [Security-Header & CSP](/de/frontend/security-headers-csp/) · testen mit [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory) und [CSP Evaluator](https://csp-evaluator.withgoogle.com/)
+Vertiefung: [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/) · testen mit [Mozilla HTTP Observatory](https://developer.mozilla.org/en-US/observatory) und [CSP Evaluator](https://csp-evaluator.withgoogle.com/)
 
 ## 6. Sicherer Cookie als Einzeiler
 
@@ -126,7 +126,7 @@ Set-Cookie: __Host-session=…; Path=/; Secure; HttpOnly; SameSite=Lax
 | Wert | Opake, zufällige Session-ID aus einem CSPRNG (z. B. 128 Bit) – keine Nutzerdaten im Cookie |
 
 Varianten: über Subdomains geteilt → `__Secure-`-Präfix mit `Domain`; als Third-Party-iframe eingebettet → `SameSite=None; Secure; Partitioned`.
-Vertiefung: [CSRF & Cookies](/de/frontend/csrf-and-cookies/) · [Tokens & Client-Speicher](/de/frontend/tokens-and-client-storage/)
+Vertiefung: [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/) · [Tokens & Client-Speicher](/cybersecurity/de/frontend/tokens-and-client-storage/)
 
 ## 7. Gefährliche Sinks – vor jedem Release greppen
 
@@ -185,7 +185,7 @@ rg -n -i \
   .
 ```
 
-Für echte Abdeckung nutze Datenfluss-Tools (Semgrep, CodeQL) in der CI. Vertiefung: [XSS](/de/frontend/xss/) · [Injection](/de/backend/injection/) · [Secure SDLC](/de/devsecops/secure-sdlc/)
+Für echte Abdeckung nutze Datenfluss-Tools (Semgrep, CodeQL) in der CI. Vertiefung: [XSS](/cybersecurity/de/frontend/xss/) · [Injection](/cybersecurity/de/backend/injection/) · [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/)
 
 ## 8. Schweregrade (CVSS v4.0)
 
@@ -198,7 +198,7 @@ Für echte Abdeckung nutze Datenfluss-Tools (Semgrep, CodeQL) in der CI. Vertief
 | None | 0.0 | {% severity level="info" label="Keine" /%} | Informativ |
 
 CVSS = *wie schlimm, falls ausgenutzt* · EPSS = *wie wahrscheinlich eine Ausnutzung in den nächsten 30 Tagen* · KEV = *wird bereits aktiv ausgenutzt*. Priorisiere zuerst KEV, dann hohen EPSS, dann CVSS.
-Vertiefung: [Schwachstellenmanagement](/de/devsecops/vulnerability-management/) · [CVSS-v4.0-Spezifikation](https://www.first.org/cvss/v4.0/specification-document)
+Vertiefung: [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) · [CVSS-v4.0-Spezifikation](https://www.first.org/cvss/v4.0/specification-document)
 
 ## 9. Schwachstellendatenbanken
 
@@ -215,7 +215,7 @@ Vertiefung: [Schwachstellenmanagement](/de/devsecops/vulnerability-management/) 
 | [Exploit-DB](https://www.exploit-db.com/) | OffSec | Prüfen, ob öffentlicher Exploit-Code existiert |
 | [CWE](https://cwe.mitre.org/) | MITRE | Die *Ursache* (Schwachstellentyp) eines Bugs klassifizieren |
 
-Vertiefung: [Schwachstellendatenbanken](/de/reference/vulnerability-databases/)
+Vertiefung: [Schwachstellendatenbanken](/portal/de/reference/vulnerability-databases/)
 
 ## 10. Ports-Spickzettel
 
@@ -234,7 +234,7 @@ Vertiefung: [Schwachstellendatenbanken](/de/reference/vulnerability-databases/)
 | 6379 | TCP | Redis | Läuft oft ohne Auth – privat binden, ACLs aktivieren |
 | 27017 | TCP | MongoDB | Exponierte Instanzen ohne Auth wurden massenhaft erpresst – Auth aktivieren |
 
-Vertiefung: [Netzwerk-Grundlagen](/de/network/network-fundamentals/) · [Netzwerkangriffe](/de/network/network-attacks/) · [IANA-Port-Registry](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml)
+Vertiefung: [Netzwerk-Grundlagen](/cybersecurity/de/network/network-fundamentals/) · [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/) · [IANA-Port-Registry](https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml)
 
 ## 11. Krypto-Schnellauswahl
 
@@ -249,7 +249,7 @@ Vertiefung: [Netzwerk-Grundlagen](/de/network/network-fundamentals/) · [Netzwer
 | JWT | Fest vorgegebenes `EdDSA`/`ES256`/`RS256`, kurze Laufzeit, geprüfte Bibliothek | `alg: none`, Algorithmus aus dem Token übernommen, Secrets im Payload |
 | Post-Quanten | Hybrider Schlüsselaustausch `X25519MLKEM768` in TLS 1.3 (ML-KEM, [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)) | Fest verdrahtete Legacy-Curve-Pins, die PQC-Defaults blockieren |
 
-Vertiefung: [Secrets & Kryptografie](/de/backend/secrets-and-cryptography/) · [Auth & Sessions](/de/backend/authentication-sessions/) · [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+Vertiefung: [Secrets & Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/) · [Auth & Sessions](/cybersecurity/de/backend/authentication-sessions/) · [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 
 ## 12. Erste Schritte im Incident
 
@@ -266,7 +266,7 @@ Vertiefung: [Secrets & Kryptografie](/de/backend/secrets-and-cryptography/) · [
 Warne den Angreifer nicht vor (z. B. durch massenhafte Passwort-Resets, bevor die Eindämmung steht), lösche keine Systeme, bevor Beweise gesichert sind, und besprich den Vorfall nicht in Kanälen, die der Angreifer kontrollieren könnte.
 {% /aside %}
 
-Vertiefung: [Fehler, Logging & Monitoring](/de/backend/errors-logging-monitoring/) · [Standards & Regulierung](/de/reference/standards-and-regulations/) · [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) · [DSGVO Art. 33](https://dsgvo-gesetz.de/art-33-dsgvo/) · [BSI: Reaktion auf Vorfälle](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Cyber-Sicherheitslage/Reaktion/reaktion_node.html)
+Vertiefung: [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/) · [Standards & Regulierung](/portal/de/reference/standards-and-regulations/) · [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) · [DSGVO Art. 33](https://dsgvo-gesetz.de/art-33-dsgvo/) · [BSI: Reaktion auf Vorfälle](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Cyber-Sicherheitslage/Reaktion/reaktion_node.html)
 
 ## Referenzen
 

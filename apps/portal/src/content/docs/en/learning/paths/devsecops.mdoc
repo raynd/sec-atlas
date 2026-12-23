@@ -6,7 +6,7 @@ sidebar:
   label: DevSecOps
 ---
 
-DevSecOps connects development, security and operations through shared workflows and feedback. It is not a product or a promise that automation alone makes software secure. Start with [Secure SDLC & DevSecOps](/en/devsecops/secure-sdlc/) for canonical guidance.
+DevSecOps connects development, security and operations through shared workflows and feedback. It is not a product or a promise that automation alone makes software secure. Start with [Secure SDLC & DevSecOps](/cybersecurity/en/devsecops/secure-sdlc/) for canonical guidance.
 
 ## Objectives and prerequisites
 
@@ -17,8 +17,8 @@ Plan where security decisions and checks fit in delivery, assign owners for find
 1. Map repositories, build agents, artifact stores, deployment environments, secrets and approval boundaries.
 2. Agree on a small set of security requirements and ownership before adding checks.
 3. Protect source and build integrity, restrict pipeline permissions and handle credentials through approved secret-management mechanisms.
-4. Add appropriate code, dependency and configuration checks. Use [vulnerability management](/en/devsecops/vulnerability-management/) to triage, remediate and verify findings.
-5. Ensure logs and alerts reach a responsible team; connect to [incident response](/en/devsecops/incident-response/) and recovery plans.
+4. Add appropriate code, dependency and configuration checks. Use [vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) to triage, remediate and verify findings.
+5. Ensure logs and alerts reach a responsible team; connect to [incident response](/cybersecurity/en/devsecops/incident-response/) and recovery plans.
 
 ## Example and best practice
 
@@ -34,4 +34,4 @@ Common problems include noisy checks teams ignore, credentials available to untr
 
 Use a training repository or authorized pipeline. Trace one change from review to artifact and deployment, identify where a security check runs and verify its result is attached to the correct build. Confirm rollback and incident contacts. Do not add or execute security tooling on organizational systems without approval.
 
-Continue to [Application Security](/en/learning-paths/application-security/) for design and testing across the product lifecycle.
+Continue to [Application Security](/portal/en/learning-paths/application-security/) for design and testing across the product lifecycle.

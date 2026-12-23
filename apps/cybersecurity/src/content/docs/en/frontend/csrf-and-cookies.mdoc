@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Learning connections" %}
-- **Prerequisite:** [Authentication and sessions](/en/backend/authentication-sessions/) explain how browsers retain identity.
-- **Related vulnerability:** [XSS](/en/frontend/xss/) can undermine CSRF defenses and needs separate prevention.
-- **Defense:** Apply the relevant controls together and verify them in the [secure development lifecycle](/en/devsecops/secure-sdlc/).
+- **Prerequisite:** [Authentication and sessions](/cybersecurity/en/backend/authentication-sessions/) explain how browsers retain identity.
+- **Related vulnerability:** [XSS](/cybersecurity/en/frontend/xss/) can undermine CSRF defenses and needs separate prevention.
+- **Defense:** Apply the relevant controls together and verify them in the [secure development lifecycle](/cybersecurity/en/devsecops/secure-sdlc/).
 {% /related-concepts %}
 
 Cross-Site Request Forgery (CSRF) tricks a logged-in user's browser into sending a **state-changing request** to your app from another site. The browser attaches the user's cookies automatically ("ambient credentials"), so the server cannot tell a forged request from a real one – unless you make it. CWE-352 is **#3 in the 2025 CWE Top 25**.
@@ -51,7 +51,7 @@ The attacker never sees the response (Same-Origin Policy) – they don't need to
 <script>document.getElementById('f').submit();</script>
 ```
 
-**Not affected by classic CSRF:** APIs authenticated only via an `Authorization: Bearer …` header set by JavaScript (no ambient credentials). Those trade CSRF risk for higher XSS exposure – see [Tokens & client storage](/en/frontend/tokens-and-client-storage/).
+**Not affected by classic CSRF:** APIs authenticated only via an `Authorization: Bearer …` header set by JavaScript (no ambient credentials). Those trade CSRF risk for higher XSS exposure – see [Tokens & client storage](/cybersecurity/en/frontend/tokens-and-client-storage/).
 
 ## Why `SameSite=Lax` by default is not a complete defense
 
@@ -183,7 +183,7 @@ await fetch('/api/transfer', {
 ```
 
 - Reject requests with other content types instead of "helpfully" parsing `text/plain` bodies as JSON.
-- This only holds while your CORS policy does **not** allow arbitrary origins with credentials – see [CORS & cross-origin](/en/frontend/cors-and-cross-origin/).
+- This only holds while your CORS policy does **not** allow arbitrary origins with credentials – see [CORS & cross-origin](/cybersecurity/en/frontend/cors-and-cross-origin/).
 
 ### 5. Fetch Metadata resource isolation policy
 

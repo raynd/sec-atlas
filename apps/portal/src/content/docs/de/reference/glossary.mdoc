@@ -16,176 +16,176 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 
 ## 0–9
 
-- **0-day (Zero-Day)** — Eine Schwachstelle, die ausgenutzt wird oder öffentlich bekannt ist, *bevor* der Hersteller einen Fix veröffentlicht hat – Verteidiger hatten also „null Tage“ zum Patchen. → [Schwachstellenmanagement](/de/devsecops/vulnerability-management/)
+- **0-day (Zero-Day)** — Eine Schwachstelle, die ausgenutzt wird oder öffentlich bekannt ist, *bevor* der Hersteller einen Fix veröffentlicht hat – Verteidiger hatten also „null Tage“ zum Patchen. → [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/)
 
 ## A
 
-- **AAA** — Authentication, Authorization und Accounting: Wer bist du, was darfst du, welche Aktivität wurde erfasst? → [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/)
-- **ABAC (Attribute-Based Access Control, attributbasierte Zugriffskontrolle)** — Zugriffsentscheidungen anhand von Attributen von Nutzer, Ressource, Aktion und Kontext (z. B. Abteilung, Datenklassifizierung, Uhrzeit); feingranularer als rollenbasierte Zugriffskontrolle (RBAC). → [Zugriffskontrolle](/de/backend/access-control/)
-- **APT (Advanced Persistent Threat)** — Ein gut ausgestatteter, oft staatsnaher Akteur, der sich langfristig und unbemerkt Zugang zu einem Ziel verschafft. → [Bedrohungsakteure](/de/fundamentals/threat-actors/)
-- **Asset (Schutzgut)** — Etwas, das Menschen wichtig ist oder von dem sie abhängen, etwa ein Gebäude, ein Dienst oder eine Akte. → [Zentrale Sicherheitsbegriffe](/de/introduction/core-concepts/)
-- **Attack surface (Angriffsfläche)** — Die Summe aller Stellen, an denen ein Angreifer eindringen oder Daten abziehen kann: Endpunkte, Eingaben, Third-Party-Skripte, Abhängigkeiten, Menschen. → [Threat Modeling](/de/fundamentals/threat-modeling/)
-- **Authentication (Authentifizierung, AuthN)** — Prüfen, *wer* jemand oder etwas ist (Passwort, Passkey, Zertifikat, Token). → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
-- **Authorization (Autorisierung, AuthZ)** — Entscheiden, *was* eine authentifizierte Identität tun darf. Muss für jeden Request auf dem Server durchgesetzt werden. → [Zugriffskontrolle](/de/backend/access-control/)
+- **AAA** — Authentication, Authorization und Accounting: Wer bist du, was darfst du, welche Aktivität wurde erfasst? → [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/)
+- **ABAC (Attribute-Based Access Control, attributbasierte Zugriffskontrolle)** — Zugriffsentscheidungen anhand von Attributen von Nutzer, Ressource, Aktion und Kontext (z. B. Abteilung, Datenklassifizierung, Uhrzeit); feingranularer als rollenbasierte Zugriffskontrolle (RBAC). → [Zugriffskontrolle](/cybersecurity/de/backend/access-control/)
+- **APT (Advanced Persistent Threat)** — Ein gut ausgestatteter, oft staatsnaher Akteur, der sich langfristig und unbemerkt Zugang zu einem Ziel verschafft. → [Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/)
+- **Asset (Schutzgut)** — Etwas, das Menschen wichtig ist oder von dem sie abhängen, etwa ein Gebäude, ein Dienst oder eine Akte. → [Zentrale Sicherheitsbegriffe](/portal/de/introduction/core-concepts/)
+- **Attack surface (Angriffsfläche)** — Die Summe aller Stellen, an denen ein Angreifer eindringen oder Daten abziehen kann: Endpunkte, Eingaben, Third-Party-Skripte, Abhängigkeiten, Menschen. → [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/)
+- **Authentication (Authentifizierung, AuthN)** — Prüfen, *wer* jemand oder etwas ist (Passwort, Passkey, Zertifikat, Token). → [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)
+- **Authorization (Autorisierung, AuthZ)** — Entscheiden, *was* eine authentifizierte Identität tun darf. Muss für jeden Request auf dem Server durchgesetzt werden. → [Zugriffskontrolle](/cybersecurity/de/backend/access-control/)
 
 ## B
 
 - **Backdoor (Hintertür)** — Ein versteckter Weg, die normale Authentifizierung oder Sicherheitskontrollen zu umgehen – eingeschleust von Angreifern oder (absichtlich oder fahrlässig) von Entwicklern oder Herstellern.
-- **BFF (Backend for Frontend)** — Eine serverseitige Komponente speziell für ein Frontend; sicherheitlich hält sie typischerweise OAuth-Tokens auf dem Server und gibt dem Browser nur ein `HttpOnly`-Session-Cookie. → [Tokens & Client-Speicher](/de/frontend/tokens-and-client-storage/)
-- **Blue team** — Verteidiger, die Angriffe überwachen, erkennen, darauf reagieren und Systeme härten. → [Bedrohungsakteure](/de/fundamentals/threat-actors/)
-- **BOLA (Broken Object Level Authorization)** — API-Begriff für IDOR: Die API liefert oder ändert ein Objekt, ohne zu prüfen, ob der Aufrufer auf *dieses* Objekt zugreifen darf (OWASP API1:2023). → [Zugriffskontrolle](/de/backend/access-control/)
-- **Botnet** — Ein Netz kompromittierter Geräte, die ein Angreifer fernsteuert – genutzt für DDoS, Spam oder Credential Stuffing. → [Netzwerkangriffe](/de/network/network-attacks/)
-- **Brute force (Brute-Force-Angriff)** — Systematisches Durchprobieren vieler Passwörter, Schlüssel oder IDs, bis eins passt. Gegenmittel: Rate Limiting, MFA, starke Secrets. → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
-- **Buffer overflow (Pufferüberlauf)** — Schreiben über die Grenzen eines Speicherpuffers hinaus; kann ein Programm abstürzen lassen oder Codeausführung ermöglichen. Typisch für speicherunsichere Sprachen (C/C++). → [CWE Top 25](/de/risks/cwe-top-25/)
+- **BFF (Backend for Frontend)** — Eine serverseitige Komponente speziell für ein Frontend; sicherheitlich hält sie typischerweise OAuth-Tokens auf dem Server und gibt dem Browser nur ein `HttpOnly`-Session-Cookie. → [Tokens & Client-Speicher](/cybersecurity/de/frontend/tokens-and-client-storage/)
+- **Blue team** — Verteidiger, die Angriffe überwachen, erkennen, darauf reagieren und Systeme härten. → [Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/)
+- **BOLA (Broken Object Level Authorization)** — API-Begriff für IDOR: Die API liefert oder ändert ein Objekt, ohne zu prüfen, ob der Aufrufer auf *dieses* Objekt zugreifen darf (OWASP API1:2023). → [Zugriffskontrolle](/cybersecurity/de/backend/access-control/)
+- **Botnet** — Ein Netz kompromittierter Geräte, die ein Angreifer fernsteuert – genutzt für DDoS, Spam oder Credential Stuffing. → [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/)
+- **Brute force (Brute-Force-Angriff)** — Systematisches Durchprobieren vieler Passwörter, Schlüssel oder IDs, bis eins passt. Gegenmittel: Rate Limiting, MFA, starke Secrets. → [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)
+- **Buffer overflow (Pufferüberlauf)** — Schreiben über die Grenzen eines Speicherpuffers hinaus; kann ein Programm abstürzen lassen oder Codeausführung ermöglichen. Typisch für speicherunsichere Sprachen (C/C++). → [CWE Top 25](/portal/de/risks/cwe-top-25/)
 
 ## C
 
-- **CAPEC** — MITREs Common Attack Pattern Enumeration and Classification: ein Katalog, *wie* Angreifer Schwachstellen ausnutzen. → [Schwachstellen-Datenbanken](/de/reference/vulnerability-databases/)
-- **CIA triad (CIA-Triade, Schutzziele)** — Confidentiality, Integrity, Availability (Vertraulichkeit, Integrität, Verfügbarkeit) – die drei Kernziele der Informationssicherheit. → [CIA-Triade](/de/fundamentals/cia-triad/)
-- **Clickjacking** — Nutzer werden dazu gebracht, etwas anderes anzuklicken, als sie wahrnehmen – meist, indem deine Seite in einem unsichtbaren iframe geladen wird. Verhindert durch CSP `frame-ancestors`. → [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/)
-- **CNA (CVE Numbering Authority)** — Eine vom CVE-Programm autorisierte Organisation, die CVE-IDs vergibt und CVE-Records veröffentlicht (z. B. Hersteller, Open-Source-Stiftungen, GitHub). → [Schwachstellen-Datenbanken](/de/reference/vulnerability-databases/)
-- **CORS (Cross-Origin Resource Sharing)** — Ein Mechanismus über HTTP-Header, mit dem ein Server die Same-Origin-Policy für bestimmte Origins *lockert*. Falsch konfiguriertes CORS kann authentifizierte Daten preisgeben. → [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/)
-- **Credential stuffing** — Automatisierte Login-Versuche mit Benutzername-Passwort-Paaren aus anderen Datenlecks; nutzt Passwort-Wiederverwendung aus. → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
-- **CSP (Content Security Policy)** — Ein Response-Header, der dem Browser sagt, welche Quellen für Skripte, Styles, Frames usw. erlaubt sind – eine starke zweite Verteidigungslinie gegen XSS. → [Security-Header & CSP](/de/frontend/security-headers-csp/)
-- **CSRF (Cross-Site Request Forgery)** — Eine bösartige Seite bringt den Browser des Opfers dazu, einen authentifizierten Request an deine Seite zu senden. Gegenmittel: SameSite-Cookies, Anti-CSRF-Tokens, Origin-Prüfung. → [CSRF & Cookies](/de/frontend/csrf-and-cookies/)
-- **CVE (Common Vulnerabilities and Exposures)** — Das weltweite Kennungssystem für öffentlich bekannte Schwachstellen, z. B. `CVE-2021-44228`. → [Schwachstellen-Datenbanken](/de/reference/vulnerability-databases/)
-- **CVSS (Common Vulnerability Scoring System)** — FIRSTs Standard zur Bewertung des Schweregrads von Schwachstellen von 0.0 bis 10.0; aktuelle Version 4.0. Schweregrad ≠ Risiko. → [Schwachstellenmanagement](/de/devsecops/vulnerability-management/)
-- **CWE (Common Weakness Enumeration)** — MITREs Taxonomie von Schwachstellen-*Typen* (z. B. CWE-79 XSS, CWE-89 SQL-Injection). → [CWE Top 25](/de/risks/cwe-top-25/)
+- **CAPEC** — MITREs Common Attack Pattern Enumeration and Classification: ein Katalog, *wie* Angreifer Schwachstellen ausnutzen. → [Schwachstellen-Datenbanken](/portal/de/reference/vulnerability-databases/)
+- **CIA triad (CIA-Triade, Schutzziele)** — Confidentiality, Integrity, Availability (Vertraulichkeit, Integrität, Verfügbarkeit) – die drei Kernziele der Informationssicherheit. → [CIA-Triade](/cybersecurity/de/fundamentals/cia-triad/)
+- **Clickjacking** — Nutzer werden dazu gebracht, etwas anderes anzuklicken, als sie wahrnehmen – meist, indem deine Seite in einem unsichtbaren iframe geladen wird. Verhindert durch CSP `frame-ancestors`. → [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/)
+- **CNA (CVE Numbering Authority)** — Eine vom CVE-Programm autorisierte Organisation, die CVE-IDs vergibt und CVE-Records veröffentlicht (z. B. Hersteller, Open-Source-Stiftungen, GitHub). → [Schwachstellen-Datenbanken](/portal/de/reference/vulnerability-databases/)
+- **CORS (Cross-Origin Resource Sharing)** — Ein Mechanismus über HTTP-Header, mit dem ein Server die Same-Origin-Policy für bestimmte Origins *lockert*. Falsch konfiguriertes CORS kann authentifizierte Daten preisgeben. → [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/)
+- **Credential stuffing** — Automatisierte Login-Versuche mit Benutzername-Passwort-Paaren aus anderen Datenlecks; nutzt Passwort-Wiederverwendung aus. → [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)
+- **CSP (Content Security Policy)** — Ein Response-Header, der dem Browser sagt, welche Quellen für Skripte, Styles, Frames usw. erlaubt sind – eine starke zweite Verteidigungslinie gegen XSS. → [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/)
+- **CSRF (Cross-Site Request Forgery)** — Eine bösartige Seite bringt den Browser des Opfers dazu, einen authentifizierten Request an deine Seite zu senden. Gegenmittel: SameSite-Cookies, Anti-CSRF-Tokens, Origin-Prüfung. → [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/)
+- **CVE (Common Vulnerabilities and Exposures)** — Das weltweite Kennungssystem für öffentlich bekannte Schwachstellen, z. B. `CVE-2021-44228`. → [Schwachstellen-Datenbanken](/portal/de/reference/vulnerability-databases/)
+- **CVSS (Common Vulnerability Scoring System)** — FIRSTs Standard zur Bewertung des Schweregrads von Schwachstellen von 0.0 bis 10.0; aktuelle Version 4.0. Schweregrad ≠ Risiko. → [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/)
+- **CWE (Common Weakness Enumeration)** — MITREs Taxonomie von Schwachstellen-*Typen* (z. B. CWE-79 XSS, CWE-89 SQL-Injection). → [CWE Top 25](/portal/de/risks/cwe-top-25/)
 
 ## D
 
-- **DAST (Dynamic Application Security Testing)** — Testen einer *laufenden* Anwendung von außen mit präparierten Requests (z. B. OWASP ZAP, Burp-Suite-Scanner). → [Sicherer SDLC](/de/devsecops/secure-sdlc/)
-- **DDoS (Distributed Denial of Service)** — Überlasten eines Dienstes mit Traffic oder Requests aus vielen Quellen, um ihn unerreichbar zu machen. → [Netzwerkangriffe](/de/network/network-attacks/)
-- **Defense in depth (gestaffelte Verteidigung)** — Schutzmaßnahmen kombinieren, die auf unterschiedliche Weise versagen können, um den Schaden bei einem Ausfall zu begrenzen. → [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/)
-- **Deserialization (unsichere Deserialisierung)** — Nicht vertrauenswürdige Daten werden so in Objekte zurückverwandelt, dass Angreifer Logik manipulieren oder Code ausführen können. → [Dateien & Deserialisierung](/de/backend/files-and-deserialization/)
-- **DMZ (demilitarisierte Zone)** — Ein Netzsegment zwischen Internet und internem Netz, in dem öffentlich erreichbare Dienste laufen. → [Netzwerkverteidigung](/de/network/network-defense/)
-- **DNSSEC** — DNS Security Extensions: kryptografische Signaturen, mit denen Resolver die Echtheit von DNS-Antworten prüfen können (verschlüsselt sie aber nicht). → [Netzwerkverteidigung](/de/network/network-defense/)
+- **DAST (Dynamic Application Security Testing)** — Testen einer *laufenden* Anwendung von außen mit präparierten Requests (z. B. OWASP ZAP, Burp-Suite-Scanner). → [Sicherer SDLC](/cybersecurity/de/devsecops/secure-sdlc/)
+- **DDoS (Distributed Denial of Service)** — Überlasten eines Dienstes mit Traffic oder Requests aus vielen Quellen, um ihn unerreichbar zu machen. → [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/)
+- **Defense in depth (gestaffelte Verteidigung)** — Schutzmaßnahmen kombinieren, die auf unterschiedliche Weise versagen können, um den Schaden bei einem Ausfall zu begrenzen. → [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/)
+- **Deserialization (unsichere Deserialisierung)** — Nicht vertrauenswürdige Daten werden so in Objekte zurückverwandelt, dass Angreifer Logik manipulieren oder Code ausführen können. → [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/)
+- **DMZ (demilitarisierte Zone)** — Ein Netzsegment zwischen Internet und internem Netz, in dem öffentlich erreichbare Dienste laufen. → [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/)
+- **DNSSEC** — DNS Security Extensions: kryptografische Signaturen, mit denen Resolver die Echtheit von DNS-Antworten prüfen können (verschlüsselt sie aber nicht). → [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/)
 
 ## E
 
 - **EDR (Endpoint Detection and Response)** — Software auf Laptops und Servern, die Aktivitäten aufzeichnet, bösartiges Verhalten erkennt und es Respondern ermöglicht, Geräte zu isolieren oder zu bereinigen.
-- **EPSS (Exploit Prediction Scoring System)** — FIRSTs tägliche Schätzung der Wahrscheinlichkeit, dass eine CVE in den nächsten 30 Tagen ausgenutzt wird. → [Schwachstellenmanagement](/de/devsecops/vulnerability-management/)
+- **EPSS (Exploit Prediction Scoring System)** — FIRSTs tägliche Schätzung der Wahrscheinlichkeit, dass eine CVE in den nächsten 30 Tagen ausgenutzt wird. → [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/)
 - **Exploit** — Code oder eine Technik, die eine Schwachstelle ausnutzt, um unbeabsichtigtes Verhalten auszulösen (z. B. Datenzugriff, Codeausführung).
 
 ## F
 
-- **Fuzzing** — Automatisches Einspeisen großer Mengen zufälliger oder mutierter Eingaben in ein Programm, um Abstürze und unerwartetes Verhalten zu finden. → [Sicherer SDLC](/de/devsecops/secure-sdlc/)
+- **Fuzzing** — Automatisches Einspeisen großer Mengen zufälliger oder mutierter Eingaben in ein Programm, um Abstürze und unerwartetes Verhalten zu finden. → [Sicherer SDLC](/cybersecurity/de/devsecops/secure-sdlc/)
 
 ## H
 
-- **Hashing (Hashen)** — Eine Einwegfunktion, die Daten auf einen Digest fester Länge abbildet (z. B. SHA-256). Für Passwörter nutzt du langsame, gesalzene Verfahren wie Argon2id, scrypt oder bcrypt. → [Secrets & Kryptografie](/de/backend/secrets-and-cryptography/)
-- **HSTS (HTTP Strict Transport Security)** — Ein Response-Header, der Browser anweist, eine Domain für eine bestimmte Zeit nur per HTTPS aufzurufen; verhindert SSL-Stripping. → [Security-Header & CSP](/de/frontend/security-headers-csp/)
-- **Hybrid threats / warfare (hybride Bedrohungen / Kriegführung)** — Kombinierte Formen von Druck oder Aktivitäten; hybride Kriegführung ist ein verwandtes, umstrittenes Konzept in Konflikten oder strategischer Konkurrenz. Nicht jeder Cyberangriff ist Kriegführung. → [Hybride Bedrohungen & Resilienz](/de/fundamentals/hybrid-warfare/)
+- **Hashing (Hashen)** — Eine Einwegfunktion, die Daten auf einen Digest fester Länge abbildet (z. B. SHA-256). Für Passwörter nutzt du langsame, gesalzene Verfahren wie Argon2id, scrypt oder bcrypt. → [Secrets & Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/)
+- **HSTS (HTTP Strict Transport Security)** — Ein Response-Header, der Browser anweist, eine Domain für eine bestimmte Zeit nur per HTTPS aufzurufen; verhindert SSL-Stripping. → [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/)
+- **Hybrid threats / warfare (hybride Bedrohungen / Kriegführung)** — Kombinierte Formen von Druck oder Aktivitäten; hybride Kriegführung ist ein verwandtes, umstrittenes Konzept in Konflikten oder strategischer Konkurrenz. Nicht jeder Cyberangriff ist Kriegführung. → [Hybride Bedrohungen & Resilienz](/strategic-security/de/fundamentals/hybrid-warfare/)
 
 ## I
 
 - **IAM (Identity and Access Management, Identitäts- und Zugriffsmanagement)** — Prozesse und Systeme, die Identitäten, ihre Zugangsdaten und Berechtigungen verwalten (z. B. Entra ID, Keycloak, AWS IAM).
-- **IDOR (Insecure Direct Object Reference)** — Zugriff auf das Objekt eines anderen Nutzers, einfach indem man eine ID in URL oder Request ändert, weil der Server die Zugehörigkeit nicht prüft. → [Zugriffskontrolle](/de/backend/access-control/)
-- **IDS / IPS** — Intrusion Detection / Prevention System: überwacht Netzwerk- oder Host-Aktivität auf Angriffsmuster; ein IPS kann sie zusätzlich blockieren. → [Netzwerkverteidigung](/de/network/network-defense/)
-- **IIoT (Industrial Internet of Things)** — Vernetzte Sensoren, Anlagen und Datensysteme in der Industrie; überschneidet sich mit OT, ist aber nicht identisch. → [IoT- & OT-Sicherheit](/de/network/iot-security/)
-- **Incident (Vorfall)** — Ein oder mehrere Ereignisse, die die geltenden Kriterien für eine Reaktion erfüllen, nicht zwangsläufig ein Angriff. → [Bedrohungen, Angriffe und Sicherheitsereignisse](/de/introduction/attacks-and-threats/)
-- **Incident Response (Reaktion auf Sicherheitsvorfälle)** — Koordinierte Tätigkeiten zur Vorbereitung auf, Erkennung und Bewältigung von Cybervorfällen sowie zur Auswertung daraus; dazu gehören Reaktion und Wiederherstellung, nicht nur technische Eindämmung. → [Incident Response & SOC](/de/devsecops/incident-response/)
-- **Influence operation (Einflussoperation)** — Aktivität zur Beeinflussung von Wahrnehmung oder Verhalten; kann Desinformation nutzen, ist aber nicht automatisch staatlich unterstützt. → [Hybride Bedrohungen & Resilienz](/de/fundamentals/hybrid-warfare/)
-- **Injection** — Nicht vertrauenswürdige Daten werden von einem Interpreter als Code oder Befehl ausgeführt (SQL, OS-Shell, LDAP, Template-Engine, HTML). → [Injection](/de/backend/injection/)
-- **IoT (Internet of Things, Internet der Dinge)** — Vernetzte physische Geräte und die Dienste, die sie verwalten oder Daten mit ihnen austauschen. → [IoT- & OT-Sicherheit](/de/network/iot-security/)
+- **IDOR (Insecure Direct Object Reference)** — Zugriff auf das Objekt eines anderen Nutzers, einfach indem man eine ID in URL oder Request ändert, weil der Server die Zugehörigkeit nicht prüft. → [Zugriffskontrolle](/cybersecurity/de/backend/access-control/)
+- **IDS / IPS** — Intrusion Detection / Prevention System: überwacht Netzwerk- oder Host-Aktivität auf Angriffsmuster; ein IPS kann sie zusätzlich blockieren. → [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/)
+- **IIoT (Industrial Internet of Things)** — Vernetzte Sensoren, Anlagen und Datensysteme in der Industrie; überschneidet sich mit OT, ist aber nicht identisch. → [IoT- & OT-Sicherheit](/ot-iot-supply-chain/de/network/iot-security/)
+- **Incident (Vorfall)** — Ein oder mehrere Ereignisse, die die geltenden Kriterien für eine Reaktion erfüllen, nicht zwangsläufig ein Angriff. → [Bedrohungen, Angriffe und Sicherheitsereignisse](/portal/de/introduction/attacks-and-threats/)
+- **Incident Response (Reaktion auf Sicherheitsvorfälle)** — Koordinierte Tätigkeiten zur Vorbereitung auf, Erkennung und Bewältigung von Cybervorfällen sowie zur Auswertung daraus; dazu gehören Reaktion und Wiederherstellung, nicht nur technische Eindämmung. → [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/)
+- **Influence operation (Einflussoperation)** — Aktivität zur Beeinflussung von Wahrnehmung oder Verhalten; kann Desinformation nutzen, ist aber nicht automatisch staatlich unterstützt. → [Hybride Bedrohungen & Resilienz](/strategic-security/de/fundamentals/hybrid-warfare/)
+- **Injection** — Nicht vertrauenswürdige Daten werden von einem Interpreter als Code oder Befehl ausgeführt (SQL, OS-Shell, LDAP, Template-Engine, HTML). → [Injection](/cybersecurity/de/backend/injection/)
+- **IoT (Internet of Things, Internet der Dinge)** — Vernetzte physische Geräte und die Dienste, die sie verwalten oder Daten mit ihnen austauschen. → [IoT- & OT-Sicherheit](/ot-iot-supply-chain/de/network/iot-security/)
 
 ## J
 
-- **JWT (JSON Web Token)** — Ein kompaktes, signiertes (optional verschlüsseltes) Token-Format für Claims (RFC 7519). Signiert ≠ verschlüsselt: Jeder kann den Payload lesen. → [Tokens & Client-Speicher](/de/frontend/tokens-and-client-storage/)
+- **JWT (JSON Web Token)** — Ein kompaktes, signiertes (optional verschlüsseltes) Token-Format für Claims (RFC 7519). Signiert ≠ verschlüsselt: Jeder kann den Payload lesen. → [Tokens & Client-Speicher](/cybersecurity/de/frontend/tokens-and-client-storage/)
 
 ## K
 
-- **KEV (Known Exploited Vulnerabilities)** — CISAs Katalog von Schwachstellen mit Belegen für aktive Ausnutzung – ein starkes „Jetzt patchen“-Signal. → [Schwachstellen-Datenbanken](/de/reference/vulnerability-databases/)
+- **KEV (Known Exploited Vulnerabilities)** — CISAs Katalog von Schwachstellen mit Belegen für aktive Ausnutzung – ein starkes „Jetzt patchen“-Signal. → [Schwachstellen-Datenbanken](/portal/de/reference/vulnerability-databases/)
 
 ## L
 
-- **Lateral movement (laterale Bewegung)** — Techniken, mit denen sich Angreifer von einem zuerst kompromittierten System zu weiteren Systemen im Netz bewegen (eine Taktik in MITRE ATT&CK). → [Threat Modeling](/de/fundamentals/threat-modeling/)
-- **Least privilege (Prinzip der geringsten Rechte)** — Jeder Nutzer, Dienst und jedes Token erhält nur die Rechte, die benötigt werden, und nur so lange wie nötig. → [Sicherheitsprinzipien](/de/fundamentals/security-principles/)
+- **Lateral movement (laterale Bewegung)** — Techniken, mit denen sich Angreifer von einem zuerst kompromittierten System zu weiteren Systemen im Netz bewegen (eine Taktik in MITRE ATT&CK). → [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/)
+- **Least privilege (Prinzip der geringsten Rechte)** — Jeder Nutzer, Dienst und jedes Token erhält nur die Rechte, die benötigt werden, und nur so lange wie nötig. → [Sicherheitsprinzipien](/cybersecurity/de/fundamentals/security-principles/)
 
 ## M
 
 - **Malware (Schadsoftware)** — Bösartige Software: Viren, Würmer, Trojaner, Spyware, Ransomware, Infostealer und mehr.
-- **MFA (Multi-Faktor-Authentifizierung)** — Zwei oder mehr Faktoren aus unterschiedlichen Kategorien: Wissen (Passwort), Besitz (Gerät, Security Key), Inhärenz (Biometrie). → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
-- **MITM (Man-in-the-Middle)** — Ein Angreifer leitet die Kommunikation zwischen zwei Parteien heimlich weiter und verändert sie ggf.; TLS mit korrekter Zertifikatsprüfung verhindert das. → [Netzwerkangriffe](/de/network/network-attacks/)
-- **mTLS (mutual TLS)** — TLS, bei dem sich *sowohl* Client als auch Server per Zertifikat authentifizieren; verbreitet für Service-zu-Service-Kommunikation. → [Netzwerkverteidigung](/de/network/network-defense/)
+- **MFA (Multi-Faktor-Authentifizierung)** — Zwei oder mehr Faktoren aus unterschiedlichen Kategorien: Wissen (Passwort), Besitz (Gerät, Security Key), Inhärenz (Biometrie). → [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)
+- **MITM (Man-in-the-Middle)** — Ein Angreifer leitet die Kommunikation zwischen zwei Parteien heimlich weiter und verändert sie ggf.; TLS mit korrekter Zertifikatsprüfung verhindert das. → [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/)
+- **mTLS (mutual TLS)** — TLS, bei dem sich *sowohl* Client als auch Server per Zertifikat authentifizieren; verbreitet für Service-zu-Service-Kommunikation. → [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/)
 
 ## N
 
-- **Nonce** — „Number used once“: ein zufälliger Einmalwert. In der CSP markiert eine Nonce pro Response vertrauenswürdige Inline-/externe Skripte; in Kryptografie und OIDC verhindert sie Replays. → [Security-Header & CSP](/de/frontend/security-headers-csp/)
+- **Nonce** — „Number used once“: ein zufälliger Einmalwert. In der CSP markiert eine Nonce pro Response vertrauenswürdige Inline-/externe Skripte; in Kryptografie und OIDC verhindert sie Replays. → [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/)
 
 ## O
 
-- **OAuth 2.0** — Ein Autorisierungs-Framework, mit dem eine Anwendung über Access Tokens im Namen eines Nutzers begrenzten Zugriff auf eine API erhält. Es ist für sich allein *kein* Authentifizierungsprotokoll. → [Tokens & Client-Speicher](/de/frontend/tokens-and-client-storage/)
-- **OIDC (OpenID Connect)** — Eine Identitätsschicht auf OAuth 2.0, die Authentifizierung über ein ID Token (ein JWT) und einen standardisierten UserInfo-Endpunkt ergänzt. → [Tokens & Client-Speicher](/de/frontend/tokens-and-client-storage/)
-- **Open redirect (offene Weiterleitung)** — Ein Endpunkt, der ungeprüft auf eine URL aus Nutzereingaben weiterleitet; wird für Phishing und Token-Diebstahl missbraucht. → [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/)
+- **OAuth 2.0** — Ein Autorisierungs-Framework, mit dem eine Anwendung über Access Tokens im Namen eines Nutzers begrenzten Zugriff auf eine API erhält. Es ist für sich allein *kein* Authentifizierungsprotokoll. → [Tokens & Client-Speicher](/cybersecurity/de/frontend/tokens-and-client-storage/)
+- **OIDC (OpenID Connect)** — Eine Identitätsschicht auf OAuth 2.0, die Authentifizierung über ein ID Token (ein JWT) und einen standardisierten UserInfo-Endpunkt ergänzt. → [Tokens & Client-Speicher](/cybersecurity/de/frontend/tokens-and-client-storage/)
+- **Open redirect (offene Weiterleitung)** — Ein Endpunkt, der ungeprüft auf eine URL aus Nutzereingaben weiterleitet; wird für Phishing und Token-Diebstahl missbraucht. → [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/)
 - **OSINT (Open-Source Intelligence)** — Informationen aus öffentlichen Quellen (Websites, Social Media, DNS, Code-Repositories) – von Angreifern zur Aufklärung genutzt, von Verteidigern, um die eigene Exposition zu sehen.
-- **OT (Operational Technology)** — Systeme zur Überwachung oder Steuerung physischer Prozesse; OT überschneidet sich mit IoT und IIoT, ist aber nicht gleichbedeutend. → [IoT- & OT-Sicherheit](/de/network/iot-security/)
-- **OWASP** — Das Open Worldwide Application Security Project: eine gemeinnützige Community, bekannt für OWASP Top 10, ASVS, Cheat Sheet Series, ZAP und Juice Shop. → [OWASP Top 10](/de/risks/owasp-top-10/)
+- **OT (Operational Technology)** — Systeme zur Überwachung oder Steuerung physischer Prozesse; OT überschneidet sich mit IoT und IIoT, ist aber nicht gleichbedeutend. → [IoT- & OT-Sicherheit](/ot-iot-supply-chain/de/network/iot-security/)
+- **OWASP** — Das Open Worldwide Application Security Project: eine gemeinnützige Community, bekannt für OWASP Top 10, ASVS, Cheat Sheet Series, ZAP und Juice Shop. → [OWASP Top 10](/portal/de/risks/owasp-top-10/)
 
 ## P
 
-- **Passkey** — Ein FIDO2-/WebAuthn-Credential (Public-Key-Paar), das Passwörter ersetzt; phishing-resistent, weil es an die Origin der Website gebunden ist. → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
-- **Path traversal (Verzeichnisdurchlauf)** — Mit Sequenzen wie `../` in Dateipfaden auf Dateien außerhalb des vorgesehenen Verzeichnisses zugreifen (CWE-22). → [Dateien & Deserialisierung](/de/backend/files-and-deserialization/)
+- **Passkey** — Ein FIDO2-/WebAuthn-Credential (Public-Key-Paar), das Passwörter ersetzt; phishing-resistent, weil es an die Origin der Website gebunden ist. → [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)
+- **Path traversal (Verzeichnisdurchlauf)** — Mit Sequenzen wie `../` in Dateipfaden auf Dateien außerhalb des vorgesehenen Verzeichnisses zugreifen (CWE-22). → [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/)
 - **Payload** — Der Teil einer Angriffseingabe, der die schädliche Aktion ausführt, z. B. `<img src=x onerror=alert(1)>` in einem XSS-Test.
 - **Penetration test (Penetrationstest, Pentest)** — Ein autorisierter, simulierter Angriff durch Security-Tester, um ausnutzbare Schwächen innerhalb eines vereinbarten Scopes zu finden und nachzuweisen.
-- **Phishing** — Täuschende Nachrichten (E-Mail, SMS = Smishing, Anruf = Vishing), die Menschen dazu bringen, Zugangsdaten preiszugeben, MFA-Anfragen zu bestätigen oder Malware auszuführen. → [Phishing](/de/fundamentals/phishing/)
-- **PKCE (Proof Key for Code Exchange)** — Eine OAuth-Erweiterung (RFC 7636), die den Authorization Code an den anfragenden Client bindet; verbindliche Best Practice für SPAs und Mobile Apps. → [Tokens & Client-Speicher](/de/frontend/tokens-and-client-storage/)
-- **Privilege escalation (Rechteausweitung)** — Erlangen höherer Rechte als vergeben: *vertikal* (Nutzer → Admin) oder *horizontal* (Nutzer A → Daten von Nutzer B). → [Zugriffskontrolle](/de/backend/access-control/)
-- **Prototype Pollution (Prototyp-Manipulation)** — Eine JavaScript-Schwachstelle, bei der angreifergesteuerte Schlüsselnamen oder Werte einen Objektprototyp verändern und dadurch Property-Lookups oder das Verhalten von davon erbenden Objekten beeinflussen können. Dabei wird nicht zwingend das globale `Object.prototype` verändert. → [Prototype Pollution](/de/frontend/prototype-pollution/)
-- **Purple team** — Red und Blue Team arbeiten zusammen, um Erkennung und Reaktion anhand realistischer Angriffe zu verbessern. → [Bedrohungsakteure](/de/fundamentals/threat-actors/)
+- **Phishing** — Täuschende Nachrichten (E-Mail, SMS = Smishing, Anruf = Vishing), die Menschen dazu bringen, Zugangsdaten preiszugeben, MFA-Anfragen zu bestätigen oder Malware auszuführen. → [Phishing](/cybersecurity/de/fundamentals/phishing/)
+- **PKCE (Proof Key for Code Exchange)** — Eine OAuth-Erweiterung (RFC 7636), die den Authorization Code an den anfragenden Client bindet; verbindliche Best Practice für SPAs und Mobile Apps. → [Tokens & Client-Speicher](/cybersecurity/de/frontend/tokens-and-client-storage/)
+- **Privilege escalation (Rechteausweitung)** — Erlangen höherer Rechte als vergeben: *vertikal* (Nutzer → Admin) oder *horizontal* (Nutzer A → Daten von Nutzer B). → [Zugriffskontrolle](/cybersecurity/de/backend/access-control/)
+- **Prototype Pollution (Prototyp-Manipulation)** — Eine JavaScript-Schwachstelle, bei der angreifergesteuerte Schlüsselnamen oder Werte einen Objektprototyp verändern und dadurch Property-Lookups oder das Verhalten von davon erbenden Objekten beeinflussen können. Dabei wird nicht zwingend das globale `Object.prototype` verändert. → [Prototype Pollution](/cybersecurity/de/frontend/prototype-pollution/)
+- **Purple team** — Red und Blue Team arbeiten zusammen, um Erkennung und Reaktion anhand realistischer Angriffe zu verbessern. → [Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/)
 
 ## R
 
 - **Ransomware (Erpressungssoftware)** — Malware, die Daten verschlüsselt (und zunehmend vorher abzieht) und Geld für die Entschlüsselung oder für die Nicht-Veröffentlichung fordert.
-- **RCE (Remote Code Execution, Codeausführung aus der Ferne)** — Eine Schwachstelle, durch die Angreifer Code auf einem entfernten System ausführen können. Die Auswirkungen hängen von Berechtigungen, erreichbaren Daten und Systemkontext ab; RCE ist nicht automatisch das schwerstmögliche Ergebnis. Beispiel: Log4Shell. → [Schwachstellen-Datenbanken](/de/reference/vulnerability-databases/)
-- **Red team** — Security-Profis, die reale Angreifer durchgängig nachahmen, um Verteidigung und Erkennung einer Organisation zu testen. → [Bedrohungsakteure](/de/fundamentals/threat-actors/)
-- **Resilience (Resilienz)** — Die Fähigkeit, Störungen standzuhalten, wesentliche Funktionen aufrechtzuerhalten oder wiederherzustellen und sich anzupassen. → [Verteidigung und Resilienz](/de/introduction/defense-and-resilience/)
-- **Risk (Risiko)** — Möglicher Schaden für ein Schutzziel unter Berücksichtigung von Wahrscheinlichkeit und Folgen. Die Risikobewertung untersucht dieses Schadenspotenzial. → [Zentrale Sicherheitsbegriffe](/de/introduction/core-concepts/)
+- **RCE (Remote Code Execution, Codeausführung aus der Ferne)** — Eine Schwachstelle, durch die Angreifer Code auf einem entfernten System ausführen können. Die Auswirkungen hängen von Berechtigungen, erreichbaren Daten und Systemkontext ab; RCE ist nicht automatisch das schwerstmögliche Ergebnis. Beispiel: Log4Shell. → [Schwachstellen-Datenbanken](/portal/de/reference/vulnerability-databases/)
+- **Red team** — Security-Profis, die reale Angreifer durchgängig nachahmen, um Verteidigung und Erkennung einer Organisation zu testen. → [Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/)
+- **Resilience (Resilienz)** — Die Fähigkeit, Störungen standzuhalten, wesentliche Funktionen aufrechtzuerhalten oder wiederherzustellen und sich anzupassen. → [Verteidigung und Resilienz](/portal/de/introduction/defense-and-resilience/)
+- **Risk (Risiko)** — Möglicher Schaden für ein Schutzziel unter Berücksichtigung von Wahrscheinlichkeit und Folgen. Die Risikobewertung untersucht dieses Schadenspotenzial. → [Zentrale Sicherheitsbegriffe](/portal/de/introduction/core-concepts/)
 
 ## S
 
-- **Salt** — Ein eindeutiger Zufallswert, der vor dem Hashen an jedes Passwort angehängt wird, damit gleiche Passwörter unterschiedliche Hashes ergeben und vorberechnete Angriffe (Rainbow Tables) scheitern. → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
-- **Same-origin policy (SOP, Same-Origin-Policy)** — Die Browserregel, dass Skripte einer Origin (Schema + Host + Port) keine Daten einer anderen Origin lesen dürfen. → [CORS & Cross-Origin](/de/frontend/cors-and-cross-origin/)
-- **SAST (Static Application Security Testing)** — Analyse von Quellcode ohne Ausführung, um verwundbare Muster zu finden (z. B. Semgrep, CodeQL). → [Sicherer SDLC](/de/devsecops/secure-sdlc/)
-- **SBOM (Software Bill of Materials, Software-Stückliste)** — Eine maschinenlesbare Liste aller Komponenten und Versionen einer Software (Formate: CycloneDX, SPDX). → [Sicherer SDLC](/de/devsecops/secure-sdlc/)
-- **SCA (Software Composition Analysis)** — Erkennen von Open-Source-Abhängigkeiten samt bekannter Schwachstellen und Lizenzen (z. B. `npm audit`, Dependabot, OSV-Scanner). → [Sicherer SDLC](/de/devsecops/secure-sdlc/)
-- **Security misconfiguration (Sicherheitsrelevante Fehlkonfiguration)** — Unsichere Defaults, ausführliche Fehlermeldungen, fehlende Header, offene Cloud-Speicher, unnötige Features – OWASP Top 10:2025 A02. → [OWASP Top 10](/de/risks/owasp-top-10/)
-- **Session hijacking (Session-Übernahme)** — Übernahme der authentifizierten Session eines Nutzers durch Stehlen oder Erraten der Session-ID. → [Authentifizierung & Sessions](/de/backend/authentication-sessions/)
-- **SIEM (Security Information and Event Management)** — Eine Plattform, die Logs vieler Systeme sammelt und korreliert, um Vorfälle zu erkennen und zu untersuchen. → [Fehler, Logging & Monitoring](/de/backend/errors-logging-monitoring/)
+- **Salt** — Ein eindeutiger Zufallswert, der vor dem Hashen an jedes Passwort angehängt wird, damit gleiche Passwörter unterschiedliche Hashes ergeben und vorberechnete Angriffe (Rainbow Tables) scheitern. → [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)
+- **Same-origin policy (SOP, Same-Origin-Policy)** — Die Browserregel, dass Skripte einer Origin (Schema + Host + Port) keine Daten einer anderen Origin lesen dürfen. → [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/)
+- **SAST (Static Application Security Testing)** — Analyse von Quellcode ohne Ausführung, um verwundbare Muster zu finden (z. B. Semgrep, CodeQL). → [Sicherer SDLC](/cybersecurity/de/devsecops/secure-sdlc/)
+- **SBOM (Software Bill of Materials, Software-Stückliste)** — Eine maschinenlesbare Liste aller Komponenten und Versionen einer Software (Formate: CycloneDX, SPDX). → [Sicherer SDLC](/cybersecurity/de/devsecops/secure-sdlc/)
+- **SCA (Software Composition Analysis)** — Erkennen von Open-Source-Abhängigkeiten samt bekannter Schwachstellen und Lizenzen (z. B. `npm audit`, Dependabot, OSV-Scanner). → [Sicherer SDLC](/cybersecurity/de/devsecops/secure-sdlc/)
+- **Security misconfiguration (Sicherheitsrelevante Fehlkonfiguration)** — Unsichere Defaults, ausführliche Fehlermeldungen, fehlende Header, offene Cloud-Speicher, unnötige Features – OWASP Top 10:2025 A02. → [OWASP Top 10](/portal/de/risks/owasp-top-10/)
+- **Session hijacking (Session-Übernahme)** — Übernahme der authentifizierten Session eines Nutzers durch Stehlen oder Erraten der Session-ID. → [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)
+- **SIEM (Security Information and Event Management)** — Eine Plattform, die Logs vieler Systeme sammelt und korreliert, um Vorfälle zu erkennen und zu untersuchen. → [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/)
 - **SOAR (Security Orchestration, Automation and Response)** — Tools, die Response-Playbooks automatisieren (z. B. Alert anreichern, Account sperren, Ticket eröffnen).
-- **SOC (Security Operations Center)** — Ein Team oder eine Organisationsfunktion, die Sicherheitsereignisse überwacht, bewertet und Reaktionen koordiniert; Personal- und Abdeckungsmodelle unterscheiden sich. *Nicht zu verwechseln mit SOC 2*, einem Testatbericht. → [Incident Response & SOC](/de/devsecops/incident-response/)
+- **SOC (Security Operations Center)** — Ein Team oder eine Organisationsfunktion, die Sicherheitsereignisse überwacht, bewertet und Reaktionen koordiniert; Personal- und Abdeckungsmodelle unterscheiden sich. *Nicht zu verwechseln mit SOC 2*, einem Testatbericht. → [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/)
 - **Social engineering** — Manipulation von Menschen statt Technik, um Zugang oder Informationen zu erlangen (Phishing, Pretexting, Tailgating, MFA-Fatigue).
-- **SQLi (SQL-Injection)** — Einschleusen von SQL-Syntax über Eingaben, die in eine Query verkettet werden; verhindert durch parametrisierte Queries. → [Injection](/de/backend/injection/)
-- **SRI (Subresource Integrity)** — Ein `integrity`-Attribut an `<script>`/`<link>` mit einem Hash; der Browser führt die Datei nicht aus, wenn sich ihr Inhalt geändert hat. → [Abhängigkeiten & Supply Chain](/de/frontend/dependency-supply-chain/)
-- **SSRF (Server-Side Request Forgery)** — Den Server dazu bringen, Requests an vom Angreifer gewählte Ziele zu senden, z. B. interne Dienste oder Cloud-Metadaten-Endpunkte. → [SSRF](/de/backend/ssrf/)
-- **STRIDE** — Microsofts Bedrohungskategorien: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege. → [Threat Modeling](/de/fundamentals/threat-modeling/)
-- **Supply-chain attack (Lieferkettenangriff)** — Kompromittierung eines Ziels über etwas, dem es vertraut: eine Abhängigkeit, ein Build-Tool, eine CI/CD-Pipeline, ein CDN oder einen Dienstleister. → [Abhängigkeiten & Supply Chain](/de/frontend/dependency-supply-chain/)
+- **SQLi (SQL-Injection)** — Einschleusen von SQL-Syntax über Eingaben, die in eine Query verkettet werden; verhindert durch parametrisierte Queries. → [Injection](/cybersecurity/de/backend/injection/)
+- **SRI (Subresource Integrity)** — Ein `integrity`-Attribut an `<script>`/`<link>` mit einem Hash; der Browser führt die Datei nicht aus, wenn sich ihr Inhalt geändert hat. → [Abhängigkeiten & Supply Chain](/cybersecurity/de/frontend/dependency-supply-chain/)
+- **SSRF (Server-Side Request Forgery)** — Den Server dazu bringen, Requests an vom Angreifer gewählte Ziele zu senden, z. B. interne Dienste oder Cloud-Metadaten-Endpunkte. → [SSRF](/cybersecurity/de/backend/ssrf/)
+- **STRIDE** — Microsofts Bedrohungskategorien: Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, Elevation of Privilege. → [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/)
+- **Supply-chain attack (Lieferkettenangriff)** — Kompromittierung eines Ziels über etwas, dem es vertraut: eine Abhängigkeit, ein Build-Tool, eine CI/CD-Pipeline, ein CDN oder einen Dienstleister. → [Abhängigkeiten & Supply Chain](/cybersecurity/de/frontend/dependency-supply-chain/)
 
 ## T
 
-- **Threat (Bedrohung)** — Schadenspotenzial in einer bestimmten Situation. Nicht hinter jeder Bedrohung steht ein Akteur. → [Bedrohungen, Angriffe und Sicherheitsereignisse](/de/introduction/attacks-and-threats/)
-- **Threat model (Bedrohungsmodell)** — Eine strukturierte Analyse: Was bauen wir, was kann schiefgehen, was tun wir dagegen und haben wir gute Arbeit geleistet? → [Threat Modeling](/de/fundamentals/threat-modeling/)
-- **TLS (Transport Layer Security)** — Das Protokoll, das Verbindungen verschlüsselt und authentifiziert (HTTPS); nutze TLS 1.2+, bevorzugt 1.3. → [Netzwerkgrundlagen](/de/network/network-fundamentals/)
-- **Trusted Types** — Eine Browser-API, per CSP erzwungen, die DOM-XSS-Sinks wie `innerHTML` nur noch typisierte, von einer Policy erzeugte Werte statt Strings annehmen lässt. → [XSS](/de/frontend/xss/)
-- **Typosquatting** — Veröffentlichen bösartiger Pakete oder Domains mit Namen, die beliebten ähneln (z. B. ein falsch geschriebenes npm-Paket). → [Abhängigkeiten & Supply Chain](/de/frontend/dependency-supply-chain/)
+- **Threat (Bedrohung)** — Schadenspotenzial in einer bestimmten Situation. Nicht hinter jeder Bedrohung steht ein Akteur. → [Bedrohungen, Angriffe und Sicherheitsereignisse](/portal/de/introduction/attacks-and-threats/)
+- **Threat model (Bedrohungsmodell)** — Eine strukturierte Analyse: Was bauen wir, was kann schiefgehen, was tun wir dagegen und haben wir gute Arbeit geleistet? → [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/)
+- **TLS (Transport Layer Security)** — Das Protokoll, das Verbindungen verschlüsselt und authentifiziert (HTTPS); nutze TLS 1.2+, bevorzugt 1.3. → [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/)
+- **Trusted Types** — Eine Browser-API, per CSP erzwungen, die DOM-XSS-Sinks wie `innerHTML` nur noch typisierte, von einer Policy erzeugte Werte statt Strings annehmen lässt. → [XSS](/cybersecurity/de/frontend/xss/)
+- **Typosquatting** — Veröffentlichen bösartiger Pakete oder Domains mit Namen, die beliebten ähneln (z. B. ein falsch geschriebenes npm-Paket). → [Abhängigkeiten & Supply Chain](/cybersecurity/de/frontend/dependency-supply-chain/)
 
 ## V
 
-- **VEX (Vulnerability Exploitability eXchange)** — Eine maschinenlesbare Aussage, ob ein Produkt tatsächlich von einer bekannten Schwachstelle betroffen ist (z. B. „not affected – verwundbarer Code nicht erreichbar“). → [Schwachstellenmanagement](/de/devsecops/vulnerability-management/)
-- **Vulnerability (Schwachstelle)** — Eine Schwäche, die zu Schaden beitragen kann, etwa ein unzuverlässiges Schloss oder eine fehlende Berechtigungsprüfung. → [Zentrale Sicherheitsbegriffe](/de/introduction/core-concepts/)
+- **VEX (Vulnerability Exploitability eXchange)** — Eine maschinenlesbare Aussage, ob ein Produkt tatsächlich von einer bekannten Schwachstelle betroffen ist (z. B. „not affected – verwundbarer Code nicht erreichbar“). → [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/)
+- **Vulnerability (Schwachstelle)** — Eine Schwäche, die zu Schaden beitragen kann, etwa ein unzuverlässiges Schloss oder eine fehlende Berechtigungsprüfung. → [Zentrale Sicherheitsbegriffe](/portal/de/introduction/core-concepts/)
 
 ## W
 
-- **WAF (Web Application Firewall)** — Ein Filter vor einer Webanwendung, der bösartige HTTP-Requests anhand von Regeln oder Signaturen blockiert; eine nützliche Schicht, aber kein Ersatz für sicheren Code. → [Netzwerkverteidigung](/de/network/network-defense/)
+- **WAF (Web Application Firewall)** — Ein Filter vor einer Webanwendung, der bösartige HTTP-Requests anhand von Regeln oder Signaturen blockiert; eine nützliche Schicht, aber kein Ersatz für sicheren Code. → [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/)
 
 ## X
 
-- **XSS (Cross-Site Scripting)** — Einschleusen von Skript in eine Seite, die andere Nutzer ansehen (reflected, stored oder DOM-basiert); Platz 1 der CWE Top 25 2025. → [XSS](/de/frontend/xss/)
-- **XXE (XML External Entity)** — Ein XML-Parser löst vom Angreifer definierte externe Entitäten auf; Folge sind Dateioffenlegung oder SSRF. → [Dateien & Deserialisierung](/de/backend/files-and-deserialization/)
+- **XSS (Cross-Site Scripting)** — Einschleusen von Skript in eine Seite, die andere Nutzer ansehen (reflected, stored oder DOM-basiert); Platz 1 der CWE Top 25 2025. → [XSS](/cybersecurity/de/frontend/xss/)
+- **XXE (XML External Entity)** — Ein XML-Parser löst vom Angreifer definierte externe Entitäten auf; Folge sind Dateioffenlegung oder SSRF. → [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/)
 
 ## Z
 
-- **Zero trust** — Ein Ansatz zur Zugriffskontrolle, der weder aus dem Netzwerkstandort noch aus dem Eigentum an einem Asset allein Vertrauen ableitet. → [Cybersecurity-Prinzipien](/de/fundamentals/security-principles/)
+- **Zero trust** — Ein Ansatz zur Zugriffskontrolle, der weder aus dem Netzwerkstandort noch aus dem Eigentum an einem Asset allein Vertrauen ableitet. → [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/)
 
 ## Referenzen
 

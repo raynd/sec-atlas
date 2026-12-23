@@ -108,8 +108,8 @@ sequenceDiagram
 | Spoofing / cache poisoning | Forged answers redirect users to attacker IPs | Source-port randomisation, DNSSEC validation, TLS + HSTS |
 | Eavesdropping | Network can see every name you resolve | DNS over HTTPS (DoH) / DNS over TLS (DoT) |
 | Domain / DNS account takeover | Attacker changes your records at the registrar | MFA + registry lock on registrar account, monitor records |
-| Dangling records ([subdomain takeover](/en/network/subdomain-takeover/)) | An alias points to a removed resource that may be claimable, depending on the provider | Remove records when decommissioning; maintain an inventory |
-| DNS rebinding | A name first resolves to a public IP, then to `127.0.0.1`/internal IP | Validate `Host` header, see [SSRF](/en/backend/ssrf/) |
+| Dangling records ([subdomain takeover](/cybersecurity/en/network/subdomain-takeover/)) | An alias points to a removed resource that may be claimable, depending on the provider | Remove records when decommissioning; maintain an inventory |
+| DNS rebinding | A name first resolves to a public IP, then to `127.0.0.1`/internal IP | Validate `Host` header, see [SSRF](/cybersecurity/en/backend/ssrf/) |
 
 Useful record types: `A`/`AAAA` (IPv4/IPv6), `CNAME` (alias), `MX` (mail), `TXT` (SPF, DKIM, DMARC, verification), `CAA` (which CAs may issue certificates, RFC 8659), `HTTPS`/`SVCB` (RFC 9460; advertises HTTP/3 and ECH keys).
 
@@ -141,7 +141,7 @@ Key security properties:
 - **SNI leaks the hostname:** the `server_name` in the ClientHello is still cleartext. **Encrypted Client Hello (ECH, [RFC 9849](https://www.rfc-editor.org/rfc/rfc9849))** encrypts the inner ClientHello using a key published in the `HTTPS` DNS record.
 - **0-RTT (early data) can be replayed:** only allow it for idempotent requests (e.g. `GET`), never for state-changing ones.
 - TLS 1.0 and 1.1 are formally deprecated ([RFC 8996](https://www.rfc-editor.org/rfc/rfc8996)). Support **TLS 1.3**, keep **TLS 1.2** with forward-secret AEAD suites only for older clients.
-- Major browsers already negotiate a **hybrid post-quantum key exchange** (X25519 + ML-KEM) when the server supports it – see [secrets & cryptography](/en/backend/secrets-and-cryptography/).
+- Major browsers already negotiate a **hybrid post-quantum key exchange** (X25519 + ML-KEM) when the server supports it – see [secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
 
 ## Certificates & PKI
 
@@ -213,7 +213,7 @@ Practical takeaways:
 
 ### NAT
 
-**Network Address Translation** maps many private addresses to one public address. Because the NAT device only forwards replies to connections initiated from inside, it *incidentally* blocks unsolicited inbound traffic – but **NAT is not a security control**: it doesn't inspect traffic, port forwards punch holes, and outbound connections (malware, data exfiltration) pass freely. Use real firewalls and egress filtering (see [network defense](/en/network/network-defense/)).
+**Network Address Translation** maps many private addresses to one public address. Because the NAT device only forwards replies to connections initiated from inside, it *incidentally* blocks unsolicited inbound traffic – but **NAT is not a security control**: it doesn't inspect traffic, port forwards punch holes, and outbound connections (malware, data exfiltration) pass freely. Use real firewalls and egress filtering (see [network defense](/cybersecurity/en/network/network-defense/)).
 
 ## Checklist
 
@@ -236,8 +236,8 @@ Practical takeaways:
 ## Continue
 
 {% cardgrid %}
-{% linkcard title="Network attacks" href="/en/network/network-attacks/" description="MITM, spoofing, DDoS and more – how they work and how to stop them." /%}
-{% linkcard title="Network defense" href="/en/network/network-defense/" description="Firewalls, WAF, segmentation, zero trust, mTLS and hardened configs." /%}
+{% linkcard title="Network attacks" href="/cybersecurity/en/network/network-attacks/" description="MITM, spoofing, DDoS and more – how they work and how to stop them." /%}
+{% linkcard title="Network defense" href="/cybersecurity/en/network/network-defense/" description="Firewalls, WAF, segmentation, zero trust, mTLS and hardened configs." /%}
 {% /cardgrid %}
 
 ## References

@@ -8,9 +8,9 @@ sidebar:
 ---
 
 {% related-concepts title="Learning connections" %}
-- **Prerequisite:** [Authentication](/en/backend/authentication-sessions/) establishes identity; it does not grant object access.
-- **Attack surface:** [API risks](/en/risks/owasp-api-top-10/) explain object-level authorization failures.
-- **Practice:** Verify object access with synthetic accounts in the [isolated backend exercise](/en/practice/backend/).
+- **Prerequisite:** [Authentication](/cybersecurity/en/backend/authentication-sessions/) establishes identity; it does not grant object access.
+- **Attack surface:** [API risks](/portal/en/risks/owasp-api-top-10/) explain object-level authorization failures.
+- **Practice:** Verify object access with synthetic accounts in the [isolated backend exercise](/portal/en/practice/backend/).
 {% /related-concepts %}
 
 Broken access control is **#1 in the OWASP Top 10:2025** – and it is the bug class scanners find worst, because only your business logic knows *who may do what to which object*.
@@ -56,7 +56,7 @@ Most real systems combine them: RBAC for functions (*can call* `DELETE /users`),
 
 ## IDOR / BOLA – Broken Object Level Authorization
 
-Try the [object access example](/en/practice/backend/) to compare an unchecked lookup with an ownership check.
+Try the [object access example](/portal/en/practice/backend/) to compare an unchecked lookup with an ownership check.
 
 An **Insecure Direct Object Reference** (IDOR) – called **BOLA** in the OWASP API Security Top 10 (API1:2023) – occurs when the server uses a client-supplied identifier to fetch an object without checking that the caller may access it. Changing `/invoices/1001` to `/invoices/1002` reveals someone else's invoice.
 
@@ -249,7 +249,7 @@ await db.$transaction(async (tx) => {
 
 ## Trusting JWT claims
 
-- Only trust claims from a token whose **signature, issuer, audience and expiry** you verified (see [Authentication & sessions](/en/backend/authentication-sessions/)).
+- Only trust claims from a token whose **signature, issuer, audience and expiry** you verified (see [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/)).
 - Claims are a **snapshot**: a `role: admin` claim stays valid until the token expires even if the user was demoted. Keep access tokens short-lived and re-check critical permissions against the source of truth.
 - Never accept authorization-relevant data (`role`, `tenantId`, `isAdmin`) from unsigned places – request bodies, query strings, custom headers, or decoded-but-unverified JWTs.
 
@@ -306,7 +306,7 @@ app.use('/api', (_req, res) => res.sendStatus(403));
 - Derive identity, role and tenant from verified session/token data only.
 - Apply rules to all HTTP methods; strip method-override and URL-rewrite headers at the edge.
 - Add database-level guardrails (RLS, separate schemas or databases for high-isolation tenants).
-- Log authorization failures with user, resource and action, and alert on spikes (see [A09](/en/backend/errors-logging-monitoring/)).
+- Log authorization failures with user, resource and action, and alert on spikes (see [A09](/cybersecurity/en/backend/errors-logging-monitoring/)).
 - Rate-limit enumeration-prone endpoints (`/api/users/:id`, `/api/orders/:id`).
 
 ## How to test / detect
@@ -330,9 +330,9 @@ app.use('/api', (_req, res) => res.sendStatus(403));
 | Forced browsing | [CWE-425](https://cwe.mitre.org/data/definitions/425.html) | A01 | C | {% severity level="medium" /%} |
 | Improper access control (general) | [CWE-284](https://cwe.mitre.org/data/definitions/284.html) | A01 | C, I, A | {% severity level="high" /%} |
 
-Missing authorization (CWE-862) climbed to **#4** in the [2025 CWE Top 25](/en/risks/cwe-top-25/); CWE-863, CWE-284 and CWE-639 are also on the list.
+Missing authorization (CWE-862) climbed to **#4** in the [2025 CWE Top 25](/portal/en/risks/cwe-top-25/); CWE-863, CWE-284 and CWE-639 are also on the list.
 
-{% linkcard title="Next: Authentication & sessions" href="/en/backend/authentication-sessions/" description="Password hashing, MFA, passkeys, session management and JWT pitfalls." /%}
+{% linkcard title="Next: Authentication & sessions" href="/cybersecurity/en/backend/authentication-sessions/" description="Password hashing, MFA, passkeys, session management and JWT pitfalls." /%}
 
 ## References
 
