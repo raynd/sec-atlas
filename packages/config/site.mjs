@@ -95,7 +95,10 @@ export function siteConfig(id, sidebar, extraCss = []) {
 		publicDir: portal ? './public' : '../../packages/ui/public',
 		build: { format: 'directory' },
 		trailingSlash: 'always',
-		redirects: { '/': `${app.base}en/` },
+		redirects: {
+			'/': `${app.base}en/`,
+			'/default/': `${app.base}en/`,
+		},
 		adapter: standalone ? node({ mode: 'standalone' }) : undefined,
 		fonts: [
 			...(process.env.SECATLAS_MONOLISA === 'true' ? [monoLisa()] : []),
