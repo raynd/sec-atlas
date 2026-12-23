@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.5.1...sec-atlas-v0.6.0) (2026-12-23)
+
+
+### Features
+
+* serve English content under /en/ instead of /default/ ([9aa896d](https://github.com/raynd/sec-atlas/commit/9aa896d50455ca5c2dd9a132efffe2ed5b56f8f3))
+
 ## [0.5.1](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.5.0...sec-atlas-v0.5.1) (2026-12-21)
 
 
