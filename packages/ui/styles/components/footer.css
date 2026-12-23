@@ -1,5 +1,15 @@
 @layer secatlas.components {
 	/*
+	 * Starlight pads <main> with `0 0 3vh 0`, which lifts the bottom-aligned
+	 * footer 3vh off the viewport bottom. Zero the property (its only consumer
+	 * is main's padding) so the footer sits flush; overriding the custom
+	 * property beats the scoped padding rule without a cascade fight.
+	 */
+	:root {
+		--sl-main-pad: 0;
+	}
+
+	/*
 	 * Bottom-aligned footer. Starlight's .page is already a min-height:100vh
 	 * flex column; this threads flex down through the layout wrappers so the
 	 * footer can rest at the viewport bottom via margin-block-start:auto —
