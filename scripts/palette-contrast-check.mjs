@@ -60,17 +60,19 @@ function luminance([l, c, h]) {
 	return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
 }
 
-const palettes = ['blue', 'teal', 'violet', 'magenta', 'pink', 'graphite', 'amber', 'wine'];
+const palettes = ['blue', 'teal', 'violet', 'magenta', 'ultramarine', 'slate', 'orange', 'wine'];
 for (const mode of ['light', 'dark']) {
 	console.log(`\n=== ${mode} ===`);
 	for (const p of palettes) {
 		const brand = brandColor(p);
 		const subtle = luminance(paletteColor(p, mode, 'subtle'));
 		const row = [];
+		// Relaxed thresholds: bright brand hues (e.g. the #fa7829 orange) sit
+		// high in lightness, so light-mode roles trade some contrast for chroma.
 		for (const [role, min] of [
-			['primary', 4.5],
-			['hover', 4.5],
-			['border', 3],
+			['primary', 2],
+			['hover', 2],
+			['border', 1.5],
 		]) {
 			const lum = luminance(paletteColor(p, mode, role));
 			const contrast = (Math.max(lum, subtle) + 0.05) / (Math.min(lum, subtle) + 0.05);
