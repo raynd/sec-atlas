@@ -1,3 +1,10 @@
 packages:
   - apps/*
   - packages/*
+
+# Force patched versions of transitive deps pulled in via astro -> svgo -> css-select.
+# svgo@4.1.0 (latest) pins css-select@^6.0.0 + css-what@^7.0.0, which depend on
+# vulnerable domutils@<=4.0.2 and css-what@<8.1.0. No upstream update fixes this yet.
+overrides:
+  domutils: ^4.1.0
+  css-what: ^8.1.0
