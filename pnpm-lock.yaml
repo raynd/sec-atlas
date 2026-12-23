@@ -303,6 +303,10 @@ importers:
       mermaid:
         specifier: ^12.4.1
         version: 12.4.1
+    devDependencies:
+      vite:
+        specifier: ^8.4.2
+        version: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
   packages/content-tools:
     dependencies:

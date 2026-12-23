@@ -19,19 +19,13 @@ const tagline = entry.data.hero?.tagline;
 const headsUpAnchor =
     homeSections.find((section) => section.kind === "heads-up")?.anchor?.[locale] ??
     "security-heads-up";
-const glossaryLinks = homeSections.find((section) => section.kind === "glossary").links;
-const glossaryUrl = appUrl(
-    glossaryLinks.glossary.appId,
-    locale,
-    glossaryLinks.glossary.suffix,
-    import.meta.env.DEV,
-);
-const referencesUrl = appUrl(
-    glossaryLinks.references.appId,
-    locale,
-    glossaryLinks.references.suffix,
-    import.meta.env.DEV,
-);
+const glossaryLinks = homeSections.find((section) => section.kind === "glossary")?.links;
+const glossaryUrl = glossaryLinks
+    ? appUrl(glossaryLinks.glossary.appId, locale, glossaryLinks.glossary.suffix, import.meta.env.DEV)
+    : "";
+const referencesUrl = glossaryLinks
+    ? appUrl(glossaryLinks.references.appId, locale, glossaryLinks.references.suffix, import.meta.env.DEV)
+    : "";
 ---
 
 {home && portal ? (
@@ -51,8 +45,8 @@ const referencesUrl = appUrl(
                             </h2>
                         )}
                         {section.kind === "quicklinks" && (
-                            <nav class="quicklinks" aria-label={section.label[locale]}>
-                                <span class="sa-label">{section.label[locale]}</span>
+                            <nav class="quicklinks" aria-label={section.label?.[locale]}>
+                                <span class="sa-label">{section.label?.[locale]}</span>
                                 <a href={`#${headsUpAnchor}`}>
                                     {de ? "Security-Hinweise" : "Security heads-up"}
                                     <Icon name="down-arrow" />

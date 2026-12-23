@@ -34,6 +34,11 @@ function baseLocaleRedirect(base, locales) {
 				// unshift puts us at the front of the Connect stack.
 				server.middlewares.stack.unshift({
 					route: '',
+					/**
+					 * @param {Parameters<import('vite').Connect.NextHandleFunction>[0]} req
+					 * @param {Parameters<import('vite').Connect.NextHandleFunction>[1]} res
+					 * @param {Parameters<import('vite').Connect.NextHandleFunction>[2]} next
+					 */
 					handle(req, res, next) {
 						if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url) return next();
 						const { pathname, search } = new URL(req.url, 'http://localhost');
