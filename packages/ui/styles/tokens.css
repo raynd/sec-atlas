@@ -345,13 +345,18 @@
 			var(--sa-brand-deep) 68%,
 			var(--sa-palette-light-hover, var(--sa-blue-800))
 		);
-		--sa-card-surface-quiet: color-mix(in oklab, var(--sa-brand-deep) 82%, var(--sa-neutral-900));
+		--sa-card-surface-quiet: color-mix(in oklab, var(--sa-brand-deep) 88%, var(--sa-neutral-900));
 		--sa-card-surface-strong: var(--sa-brand-solid);
 		--sa-card-ink: var(--sa-neutral-0);
 		--sa-card-ink-muted: color-mix(in oklab, var(--sa-neutral-0) 78%, transparent);
+		/*
+		 * brand-deep keeps a high share of the (already darkened) brand so the
+		 * deep tiers stay chromatic instead of collapsing toward neutral gray —
+		 * the neutral is only a small anchor that deepens, not desaturates.
+		 */
 		--sa-brand-deep: color-mix(
 			in oklab,
-			var(--sa-palette-light-hover, var(--sa-blue-800)) 58%,
+			var(--sa-palette-light-hover, var(--sa-blue-800)) 75%,
 			var(--sa-neutral-975)
 		);
 		--sa-hero-surface: var(--sa-brand-deep);

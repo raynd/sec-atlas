@@ -26,35 +26,35 @@
 	   page-level meta tag that site.mjs injects from the app registry. */
 	[data-palette="indigo"],
 	:root:has(meta[name="secatlas-palette"][content="indigo"]) {
-		--brand: oklch(0.4529 0.1629 275.68);
+		--brand: oklch(0.45 0.175 276);
 	}
 	[data-palette="teal"],
 	:root:has(meta[name="secatlas-palette"][content="teal"]) {
-		--brand: oklch(0.4685 0.0823 185.73);
+		--brand: oklch(0.44 0.13 190);
 	}
 	[data-palette="violet"],
 	:root:has(meta[name="secatlas-palette"][content="violet"]) {
-		--brand: oklch(0.4642 0.18 299.27);
+		--brand: oklch(0.46 0.185 300);
 	}
-	[data-palette="amber"],
-	:root:has(meta[name="secatlas-palette"][content="amber"]) {
-		--brand: oklch(0.4743 0.1111 60.08);
+	[data-palette="fuchsia"],
+	:root:has(meta[name="secatlas-palette"][content="fuchsia"]) {
+		--brand: oklch(0.46 0.19 320);
 	}
 	[data-palette="rose"],
 	:root:has(meta[name="secatlas-palette"][content="rose"]) {
-		--brand: oklch(0.4897 0.1545 5.89);
+		--brand: oklch(0.46 0.175 352);
 	}
 	[data-palette="green"],
 	:root:has(meta[name="secatlas-palette"][content="green"]) {
-		--brand: oklch(0.4637 0.1076 148.58);
+		--brand: oklch(0.44 0.15 155);
 	}
 	[data-palette="slate-blue"],
 	:root:has(meta[name="secatlas-palette"][content="slate-blue"]) {
-		--brand: oklch(0.4476 0.0806 258.49);
+		--brand: oklch(0.45 0.12 253);
 	}
 	[data-palette="cobalt"],
 	:root:has(meta[name="secatlas-palette"][content="cobalt"]) {
-		--brand: oklch(0.4662 0.0703 239.28);
+		--brand: oklch(0.45 0.155 232);
 	}
 
 	/*

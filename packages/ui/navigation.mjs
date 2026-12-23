@@ -95,7 +95,7 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
 
 /**
  * @typedef {ReturnType<typeof application> & {
- *   palette: 'indigo'|'teal'|'violet'|'amber'|'rose'|'green'|'slate-blue'|'cobalt',
+ *   palette: 'indigo'|'teal'|'violet'|'fuchsia'|'rose'|'green'|'slate-blue'|'cobalt',
  *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain'|'archive',
  *   related?: string[],
  *   featureQuestion?: { en: string, de: string },
@@ -196,7 +196,7 @@ const entries = [
 	},
 	{
 		...application('physical-security', 4325, 'Physical Security', 'Physische Sicherheit'),
-		palette: 'amber',
+		palette: 'fuchsia',
 		motif: 'perimeter',
 		related: ['personnel-security', 'ot-iot-supply-chain'],
 		featureQuestion: {
