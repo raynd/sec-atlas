@@ -95,7 +95,7 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
 
 /**
  * @typedef {ReturnType<typeof application> & {
- *   palette: 'blue'|'teal'|'violet'|'magenta'|'crimson'|'green'|'orange'|'wine',
+ *   palette: 'blue'|'teal'|'violet'|'magenta'|'crimson'|'green'|'amber'|'wine',
  *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain'|'archive',
  *   related?: string[],
  *   featureQuestion?: { en: string, de: string },
@@ -278,7 +278,7 @@ const entries = [
 			'OT, IoT and supply chains',
 			'OT, IoT und Lieferketten',
 		),
-		palette: 'green',
+		palette: 'wine',
 		motif: 'chain',
 		related: ['cybersecurity', 'physical-security'],
 		featureQuestion: {
@@ -310,7 +310,7 @@ const entries = [
 	},
 	{
 		...application('strategic-security', 4328, 'Strategic Security', 'Strategische Sicherheit'),
-		palette: 'orange',
+		palette: 'amber',
 		motif: 'terrain',
 		related: ['governance', 'cybersecurity'],
 		featureQuestion: {
@@ -344,7 +344,7 @@ const entries = [
 	},
 	{
 		...application('incident-archive', 4329, 'Incident Archive', 'Vorfallsarchiv'),
-		palette: 'wine',
+		palette: 'green',
 		motif: 'archive',
 		related: ['cybersecurity', 'governance', 'ot-iot-supply-chain'],
 		featureQuestion: {
