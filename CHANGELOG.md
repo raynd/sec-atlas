@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.6.0...sec-atlas-v0.6.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* resolve typecheck errors breaking CI ([8177ced](https://github.com/raynd/sec-atlas/commit/8177ced8329a93eae1703a298fbdd53d75e5888a))
+
 ## [0.6.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.5.1...sec-atlas-v0.6.0) (2026-12-23)
 
 
