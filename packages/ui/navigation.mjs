@@ -95,7 +95,7 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
 
 /**
  * @typedef {ReturnType<typeof application> & {
- *   palette: 'indigo'|'teal'|'violet'|'fuchsia'|'rose'|'green'|'slate-blue'|'cobalt',
+ *   palette: 'blue'|'teal'|'violet'|'magenta'|'crimson'|'green'|'orange'|'wine',
  *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain'|'archive',
  *   related?: string[],
  *   featureQuestion?: { en: string, de: string },
@@ -111,7 +111,7 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
 const entries = [
 	{
 		...application('portal', 4322, 'SecAtlas', 'SecAtlas', false),
-		palette: 'indigo',
+		palette: 'blue',
 		motif: 'atlas',
 		icon: 'open-book',
 		topics: [
@@ -196,7 +196,7 @@ const entries = [
 	},
 	{
 		...application('physical-security', 4325, 'Physical Security', 'Physische Sicherheit'),
-		palette: 'fuchsia',
+		palette: 'magenta',
 		motif: 'perimeter',
 		related: ['personnel-security', 'ot-iot-supply-chain'],
 		featureQuestion: {
@@ -233,7 +233,7 @@ const entries = [
 	},
 	{
 		...application('personnel-security', 4326, 'Personnel Security', 'Personalsicherheit'),
-		palette: 'rose',
+		palette: 'crimson',
 		motif: 'roles',
 		related: ['physical-security', 'governance'],
 		featureQuestion: {
@@ -310,7 +310,7 @@ const entries = [
 	},
 	{
 		...application('strategic-security', 4328, 'Strategic Security', 'Strategische Sicherheit'),
-		palette: 'slate-blue',
+		palette: 'orange',
 		motif: 'terrain',
 		related: ['governance', 'cybersecurity'],
 		featureQuestion: {
@@ -344,7 +344,7 @@ const entries = [
 	},
 	{
 		...application('incident-archive', 4329, 'Incident Archive', 'Vorfallsarchiv'),
-		palette: 'cobalt',
+		palette: 'wine',
 		motif: 'archive',
 		related: ['cybersecurity', 'governance', 'ot-iot-supply-chain'],
 		featureQuestion: {

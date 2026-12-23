@@ -360,7 +360,9 @@
 			var(--sa-neutral-975)
 		);
 		--sa-hero-surface: var(--sa-brand-deep);
-		--sa-hero-ink: var(--sa-brand-strong);
+		/* Headline reads as near-black ink, not brand tint; the brand stays in
+		   the label, rule, and illustration accents around it. */
+		--sa-hero-ink: var(--sa-text-primary);
 		--sa-hero-line: var(--sa-palette-dark-primary, var(--sa-blue-300));
 		--sa-interactive-primary: var(--sa-brand-primary);
 		--sa-brand-accent: var(--sa-interactive-primary);
