@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.7.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.6.1...sec-atlas-v0.7.0) (2026-12-23)
+
+
+### Features
+
+* **brand:** apply #fa7829 orange, slate archive, ultramarine personnel ([9c0ebe8](https://github.com/raynd/sec-atlas/commit/9c0ebe8ae81c2d6f7d90abda145c22e36d7ed8b4))
+* **design:** adopt vivid user-derived brand palette, neutralize hero ink ([89149a9](https://github.com/raynd/sec-atlas/commit/89149a93b610de2323e9802f91c13d11759bca33))
+* **design:** deepen cards, anchor the footer, refresh masthead and quicklinks ([28b7f5d](https://github.com/raynd/sec-atlas/commit/28b7f5d096737af6d0b696fa914f46c02c4f5af9))
+* **design:** recurate brand hues into a cool-dominant jewel palette ([a9bc6a9](https://github.com/raynd/sec-atlas/commit/a9bc6a9132f99b43457c20607683ef8700e1a8c3))
+* **design:** swap archive/OT hues, add dark amber, deepen magenta ([a3eada6](https://github.com/raynd/sec-atlas/commit/a3eada6587721ede3b23dae8c4d7b728cb8f94e8))
+* **incident-archive:** light-gray paper with near-black ink ([e37c996](https://github.com/raynd/sec-atlas/commit/e37c99617407c001578aeb6f75b9eb6a47071fcf))
+
+
+### Bug Fixes
+
+* **content-tools:** resolve code scanning alerts in dependency inventory ([8a89dff](https://github.com/raynd/sec-atlas/commit/8a89dff3a546994795dade9f7a40deb2729936ce))
+* **design:** zero Starlight's main padding so the footer sits flush ([8d5d902](https://github.com/raynd/sec-atlas/commit/8d5d90252b720ff36deb868037953592fb29a2cd))
+* **layout:** stack section headings above content, remove gallery ([a7d8ebc](https://github.com/raynd/sec-atlas/commit/a7d8ebc59c6de3db3ea2c97569c9e3fbd3d51ff9))
+* redirect legacy /default/ locale URLs to /en/ ([976293f](https://github.com/raynd/sec-atlas/commit/976293f51c7f2c00cbc81045887abe5e3c0ddbe7))
+* **scripts:** account for Starlight /default/ redirects in the Pages validator ([62b3b64](https://github.com/raynd/sec-atlas/commit/62b3b648d9988b9b632d38846bec3929d6d4bfa2))
+* **ui:** align article body with heading left edge ([09bd6ff](https://github.com/raynd/sec-atlas/commit/09bd6ff4befe12dfbf59bcacb6af2568d241fc70))
+* **ui:** center the reading column in both content panels ([29a417b](https://github.com/raynd/sec-atlas/commit/29a417b8f9d156a080fb1eac28aed9512f9c536b))
+
 ## [0.6.1](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.6.0...sec-atlas-v0.6.1) (2026-12-23)
 
 
