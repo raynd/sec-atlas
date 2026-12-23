@@ -75,22 +75,28 @@ function credits(text) {
 		.filter((line) =>
 			/^\s*(?:MIT License )?(?:Copyright (?:\([cC]\)|©|\d|[A-Z][A-Za-z]+ [A-Z])|© )/.test(line),
 		)
-		.map((line) =>
-			escapeMarkdownTableCell(
-				line
-					.trim()
-					.replace(/^(?:MIT License )?(?:Copyright )?(?:\(c\)|©)?\s*/i, '')
-					.replace(
-						/\[these people\]\(https:\/\/github.com\/([^/]+\/[^/]+)\/graphs\/contributors\)/g,
-						'$1 contributors',
-					)
-					.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+		.map((line) => {
+			let stripped = line
+				.trim()
+				.replace(/^(?:MIT License )?(?:Copyright )?(?:\(c\)|©)?\s*/i, '')
+				.replace(
+					/\[these people\]\(https:\/\/github.com\/([^/]+\/[^/]+)\/graphs\/contributors\)/g,
+					'$1 contributors',
+				)
+				.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+			// Loop the tag/email strips to a fixed point so a removed sequence
+			// cannot reassemble (CodeQL js/incomplete-multi-character-sanitization).
+			let previous;
+			do {
+				previous = stripped;
+				stripped = stripped
 					.replace(/\s*(?:<[^>]+>|\(https?:\/\/[^)]+\))/g, '')
-					.replace(/\s*[<(]?[\w.+-]+@[\w.-]+\.\w+[>)]?/g, '')
-					.replace(/ All rights reserved\..*$/i, '')
-					.replace(/\. This software .*/, '.'),
-			).trim(),
-		)
+					.replace(/\s*[<(]?[\w.+-]+@[\w.-]+\.\w+[>)]?/g, '');
+			} while (stripped !== previous);
+			return escapeMarkdownTableCell(
+				stripped.replace(/ All rights reserved\..*$/i, '').replace(/\. This software .*/, '.'),
+			).trim();
+		})
 		.filter(Boolean);
 }
 
@@ -207,6 +213,7 @@ if (import.meta.main) await generate();
 
 export function escapeMarkdownTableCell(value) {
 	return value
+		.replace(/\\/g, '\\\\')
 		.replace(/&/g, '&amp;')
 		.replace(/</g, '&lt;')
 		.replace(/>/g, '&gt;')
