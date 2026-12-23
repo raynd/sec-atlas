@@ -80,7 +80,7 @@ export async function inventory(id) {
 		for (const slug of ['', ...entries]) {
 			const url = appUrl(id, locale, slug ? `${slug}/` : '');
 			if (!sources.has(url)) throw new Error(`${id}: missing ${locale} page ${url}`);
-			if (sources.get(url) !== sources.get(appUrl(id, 'default', slug ? `${slug}/` : ''))) {
+			if (sources.get(url) !== sources.get(appUrl(id, 'en', slug ? `${slug}/` : ''))) {
 				throw new Error(`${url}: localized source paths differ`);
 			}
 		}

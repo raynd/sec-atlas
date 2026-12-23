@@ -31,7 +31,7 @@ const pagesByLocale = new Map(
 		),
 	]),
 );
-const defaultPages = pagesByLocale.get('default');
+const englishPages = pagesByLocale.get('en');
 
 test('third-party inventory covers every locked version exactly once', () => {
 	const index = readFileSync('docs/dependencies.md', 'utf8');
@@ -254,7 +254,7 @@ test('sidebar page entries are unique and resolve across supported locales', asy
 			if (typeof item !== 'string') {
 				if (item.label) {
 					for (const locale of languages) {
-						if (locale !== 'default') {
+						if (locale !== 'en') {
 							assert.ok(
 								item.translations?.[locale],
 								`${item.label}: missing ${locale} sidebar label`,
@@ -274,7 +274,7 @@ test('sidebar page entries are unique and resolve across supported locales', asy
 		const order = (row) =>
 			row.sidebar.map((part) => String(parseInt(part, 10)).padStart(3, '0')).join('/');
 		const previous = legacy
-			.filter((row) => row.owner === app.id && row.locale === 'default' && row.sidebar)
+			.filter((row) => row.owner === app.id && row.locale === 'en' && row.sidebar)
 			.sort((a, b) => order(a).localeCompare(order(b)))
 			.map((row) => row.slug);
 		assert.deepEqual(
@@ -298,7 +298,7 @@ test('published sources and assets do not contain the removed organization', () 
 
 test('English and German governance pages retain locale-specific guidance', () => {
 	const english = readFileSync(
-		pagesByLocale.get('default').get('reference/standards-and-regulations'),
+		pagesByLocale.get('en').get('reference/standards-and-regulations'),
 		'utf8',
 	);
 	const german = readFileSync(
@@ -308,7 +308,7 @@ test('English and German governance pages retain locale-specific guidance', () =
 	assert.match(english, /## Security governance documents/);
 	assert.match(german, /## Dokumente der Sicherheits-Governance/);
 	for (const [locale, text] of [
-		['default', english],
+		['en', english],
 		['de', german],
 	]) {
 		for (const term of ['Framework', 'Policy', 'Standard', 'Guideline', 'Procedure']) {
@@ -359,25 +359,23 @@ test('priority technical pages cite an authoritative primary source in each loca
 });
 
 test('learning connections link to matching localized concepts', () => {
-	for (const [slug, defaultPath] of defaultPages) {
-		const defaultContent = readFileSync(defaultPath, 'utf8');
-		const defaultBlocks = [
-			...defaultContent.matchAll(
+	for (const [slug, englishPath] of englishPages) {
+		const englishContent = readFileSync(englishPath, 'utf8');
+		const englishBlocks = [
+			...englishContent.matchAll(
 				/\{% related-concepts\b[^%]*%\}([\s\S]*?)\{% \/related-concepts %\}/g,
 			),
-		].map((match) =>
-			markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\//, '/default/')),
-		);
+		].map((match) => markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\//, '/en/')));
 		const blocks = (text) =>
 			[...text.matchAll(/\{% related-concepts\b[^%]*%\}([\s\S]*?)\{% \/related-concepts %\}/g)].map(
-				(match) => markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\//, '/default/')),
+				(match) => markdownLinks(match[1]).map((link) => link.replace(/^\/[^/]+\//, '/en/')),
 			);
 		for (const [locale, pages] of pagesByLocale) {
-			if (locale === 'default') continue;
+			if (locale === 'en') continue;
 			const localized = readFileSync(pages.get(slug), 'utf8');
 			assert.deepEqual(
 				blocks(localized),
-				defaultBlocks,
+				englishBlocks,
 				`${locale}/${slug}: learning connections differ`,
 			);
 		}

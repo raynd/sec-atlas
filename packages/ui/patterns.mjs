@@ -5,7 +5,7 @@
  * @param {string} de
  */
 function pattern(icon, tone, en, de) {
-	return { icon, tone, labels: { default: en, de } };
+	return { icon, tone, labels: { en, de } };
 }
 
 // Markdoc 2.1 generates import identifiers by replacing only the first hyphen.
@@ -31,8 +31,8 @@ export const patterns = {
 };
 
 export const evidence = {
-	fact: { default: 'Verified fact', de: 'Bestätigte Tatsache' },
-	allegation: { default: 'Allegation', de: 'Behauptung' },
-	assessment: { default: 'Attribution assessment', de: 'Einschätzung zur Urheberschaft' },
-	question: { default: 'Open question', de: 'Offene Frage' },
+	fact: { en: 'Verified fact', de: 'Bestätigte Tatsache' },
+	allegation: { en: 'Allegation', de: 'Behauptung' },
+	assessment: { en: 'Attribution assessment', de: 'Einschätzung zur Urheberschaft' },
+	question: { en: 'Open question', de: 'Offene Frage' },
 };

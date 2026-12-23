@@ -1,0 +1,83 @@
+---
+slug: en/devsecops/incident-response
+title: Incident response & SOC
+description: "Incident response basics: prepare, detect, contain, recover and improve, and understand how SOC operating models support those activities."
+sidebar:
+  order: 3
+  label: Incident response & SOC
+---
+
+Incident response is the coordinated work an organisation performs to prepare for, detect, manage and learn from cybersecurity incidents. It combines people, processes and technology; it is not just an emergency technical fix. Follow your organisation's incident plan and escalation channels. This guide is educational, not a substitute for policy or legal advice.
+
+For cross-sector crisis coordination and safety-sensitive devices, see [hybrid threats and resilience](/en/fundamentals/hybrid-warfare/) and [IoT and OT security](/en/network/iot-security/).
+
+{% aside type="tip" title="TL;DR" %}
+- **Prepare before an incident:** assign decision-makers, maintain contact paths, and rehearse scenarios.
+- **Detect and assess:** validate signals, establish scope and impact, and keep a timeline.
+- **Contain, eradicate and recover:** limit harm, remove the cause, restore safely and monitor for recurrence.
+- **Learn:** document decisions and improve controls; preserve relevant evidence according to policy.
+- A **SOC** may provide monitoring and coordination, but its coverage, authority and response capability vary by organisation and service model.
+{% /aside %}
+
+## What counts as an incident?
+
+A security event is an observable occurrence; an incident is an event or set of events that requires coordinated action under the organisation's criteria. Examples can include confirmed account compromise, malware execution, unauthorised data access, or a service disruption caused by an attack. A suspicious alert is not automatically a confirmed incident: validate it, record uncertainty and escalate using the agreed process.
+
+## A practical response cycle
+
+This cycle applies [defense and resilience](/en/introduction/defense-and-resilience/) to cyber incidents. For example, while responders investigate a compromised ordering service, operations staff may need a separate way to accept urgent orders.
+
+NIST SP 800-61 Rev. 3 (published April 2025) integrates incident response into broader cybersecurity risk management and the NIST Cybersecurity Framework 2.0 functions: **Govern, Identify, Protect, Detect, Respond and Recover**. The following operational sequence is a learning aid, not a mandatory, strictly linear NIST workflow; activities overlap and may repeat.
+
+```mermaid
+flowchart LR
+    P["Prepare<br/>roles, plans, access"] --> D["Detect & assess<br/>validate, scope, prioritize"]
+    D --> C["Contain<br/>limit ongoing impact"]
+    C --> E["Eradicate<br/>remove cause, close gaps"]
+    E --> R["Recover<br/>restore and monitor"]
+    R --> L["Learn<br/>review, improve, rehearse"]
+    L -. "lessons feed back" .-> P
+    D -. "new evidence" .-> C
+```
+
+| Activity | Practical focus |
+| --- | --- |
+| **Prepare** | Define incident severity and authority; maintain on-call contacts, access to logs and backups, evidence-handling procedures, and escalation paths to security, service owners, communications, privacy and legal teams as appropriate. Rehearse with tabletop exercises. |
+| **Detect and assess** | Validate the signal; identify affected identities, systems, data and time window; record facts separately from hypotheses; assign an incident lead and keep a decision timeline. Prioritise based on business impact and active harm, not alert severity alone. |
+| **Contain** | Stop or limit ongoing harm using proportionate, approved actions—for example revoking a compromised credential or isolating a host. Consider evidence preservation, dependencies, safety and service availability before disruptive changes. |
+| **Eradicate and recover** | Remove the root cause, rotate exposed secrets, remediate affected systems, and restore from trusted sources. Validate integrity and access controls before returning services; increase monitoring during recovery. |
+| **Learn and improve** | Record impact, decisions and gaps; assign corrective actions with owners and dates. Review the response without blame and update detection, architecture, runbooks and training. |
+
+{% aside type="caution" title="Preserve evidence and use approved channels" %}
+Do not investigate beyond your role or alter systems unnecessarily. Preserve relevant logs and context according to internal procedures, restrict access to sensitive incident information, and promptly notify the designated incident lead. Legal, privacy, customer and regulator notifications depend on the facts, contracts and applicable law; involve the responsible teams rather than guessing deadlines.
+{% /aside %}
+
+## Where a SOC fits
+
+A **Security Operations Center (SOC)** is a team or organisational function that monitors and triages security signals and coordinates or performs response activities. It can be internal, outsourced, or hybrid. Do not assume that the label means 24/7 staffing, authority to isolate systems, coverage of every asset, or guaranteed detection; verify the service scope, escalation times, telemetry and responsibility boundaries.
+
+| Function | Typical contribution | Limit to clarify |
+| --- | --- | --- |
+| **SIEM / log monitoring** | Correlates configured logs and generates alerts | Missing, delayed or low-quality telemetry leaves blind spots |
+| **EDR / XDR** | Endpoint or cross-domain detection and response capabilities | Coverage, retention and available response actions depend on deployment and service |
+| **Detection engineering** | Creates and tunes analytics for defined threats | Rules need testing, ownership and maintenance as systems change |
+| **Incident coordination** | Triage, escalation, investigation support and status updates | Business decisions and system ownership remain with designated leaders |
+
+Prevention reduces the likelihood or impact of an event; **detection** identifies suspicious activity; **response** coordinates decisions and actions; **recovery** restores trusted services and operations. No single control or team replaces the full cycle.
+
+## Quick readiness checklist
+
+- Is there a current incident plan, clear severity criteria and an authorised incident lead?
+- Can responders reach the right people and essential logs during an outage?
+- Are critical systems, data owners, dependencies and recovery priorities documented?
+- Can credentials, tokens and sessions be revoked or rotated promptly?
+- Are backups protected and restoration tested?
+- Does the SOC or provider contract define coverage, escalation, evidence access and decision authority?
+- Are exercises followed by tracked improvements?
+
+## Further reading
+
+- [NIST SP 800-61 Rev. 3 — Incident Response Recommendations and Considerations for Cybersecurity Risk Management (April 2025)](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework)
+- [NIST SP 800-86 — Guide to Integrating Forensic Techniques into Incident Response](https://csrc.nist.gov/pubs/sp/800/86/final)
+- Related: [logging and monitoring](/en/backend/errors-logging-monitoring/), [threat modeling](/en/fundamentals/threat-modeling/), and [vulnerability management](/en/devsecops/vulnerability-management/).

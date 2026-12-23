@@ -1,0 +1,29 @@
+---
+slug: en/ai-security/infrastructure-and-operations
+title: AI infrastructure and operations
+description: Protect AI service endpoints, deployment environments, credentials, capacity and operational processes.
+sidebar:
+  label: Infrastructure and operations
+---
+
+AI workloads run on ordinary infrastructure with additional model, data and provider dependencies. Apply established [cloud security](/en/technical-security/cloud-security/), [network security](/en/network/network-fundamentals/) and [incident response](/en/devsecops/incident-response/) controls while accounting for inference-specific data flows and resource use.
+
+## Protect service boundaries
+
+- Keep provider credentials server-side in an approved secrets system. Scope and rotate credentials; avoid sharing them with browser clients, models or user-supplied code.
+- Authenticate clients and authorize operations on every request. Separate development, evaluation and production identities and environments.
+- Limit network egress from model-serving, retrieval and tool components. Allow only necessary destinations; restrict access to metadata services and internal administrative endpoints.
+- Apply transport security, storage protection, patch management and workload isolation to the full stack, including model-serving runtime, container, registry, vector store, caches and CI/CD.
+- Separate tenant data and keys. Include replicas, snapshots, traces, temporary files and support access in the design.
+
+## Bound usage and failure
+
+Use request and concurrency limits, context and output budgets, timeouts, retry caps, queue controls and per-user or per-tenant cost monitoring. Set service objectives and capacity thresholds. Design circuit breakers and graceful degradation so an upstream outage does not trigger uncontrolled retries or unsafe fallback behavior. A model's answer should not decide whether a costly operation is permitted.
+
+Plan for model and provider changes: track endpoint, model version, region and relevant configuration; evaluate updates in a controlled environment; monitor behavior and performance; and maintain a rollback or disable option. For managed services, verify the specific product and configuration rather than assuming that a general vendor statement applies to your deployment.
+
+## Operational readiness
+
+Define owners for model endpoints, datasets, tools, prompts, provider relationships and security alerts. Establish procedures to suspend a tool or endpoint, revoke exposed credentials, preserve necessary evidence, notify stakeholders and restore the service. Logs should support investigations without unnecessarily retaining sensitive prompt or response content; restrict access and set retention.
+
+Use the [NIST AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) to structure voluntary risk-management discussions, and its [Generative AI Profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) for generative-AI context. The framework is not a technical baseline or a substitute for applicable organizational requirements. See [verification and response](/cybersecurity/en/ai-security/verification-and-response/).

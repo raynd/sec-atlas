@@ -1,0 +1,38 @@
+---
+slug: en/learning-paths/cloud-security
+title: Cloud Security Learning Path
+description: Apply cloud security principles to responsibilities, identity, configuration, workload exposure, monitoring and recovery.
+sidebar:
+  label: Cloud security
+---
+
+This path helps you apply the canonical [Cloud Security guide](/en/technical-security/cloud-security/) to a scoped service. Cloud responsibilities vary by provider and service model; verify the current contract and organizational policy.
+
+## Objectives and prerequisites
+
+Identify who operates each security layer, map identities and data flows, reduce unnecessary exposure, and define monitoring and recovery evidence. Basic cloud and networking concepts are useful.
+
+## Plan and implement
+
+1. Inventory accounts, projects, workloads, data, external connections and service dependencies.
+2. Record the shared-responsibility boundaries and name the owner for each control.
+3. Apply least privilege to human and workload identities; protect privileged access and credential lifecycle.
+4. Review network reachability, public endpoints, storage permissions and configuration drift.
+5. Protect data according to sensitivity and lifecycle; plan backups and test recovery.
+6. Enable useful audit signals, route alerts to owners and connect to incident-response procedures.
+
+## Example and best practice
+
+For a cloud-hosted document service, identify whether storage is meant to be public, who can grant access, how encryption and retention are configured, and how access events are reviewed. Verify settings in the deployed environment rather than relying only on infrastructure templates.
+
+Prefer centrally governed identity, reviewed changes, minimal public exposure, tested backups and documented service boundaries. A provider's security controls do not remove customer responsibilities.
+
+## Common gaps
+
+Typical gaps include orphaned identities, public resources created by configuration drift, broad roles, untested backups, logs without ownership and assumptions that the provider handles application-level security.
+
+## Exercise and validation
+
+Use a sandbox account or documented architecture, not a production tenant unless explicitly authorized. Review one workload against its intended access and data requirements, capture evidence of the effective configuration and rehearse a recovery step. Follow the [Cloud Security guide](/en/technical-security/cloud-security/) and approved change procedures.
+
+Continue to [Cybersecurity Operations](/en/security-operations/overview/) for detection and response.

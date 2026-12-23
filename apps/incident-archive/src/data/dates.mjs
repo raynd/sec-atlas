@@ -1,4 +1,4 @@
-const dateLocales = { default: 'en-GB', de: 'de-DE' };
+const dateLocales = { en: 'en-GB', de: 'de-DE' };
 
 function utcDate(value) {
 	const [year, month, day] = value.split('-').map(Number);

@@ -1,0 +1,35 @@
+---
+slug: en/technical-security/overview
+title: Cybersecurity Technical Domains
+description: Explore specialized technical areas within Cybersecurity, including application, frontend, backend, network, cloud, endpoint and data security.
+sidebar:
+  order: 1
+  label: Cybersecurity technical domains
+---
+
+These are **technical areas within Cybersecurity**, a subdomain of the broader [Security Domain](/en/introduction/overview/). They specialize by technology and system component; they are not equivalent to broad Security Subdomains. For example, Network Security can apply to IT, OT and cloud environments. See the [Cybersecurity overview](/en/cybersecurity-domain/overview/) for its scope and relationship to other domains.
+
+| Technical area | Scope | SecAtlas material |
+| --- | --- | --- |
+| **Application Security** | Secure design, implementation, testing and operation of software applications. | Use the [frontend](/en/frontend/xss/) and [backend](/en/backend/injection/) guides as the main entry points. |
+| **Frontend Security** | Browser-executed code, web platform boundaries, client state and user-facing behavior. | [XSS](/en/frontend/xss/), [security headers and CSP](/en/frontend/security-headers-csp/), [cookies and CSRF](/en/frontend/csrf-and-cookies/) and related topics. |
+| **Backend Security** | Server-side application logic, APIs, data access, identity and service-to-service boundaries. | [Injection](/en/backend/injection/), [access control](/en/backend/access-control/), [authentication and sessions](/en/backend/authentication-sessions/) and [SSRF](/en/backend/ssrf/). |
+| **Network Security** | Network architecture, protocols, traffic controls and monitoring. | Start with [network fundamentals](/en/network/network-fundamentals/) and [network attacks](/en/network/network-attacks/). |
+| **Cloud Security** | Security of cloud services, configurations, identities, workloads and shared responsibilities. | See the [Cloud Security guide](/en/technical-security/cloud-security/) for shared responsibility, identity, configuration and resilience. |
+| **Endpoint Security** | Protection and management of user and server devices and their software. | See the [Endpoint Security guide](/en/technical-security/endpoint-security/) for device lifecycle, hardening, monitoring and recovery. |
+| **Identity and Access Management (IAM)** | Identity lifecycle, authentication, authorization and access governance. | See [authentication and sessions](/en/backend/authentication-sessions/) and [access control](/en/backend/access-control/). |
+| **Data Security** | Protecting data through its lifecycle, including access, storage, transfer and disposal. | See the [CIA triad](/en/fundamentals/cia-triad/) and [secrets and cryptography](/en/backend/secrets-and-cryptography/). |
+
+## Related disciplines, shared systems
+
+These areas are connected rather than isolated. A web application may depend on cloud identity, a network, endpoints and sensitive data. A control that improves one layer may affect availability, safety or another team's responsibilities.
+
+Use [Security Operations & Engineering](/en/security-operations/overview/) for secure delivery, monitoring and response, and [Risks & Threat Intelligence](/en/risks/overview/) for threat modeling, risk lists and vulnerability information. Detailed guides cover frontend, backend and network security. The cloud and endpoint guides provide an introduction and practical baseline; neither covers every provider, platform or operational context.
+
+{% cardgrid %}
+{% linkcard title="Cloud security" href="/en/technical-security/cloud-security/" description="Apply security across cloud identity, workloads, configuration and service responsibilities." /%}
+{% linkcard title="Endpoint security" href="/en/technical-security/endpoint-security/" description="Manage endpoint exposure and protection from onboarding through retirement." /%}
+{% linkcard title="Frontend security" href="/en/frontend/xss/" description="Browser security, web vulnerabilities and safer client-side patterns." /%}
+{% linkcard title="Backend security" href="/en/backend/injection/" description="Server-side vulnerabilities, API boundaries, identity and data handling." /%}
+{% linkcard title="Network security" href="/en/network/network-fundamentals/" description="Network protocols, attacks and defensive architecture." /%}
+{% /cardgrid %}

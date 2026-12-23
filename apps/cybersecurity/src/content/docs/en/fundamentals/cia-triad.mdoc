@@ -1,0 +1,146 @@
+---
+slug: en/fundamentals/cia-triad
+title: The CIA Triad – Information Security Objectives
+description: How confidentiality, integrity and availability apply to information on paper and in digital systems, with code examples and an incident exercise.
+sidebar:
+  order: 1
+  label: CIA triad
+---
+
+The **CIA triad** describes three information security objectives: **confidentiality**, **integrity** and **availability**. Consider a prescription, on paper or in an app. Who may read it? Who may change the dose? Can the pharmacist retrieve it in time?
+
+These questions identify what could be lost. To [assess risk](/en/introduction/core-concepts/), also consider how likely the event is and what harm it could cause. Patient safety, for example, depends on more than information security. The examples below apply the triad to [digital systems](/en/cybersecurity-domain/fundamentals/overview/) within the broader [Security domain](/en/introduction/overview/).
+
+```mermaid
+flowchart TB
+    S(("Information<br/>security"))
+    C["Confidentiality"]
+    I["Integrity"]
+    A["Availability"]
+    S --- C
+    S --- I
+    S --- A
+    C -.-> Read["Restrict read access"]
+    I -.-> Change["Verify signed changes"]
+    A -.-> Restore["Test restoration"]
+```
+
+## At a glance
+
+| Objective | Question it answers | Examples of threats or failures | Example controls |
+| --- | --- | --- | --- |
+| **Confidentiality** | Who may *read* it? | Data breach, sniffing, IDOR, SQL injection, leaked secrets | Encryption (TLS, at rest), authentication, authorization, least privilege, data minimisation |
+| **Integrity** | Were changes authorized and valid? | Tampering, MITM, CSRF, mass assignment, supply-chain compromise | MACs, digital signatures, input validation, SRI, code signing, audit logs |
+| **Availability** | Is it *there* when needed? | DDoS, ransomware, resource exhaustion, ReDoS | Redundancy, backups, rate limiting, autoscaling, timeouts, incident response |
+
+## Confidentiality
+
+Information is only disclosed to those who are authorized to see it.
+
+- **In transit:** for web traffic, use HTTPS with modern TLS and an appropriate HSTS policy.
+- **At rest:** disk/database encryption, encrypted backups, secrets in a vault – never in Git.
+- **In use:** least privilege, short-lived tokens, masking/redaction in logs and UIs.
+
+Example: a profile API should not expose password hashes. This illustration assumes only the account holder and designated administrators may read a profile. Adapt the [authorization check](/en/backend/access-control/) and field selection to your policy.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// Returns the full user object – including passwordHash, email, role…
+app.get('/api/users/:id', async (req, res) => {
+  const user = await db.user.findUnique({ where: { id: req.params.id } });
+  res.json(user);
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+app.get('/api/users/:id', requireAuth, async (req, res) => {
+  // 1. Authorization: may the caller see this user? (prevents IDOR / BOLA)
+  if (req.user.id !== req.params.id && !req.user.isAdmin) return res.sendStatus(404);
+  // 2. Data minimisation: explicitly select what the client needs
+  const user = await db.user.findUnique({
+    where: { id: req.params.id },
+    select: { id: true, displayName: true, avatarUrl: true },
+  });
+  res.json(user);
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+## Integrity
+
+Integrity means guarding against improper modification or destruction, whether accidental or deliberate. An authorized dose correction can preserve integrity. An unchanged prescription can still contain the wrong dose.
+
+- **Detect changes:** compare a hash with a trusted reference or verify a MAC or digital signature with a trusted key. A hash stored alongside a file is not enough if both can be replaced. See [cryptography and key management](/en/backend/secrets-and-cryptography/).
+- **Prevent unauthorized changes:** authorization on every write, CSRF protection, validation of input *and* of state transitions.
+- **Trust your code:** lockfiles, Subresource Integrity (SRI) for CDN assets, signed commits/artifacts, provenance (SLSA).
+
+{% aside type="caution" title="Frontend pitfall" %}
+Client-side validation improves UX but provides **zero integrity guarantees**. Anything the browser sends can be modified with DevTools or a proxy – always validate again on the server.
+{% /aside %}
+
+## Availability
+
+Systems and data are accessible to authorized users when they need them.
+
+- **Capacity & resilience:** load balancing, autoscaling, multi-AZ deployments, CDNs and DDoS protection.
+- **Defensive limits:** rate limiting, request-size limits, timeouts, pagination, circuit breakers.
+- **Recovery:** test restoring backups against agreed recovery time and data loss objectives.
+
+Example: the subscription endpoint limits work per request. The limits are illustrative, not a complete availability strategy or an email verification procedure.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```js
+// Catastrophic backtracking (ReDoS): nested quantifiers on attacker input
+const emailRe = /^([a-zA-Z0-9]+)*@example\.com$/;
+app.post('/subscribe', (req, res) => res.json({ ok: emailRe.test(req.body.email) }));
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```js
+import rateLimit from 'express-rate-limit';
+
+app.use(express.json({ limit: '10kb' }));               // bound payload size
+app.post('/subscribe', rateLimit({ windowMs: 60_000, limit: 10 }), (req, res) => {
+  const email = String(req.body.email ?? '').slice(0, 254); // bound input length
+  res.json({ ok: /^[^\s@]+@example\.com$/.test(email) });   // linear-time pattern
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+## Beyond the triad
+
+Terminology varies. Some definitions of integrity include authenticity and non-repudiation. Privacy also concerns the effects of legitimate data processing on people, even when no breach occurs.
+
+| Term | Meaning | Example control |
+| --- | --- | --- |
+| **Authenticity** | The origin of data/identity is genuine | Digital signatures, mTLS, passkeys |
+| **Non-repudiation** | Evidence supports resolving a dispute about an action | Signed records that reveal tampering; attribution depends on key custody and identity checks |
+| **Accountability** | Actions can be traced to a responsible party | Protected logs linking individual accounts to actions |
+| **Privacy** | Manage risks to people from processing their data | Limit collection, purposes and retention; determine the applicable legal basis rather than assuming consent |
+
+For how a service verifies identity, decides access and records activity, see **AAA** in [Cybersecurity Principles](/en/fundamentals/security-principles/).
+
+## Exercise: classify these incidents
+
+Identify the affected objectives before reading the second column. What evidence would change your judgment? Estimate severity from actual or plausible consequences, not from the incident label. [Threat modeling](/en/fundamentals/threat-modeling/) also considers likelihood when assessing future risk.
+
+| Example incident | Affected objectives | Evidence needed to judge severity |
+| --- | --- | --- |
+| Ransomware overwrites files with encrypted copies that staff cannot read | Integrity and availability; disclosure requires separate evidence | Which services stopped? Can files be restored? Was data copied out? |
+| An invoice's IBAN is changed without authorization via CSRF | Integrity | Was a payment sent to the wrong account? |
+| A public S3 listing exposes customer names in object keys | Confidentiality of names; `s3:ListBucket` does not grant `s3:GetObject` | How many names were visible? Could anyone also read the files? |
+| One client slows down the API in the absence of rate limits | Availability | Which users missed deadlines, and for how long? |
+
+## References
+
+- [NIST SP 800-12 Rev. 1 – An Introduction to Information Security](https://csrc.nist.gov/pubs/sp/800/12/r1/final)
+- [NIST Glossary: Confidentiality](https://csrc.nist.gov/glossary/term/confidentiality), [Integrity](https://csrc.nist.gov/glossary/term/integrity), [Availability](https://csrc.nist.gov/glossary/term/availability)
+- [NIST: Non-repudiation](https://csrc.nist.gov/glossary/term/non_repudiation) and [Privacy Framework](https://www.nist.gov/privacy-framework)
+- [Amazon S3: ListObjectsV2](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListObjectsV2.html) and [GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)
+- [BSI IT-Grundschutz-Kompendium](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/IT-Grundschutz-Kompendium/it-grundschutz-kompendium_node.html)
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)

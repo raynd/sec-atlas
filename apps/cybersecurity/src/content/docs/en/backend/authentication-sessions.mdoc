@@ -1,0 +1,446 @@
+---
+slug: en/backend/authentication-sessions
+title: Authentication & sessions
+description: Password hashing with Argon2id, NIST SP 800-63B-4, MFA and passkeys, credential stuffing defenses, safe resets, session management and JWT pitfalls.
+sidebar:
+  order: 3
+  label: Authentication & sessions
+---
+
+{% related-concepts title="Learning connections" %}
+- **Related control:** [Authorization](/en/backend/access-control/) decides what an authenticated user may access.
+- **Detection:** Monitor authentication events using [security logging](/en/backend/errors-logging-monitoring/), without recording credentials.
+- **Related vulnerability:** [CSRF and cookies](/en/frontend/csrf-and-cookies/) explain risks in browser session handling.
+{% /related-concepts %}
+
+Authentication proves *who* is making a request; session management keeps that proof alive across requests. Both are favourite targets because a single flaw – a fast hash, a reusable reset token, a session ID that survives login, a JWT whose algorithm the attacker picks – hands over whole accounts.
+This page covers the server side. For token storage in the browser, see [Tokens & client storage](/en/frontend/tokens-and-client-storage/).
+
+{% aside type="tip" title="TL;DR" %}
+- Store passwords with **Argon2id** (min. 19 MiB, 2 iterations, parallelism 1), scrypt or – legacy – bcrypt. Never MD5/SHA-x alone.
+- Follow **NIST SP 800-63B-4**: length over complexity, no forced rotation, block breached passwords, rate-limit attempts.
+- Offer **phishing-resistant MFA** – passkeys/WebAuthn bind credentials to the origin; SMS and TOTP codes can be phished.
+- **Regenerate the session ID on login**, enforce idle + absolute timeouts, destroy sessions server-side on logout.
+- Verify JWTs with a **pinned algorithm**, plus `exp`, `iss`, `aud`; keep them short-lived and never put secrets in the payload.
+{% /aside %}
+
+## Password storage
+
+Passwords must be stored with a **slow, salted, memory-hard password hashing function** – not a general-purpose hash and not encryption. If the database leaks, every guess must cost the attacker real time and memory.
+
+| Algorithm | OWASP minimum configuration | Notes |
+| --- | --- | --- |
+| **Argon2id** (preferred) | `m=19456` (19 MiB), `t=2`, `p=1` | Winner of the Password Hashing Competition; memory-hard; use the `id` variant |
+| **scrypt** | `N=2^17` (128 MiB), `r=8`, `p=1` | Use when Argon2id is unavailable |
+| **bcrypt** (legacy) | Work factor ≥ 10 | Only the first **72 bytes** of input are used – enforce a max length or avoid for new systems |
+| **PBKDF2-HMAC-SHA256** | 600,000 iterations | Use when FIPS-140 compliance is required; not memory-hard |
+| MD5, SHA-1, SHA-256 (plain or salted) | ❌ never | Billions of guesses per second on GPUs |
+
+Salts are generated and stored inside the hash string by these libraries automatically – you do not manage them yourself. An optional **pepper** (a secret kept in a KMS/HSM, not in the DB) adds protection if only the database leaks.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+import { createHash } from 'node:crypto';
+
+// Fast, unsalted hash: identical passwords → identical hashes, GPU-crackable
+const passwordHash = createHash('md5').update(password).digest('hex');
+
+// "Encrypting" passwords is also wrong: whoever has the key has all passwords
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import argon2 from 'argon2';
+
+const OPTIONS = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 };
+
+export const hashPassword = (pw: string) => argon2.hash(pw, OPTIONS);
+
+export async function verifyPassword(stored: string, pw: string) {
+  const ok = await argon2.verify(stored, pw);
+  // Transparently upgrade old hashes after a successful login
+  if (ok && argon2.needsRehash(stored, OPTIONS)) {
+    await saveNewHash(await hashPassword(pw));
+  }
+  return ok;
+}
+```
+```py
+from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
+
+ph = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)  # Argon2id
+
+stored = ph.hash(password)
+
+def verify(stored: str, password: str) -> bool:
+    try:
+        ph.verify(stored, password)
+    except VerifyMismatchError:
+        return False
+    if ph.check_needs_rehash(stored):
+        save_new_hash(ph.hash(password))
+    return True
+```
+{% /tabitem %}
+{% /tabs %}
+
+- The libraries above (`argon2` on npm, `argon2-cffi` on PyPI) produce PHC-format strings (`$argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>`) that contain parameters and salt, so you can raise the cost later and rehash on login.
+- Tune parameters so that hashing takes a few hundred milliseconds on your hardware, and **rate-limit** the login endpoint – expensive hashing is also a DoS vector.
+
+## NIST SP 800-63B-4 in practice
+
+[NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) (final, July 2025) is the reference most modern password policies follow:
+
+| Rule | Requirement |
+| --- | --- |
+| Minimum length | **15 characters** when the password is the only factor; **8** when it is used as part of MFA |
+| Maximum length | Should permit **at least 64** characters (passphrases) |
+| Composition rules | **Shall not** be imposed (no "1 upper, 1 digit, 1 symbol") |
+| Periodic rotation | **Shall not** be required – force a change only on evidence of compromise |
+| Blocklist | **Shall** compare new passwords against commonly used, expected or compromised values |
+| Throttling | Limit failed attempts (rate limiting) |
+| Phishing resistance | Verifiers **shall offer** at least one phishing-resistant option at AAL2 |
+| SMS / voice (PSTN) | Allowed only as a **restricted** authenticator |
+
+## Multi-factor authentication
+
+| Factor | Example | Phishing-resistant? | Notes |
+| --- | --- | --- | --- |
+| SMS / voice OTP | 6-digit code via SMS | ❌ | SIM swap, SS7 interception, real-time phishing proxies |
+| E-mail OTP / magic link | Code or link by e-mail | ❌ | Only as strong as the mailbox |
+| TOTP (RFC 6238) | Authenticator app | ❌ | Offline and cheap, but codes can be relayed by a phishing proxy |
+| Push approval | "Approve sign-in?" | ❌ | MFA fatigue / push bombing – number matching reduces, but does not eliminate, the risk |
+| **FIDO2 / WebAuthn** | Passkey, security key, platform authenticator | ✅ | Credential is bound to the origin; nothing to type, nothing to relay |
+
+{% aside type="note" title="Why WebAuthn resists phishing" %}
+The browser – not the user – puts the real origin into the signed data, and the authenticator only releases a credential for the matching relying-party ID. A look-alike domain such as `examp1e.com` simply cannot get a valid assertion for `example.com`.
+{% /aside %}
+
+## Passkeys (WebAuthn) overview
+
+A **passkey** is a FIDO2/WebAuthn credential: a key pair whose private key never leaves the authenticator (or the user's synced password manager), and whose public key is stored by your server. There is no shared secret to steal from your database.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser
+    participant K as Authenticator
+    participant S as Server (RP)
+    Note over U,S: Registration
+    B->>S: Request creation options
+    S-->>B: challenge, rp.id, user.id, allowed algorithms
+    B->>K: navigator.credentials.create()
+    K->>U: Verify user (biometric / PIN)
+    K-->>B: New public key + credential ID, signed over challenge
+    B->>S: Attestation incl. clientDataJSON (challenge + origin)
+    S->>S: Verify challenge, origin, rpIdHash, store public key
+    Note over U,S: Authentication
+    B->>S: Request options
+    S-->>B: Fresh challenge, rpId
+    B->>K: navigator.credentials.get()
+    K->>U: Verify user
+    K-->>B: Signature over authenticatorData + hash of clientDataJSON
+    B->>S: Assertion
+    S->>S: Verify signature with stored public key, challenge, origin, rpIdHash, UV flag
+    S-->>B: Session established
+```
+
+Server-side checklist:
+
+- Generate a **fresh, high-entropy challenge** per ceremony, store it in the server-side session and accept it only once.
+- Verify **origin**, **RP ID hash**, challenge, signature and the **user verification (UV)** flag your policy requires. Use a vetted library – e.g. SimpleWebAuthn (Node), py_webauthn (Python), java-webauthn-server or WebAuthn4J (Java) – rather than hand-written CBOR/COSE parsing.
+- Use a fixed RP ID configured on the server (e.g. `example.com`); WebAuthn only works in secure contexts (HTTPS, or `http://localhost` in development).
+- Treat the **AAGUID** (authenticator model ID) as a UX hint only – never as a security decision.
+- Keep a fallback and an account-recovery path that is not weaker than the passkey itself.
+
+Client side, use the native API (feature-detect, then parse the server's JSON options):
+
+```ts
+const caps = await PublicKeyCredential.getClientCapabilities?.();
+const optionsJSON = await fetch('/webauthn/login/options', { method: 'POST' }).then((r) => r.json());
+const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(optionsJSON);
+
+const credential = await navigator.credentials.get({
+  publicKey,
+  mediation: caps?.conditionalGet ? 'conditional' : 'optional', // autofill UI when available
+});
+await fetch('/webauthn/login/verify', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify((credential as PublicKeyCredential).toJSON()),
+});
+```
+
+`getClientCapabilities()`, `parseRequestOptionsFromJSON()` and `toJSON()` are recent additions; load the `webauthn-polyfills` package for older browsers.
+
+## Credential stuffing and brute force
+
+**Credential stuffing** replays username/password pairs leaked from *other* sites; **password spraying** tries a few common passwords against many accounts; **brute force** hammers one account.
+
+| Control | Helps against | Trade-off |
+| --- | --- | --- |
+| Rate limiting per IP **and** per account (sliding window, exponential back-off) | Brute force, spraying | Distributed botnets rotate IPs → combine with per-account limits |
+| Hard account lockout | Brute force | Lets attackers lock out victims (DoS) – prefer temporary, progressive delays |
+| CAPTCHA / bot detection after failures | Automated stuffing | Accessibility and UX cost |
+| **MFA / passkeys** | All three | The strongest control: a stolen password alone is useless |
+| Breached-password check | Stuffing, spraying | Needs an API call or local list |
+| Device/IP reputation, impossible-travel alerts | Stuffing | Requires telemetry; risk of false positives |
+
+### Breached-password check with k-anonymity
+
+The Have I Been Pwned **Pwned Passwords** range API only ever receives the **first 5 hex characters** of the password's SHA-1 hash and returns all matching suffixes – the password itself never leaves your server.
+
+```ts
+import { createHash } from 'node:crypto';
+
+export async function isBreached(password: string): Promise<boolean> {
+  // SHA-1 is used only as a lookup key here – never for storing passwords
+  const hash = createHash('sha1').update(password).digest('hex').toUpperCase();
+  const prefix = hash.slice(0, 5);
+  const suffix = hash.slice(5);
+
+  const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+    headers: { 'Add-Padding': 'true' },          // hides the real response size
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!res.ok) return false;                     // decide: fail open or closed for your risk
+  const body = await res.text();
+  return body.split('\n').some((line) => {
+    const [s, count] = line.trim().split(':');
+    return s === suffix && Number(count) > 0;    // padded entries have count 0
+  });
+}
+```
+
+## User enumeration
+
+Login, registration and reset endpoints must not reveal whether an account exists.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+const user = await db.user.findUnique({ where: { email } });
+if (!user) return res.status(404).json({ error: 'No account with this e-mail' });
+if (!(await argon2.verify(user.passwordHash, password)))
+  return res.status(401).json({ error: 'Wrong password' });   // different message + timing
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+// Pre-computed hash of a random string with the same parameters
+const DUMMY_HASH = await argon2.hash(crypto.randomUUID(), OPTIONS);
+
+const user = await db.user.findUnique({ where: { email } });
+// Always run one Argon2 verification so both paths take similar time
+const ok = await argon2.verify(user?.passwordHash ?? DUMMY_HASH, password);
+if (!user || !ok) {
+  return res.status(401).json({ error: 'Invalid e-mail or password' });
+}
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Use **identical messages and status codes**; for registration and reset, answer "If an account exists, we sent you an e-mail".
+- Response **timing** leaks too: skipping the hash for unknown users makes them measurably faster.
+
+## Password reset flows
+
+{% steps %}
+1. User requests a reset → always respond with the same generic message.
+2. Generate a **random token** with a CSPRNG (≥ 128 bits, e.g. `crypto.randomBytes(32)`), store only its **hash** (SHA-256 is fine for high-entropy tokens) with user ID and expiry.
+3. Send a link via the verified channel; keep the token **short-lived** (e.g. 15–60 minutes) and **single-use**. Build the link from a configured base URL – never from the `Host` header (host-header poisoning).
+4. On use: look up by hash, check expiry, set the new password (apply the same policy and breached check), **invalidate the token and all existing sessions**, and notify the user.
+5. Do not log the user in automatically if MFA is enabled – require the second factor.
+{% /steps %}
+
+Set `Referrer-Policy: no-referrer` (or `strict-origin`) on the reset page so the token in the URL does not leak to third-party resources.
+
+## Session management
+
+| Requirement | Why |
+| --- | --- |
+| **Regenerate the session ID** on login and privilege change | Prevents **session fixation** (attacker plants a known ID before the victim logs in) |
+| Cookie flags `HttpOnly`, `Secure`, `SameSite=Lax`/`Strict`, `__Host-` prefix | Prevents theft via XSS, plaintext transport and cross-site sending (see [CSRF & cookies](/en/frontend/csrf-and-cookies/)) |
+| **Idle timeout** (OWASP: commonly 2–5 min for high-value, 15–30 min for low-risk apps) | Limits the window for unattended devices |
+| **Absolute timeout** (e.g. 4–8 h for an office-day application) | Limits the lifetime of a stolen session |
+| **Server-side invalidation** on logout, password change, MFA change | A deleted cookie does not kill a copied session |
+| Session IDs from a CSPRNG with ≥ 64 bits of entropy | Prevents guessing |
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+app.post('/login', async (req, res) => {
+  const user = await authenticate(req.body);
+  if (!user) return res.sendStatus(401);
+  req.session.userId = user.id;     // same session ID as before login → fixation
+  res.sendStatus(204);
+});
+
+app.post('/logout', (req, res) => {
+  res.clearCookie('connect.sid');   // session stays valid in the store
+  res.sendStatus(204);
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import session from 'express-session';
+
+app.use(session({
+  name: '__Host-sid',
+  secret: process.env.SESSION_SECRET!,
+  store: redisStore,                       // server-side store, not MemoryStore
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,                           // idle timeout: refreshed on activity
+  cookie: { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 30 * 60_000 },
+}));
+
+const ABSOLUTE_TIMEOUT_MS = 8 * 60 * 60_000;
+app.use((req, res, next) => {
+  if (req.session.createdAt && Date.now() - req.session.createdAt > ABSOLUTE_TIMEOUT_MS) {
+    return req.session.destroy(() => res.sendStatus(401));
+  }
+  next();
+});
+
+app.post('/login', async (req, res, next) => {
+  const user = await authenticate(req.body);
+  if (!user) return res.status(401).json({ error: 'Invalid e-mail or password' });
+  req.session.regenerate((err) => {        // new ID, old one is discarded
+    if (err) return next(err);
+    req.session.userId = user.id;
+    req.session.createdAt = Date.now();
+    req.session.save((err2) => (err2 ? next(err2) : res.sendStatus(204)));
+  });
+});
+
+app.post('/logout', (req, res, next) => {
+  req.session.destroy((err) => {           // removes it from the store
+    if (err) return next(err);
+    res.clearCookie('__Host-sid', { path: '/', secure: true, httpOnly: true, sameSite: 'lax' });
+    res.sendStatus(204);
+  });
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+## JWT pitfalls
+
+A JWT is a **signed** (not encrypted) set of claims. Its payload is Base64url-encoded – anyone holding the token can read it.
+
+| Pitfall | Attack | Fix |
+| --- | --- | --- |
+| `alg: none` accepted | Attacker strips the signature and sets `"alg":"none"` | Allowlist algorithms; modern libraries reject `none` unless explicitly enabled |
+| **Algorithm confusion** (RS256 → HS256) | Verifier reads `alg` from the token; attacker signs with HMAC using the server's **public** key as the secret | Pin the expected algorithm per key; never derive it from the token header |
+| `decode()` instead of `verify()` | No signature check at all | Always verify; treat decoded-only data as untrusted |
+| Missing `exp` / `iss` / `aud` validation | Expired tokens or tokens issued for another service are accepted | Validate all three; require `exp` |
+| Weak HMAC secret | Offline brute force of the secret (e.g. with hashcat) | ≥ 256-bit random secret from a vault, or asymmetric keys |
+| Long-lived tokens without revocation | Stolen token works for days; logout does nothing | Short-lived access tokens (minutes) + rotating refresh tokens or server-side sessions; denylist by `jti` if needed |
+| Sensitive data in payload | PII/secrets readable by anyone with the token | Put only identifiers and needed claims; use JWE or opaque tokens if confidentiality is needed |
+| Untrusted `kid` / `jku` / `x5u` header | Attacker points the verifier to their own key | Resolve keys only from a configured JWKS URL / key store |
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+import jwt from 'jsonwebtoken';
+
+// No expiry, weak hard-coded secret, sensitive data in a readable payload
+const token = jwt.sign({ sub: user.id, email: user.email, role: user.role, iban: user.iban }, 'secret');
+
+// decode() does NOT verify the signature
+const claims = jwt.decode(req.headers.authorization!.slice(7)) as jwt.JwtPayload;
+if (claims.role === 'admin') grantAdmin();
+
+// verify() without pinned algorithm, issuer, audience or max age
+const claims2 = jwt.verify(token, key);
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+const ISSUER = 'https://login.example.com/';
+const JWKS = createRemoteJWKSet(new URL(`${ISSUER}.well-known/jwks.json`));
+
+export async function verifyAccessToken(token: string) {
+  const { payload } = await jwtVerify(token, JWKS, {
+    algorithms: ['RS256'],             // pinned – never taken from the token header
+    issuer: ISSUER,
+    audience: 'api://orders',
+    maxTokenAge: '15m',
+    requiredClaims: ['exp', 'sub'],
+  });
+  return payload;
+}
+```
+```ts
+// Same idea with jsonwebtoken
+const claims = jwt.verify(token, publicKeyPem, {
+  algorithms: ['RS256'],
+  issuer: 'https://login.example.com/',
+  audience: 'api://orders',
+  maxAge: '15m',
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- For first-party web apps, a classic **server-side session cookie** is often simpler and easier to revoke than JWTs. Use JWTs where they shine: stateless verification across services and federated identity (OIDC).
+
+## Prevention checklist
+
+- Argon2id (or scrypt/bcrypt with OWASP parameters) with automatic rehash on login.
+- Password policy per SP 800-63B-4: length-based, no composition rules, no forced rotation, breached-password blocklist.
+- Offer passkeys/WebAuthn; treat SMS as a restricted fallback; require MFA for admins.
+- Rate-limit login, MFA, reset and registration endpoints per account and per IP; alert on stuffing patterns.
+- Generic error messages and constant-ish timing for login, registration and reset.
+- Reset tokens: CSPRNG, hashed at rest, short-lived, single-use; invalidate sessions after reset.
+- Regenerate session IDs on login; idle and absolute timeouts; server-side logout; secure cookie flags.
+- JWT: pinned algorithms, validate `exp`/`iss`/`aud`, short lifetimes, no secrets in payload, keys from a JWKS/vault.
+- Re-authenticate (or step-up with MFA) before sensitive actions: e-mail/password change, payout, MFA reset.
+
+## How to test / detect
+
+- **Burp Suite Intruder / Turbo Intruder:** test rate limiting and lockout; compare response length and timing for existing vs. non-existing users.
+- **Session fixation:** note the session cookie before login, log in, and check whether it changed. After logout, replay the old cookie.
+- **JWT:** Burp's JWT Editor extension or `jwt_tool` to try `alg: none`, algorithm confusion, `kid` injection, expired tokens and tokens from another audience.
+- **Reset flow:** reuse a token twice, use it after expiry, change the `Host` header on the reset request, check whether old sessions survive.
+- **Code review / SAST:** Semgrep rules for `jwt.decode` used for authorization, `createHash('md5'|'sha1')` near passwords, missing `regenerate()`.
+- **Monitoring:** alert on spikes of failed logins, many accounts per IP, and logins from new devices (see [Errors, logging & monitoring](/en/backend/errors-logging-monitoring/)).
+
+## Mapping
+
+| Weakness | CWE | OWASP Top 10:2025 | CIA | Typical severity |
+| --- | --- | --- | --- | --- |
+| Weak password hashing | [CWE-916](https://cwe.mitre.org/data/definitions/916.html) | [A04 Cryptographic Failures](https://owasp.org/Top10/2025/A04_2025-Cryptographic_Failures/) | C | {% severity level="high" /%} |
+| Improper authentication | [CWE-287](https://cwe.mitre.org/data/definitions/287.html) | [A07 Authentication Failures](https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/) | C, I | {% severity level="critical" /%} |
+| No brute-force protection | [CWE-307](https://cwe.mitre.org/data/definitions/307.html) | A07 | C, I | {% severity level="high" /%} |
+| Weak password requirements | [CWE-521](https://cwe.mitre.org/data/definitions/521.html) | A07 | C | {% severity level="medium" /%} |
+| Session fixation | [CWE-384](https://cwe.mitre.org/data/definitions/384.html) | A07 | C, I | {% severity level="high" /%} |
+| Insufficient session expiration | [CWE-613](https://cwe.mitre.org/data/definitions/613.html) | A07 | C, I | {% severity level="medium" /%} |
+| JWT signature not verified | [CWE-347](https://cwe.mitre.org/data/definitions/347.html) | A04 | C, I | {% severity level="critical" /%} |
+| Weak reset mechanism | [CWE-640](https://cwe.mitre.org/data/definitions/640.html) | A07 | C, I | {% severity level="high" /%} |
+| User enumeration (observable discrepancy) | [CWE-204](https://cwe.mitre.org/data/definitions/204.html) | A07 (related) | C | {% severity level="low" /%} |
+
+{% linkcard title="Next: SSRF" href="/en/backend/ssrf/" description="Server-side request forgery, cloud metadata and safe URL fetching." /%}
+
+## References
+
+- [OWASP Top 10:2025 – A07 Authentication Failures](https://owasp.org/Top10/2025/A07_2025-Authentication_Failures/)
+- [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+- [OWASP Multifactor Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html)
+- [OWASP Forgot Password Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html)
+- [OWASP Credential Stuffing Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html)
+- [NIST SP 800-63B-4 – Authentication and Authenticator Management](https://pages.nist.gov/800-63-4/sp800-63b.html)
+- [W3C Web Authentication Level 3](https://www.w3.org/TR/webauthn-3/), [MDN Web Authentication API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API), [passkeys.dev](https://passkeys.dev/)
+- [Have I Been Pwned – API v3 (Pwned Passwords range API)](https://haveibeenpwned.com/API/v3)
+- [RFC 8725 – JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725), [RFC 7519 – JWT](https://www.rfc-editor.org/rfc/rfc7519)
+- [PortSwigger Web Security Academy – Authentication](https://portswigger.net/web-security/authentication), [JWT attacks](https://portswigger.net/web-security/jwt), [Algorithm confusion](https://portswigger.net/web-security/jwt/algorithm-confusion)
+- [jose (panva)](https://github.com/panva/jose)

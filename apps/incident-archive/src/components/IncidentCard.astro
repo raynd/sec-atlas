@@ -36,8 +36,8 @@ const incidentDate = incident.incidentPeriod.status === 'unknown'
 		? `${formatDate(incident.incidentPeriod.start, locale)} – ${formatDate(incident.incidentPeriod.end, locale)}`
 		: `${incident.incidentPeriod.status === 'approximate' ? `${ui.approximately} ` : ''}${formatDate(incident.incidentPeriod.start, locale)}`;
 const searchText = [
-	incident.translations.default.title,
-	incident.translations.default.summary,
+	incident.translations.en.title,
+	incident.translations.en.summary,
 	incident.translations.de.title,
 	incident.translations.de.summary,
 	incident.source.publisher,
@@ -58,9 +58,9 @@ const searchText = [
 	...(incident.lessons ?? []).flatMap(localized),
 	...(incident.defenses ?? []).flatMap(localized),
 	...(incident.relatedConcepts ?? []).flatMap(({ labels }) => localized(labels)),
-	...incident.categories.flatMap((id) => [categories[id].default, categories[id].de]),
-	...incident.attackTypes.flatMap((id) => [attackTypes[id].default, attackTypes[id].de]),
-	...incident.industries.flatMap((id) => [industries[id].default, industries[id].de]),
+	...incident.categories.flatMap((id) => [categories[id].en, categories[id].de]),
+	...incident.attackTypes.flatMap((id) => [attackTypes[id].en, attackTypes[id].de]),
+	...incident.industries.flatMap((id) => [industries[id].en, industries[id].de]),
 ].join(' ').toLowerCase();
 const incidentUrl = appUrl('incident-archive', locale, `incidents/${incident.slug}`, import.meta.env.DEV);
 ---

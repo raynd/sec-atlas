@@ -9,7 +9,7 @@ Use the [local setup](../README.md#run-locally) first. This guide covers
 
 The [application registry](../packages/ui/navigation.mjs) is the source of truth for URL prefixes,
 local ports, labels, locales, visibility and composition destinations. The public origin is
-`https://raynd.github.io`. Append `default/` (English) or `de/` (German) to each prefix. The bare
+`https://raynd.github.io`. Append `en/` (English) or `de/` (German) to each prefix. The bare
 entry point of each app redirects to English. All article URLs end in `/`. Incident records are
 curated static content: builds do not ingest feeds or depend on an external news API.
 
@@ -27,7 +27,7 @@ curated static content: builds do not ingest feeds or depend on an external news
 ```text
 apps/<id>/
   package.json, astro.config.mjs, markdoc.config.mjs, sidebar.mjs
-  src/content.config.ts, src/content/docs/{default,de}/
+  src/content.config.ts, src/content/docs/{en,de}/
   dist/                         independent build
 packages/
   ui/                           navigation, tokens, themes, components, scripts, logo and favicon
@@ -235,14 +235,14 @@ Compatibility pages are not search results or sitemap entries. They are HTML red
 
 ## Adding an article
 
-1. Choose the owner in the table. Create matching `.mdoc` paths in both `apps/<id>/src/content/docs/default/`
+1. Choose the owner in the table. Create matching `.mdoc` paths in both `apps/<id>/src/content/docs/en/`
    and `de/`. Use a localized title and description. If specifying `slug`, include the locale, e.g.
-   `default/frontend/xss` and `de/frontend/xss`. Keep actual review records per language; omit `review`
+   `en/frontend/xss` and `de/frontend/xss`. Keep actual review records per language; omit `review`
    if none exists. Do not fabricate translations or reviews.
 2. Add the locale-free slug to `apps/<id>/sidebar.mjs` in editorial order. Translate group labels.
    The localized `index.mdoc` files are entry points, not sidebar topics.
 3. For new cross-app Markdoc links, use `/<id>/<locale>/<slug>/`, e.g.
-   `/cybersecurity/de/frontend/xss/` or `/portal/default/reference/glossary/`. Do not embed ports or
+   `/cybersecurity/de/frontend/xss/` or `/portal/en/reference/glossary/`. Do not embed ports or
    `/sec-atlas/`. Old `/<locale>/<slug>/` links are resolved using the inventory. Relative links
    resolve against the **public route**, not the folder holding the source. Use `AppLink` or `appUrl`
    for Astro UI. Navigation is by ordinary links; both the language and the target app's dev port matter.

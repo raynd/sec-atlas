@@ -8,7 +8,7 @@ in an [issue](https://github.com/raynd/sec-atlas/issues) before starting work.
 ## Edit an article
 
 1. Find the [owning application](docs/architecture.md#applications-and-routes). Edit the matching
-   files under `apps/<id>/src/content/docs/default/` and `de/`. Preserve explicit slugs:
+   files under `apps/<id>/src/content/docs/en/` and `de/`. Preserve explicit slugs:
    a public URL need not match the source path. For new pages, follow
    [adding an article](docs/architecture.md#adding-an-article), including the sidebar step.
 2. Cite primary sources and date claims that can change. Distinguish requirements from

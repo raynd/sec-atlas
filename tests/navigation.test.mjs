@@ -163,7 +163,7 @@ test('old and explicit article links retain language, query and fragment across 
 		resolveLink(old, true),
 		`http://localhost:${apps.cybersecurity.port}${resolveLink(old)}`,
 	);
-	assert.equal(resolveLink('/portal/default/'), appUrl('portal', 'default'));
+	assert.equal(resolveLink('/portal/en/'), appUrl('portal', 'en'));
 	assert.throws(() => resolveLink('/de/nonexistent/'), /Unknown legacy link/);
 	assert.throws(() => appUrl('portal', 'unknown'), /Unknown application or locale/);
 	for (const link of ['../overview/', '#heading', 'https://example.org/', '//example.org/']) {

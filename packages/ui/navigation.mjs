@@ -1,7 +1,7 @@
 export const origin = 'https://raynd.github.io';
 export const projectBase = process.env.SECATLAS_NODE === 'true' ? '/' : '/sec-atlas/';
 export const locales = {
-	default: { label: 'English', lang: 'en' },
+	en: { label: 'English', lang: 'en' },
 	de: { label: 'Deutsch', lang: 'de' },
 };
 
@@ -10,7 +10,7 @@ export function application(id, port, en, de, visible = true) {
 	return {
 		id,
 		name: en,
-		labels: { default: en, de },
+		labels: { en, de },
 		base: projectBase + destination,
 		port,
 		destination,
@@ -73,9 +73,9 @@ function topic(path, en, de, fragment = '', germanFragment = '') {
 	const route = path ? `${path}/` : '';
 	return {
 		appId: undefined,
-		labels: { default: en, de },
+		labels: { en, de },
 		paths: {
-			default: `${route}${fragment ? `#${fragment}` : ''}`,
+			en: `${route}${fragment ? `#${fragment}` : ''}`,
 			de: `${route}${germanFragment ? `#${germanFragment}` : ''}`,
 		},
 	};
@@ -85,8 +85,8 @@ function appTopic(id, en, de, fragment = '') {
 	const destination = fragment ? `#${fragment}` : '';
 	return {
 		appId: id,
-		labels: { default: en, de },
-		paths: { default: destination, de: destination },
+		labels: { en, de },
+		paths: { en: destination, de: destination },
 	};
 }
 
@@ -98,12 +98,12 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
  *   palette: 'indigo'|'teal'|'violet'|'amber'|'rose'|'green'|'slate-blue'|'cobalt',
  *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain'|'archive',
  *   related?: string[],
- *   featureQuestion?: { default: string, de: string },
+ *   featureQuestion?: { en: string, de: string },
  *   icon: import('@astrojs/starlight/types').StarlightIcon,
  *   aliases?: Record<string, string>,
- *   description?: { default: string, de: string },
+ *   description?: { en: string, de: string },
  *   topics: (ReturnType<typeof topic>|ReturnType<typeof appTopic>)[],
- *   resources?: { href: string, labels: { default: string, de: string } }[]
+ *   resources?: { href: string, labels: { en: string, de: string } }[]
  * }} Application
  */
 
@@ -129,12 +129,12 @@ const entries = [
 		motif: 'network',
 		related: ['governance', 'ot-iot-supply-chain'],
 		featureQuestion: {
-			default: 'Which assets does a service depend on, and what could put them at risk?',
+			en: 'Which assets does a service depend on, and what could put them at risk?',
 			de: 'Von welchen Werten hängt ein Dienst ab und was könnte sie gefährden?',
 		},
 		icon: 'padlock',
 		description: {
-			default: 'Protect data, applications and networks throughout their lifecycle.',
+			en: 'Protect data, applications and networks throughout their lifecycle.',
 			de: 'Schütze Daten, Anwendungen und Netzwerke über ihren gesamten Lebenszyklus.',
 		},
 		topics: [
@@ -150,13 +150,13 @@ const entries = [
 			{
 				href: cisaCatalog,
 				labels: {
-					default: 'CISA Known Exploited Vulnerabilities Catalog',
+					en: 'CISA Known Exploited Vulnerabilities Catalog',
 					de: 'CISA-Katalog ausgenutzter Schwachstellen',
 				},
 			},
 			{
 				href: 'https://www.cisa.gov/news-events/cybersecurity-advisories',
-				labels: { default: 'CISA Cybersecurity Advisories', de: 'CISA-Sicherheitshinweise' },
+				labels: { en: 'CISA Cybersecurity Advisories', de: 'CISA-Sicherheitshinweise' },
 			},
 		],
 	},
@@ -166,18 +166,18 @@ const entries = [
 		motif: 'framework',
 		related: ['personnel-security', 'strategic-security'],
 		featureQuestion: {
-			default: 'Who is responsible for protecting personal data and keeping services running?',
+			en: 'Who is responsible for protecting personal data and keeping services running?',
 			de: 'Wer ist für den Schutz personenbezogener Daten und den laufenden Betrieb zuständig?',
 		},
 		resources: [
 			{
 				href: 'https://www.nist.gov/cyberframework',
-				labels: { default: 'NIST Cybersecurity Framework', de: 'NIST Cybersecurity Framework' },
+				labels: { en: 'NIST Cybersecurity Framework', de: 'NIST Cybersecurity Framework' },
 			},
 		],
 		icon: 'list-format',
 		description: {
-			default: 'Decide who owns risk, how decisions are made and what evidence to keep.',
+			en: 'Decide who owns risk, how decisions are made and what evidence to keep.',
 			de: 'Kläre, wer Risiken verantwortet, wie Entscheidungen fallen und welche Nachweise zählen.',
 		},
 		topics: [
@@ -201,18 +201,18 @@ const entries = [
 		motif: 'perimeter',
 		related: ['personnel-security', 'ot-iot-supply-chain'],
 		featureQuestion: {
-			default: 'How do you decide who can enter a restricted area?',
+			en: 'How do you decide who can enter a restricted area?',
 			de: 'Wie entscheidest du, wer einen geschützten Bereich betreten darf?',
 		},
 		resources: [
 			{
 				href: 'https://csrc.nist.gov/pubs/sp/800/116/r1/final',
-				labels: { default: 'NIST · Facility access', de: 'NIST · Gebäudezutritt' },
+				labels: { en: 'NIST · Facility access', de: 'NIST · Gebäudezutritt' },
 			},
 		],
 		icon: 'setting',
 		description: {
-			default: 'Plan for safe access to facilities and protect the equipment inside.',
+			en: 'Plan for safe access to facilities and protect the equipment inside.',
 			de: 'Plane den sicheren Zutritt zu Standorten und schütze die Geräte vor Ort.',
 		},
 		topics: [
@@ -238,21 +238,21 @@ const entries = [
 		motif: 'roles',
 		related: ['physical-security', 'governance'],
 		featureQuestion: {
-			default: 'What should happen to access rights when someone changes roles or leaves?',
+			en: 'What should happen to access rights when someone changes roles or leaves?',
 			de: 'Was passiert mit Zugriffsrechten bei einem Rollenwechsel oder Austritt?',
 		},
 		resources: [
 			{
 				href: 'https://csrc.nist.gov/pubs/sp/800/50/r1/final',
 				labels: {
-					default: 'NIST · Security and privacy training',
+					en: 'NIST · Security and privacy training',
 					de: 'NIST · Sicherheits- und Datenschutzschulungen',
 				},
 			},
 		],
 		icon: 'comment',
 		description: {
-			default: 'Manage access as roles change and build a culture of safe reporting.',
+			en: 'Manage access as roles change and build a culture of safe reporting.',
 			de: 'Passe Zugriffe bei Rollenwechseln an und fördere eine offene Meldekultur.',
 		},
 		topics: [
@@ -283,21 +283,21 @@ const entries = [
 		motif: 'chain',
 		related: ['cybersecurity', 'physical-security'],
 		featureQuestion: {
-			default: 'How do suppliers and connected devices affect industrial operations?',
+			en: 'How do suppliers and connected devices affect industrial operations?',
 			de: 'Wie beeinflussen Lieferanten und vernetzte Geräte den Betrieb einer Anlage?',
 		},
 		resources: [
 			{
 				href: 'https://csrc.nist.gov/pubs/sp/800/82/r3/final',
 				labels: {
-					default: 'NIST · Guide to OT Security',
+					en: 'NIST · Guide to OT Security',
 					de: 'NIST · Leitfaden zur OT-Sicherheit',
 				},
 			},
 		],
 		icon: 'server',
 		description: {
-			default: 'Trace dependencies between industrial systems, connected devices and suppliers.',
+			en: 'Trace dependencies between industrial systems, connected devices and suppliers.',
 			de: 'Verfolge Abhängigkeiten zwischen Industrieanlagen, vernetzten Geräten und Lieferanten.',
 		},
 		topics: [
@@ -315,21 +315,21 @@ const entries = [
 		motif: 'terrain',
 		related: ['governance', 'cybersecurity'],
 		featureQuestion: {
-			default: 'How can cyber operations and information manipulation reinforce each other?',
+			en: 'How can cyber operations and information manipulation reinforce each other?',
 			de: 'Wie können sich Cyberoperationen und Informationsmanipulation gegenseitig verstärken?',
 		},
 		resources: [
 			{
 				href: 'https://www.nato.int/en/what-we-do/deterrence-and-defence/countering-hybrid-threats',
 				labels: {
-					default: 'NATO · Countering hybrid threats',
+					en: 'NATO · Countering hybrid threats',
 					de: 'NATO · Abwehr hybrider Bedrohungen',
 				},
 			},
 		],
 		icon: 'analytics',
 		description: {
-			default: 'Understand hybrid threats and how societies can prepare for disruption.',
+			en: 'Understand hybrid threats and how societies can prepare for disruption.',
 			de: 'Verstehe hybride Bedrohungen und wie sich Gesellschaften auf Störungen vorbereiten.',
 		},
 		topics: [
@@ -349,13 +349,12 @@ const entries = [
 		motif: 'archive',
 		related: ['cybersecurity', 'governance', 'ot-iot-supply-chain'],
 		featureQuestion: {
-			default: 'What can documented incidents teach us about prevention and recovery?',
+			en: 'What can documented incidents teach us about prevention and recovery?',
 			de: 'Was lehren dokumentierte Vorfälle über Prävention und Wiederherstellung?',
 		},
 		icon: 'document',
 		description: {
-			default:
-				'Study source-checked incident reporting, understand control gaps and learn from recovery.',
+			en: 'Study source-checked incident reporting, understand control gaps and learn from recovery.',
 			de: 'Untersuche quellengeprüfte Berichte, erkenne Kontrolllücken und lerne aus der Wiederherstellung.',
 		},
 		topics: [
@@ -373,7 +372,7 @@ const entries = [
 			{
 				href: 'https://www.cisa.gov/news-events/cybersecurity-advisories',
 				labels: {
-					default: 'CISA Cybersecurity Advisories',
+					en: 'CISA Cybersecurity Advisories',
 					de: 'CISA-Sicherheitshinweise',
 				},
 			},
@@ -401,7 +400,7 @@ export function activeApp(base) {
 /** @param {string | undefined} locale @returns {keyof typeof locales} */
 export function localeKey(locale) {
 	if (locale === 'de') return 'de';
-	if (locale === 'default') return 'default';
+	if (locale === 'en') return 'en';
 	throw new Error(`Unknown locale: ${locale}`);
 }
 

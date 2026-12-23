@@ -1,0 +1,412 @@
+---
+slug: en/risks/owasp-api-top-10
+title: OWASP API Security Top 10:2023
+description: The ten most critical API security risks (2023 edition) with BOLA, mass assignment, rate limiting, BFLA and SSRF code examples plus GraphQL specifics.
+sidebar:
+  order: 2
+  label: API Security Top 10
+---
+
+{% related-concepts title="Learning connections" %}
+- **Standard and framework:** Use the [standards overview](/en/reference/standards-and-regulations/) to place risk lists in context.
+- **Attack and defense:** Study object-level authorization in [access control](/en/backend/access-control/).
+- **Practice:** Test a synthetic authorization scenario in the [isolated backend exercise](/en/practice/backend/).
+{% /related-concepts %}
+
+SPAs, mobile apps and microservices all talk to **APIs** – and APIs expose object IDs, business logic and data structures far more directly than server-rendered pages. The **OWASP API Security Top 10:2023** (the current edition) lists the risks that are specific to, or especially severe in, APIs. As a frontend architect you design the contracts your UI consumes – many of these flaws are visible from the browser's network tab.
+
+{% aside type="tip" title="TL;DR" %}
+- **Authorization is the #1 API problem** – at object level (API1), property level (API3) and function level (API5).
+- Your UI hiding a field or a button is **not** access control: attackers call the API directly.
+- Every endpoint needs **limits**: pagination caps, rate limits, payload sizes, timeouts (API4) – also in GraphQL.
+- Return explicit DTOs, accept explicit allowlisted fields – never `res.json(dbEntity)` or `Object.assign(entity, req.body)`.
+- Treat third-party APIs and user-supplied URLs as untrusted (API7, API10).
+{% /aside %}
+
+## Overview
+
+| ID | Risk | In one line | CIA | Official |
+| --- | --- | --- | --- | --- |
+| API1 | **Broken Object Level Authorization** (BOLA) | Access to other users' objects by changing an ID | C, I | [API1](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) |
+| API2 | **Broken Authentication** | Weak or flawed authentication lets attackers assume identities | C, I | [API2](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/) |
+| API3 | **Broken Object Property Level Authorization** (BOPLA) | Reading (excessive data exposure) or writing (mass assignment) properties you shouldn't | C, I | [API3](https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/) |
+| API4 | **Unrestricted Resource Consumption** | No limits on requests, sizes, pages or paid third-party calls | A (and cost) | [API4](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) |
+| API5 | **Broken Function Level Authorization** (BFLA) | Regular users can call admin/privileged functions | C, I, A | [API5](https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/) |
+| API6 | **Unrestricted Access to Sensitive Business Flows** | Automated abuse of legitimate flows (scalping, spam, referral fraud) | I, A | [API6](https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/) |
+| API7 | **Server Side Request Forgery** (SSRF) | The API fetches an attacker-supplied URL | C, I | [API7](https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/) |
+| API8 | **Security Misconfiguration** | Insecure defaults, CORS, verbose errors, missing TLS/headers | C, I, A | [API8](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/) |
+| API9 | **Improper Inventory Management** | Forgotten versions, undocumented or shadow endpoints | C | [API9](https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/) |
+| API10 | **Unsafe Consumption of APIs** | Blindly trusting data from third-party APIs | C, I | [API10](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/) |
+
+{% aside type="note" title="How it relates to the web Top 10" %}
+API1, API3, API5 and API7 are all forms of [A01 Broken Access Control](/en/risks/owasp-top-10/#a01-broken-access-control) in the web list; API2 corresponds to A07 and API8 to A02. The API list splits authorization up because it is where most real-world API breaches happen.
+{% /aside %}
+
+## API1 Broken Object Level Authorization (BOLA)
+
+APIs expose endpoints that take an object identifier (`/orders/{id}`, `?accountId=`, a field in the JSON body). If the server checks only *that* a user is logged in, but not *whether this user may access this object*, anyone can read or modify other users' data by swapping the ID. Also known as **IDOR**.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor M as Mallory (logged in)
+    participant API as Orders API
+    participant DB as Database
+    M->>API: GET /api/orders/1001 (Mallory's token)
+    API->>DB: find order 1001
+    DB-->>API: Mallory's order
+    API-->>M: 200 OK
+    Note over M: Changes the ID in the URL
+    M->>API: GET /api/orders/1002 (Mallory's token)
+    API->>API: token valid ✔ (authentication only)
+    API->>DB: find order 1002
+    DB-->>API: Bob's order
+    API-->>M: 200 OK – Bob's address and items leaked
+```
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+app.get('/api/orders/:id', requireAuth, async (req, res) => {
+  const order = await db.order.findUnique({ where: { id: req.params.id } });
+  if (!order) return res.sendStatus(404);
+  res.json(order); // no check that order.customerId === req.user.id
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+app.get('/api/orders/:id', requireAuth, async (req, res) => {
+  // The caller's identity comes from the session/token – never from the request
+  const order = await db.order.findFirst({
+    where: { id: req.params.id, customerId: req.user.id },
+  });
+  if (!order) return res.sendStatus(404); // same response for "missing" and "not yours"
+  res.json(toOrderDto(order));
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+**Prevention**
+- Check object ownership/permission in **every** handler that takes an ID – centralise it (policy layer, repository scoped by user/tenant).
+- Use random, non-guessable IDs (UUIDv4) as an extra hurdle, not as the control.
+- Write automated tests with two users: user A must not access user B's objects.
+
+**CWEs:** [CWE-285](https://cwe.mitre.org/data/definitions/285.html) · [CWE-639](https://cwe.mitre.org/data/definitions/639.html) — **Deep dive:** [Access control](/en/backend/access-control/)
+
+## API2 Broken Authentication
+
+Authentication endpoints are exposed to everyone and are a prime target. Typical flaws are missing brute-force protection, weak token validation and leaking whether an account exists.
+
+**Typical examples**
+- Login, OTP or password-reset endpoints without rate limiting (credential stuffing, OTP brute force).
+- JWTs accepted without verifying signature, algorithm, issuer, audience or expiry.
+- API keys or tokens in URLs (end up in logs, history and `Referer`).
+- Sensitive operations (change email/password) without re-authentication.
+
+```ts
+import jwt from 'jsonwebtoken';
+
+// ✅ Pin the algorithm and validate the standard claims
+const claims = jwt.verify(token, publicKey, {
+  algorithms: ['RS256'],
+  issuer: 'https://id.example.com',
+  audience: 'orders-api',
+});
+```
+
+**Prevention**
+- Use standard, well-tested mechanisms (OAuth 2.0/OIDC, proven libraries); don't build your own token formats.
+- Rate-limit and monitor all authentication-related endpoints, including GraphQL mutations.
+- Short-lived access tokens; require re-authentication for sensitive changes; MFA where possible.
+
+**CWEs:** [CWE-204](https://cwe.mitre.org/data/definitions/204.html) · [CWE-307](https://cwe.mitre.org/data/definitions/307.html) — **Deep dive:** [Authentication & sessions](/en/backend/authentication-sessions/) · [Tokens & client storage](/en/frontend/tokens-and-client-storage/)
+
+## API3 Broken Object Property Level Authorization (BOPLA)
+
+Even if a user may access an object, they may not be allowed to read or write **every property** of it. API3 merges two earlier risks: **Excessive Data Exposure** (the API returns more fields than the client should see, relying on the UI to hide them) and **Mass Assignment** (the API binds all client-sent fields to the model, including `role` or `isVerified`).
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// Mass assignment: body { "displayName": "x", "role": "admin" } makes you admin
+app.patch('/api/users/me', requireAuth, async (req, res) => {
+  const user = await db.user.update({ where: { id: req.user.id }, data: req.body });
+  res.json(user); // excessive data exposure: passwordHash, mfaSecret, internal flags…
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import { z } from 'zod';
+
+// Allowlist of writable properties – unknown keys are rejected
+const UpdateMe = z.object({
+  displayName: z.string().min(1).max(80).optional(),
+  avatarUrl: z.string().url().optional(),
+}).strict();
+
+app.patch('/api/users/me', requireAuth, async (req, res) => {
+  const parsed = UpdateMe.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'invalid_body' });
+  const user = await db.user.update({
+    where: { id: req.user.id },
+    data: parsed.data,
+    select: { id: true, displayName: true, avatarUrl: true }, // explicit response shape
+  });
+  res.json(user);
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Filtering fields in the frontend does nothing: the full JSON is visible in DevTools.
+- ORMs that bind request bodies to entities (Rails, Spring, Mongoose, Prisma `data: req.body`) make mass assignment easy.
+
+**Prevention**
+- Explicit input schemas (allowlist) for writes; explicit output DTOs/`select` for reads.
+- Avoid generic `toJSON()` of entities; review GraphQL types for sensitive fields.
+- Keep response schemas in your OpenAPI spec and validate responses in tests.
+
+**CWEs:** [CWE-213](https://cwe.mitre.org/data/definitions/213.html) · [CWE-915](https://cwe.mitre.org/data/definitions/915.html) — **Deep dive:** [Access control](/en/backend/access-control/)
+
+## API4 Unrestricted Resource Consumption
+
+Every API request costs CPU, memory, bandwidth, storage – and sometimes money (SMS, e-mail, AI or payment providers billed per call). Without limits, a single client can degrade the service for everyone or run up your bill.
+
+**Typical examples**
+- `?limit=1000000` returns the entire table; no maximum page size.
+- Unlimited upload sizes, image dimensions or JSON nesting.
+- "Send verification SMS" without rate limit → SMS pumping costs.
+- Expensive search/report endpoints without timeouts; GraphQL queries without depth/complexity limits.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+app.get('/api/products', async (req, res) => {
+  const limit = Number(req.query.limit ?? 50);           // client decides – up to millions
+  const products = await db.product.findMany({ take: limit });
+  res.json(products);
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import rateLimit from 'express-rate-limit';
+
+app.use(express.json({ limit: '100kb' }));                          // bounded payloads
+const apiLimiter = rateLimit({ windowMs: 60_000, limit: 100 });     // per client / IP
+
+app.get('/api/products', apiLimiter, async (req, res) => {
+  const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100); // server-side cap
+  const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
+  const products = await db.product.findMany({
+    take: limit,
+    ...(cursor && { cursor: { id: cursor }, skip: 1 }),               // cursor pagination
+    select: { id: true, name: true, price: true },
+  });
+  res.json({ items: products, nextCursor: products.at(-1)?.id ?? null });
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+**Prevention**
+- Server-side maximums for page size, payload size, file size, array lengths, string lengths.
+- Rate limits and quotas per user/API key/IP (at the gateway and in the app); `429 Too Many Requests` with `Retry-After`.
+- Timeouts, execution limits (containers), and spending limits/alerts with third-party providers.
+
+**CWEs:** [CWE-770](https://cwe.mitre.org/data/definitions/770.html) · [CWE-400](https://cwe.mitre.org/data/definitions/400.html) · [CWE-799](https://cwe.mitre.org/data/definitions/799.html) — **Deep dive:** [Network attacks (DDoS)](/en/network/network-attacks/)
+
+## API5 Broken Function Level Authorization (BFLA)
+
+Where BOLA is about *which object*, BFLA is about *which function*. Administrative or privileged endpoints are reachable by regular users because the server only checks authentication – often because the admin UI is a separate app and the endpoints are "hidden".
+
+**Typical examples**
+- `DELETE /api/users/{id}` or `POST /api/admin/invite` callable by any logged-in user.
+- Changing `GET` to `PUT`/`DELETE` on the same path bypasses a check that only exists for `GET`.
+- Guessable admin paths (`/api/v1/admin/...`) discovered in the JS bundle.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// Admin UI is the only caller… or so we thought
+app.delete('/api/users/:id', requireAuth, async (req, res) => {
+  await db.user.delete({ where: { id: req.params.id } });
+  res.sendStatus(204);
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+const requireRole = (role: Role) => (req, res, next) =>
+  req.user?.roles.includes(role) ? next() : res.sendStatus(403);
+
+// Deny by default for the whole admin router, then per-route checks where needed
+const admin = express.Router();
+admin.use(requireAuth, requireRole('admin'));
+admin.delete('/users/:id', async (req, res) => {
+  await db.user.delete({ where: { id: req.params.id } });
+  audit.log('user.deleted', { by: req.user.id, target: req.params.id });
+  res.sendStatus(204);
+});
+app.use('/api/admin', admin);
+```
+{% /tabitem %}
+{% /tabs %}
+
+**Prevention**
+- Deny by default; enforce roles/permissions centrally per route **and** per HTTP method.
+- Separate admin APIs (router, gateway policy, or network boundary); review the route table regularly.
+- Remember that everything in your frontend bundle – including "hidden" routes – is public.
+
+**CWEs:** [CWE-285](https://cwe.mitre.org/data/definitions/285.html) — **Deep dive:** [Access control](/en/backend/access-control/)
+
+## API6 Unrestricted Access to Sensitive Business Flows
+
+The API works exactly as designed – but an attacker automates a legitimate business flow in a way that hurts the business: buying all limited items for resale, creating mass accounts for referral bonuses, spamming comments, or reserving all appointment slots without paying. No single request is "malicious".
+
+**Prevention**
+- Identify sensitive flows during design and threat modeling ([threat modeling](/en/fundamentals/threat-modeling/)).
+- Add friction proportional to the risk: device fingerprinting, CAPTCHA or other human checks, per-account and per-flow limits.
+- Detect non-human patterns (timing, sequence, volume); consider blocking known automation sources.
+- Secure machine-to-machine APIs separately – they often bypass these protections.
+
+## API7 Server Side Request Forgery (SSRF)
+
+The API fetches a remote resource based on a user-supplied URL – webhooks, "import from URL", link previews, PDF/image rendering, SSO metadata. An attacker points it at internal services, cloud metadata endpoints (`169.254.169.254`) or `localhost` admin ports.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+app.post('/api/webhooks/test', requireAuth, async (req, res) => {
+  const r = await fetch(req.body.url);   // any scheme, host, port – follows redirects
+  res.send(await r.text());              // and reflects the response to the attacker
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import { lookup } from 'node:dns/promises';
+import ipaddr from 'ipaddr.js';
+
+const ALLOWED_HOSTS = new Set(['hooks.slack.com', 'api.partner.example']);
+
+app.post('/api/webhooks/test', requireAuth, async (req, res) => {
+  let url: URL;
+  try { url = new URL(String(req.body.url)); } catch { return res.status(400).end(); }
+  if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.hostname)) {
+    return res.status(400).json({ error: 'url_not_allowed' });
+  }
+  const { address } = await lookup(url.hostname);
+  if (ipaddr.parse(address).range() !== 'unicast') {        // blocks private, loopback, link-local…
+    return res.status(400).json({ error: 'url_not_allowed' });
+  }
+  const r = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(5_000) });
+  res.json({ status: r.status });                            // don't echo the body
+});
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Resolving and then fetching leaves a gap for **DNS rebinding**; for strong guarantees, pin the resolved IP or route outbound calls through an egress proxy with its own allowlist.
+
+**Prevention**
+- Allowlist schemes, hosts and ports; block private, loopback and link-local ranges; disable redirects.
+- Isolate fetchers in a network segment without access to internal services; require IMDSv2 on AWS.
+- Never return raw responses from fetched URLs to the client.
+
+**CWEs:** [CWE-918](https://cwe.mitre.org/data/definitions/918.html) — **Deep dive:** [SSRF](/en/backend/ssrf/)
+
+## API8 Security Misconfiguration
+
+APIs and their supporting stack (gateway, server, framework, cloud) are misconfigured: missing TLS, permissive CORS, verbose errors, unnecessary HTTP methods enabled, missing security or cache headers, outdated components.
+
+**Prevention**
+- Repeatable hardening for every environment; automated configuration scanning.
+- TLS for all API traffic, including internal; restrictive CORS (an allowlist, not a reflected origin).
+- Generic error responses; `Cache-Control: no-store` for responses with sensitive data.
+- Accept only the content types and HTTP methods you actually support.
+
+**CWEs:** [CWE-16](https://cwe.mitre.org/data/definitions/16.html) · [CWE-209](https://cwe.mitre.org/data/definitions/209.html) · [CWE-319](https://cwe.mitre.org/data/definitions/319.html) · [CWE-942](https://cwe.mitre.org/data/definitions/942.html) · [CWE-444](https://cwe.mitre.org/data/definitions/444.html) — **Deep dive:** [CORS](/en/frontend/cors-and-cross-origin/) · [Security headers](/en/frontend/security-headers-csp/)
+
+## API9 Improper Inventory Management
+
+You can't protect endpoints you don't know about. Old API versions (`/v1` next to `/v3`), debug or beta endpoints, staging hosts with production data and undocumented integrations often lack current security controls.
+
+**Prevention**
+- Maintain an inventory of all hosts, versions, environments and consumers; generate docs from code (OpenAPI).
+- Retire old versions on a schedule; apply the same protections to every exposed version.
+- Document data flows to third parties; never use production data in non-production environments.
+
+**CWEs:** [CWE-1059](https://cwe.mitre.org/data/definitions/1059.html) — **Deep dive:** [Secure SDLC](/en/devsecops/secure-sdlc/)
+
+## API10 Unsafe Consumption of APIs
+
+Developers tend to trust data from third-party or partner APIs more than user input – but if that provider is compromised or malicious, its data becomes your injection vector. Examples: storing a partner's response in SQL without parameterization, following redirects blindly, or no timeouts on upstream calls.
+
+**Prevention**
+- Validate and sanitize data from integrated APIs like any other untrusted input (schemas!).
+- Use TLS, allowlist redirect targets (or don't follow redirects), set timeouts and size limits.
+- Evaluate the security posture of API providers you depend on.
+
+**CWEs:** [CWE-20](https://cwe.mitre.org/data/definitions/20.html) · [CWE-200](https://cwe.mitre.org/data/definitions/200.html) · [CWE-319](https://cwe.mitre.org/data/definitions/319.html)
+
+## GraphQL specifics
+
+GraphQL concentrates every operation behind a single endpoint (typically `POST /graphql`), so path-based WAF rules and per-endpoint rate limits no longer work out of the box. The same Top 10 risks apply, with some twists:
+
+| Topic | Risk | Mitigation |
+| --- | --- | --- |
+| **Introspection** | The whole schema – including admin mutations – is self-documented for attackers | Disable introspection in production; note that field suggestions in error messages can still leak names |
+| **Query depth** | Nested queries (`user { friends { friends { … } } }`) explode server work (API4) | Depth limit, pagination on every list field |
+| **Query complexity / cost** | Wide queries or large `first:` arguments | Cost analysis per query, maximum cost per request/time window |
+| **Batching & aliases** | Many operations in one HTTP request bypass rate limits (e.g. 1,000 login attempts via aliases) | Limit operations/aliases per request, rate-limit by operation and cost, not by HTTP request |
+| **Authorization** | BOLA/BFLA move into resolvers – each field can leak data | Authorize in the business layer called by every resolver, not in the gateway only |
+| **Arbitrary queries** | Clients can send any query | Persisted queries / operation allowlists for first-party clients |
+
+```graphql
+# Batching via aliases: one HTTP request, many password guesses
+mutation {
+  a1: login(email: "alice@example.com", password: "123456") { token }
+  a2: login(email: "alice@example.com", password: "password") { token }
+  a3: login(email: "alice@example.com", password: "qwerty") { token }
+}
+```
+
+```ts
+import { ApolloServer } from '@apollo/server';
+import depthLimit from 'graphql-depth-limit';
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers,
+  introspection: process.env.NODE_ENV !== 'production', // off in production
+  validationRules: [depthLimit(8)],                    // reject overly deep queries
+  allowBatchedHttpRequests: false,                     // no array batching
+});
+```
+
+## How to test
+
+{% steps %}
+1. **Map the API** from the frontend: browser DevTools, the OpenAPI spec, the JS bundle (search for `/api/`), GraphQL introspection in non-prod.
+2. **Two-account testing** for BOLA/BFLA/BOPLA: replay user A's requests with user B's token (Burp Suite with the Autorize extension, or scripted tests).
+3. **Tamper with bodies**: add properties like `role`, `isAdmin`, `price`; remove required ones; send arrays where objects are expected.
+4. **Push limits**: huge `limit` values, large payloads, deeply nested GraphQL queries, parallel bursts.
+5. **Automate** with DAST (OWASP ZAP with an OpenAPI/GraphQL import) and contract tests in CI.
+{% /steps %}
+
+## References
+
+- [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [OWASP API Security Project](https://owasp.org/www-project-api-security/)
+- [OWASP REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
+- [OWASP GraphQL Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html)
+- [OWASP Mass Assignment Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html)
+- [OWASP Insecure Direct Object Reference Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
+- [OWASP SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
+- [PortSwigger Web Security Academy – API testing](https://portswigger.net/web-security/api-testing)
+- [PortSwigger Web Security Academy – GraphQL API vulnerabilities](https://portswigger.net/web-security/graphql)
+- [GraphQL.org – Security](https://graphql.org/learn/security/)

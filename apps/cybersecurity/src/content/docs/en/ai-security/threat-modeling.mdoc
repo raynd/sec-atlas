@@ -1,0 +1,41 @@
+---
+slug: en/ai-security/threat-modeling
+title: Threat modeling AI systems
+description: Scope AI components, trust boundaries, data flows and action paths so mitigations can be tied to realistic threats and tested.
+sidebar:
+  label: AI threat modeling
+---
+
+AI threat modeling extends ordinary [threat modeling](/en/fundamentals/threat-modeling/) across the AI lifecycle. It does not replace it. A useful model includes the application, model, data, infrastructure, suppliers, users and operational process—and records uncertainty about model behavior rather than treating an output as deterministic.
+
+## A repeatable method
+
+1. **Define purpose and boundary.** Record intended users, tasks, prohibited uses, deployment context, model and provider, integrations, owners and what is out of scope.
+2. **Identify assets and harms.** Include sensitive input, retrieval sources, model artifacts, credentials, decisions, availability, safety impacts and evidence needed for investigation.
+3. **Map data and authority flows.** Show where prompts, documents, embeddings, outputs, tool calls, memory and logs travel. Mark who can read, change or trigger each flow.
+4. **Mark trust boundaries.** Include user-to-app, app-to-provider, ingestion-to-index, model-to-tool, agent-to-agent, CI-to-registry and organization-to-vendor boundaries.
+5. **Write abuse cases.** Describe an adversary goal, starting access, affected component, preconditions, plausible impact and existing controls. Include accidental misuse and failure, not only malicious actors.
+6. **Choose controls and evidence.** Assign an owner to each treatment. Define a test, log, review or operational signal that demonstrates the control works; revisit after material changes.
+
+For example, a support assistant may retrieve private customer records and propose account changes. A realistic scenario is that untrusted text in a support attachment steers the assistant toward the wrong record or a tool action. The model's refusal behavior is not the authorization boundary: the retrieval service and action API must independently enforce the signed-in user's permissions and permitted operation.
+
+## AI-specific questions for a model
+
+| Area | Ask | Example security outcome |
+| --- | --- | --- |
+| Input and context | Can user input or retrieved content contain instructions, secrets or malformed data? | Treat external content as untrusted and constrain how it enters context. |
+| Data and privacy | Which identities can retrieve each record, and where are prompts or outputs retained? | Enforce authorization before retrieval and define retention for every copy. |
+| Model and dependencies | Can a model, adapter, prompt template or tool description change without review? | Track provenance and approve changes through controlled deployment. |
+| Output and actions | Can a generated string become HTML, a query, code or a privileged action? | Use typed schemas, conventional validation and authorization outside the model. |
+| Availability and cost | Can repeated, long or recursive work exhaust a budget or shared capacity? | Apply per-user and per-task budgets, limits, timeouts and safe cancellation. |
+| Operations | Can investigators reconstruct what data and tools were involved without logging secrets? | Record privacy-conscious event metadata with access and retention controls. |
+
+Use the [NIST Adversarial Machine Learning taxonomy](https://doi.org/10.6028/NIST.AI.100-2e2025) to refine model and lifecycle threats, and [MITRE ATLAS](https://atlas.mitre.org/) to find adversary behavior to consider. Neither source replaces system-specific analysis. The [NIST AI RMF](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10) is voluntary and addresses a broader set of AI risks than security alone.
+
+{% aside type="caution" title="Model behavior is not a security guarantee" %}
+A prompt, safety classifier or model evaluation can reduce some risks but cannot reliably establish identity, authorization or truth. Put decisive controls in components with enforceable, testable behavior, and document residual risks.
+{% /aside %}
+
+## Keep the model current
+
+Review the model whenever data sources, model versions, tools, permissions, providers, user groups or intended uses change. Include third-party components and managed services in the system boundary; document which party owns each control and what evidence is available. Follow the organization's approved risk process and applicable safety and privacy procedures.

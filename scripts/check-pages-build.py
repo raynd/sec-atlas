@@ -342,7 +342,7 @@ def check_workspace():
         for name in ("client", "server", "api", "sec-atlas"):
             if (root / name).exists():
                 errors.append(f"{root}: unexpected output directory: {name}")
-        check_redirect(root / "index.html", app["base"] + "default/")
+        check_redirect(root / "index.html", app["base"] + "en/")
         check_search(app, root)
         check_notices(root)
         if any(p["diagrams"] for p in app["pages"]) and not any(
@@ -421,13 +421,13 @@ for locale in APPS["portal"]["locales"]:
 
 # Headings previously published on merged pages must still be valid redirect targets.
 legacy_anchors = {
-    "default/introduction/overview/index.html": {
+    "en/introduction/overview/index.html": {
         "purpose-and-scope", "safety-and-security", "governance-and-responsibility", "continue-learning",
     },
     "de/introduction/overview/index.html": {
         "zweck-und-umfang", "safety-und-security", "governance-und-verantwortung", "weiterlernen",
     },
-    "default/security-subdomains/overview/index.html": {"security-and-its-specialized-areas"},
+    "en/security-subdomains/overview/index.html": {"security-and-its-specialized-areas"},
     "de/security-subdomains/overview/index.html": {"sicherheit-und-spezialisierte-bereiche"},
 }
 for page, anchors in legacy_anchors.items():

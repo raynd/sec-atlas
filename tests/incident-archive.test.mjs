@@ -16,8 +16,8 @@ const now = new Date('2026-12-21T12:00:00Z');
 const archiveRecords = incidents.map((incident) => ({
 	...incident,
 	searchable: [
-		incident.translations.default.title,
-		incident.translations.default.summary,
+		incident.translations.en.title,
+		incident.translations.en.summary,
 		incident.source.title,
 		incident.source.publisher,
 	].join(' '),
@@ -38,9 +38,9 @@ test('incident catalog has unique IDs, valid sources, localized editorial data, 
 			);
 		}
 		if (incident.historical) {
-			assert.ok(incident.historicalNote.default, incident.id);
+			assert.ok(incident.historicalNote.en, incident.id);
 			assert.ok(incident.translations.de.historicalNotice, incident.id);
-			assert.ok(incident.translations.default.historicalNotice, incident.id);
+			assert.ok(incident.translations.en.historicalNotice, incident.id);
 			assert.ok(incident.publishedAt < publicationCutoff(now), incident.id);
 		}
 	}
@@ -111,7 +111,7 @@ test('all catalog entries have aligned English and German article routes', async
 	const app = await inventory('incident-archive');
 	assert.equal(app.pages.length, 30);
 	for (const incident of incidents) {
-		for (const locale of ['default', 'de']) {
+		for (const locale of ['en', 'de']) {
 			const page = app.pages.find(
 				({ slug, locale: pageLocale }) =>
 					slug === `incidents/${incident.slug}` && pageLocale === locale,

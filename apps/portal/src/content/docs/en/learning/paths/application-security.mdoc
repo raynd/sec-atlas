@@ -1,0 +1,36 @@
+---
+slug: en/learning-paths/application-security
+title: Application Security Learning Path
+description: Apply security throughout an application's lifecycle, from requirements and design through testing, release and learning.
+sidebar:
+  label: Application security
+---
+
+Application Security brings product context and technical controls together. This path connects the canonical [frontend](/en/frontend/xss/) and [backend](/en/backend/injection/) guides without reproducing their vulnerability explanations.
+
+## Objectives and prerequisites
+
+Establish security requirements, map boundaries and sensitive data, choose controls for important scenarios, and verify them before and after release. Basic software development and web architecture knowledge is useful.
+
+## Lifecycle approach
+
+1. Identify users, business-critical actions, data classes, dependencies and service owners.
+2. Translate privacy, security, availability and safety needs into testable requirements.
+3. During design, map trust boundaries and use [threat modeling](/en/fundamentals/threat-modeling/) to prioritize scenarios.
+4. Implement safe defaults for identity, authorization, input handling, data storage and error behavior. Follow the [frontend](/en/learning-paths/secure-frontend/) and [backend](/en/learning-paths/secure-backend/) paths where relevant.
+5. Review dependencies and delivery controls through the [DevSecOps path](/en/learning-paths/devsecops/).
+6. Define monitoring, response, recovery and ownership before launch; revisit assumptions when the product changes.
+
+## Example and best practice
+
+For a feature that exports customer records, specify which roles may export which records, how data is protected in transit and at rest, what is logged, and how exports are retained or deleted. Test both permitted and denied cases. Keep requirements tied to observable behavior.
+
+## Common gaps
+
+Teams often treat a one-time review as assurance, omit abuse cases, leave security requirements unowned, assume dependencies are trustworthy, or ship findings without a remediation decision.
+
+## Exercise and validation
+
+Choose a feature in an authorized training project. Write three testable security requirements and one threat scenario; map each to an implementation control and test. Review the release evidence and record any accepted risks with an owner and review date.
+
+Practice in the local [frontend](/en/practice/frontend/) or [backend](/en/practice/backend/) exercises. Use organizational policy and approved processes for production systems.

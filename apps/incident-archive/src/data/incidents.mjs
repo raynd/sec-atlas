@@ -8,7 +8,7 @@ export {
 } from './dates.mjs';
 
 /** @typedef {import('./types').Incident} Incident */
-const locales = ['default', 'de'];
+const locales = ['en', 'de'];
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const attributionStates = [
 	'company-attributed',
@@ -46,9 +46,9 @@ const reference = (publisher, title, url, publishedAt) => ({
 const concept = (slug, en, de, appId = 'cybersecurity') => ({
 	slug,
 	appId,
-	labels: { default: en, de },
+	labels: { en, de },
 });
-const text = (en, de) => ({ default: en, de });
+const text = (en, de) => ({ en, de });
 
 /** @type {Incident[]} */
 export const incidents = [
@@ -177,7 +177,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'MOVEit Transfer mass exploitation',
 				summary:
 					'A zero-day in an internet-facing file-transfer product enabled data theft across affected organizations.',
@@ -316,7 +316,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'Okta support system compromise',
 				summary:
 					'Support files containing session tokens were accessed, and some customer sessions were subsequently hijacked.',
@@ -460,7 +460,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'MGM Resorts cyber incident',
 				summary:
 					'A system shutdown disrupted guest services; later filings described customer-data exposure and an estimated financial impact.',
@@ -606,7 +606,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'Microsoft corporate email compromise by Midnight Blizzard',
 				summary:
 					'A password-sprayed legacy test account and excessive application access enabled email access.',
@@ -758,7 +758,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'Change Healthcare ransomware incident',
 				summary:
 					'Ransomware and data theft disrupted critical healthcare claims and payment services.',
@@ -902,7 +902,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'CrowdStrike Windows outage',
 				summary:
 					'A faulty security-software update disrupted Windows systems worldwide; this was not a malicious attack.',
@@ -1036,7 +1036,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'Telecommunications intrusions associated with Salt Typhoon',
 				summary:
 					'Government agencies disclosed a PRC-affiliated espionage campaign against major telecom networks; many technical details remain undisclosed.',
@@ -1180,7 +1180,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'Marks & Spencer cyber incident',
 				summary:
 					'M&S reported service disruption and later confirmed that some customer data had been taken; the technical route remains undisclosed.',
@@ -1313,7 +1313,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'tj-actions/changed-files supply-chain compromise',
 				summary:
 					'A compromised GitHub Action release could expose CI secrets in workflow logs across downstream repositories.',
@@ -1450,7 +1450,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'Woolworths Group customer database access',
 				summary:
 					'Woolworths disclosed unauthorized access to a customer database; the technical route and any link to later incidents remain undisclosed.',
@@ -1602,7 +1602,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'WannaCry ransomware worm',
 				summary:
 					'A historical ransomware outbreak spread through unpatched Windows systems using a known SMB vulnerability.',
@@ -1765,7 +1765,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'NotPetya destructive supply-chain attack',
 				summary:
 					'A compromised software update helped spread destructive malware internationally; it was not reliably recoverable ransomware.',
@@ -1916,7 +1916,7 @@ export const incidents = [
 		],
 		verification: { status: 'source-checked', checkedOn: '2026-12-21' },
 		translations: {
-			default: {
+			en: {
 				title: 'SolarWinds Orion supply-chain compromise',
 				summary:
 					'A trusted software update path was compromised, affecting government and private-sector organizations.',
@@ -2129,7 +2129,7 @@ function searchValue(record) {
 		record.id,
 		record.source.publisher,
 		...record.organizations,
-		record.region.default,
+		record.region.en,
 		record.region.de,
 		...record.technologies,
 		...record.vulnerabilities.ids,

@@ -1,7 +1,7 @@
-export type IncidentLocale = 'default' | 'de';
+export type IncidentLocale = 'en' | 'de';
 
 export interface LocalizedText {
-	default: string;
+	en: string;
 	de: string;
 }
 

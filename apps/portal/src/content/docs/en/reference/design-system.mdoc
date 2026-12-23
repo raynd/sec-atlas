@@ -1,0 +1,220 @@
+---
+title: SecAtlas design system
+description: Choose a semantic component, compare the seven application palettes and write accessible Markdoc.
+sidebar:
+  label: Design system
+---
+
+Use the application colour to answer **where am I?** Use words and icons to answer **what does this mean?** Keep the main explanation in prose. Use a panel only when it helps a reader decide, compare or act.
+
+## Identity and themes
+
+The header identifies the current application. Its title opens the local overview. **Back to SecAtlas Portal** keeps the language, even on a small screen. Search stays within the application. Use the theme selector to compare the same examples in light, dark and system modes.
+
+Each swatch previews its **light / dark** primary colours. The application registry selects a palette identifier; the shared CSS tokens provide the colour values.
+
+{% palette-guide /%}
+
+## Token contract
+
+`packages/ui/navigation.mjs` stores a palette identifier, not colour values. `styles/tokens.css` defines the palettes as OKLCH custom properties and maps them to semantic roles for each theme. The site factory exposes the identifier as metadata, while `data-palette` scopes the same tokens to directory cards and related links. `styles/theme.css` orders the layers before component rules. Components should alias semantic roles into local properties, such as `--button-background-color: var(--sa-interactive-primary)`, rather than define colour values directly.
+
+| Purpose | Shared CSS properties |
+| --- | --- |
+| Readable hierarchy | `--sa-text-primary`, `--sa-text-secondary` |
+| Page, quiet section, raised card | `--sa-surface`, `--sa-surface-subtle`, `--sa-surface-raised` |
+| Section rules, record dividers and focus | `--sa-rule`, `--sa-hairline`, `--sa-focus-ring` |
+| Quiet panels and hover state | `--sa-surface-tint`, `--sa-surface-hover` |
+| Links and filled actions | `--sa-interactive-primary`, `--sa-brand-primary-hover`, `--sa-brand-foreground` |
+| App identity | `--sa-brand-primary`, `--sa-brand-subtle`, `--sa-brand-border` |
+| Tinted cards with strong text | `--sa-brand-wash`, `--sa-brand-strong` |
+| Filled and dark cards with light text | `--sa-brand-solid`, `--sa-brand-deep`, `--sa-on-solid` |
+| Hero surface, text and drawing | `--sa-hero-surface`, `--sa-hero-ink`, `--sa-hero-line` |
+| Status, independent of app | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
+
+## Typography
+
+IBM Plex Sans carries the reading voice and the controls. The first paragraph introduces the argument. Write it as a short summary, then use the next heading to mark a change of subject. Use *emphasis* for a distinction and **strong text** for the point a reader must not miss.
+
+| Role | Treatment |
+| --- | --- |
+| Landing title, section, card | `display-xl`, `display-l`, `display-m` scale with the viewport. Use them on landing pages, not to skip a heading level. |
+| Article | Use headings in order. Paragraphs use `body-lg` at 1.0625rem with 1.65 line height; panels use `body` at 1rem. |
+| Navigation and notes | Medium weight marks a navigation level. Use slightly condensed Plex for short labels, badges and dates only. |
+| Technical text | Code roles prefer MonoLisa, then Fira Code. To embed the licensed font, place its normal and italic variable WOFF2 faces at `packages/ui/fonts/monolisa/normal.woff2` and `italic.woff2` and set `SECATLAS_MONOLISA=true`; otherwise the existing fallback remains. Use backticks for exact strings, not for general emphasis. |
+
+Example: In `GET /reports/{id}`, replace *`id`* with the report identifier. Italic code marks the placeholder, not the entire command. Use a fenced block with a language tag for multiline examples. Keep sample values easy to copy.
+
+In components, pair a font role such as `--sa-type-h2` with its tracking token, here `--sa-track-heading`. Do not set a new font stack or force an italic slant. Prefer Starlight icons next to text, not decorative symbols or unlabeled controls.
+
+## Layout and geometry
+
+Every edge is square. The shared `geometry` layer enforces `--sa-radius-default: 0`, including on badges, dialogs, images and search controls. Do not add local radii. Use a border or a different surface to separate controls and keep the focus outline clear.
+
+Landing pages use the full viewport width. Each app supplies its palette and drawing motif through the registry. Keep the graphic separate from the heading and introduction. The first topic is the featured entry; its question explains why to follow the link. On the Portal, keep each domain’s overview, quick links and sources independently focusable.
+
+Use `--sa-gutter` at both edges, `--sa-section-space` between sections and `--sa-card-pad` inside featured cards. At 40rem the directory pairs entries. At 64rem the first domain sits beside two shorter summaries, followed by a row of entries separated by rules. Domain pages place headings beside the topic index at this width. Related links use the colours of their destinations.
+
+Article panels allow 46rem for tables and diagrams; prose is limited to 62ch. Use `--sa-chapter-gap` between major sections and `--sa-panel-pad` inside notes. When the reading column reaches 36rem, short labels sit beside the message. Comparisons split at 40rem, the sidebar docks at 50rem and the contents rail at 72rem.
+
+## Writing components
+
+The following examples use the actual components. Use the tag names shown, with an optional `title` and `description` on text panels. Put Markdown, lists or citations between the opening and closing tags. Localized labels remain visible with a custom title.
+
+```md {% process=false meta="wrap" %}
+{% key-takeaway title="Scope" %}
+Start with **one service** and name its owner.
+{% /key-takeaway %}
+
+{% do-dont do="Record the date." avoid="Guess the date." /%}
+```
+
+### Information
+
+Use `info-box` for context, `tip-box` for a shortcut, `warning-box` for a precaution, `danger-box` for serious consequences, `success-box` for a verified outcome and `note-box` for a qualification. Existing `aside` blocks with `note`, `tip`, `caution` or `danger` remain supported.
+
+{% info-box %}
+An inventory lists the services in scope.
+{% /info-box %}
+
+{% tip-box %}
+Group entries by service owner to make the review easier.
+{% /tip-box %}
+
+{% warning-box %}
+Check the inventory date before relying on it.
+{% /warning-box %}
+
+{% danger-box %}
+Removing the only recovery copy can cause permanent data loss.
+{% /danger-box %}
+
+{% success-box %}
+Example result: the test restore completed and the owner verified the files.
+{% /success-box %}
+
+{% note-box %}
+These examples illustrate presentation, not organisational policy.
+{% /note-box %}
+
+## Knowledge
+
+Use `key-takeaway` for one conclusion, `definition-card` for a single concept and `terminology-card` for distinctions.
+
+{% key-takeaway %}
+An untested backup is not evidence of a successful recovery.
+{% /key-takeaway %}
+
+{% definition-card title="Recovery point" %}
+The point in time to which data can be restored.
+{% /definition-card %}
+
+{% terminology-card %}
+**Recovery time** concerns duration. **Recovery point** concerns the age of the recovered data.
+{% /terminology-card %}
+
+Use `best-practice` for advice, `do-dont` for paired alternatives, `checklist-card` for review steps, `example-card` for a worked example and `further-reading` for context.
+
+{% best-practice %}
+Agree on acceptance criteria with the service owner before a recovery exercise.
+{% /best-practice %}
+
+{% do-dont do="Record the observed result." avoid="Report an untested assumption as a fact." /%}
+
+{% checklist-card %}
+- Name the service and owner.
+- Record the test date and outcome.
+{% /checklist-card %}
+
+{% example-card title="Illustrative recovery log" description="Fictional training exercise" %}
+The team restored the training directory in 25 minutes.
+{% /example-card %}
+
+{% further-reading %}
+Compare [defence and resilience](/en/introduction/defense-and-resilience/) with the [core concepts](/en/introduction/core-concepts/).
+{% /further-reading %}
+
+## Security
+
+Use `security-alert` for a dated editorial notice, **not** the automated `security-alerts` feed. Use `vulnerability-card` for an affected component, `risk-summary` for impact and exposure, and `mitigation-card` for a response. Use `severity` with a named `level`; a rating is not a risk assessment.
+
+{% severity level="critical" /%} {% severity level="high" /%} {% severity level="medium" /%} {% severity level="low" /%} {% severity level="info" /%}
+
+{% security-alert title="Exercise notice · 2026-01-15" %}
+Training only: check which services depend on the example file store.
+{% /security-alert %}
+
+{% vulnerability-card title="Example file store" %}
+Illustrative severity: {% severity level="high" /%}. A permissions error exposes training files to other teams.
+{% /vulnerability-card %}
+
+{% risk-summary %}
+The material is fictional. Exposure of actual personal records would change the impact assessment.
+{% /risk-summary %}
+
+{% mitigation-card %}
+Review access with the owner and verify the intended permissions after correction.
+{% /mitigation-card %}
+
+### Incident reference and timeline
+
+`incident-reference` groups `title`, `category`, `organisation`, `sector` and `impact`. A dated `evidence` block is a timeline entry. Use an ISO date, cite each claim and state confidence for attribution. Mark unknown details explicitly. This fictional exercise is not a news report.
+
+```md {% process=false meta="wrap" %}
+{% incident-reference title="Example" category="Availability" organisation="Fictional operator" sector="Energy" impact="Brief outage" %}
+{% severity level="medium" /%}
+
+{% evidence kind="assessment" date="2026-01-16" confidence="Low" %}
+The evidence does not identify an actor.
+{% /evidence %}
+
+Source: fictional exercise log.
+{% /incident-reference %}
+```
+
+{% incident-reference title="Exercise: a service interruption" category="Availability" organisation="Fictional operator" sector="Energy" impact="Customer portal unavailable for 20 minutes" %}
+Exercise severity: {% severity level="medium" /%}
+
+{% evidence kind="fact" date="2026-01-15" %}
+The exercise log records a 20-minute interruption.
+{% /evidence %}
+
+{% evidence kind="allegation" date="2026-01-16" %}
+A participant suggested an external cause. The log does not establish one.
+{% /evidence %}
+
+{% evidence kind="assessment" confidence="Low" %}
+There is insufficient evidence to attribute the interruption.
+{% /evidence %}
+
+{% evidence kind="question" %}
+Which dependency failed first?
+{% /evidence %}
+
+Source: fictional exercise log above. Related: [incident response](/en/devsecops/incident-response/).
+{% /incident-reference %}
+
+## Navigation
+
+Use `app-card` with a registry `id` for a domain, the existing `linkcard` for a quick link, `related-concepts` for related articles and `external-resource` for a verified HTTPS source. Use descriptive link text. Never nest interactive controls inside a link.
+
+Place a domain card below a second-level heading. It provides its own third-level heading. The link resolver adds the application prefix; never hard-code a deployment base.
+
+```md {% process=false meta="wrap" %}
+{% app-card id="cybersecurity" /%}
+{% linkcard title="Learning paths" href="/en/start/learning-path/" /%}
+```
+
+{% app-card id="cybersecurity" /%}
+
+{% linkcard title="Learning paths" href="/en/start/learning-path/" description="Choose a starting point." /%}
+
+{% related-concepts title="Related content" %}
+[Core security concepts](/en/introduction/core-concepts/) · [Glossary](/en/reference/glossary/)
+{% /related-concepts %}
+
+{% external-resource title="CISA Cybersecurity Advisories" href="https://www.cisa.gov/news-events/cybersecurity-advisories" description="Primary advisories in English." /%}
+
+## Before publishing
+
+Keep one page heading and nest sections in order. Give informative images text alternatives. Support keyboard use, visible focus, reduced motion, forced colours and 200% zoom. Check both languages at 320 CSS pixels. Target WCAG 2.2 AA: 4.5:1 for normal text, 3:1 for large text and essential control boundaries, and at least 24 × 24 CSS pixels for standalone targets. Check landmarks, links and dynamic notices with a screen reader; automated checks alone cannot establish conformance.

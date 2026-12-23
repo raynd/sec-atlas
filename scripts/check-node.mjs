@@ -25,7 +25,7 @@ await once(server, 'listening');
 try {
 	const local = `http://127.0.0.1:${server.address().port}/`;
 	const root = await request(local);
-	assert.equal(root.url, `${local}default/`);
+	assert.equal(root.url, `${local}en/`);
 	assert.doesNotMatch(await root.text(), /data-snapshot=/);
 	for (const app of Object.values(apps)) {
 		for (const locale of Object.keys(app.locales)) {

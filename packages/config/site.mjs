@@ -11,6 +11,61 @@ import { monoLisa } from './monolisa.mjs';
 import { writeNotices } from './notices.mjs';
 
 /**
+ * Dev-only convenience: locale URLs opened without the app base (for example
+ * http://localhost:4322/en) would 404, because Astro resolves routes relative
+ * to the base. Redirect them into the base so they land on the right page.
+ *
+ * @param {string} base
+ * @param {Record<string, unknown>} locales
+ * @returns {import('vite').Plugin}
+ */
+function baseLocaleRedirect(base, locales) {
+	const localeKeys = new Set(Object.keys(locales));
+	return {
+		name: 'secatlas:base-locale-redirect',
+		apply: 'serve',
+		// Run after Astro's plugins so our post-hook unshifts to the very front
+		// of the middleware stack — ahead of Astro's baseMiddleware, which would
+		// otherwise 404 base-less locale URLs before we can redirect them.
+		enforce: 'post',
+		configureServer(server) {
+			return () => {
+				// Post-hook: runs after Vite internals and Astro's own post-hook.
+				// unshift puts us at the front of the Connect stack.
+				server.middlewares.stack.unshift({
+					route: '',
+					handle(req, res, next) {
+						if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url) return next();
+						const { pathname, search } = new URL(req.url, 'http://localhost');
+						// Skip Vite internals and anything already under the base.
+						if (
+							pathname.startsWith('/@') ||
+							pathname.startsWith('/__') ||
+							pathname.startsWith('/node_modules/') ||
+							pathname.startsWith('/.well-known/')
+						) {
+							return next();
+						}
+						if (pathname === base || pathname.startsWith(base)) return next();
+						const segments = pathname.split('/').filter(Boolean);
+						let target;
+						if (segments.length === 0) {
+							target = `${base}en/`;
+						} else if (localeKeys.has(segments[0])) {
+							const rest = segments.slice(1);
+							target = `${base}${segments[0]}/${rest.length ? `${rest.join('/')}/` : ''}`;
+						}
+						if (!target) return next();
+						res.writeHead(301, { Location: `${target}${search}` });
+						res.end();
+					},
+				});
+			};
+		},
+	};
+}
+
+/**
  * @param {string} id
  * @param {Parameters<typeof starlight>[0]['sidebar']} sidebar
  * @param {string[]} [extraCss] App-local stylesheets loaded after the shared theme.
@@ -28,13 +83,14 @@ export function siteConfig(id, sidebar, extraCss = []) {
 		vite: {
 			server: { strictPort: true },
 			build: { license: { fileName: 'bundled-licenses.json' } },
+			plugins: [baseLocaleRedirect(app.base, app.locales)],
 		},
 		output: 'static',
 		outDir: './dist',
 		publicDir: portal ? './public' : '../../packages/ui/public',
 		build: { format: 'directory' },
 		trailingSlash: 'always',
-		redirects: { '/': `${app.base}default/` },
+		redirects: { '/': `${app.base}en/` },
 		adapter: standalone ? node({ mode: 'standalone' }) : undefined,
 		fonts: [
 			...(process.env.SECATLAS_MONOLISA === 'true' ? [monoLisa()] : []),
@@ -138,15 +194,13 @@ export function siteConfig(id, sidebar, extraCss = []) {
 				mermaidConfig: { securityLevel: 'strict', flowchart: { curve: 'basis' } },
 			}),
 			starlight({
-				title: portal
-					? app.name
-					: { en: `SecAtlas · ${labels.default}`, de: `SecAtlas · ${labels.de}` },
+				title: portal ? app.name : { en: `SecAtlas · ${labels.en}`, de: `SecAtlas · ${labels.de}` },
 				description: portal
 					? 'A multilingual guide to the Security domain, its subdomains, and practical learning paths.'
 					: app.name,
 				logo: { src: '../../packages/ui/logo.svg' },
 				favicon: '/favicon.svg',
-				defaultLocale: 'default',
+				defaultLocale: 'en',
 				locales: app.locales,
 				disable404Route: true,
 				head: [

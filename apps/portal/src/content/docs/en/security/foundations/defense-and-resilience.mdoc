@@ -1,0 +1,36 @@
+---
+slug: en/introduction/defense-and-resilience
+title: Defense and Resilience
+description: Connect prevention, protection, detection, response, recovery and improvement across security domains.
+sidebar:
+  label: Defense and resilience
+---
+
+**Prevention** makes a harmful event less likely. **Protection** can limit the damage if it occurs. **Response** addresses the immediate situation, **continuity** keeps essential work going and **recovery** restores affected operations. **Resilience** includes the ability to adapt and learn across all of these activities.
+
+Start with the [assets and objectives](/en/introduction/core-concepts/) at stake and a plausible [event](/en/introduction/attacks-and-threats/). The seven activities below are a **SecAtlas learning model**, not a prescribed sequence. They overlap and should be adapted to local responsibilities, safety needs and procedures.
+
+| Activity | Purpose | Questions to ask |
+| --- | --- | --- |
+| **Understand and prepare** | Identify important assets, dependencies, plausible scenarios and responsibilities. | What matters, who owns it and how will we communicate? |
+| **Prevent and reduce exposure** | Reduce avoidable weaknesses and opportunities for harm. | Can the risk be avoided or made less likely? |
+| **Protect and limit impact** | Use appropriate safeguards and fallback options. | If prevention fails, what limits consequences? |
+| **Detect and assess** | Recognize events and determine what is known. | Which signals matter, and how will we distinguish evidence from assumptions? |
+| **Respond and coordinate** | Contain harm and make decisions with the right owners. | Who can act, who must be consulted and what must remain safe? |
+| **Recover and restore** | Resume essential functions from a trusted state. | What is the safe recovery order and how will it be verified? |
+| **Learn and improve** | Update controls and plans based on evidence and exercises. | What changed, what failed and who owns the follow-up? |
+
+No phase guarantees success. Monitoring can miss activity; isolation can disrupt an operational process; recovery can reintroduce a weakness. Prepare decision authority, communication channels, safe fallbacks and recovery tests before a crisis.
+
+## Resilience is shared
+
+**Example:** a flooded warehouse cannot dispatch clinic supplies. Moving stock above floor level can limit losses. While staff assess damage, a second supplier could keep clinics supplied. Reopening the warehouse requires checking the premises and stock. If both suppliers use the same flooded road, the fallback may fail too.
+
+In an exercise, ask who can activate the alternative when the shift lead is absent and how the clinics will know when to expect delivery. Review the results with [facility staff](/en/security-subdomains/physical-security/), [personnel planners](/en/security-subdomains/personnel-security/) and [supply chain owners](/en/ot-iot-supply-chain/overview/). Their plans may group the activities differently.
+
+For cybersecurity incidents, see [Cybersecurity Operations](/en/security-operations/overview/) and the [incident response guide](/en/devsecops/incident-response/). For societal and infrastructure dependencies, see [hybrid threats and societal resilience](/en/fundamentals/hybrid-warfare/). The [Learning Paths](/en/start/learning-path/) apply these ideas to practical systems.
+
+## References
+
+- [NIST Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework) groups cybersecurity outcomes into six concurrent Functions: **Govern, Identify, Protect, Detect, Respond and Recover**. These are not the seven activities above or a chronological incident checklist.
+- [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) provides incident-response recommendations in a cybersecurity risk-management context.

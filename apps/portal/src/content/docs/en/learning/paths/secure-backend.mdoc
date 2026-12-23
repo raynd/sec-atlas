@@ -1,0 +1,34 @@
+---
+slug: en/learning-paths/secure-backend
+title: Secure Backend Development Learning Path
+description: Apply backend security practices to service boundaries, identity, data access, secrets, errors and verification.
+sidebar:
+  label: Secure backend
+---
+
+Use this path to apply the canonical [Backend Security guides](/en/backend/injection/) to a service you own or a fictional API. Prerequisites: basic HTTP, database and server-side programming knowledge.
+
+## Objectives and implementation
+
+1. Map endpoints, trust boundaries, data stores, service identities and external dependencies. Define the data and actions each role may access.
+2. Enforce authentication and authorization on the server for every operation; review [authentication and sessions](/en/backend/authentication-sessions/) and [access control](/en/backend/access-control/).
+3. Use parameterized operations and context-appropriate validation to address [injection](/en/backend/injection/). Treat file parsing and serialized input as untrusted; see [files and deserialization](/en/backend/files-and-deserialization/).
+4. Restrict outbound requests and validate destinations to reduce [SSRF](/en/backend/ssrf/) exposure.
+5. Store secrets outside source code, limit access and rotation scope, and use established cryptographic libraries; see [secrets and cryptography](/en/backend/secrets-and-cryptography/).
+6. Log security-relevant events without exposing credentials or sensitive personal data; see [errors, logging and monitoring](/en/backend/errors-logging-monitoring/).
+
+## Example and best practice
+
+For an API that returns an invoice, derive the caller's identity from the authenticated server-side context and check ownership before returning the record. Test both authorized and unauthorized identities. A random identifier alone does not establish permission.
+
+Prefer deny-by-default authorization, least privilege for service accounts, safe query APIs, explicit timeouts and bounded resource use. Review errors for information leakage and make security logs useful for investigation without turning them into a sensitive-data store.
+
+## Common gaps
+
+Frequent failures include validating access only in the UI, inconsistent checks between endpoints, unsafe query construction, over-privileged service identities, exposed secrets in logs, and SSRF controls based only on string matching.
+
+## Exercise and verification
+
+In the authorized [backend practice](/en/practice/backend/), identify the trust boundary and expected control before trying an exercise. Add tests for denied access, malformed input and error paths. Verify behavior at the API boundary and inspect logs for useful, non-sensitive evidence.
+
+Continue to [Application Security](/en/learning-paths/application-security/) for a broader lifecycle view and [Cybersecurity Operations](/en/security-operations/overview/) for monitoring and response.

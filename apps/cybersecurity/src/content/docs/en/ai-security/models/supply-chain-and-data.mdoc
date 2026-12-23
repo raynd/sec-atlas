@@ -1,0 +1,32 @@
+---
+slug: en/ai-security/models/supply-chain-and-data
+title: AI data and supply-chain integrity
+description: Establish provenance and integrity for datasets, models, packages, tools and services throughout the AI supply chain.
+sidebar:
+  label: Data and supply chain
+---
+
+An AI system can inherit risk from data, model weights, adapters, tokenizers, libraries, container images, evaluation sets, prompts, tool servers, managed services and people who maintain them. “Open source,” “publicly available” or “downloaded from a popular registry” does not establish safety, provenance, permission to use, or fitness for purpose.
+
+## Build an inventory with provenance
+
+For each material component, record its source, owner, version or digest, license or usage terms, intended purpose, known limitations, approval, update path and downstream dependencies. For datasets, also record collection method, processing, permissions, sensitivity, representativeness and retention. Keep provenance metadata attached as data is cleaned, transformed, sampled or embedded.
+
+Protect changes to:
+
+- Training and fine-tuning data, labels and data-preparation code.
+- Model weights, adapters, tokenizers and inference configurations.
+- Third-party libraries, plugins, agent tools and model-serving images.
+- Prompt templates, policy configuration, evaluation sets and deployment pipelines.
+
+Use controlled repositories, least-privilege write access, reviewed changes, integrity checks and isolated build processes appropriate to the component. Signatures and hashes help verify identity and integrity only when the trusted source and verification process are established.
+
+## Manage change and supplier risk
+
+Evaluate updates before deployment, including the effect of changes in model version, behavior, licensing, data handling, availability and provider terms. Keep a rollback or disable path. Document the division of responsibilities among model provider, cloud provider, application operator and data owner; provider assurances do not remove the need to secure your application boundary.
+
+For training and retrieval data, use quality checks, source diversity, access control and anomaly review. A suspicious example or unexpected model response is a signal to investigate, not proof of poisoning. Do not treat dataset filters as a substitute for tracking provenance or controlling who can change the pipeline.
+
+NIST's [SP 800-218A](https://csrc.nist.gov/pubs/sp/800/218/a/final) adds generative-AI and dual-use foundation-model considerations to its Secure Software Development Framework; it was published in July 2024. The [NIST adversarial machine-learning taxonomy](https://doi.org/10.6028/NIST.AI.100-2e2025) covers training-time attacks and other lifecycle threats. Both are guidance; map practices to your development and assurance context.
+
+See also [model security](/cybersecurity/en/ai-security/models/model-security/), [retrieval and data security](/cybersecurity/en/ai-security/applications/rag-and-data-security/) and the existing [software dependency supply-chain guidance](/en/frontend/dependency-supply-chain/).

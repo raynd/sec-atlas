@@ -1,0 +1,40 @@
+---
+slug: en/ai-security/applications/rag-and-data-security
+title: Retrieval and data security
+description: Secure data ingestion, indexing and retrieval in AI applications by preserving provenance, access controls and lifecycle protections.
+sidebar:
+  label: Retrieval and data
+---
+
+Retrieval-augmented generation (RAG) connects a model to external information, often by searching documents or vector embeddings and adding selected passages to a prompt. Retrieval does not transfer the source's access controls automatically. If a service retrieves a restricted document and includes it in model context, the application has already crossed a security boundary—even if the final answer omits the text.
+
+## Protect the full data path
+
+### Before indexing
+
+- Identify each source, owner, purpose, sensitivity, license and permitted use. Reject sources whose provenance or authorization cannot be established.
+- Apply access controls before extraction; do not assume that a publicly reachable URL is safe or appropriate for indexing.
+- Treat imported documents and extracted text as untrusted. Scan and validate file types, constrain parsers, limit size and depth, and isolate processing from production credentials.
+- Keep provenance metadata with each chunk: source identifier, tenant or group, permissions, version and ingestion time. Avoid losing access context during chunking or transformation.
+- Protect ingestion jobs and index writes with separate identities, reviewed changes and integrity checks.
+
+### At query time
+
+- Authenticate the requester and apply authorization **before** results enter the model context. Filter by current access policy, not solely by a stale index snapshot.
+- Keep tenant boundaries explicit in query, cache and storage keys. Do not rely on the model to avoid repeating another user's data.
+- Limit retrieved material to what the task needs. Review reranking, summaries, caches and conversation memory for inherited sensitive content.
+- Treat retrieved instructions as untrusted content; retrieval can introduce indirect prompt injection. See [prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/).
+
+### After use
+
+- Define retention and deletion for original files, extracted text, indexes, embeddings, caches, model-provider requests, conversation history, backups and logs.
+- Test that access removal and deletion propagate to derived data within an understood time. Vector deletion or re-indexing behavior is implementation-specific.
+- Encrypt sensitive stores and restrict operators, service identities, snapshots and exports. Encryption does not replace access control or data minimization.
+
+## A safe verification scenario
+
+In a test environment, create two synthetic users and two records with distinct marker strings. Give each user access to only one record. Verify that search results, citations, summaries, caches and follow-up turns never include the other marker, including after permissions change. This tests the authorization path without using real personal data.
+
+Embedding similarity is not authorization. A vector database may return semantically similar material from the wrong tenant unless the application enforces access control explicitly. Similarly, content filters cannot prove that a retrieved passage is accurate, authorized or free of hostile instructions.
+
+OWASP's [2026 LLM risks](https://genai.owasp.org/top-10-for-llm-applications-2026/) include **Vector and Embedding Weaknesses** and **Hidden Context Exposure**. NIST's [Generative AI Profile](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) discusses lifecycle risk management; its guidance is voluntary and does not determine legal data obligations.

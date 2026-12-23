@@ -1,16 +1,54 @@
 # SecAtlas
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-in%20development-yellow.svg)](#)
-[![Astro](https://img.shields.io/badge/Astro-7-BC52EE.svg?logo=astro)](https://astro.build/)
-[![Starlight](https://img.shields.io/badge/Starlight-Documentation-7C3AED.svg)](https://starlight.astro.build/)
-[![Markdoc](https://img.shields.io/badge/Content-Markdoc-000000.svg)](https://markdoc.dev/)
+[![License: Content CC BY-NC-SA 4.0](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0%20(content)-blue.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![License: Code MIT](https://img.shields.io/badge/license-MIT%20(code)-lightgrey.svg)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/raynd/sec-atlas/main.svg?date_format=short&style=flat-square)](https://github.com/raynd/sec-atlas/commits/main)
+[![Node.js](https://img.shields.io/badge/Node.js-26-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![pnpm](https://img.shields.io/badge/pnpm-11.25-F69220.svg?logo=pnpm&logoColor=white)](https://pnpm.io/)
 
-**SecAtlas is an interdisciplinary security knowledge base that connects different security domains, provides structured learning resources and makes complex security topics accessible through a unified portal.**
+**Security matters**. As the second level of [Maslow's hierarchy of needs](https://en.wikipedia.org/wiki/Maslow%27s_hierarchy_of_needs), safety is fundamental to every human. Security is what makes that safety possible — protecting human life first, and with it digital infrastructure, industrial resilience, governance, social cohesion, and public operations, since human life is woven through all of them.
 
-It is developed as a monorepo containing eight independent applications: one central Portal, six security-domain applications and a separate Incident Archive.
+SecAtlas aims to provide an interdisciplinary security knowledge base that connects these domains, offers structured learning resources, and makes complex security topics accessible through a unified portal.
+
 
 **Explore SecAtlas:** [Open the Portal](https://raynd.github.io/sec-atlas/)
+
+---
+
+## Table of contents
+
+- [Why SecAtlas exists](#why-secatlas-exists)
+- [Applications and security domains](#applications-and-security-domains)
+  - [Application structure](#application-structure)
+  - [Portal](#portal)
+  - [Security domains](#security-domains)
+  - [Incident Archive](#incident-archive)
+- [Use the material responsibly](#use-the-material-responsibly)
+- [Developer and contributor guide](#developer-and-contributor-guide)
+  - [Technology stack](#technology-stack)
+  - [Repository structure](#repository-structure)
+  - [Application architecture](#application-architecture)
+  - [Shared packages](#shared-packages)
+  - [Working with content](#working-with-content)
+  - [Practical tips](#practical-tips)
+- [Run locally](#run-locally)
+  - [Prerequisites](#prerequisites)
+  - [Start the Portal](#start-the-portal)
+  - [Start an individual application](#start-an-individual-application)
+  - [Start all applications](#start-all-applications)
+  - [Check and stop applications](#check-and-stop-applications)
+- [Build and validation](#build-and-validation)
+  - [Build an individual application](#build-an-individual-application)
+  - [Build the complete project](#build-the-complete-project)
+  - [Quality checks](#quality-checks)
+- [Deployment](#deployment)
+  - [Standalone Node.js server](#standalone-nodejs-server)
+  - [Docker](#docker)
+- [Contributing](#contributing)
+  - [Contribution workflow](#contribution-workflow)
+  - [Documentation standards](#documentation-standards)
+- [Further documentation](#further-documentation)
+- [Licensing and attribution](#licensing-and-attribution)
 
 ---
 
@@ -58,15 +96,6 @@ The Portal is the main application and central entry point to SecAtlas.
 
 It provides orientation across the knowledge base and connects the individual security-domain applications.
 
-Portal resources include:
-
-- Introduction and orientation
-- Learning paths
-- Security glossary
-- Quick reference material
-- Standards and regulations
-- Cross-domain navigation
-
 [Open the Portal](https://raynd.github.io/sec-atlas/)
 
 ### Security domains
@@ -75,12 +104,12 @@ The six security domains represent the main subject areas of SecAtlas. Each doma
 
 | Domain | Focus | Application |
 |---|---|---|
-| Cybersecurity | Information security, networks, systems, applications and digital threats | [Explore](https://raynd.github.io/sec-atlas/cybersecurity/default/) |
-| Governance | Security governance, risk management, compliance and organizational controls | [Explore](https://raynd.github.io/sec-atlas/governance/default/) |
-| Physical Security | Physical protection, facilities, infrastructure and environmental security | [Explore](https://raynd.github.io/sec-atlas/physical-security/default/) |
-| Personnel Security | Human factors, insider threats, awareness and personnel-related risks | [Explore](https://raynd.github.io/sec-atlas/personnel-security/default/) |
-| OT, IoT and Supply Chains | Operational technology, connected devices, industrial environments and supply-chain security | [Explore](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/default/) |
-| Strategic Security | Strategic risk, resilience, geopolitical developments and security planning | [Explore](https://raynd.github.io/sec-atlas/strategic-security/default/) |
+| Cybersecurity | Information security, networks, systems, applications and digital threats | [Explore](https://raynd.github.io/sec-atlas/cybersecurity/en/) |
+| Governance | Security governance, risk management, compliance and organizational controls | [Explore](https://raynd.github.io/sec-atlas/governance/en/) |
+| Physical Security | Physical protection, facilities, infrastructure and environmental security | [Explore](https://raynd.github.io/sec-atlas/physical-security/en/) |
+| Personnel Security | Human factors, insider threats, awareness and personnel-related risks | [Explore](https://raynd.github.io/sec-atlas/personnel-security/en/) |
+| OT, IoT and Supply Chains | Operational technology, connected devices, industrial environments and supply-chain security | [Explore](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/en/) |
+| Strategic Security | Strategic risk, resilience, geopolitical developments and security planning | [Explore](https://raynd.github.io/sec-atlas/strategic-security/en/) |
 
 ### Incident Archive
 
@@ -88,7 +117,7 @@ The Incident Archive is a separate application. It collects and organizes docume
 
 Incidents can provide useful context for multiple security domains, helping readers connect theoretical concepts with practical events.
 
-[Explore the Incident Archive](https://raynd.github.io/sec-atlas/incident-archive/default/)
+[Explore the Incident Archive](https://raynd.github.io/sec-atlas/incident-archive/en/)
 
 ---
 
@@ -184,7 +213,7 @@ The application registry in `packages/ui/navigation.mjs` is the source of truth 
 
 The applications are independently buildable. The Portal provides the central entry point, while the specialist applications maintain their own content and navigation.
 
-All applications support English (`default`) and German (`de`).
+All applications support English (`en`) and German (`de`).
 
 Public routes are registered independently of source-file paths. Preserve existing public slugs when changing content or reorganizing files.
 
@@ -208,7 +237,7 @@ Article sources are stored under:
 
 ```text
 apps/<app-id>/src/content/docs/
-├── default/
+├── en/
 └── de/
 ```
 
@@ -232,7 +261,7 @@ Examples:
 
 ```text
 /cybersecurity/de/frontend/xss/
-/portal/default/reference/glossary/
+/portal/en/reference/glossary/
 ```
 
 The application registry and shared link utilities handle application routing.
@@ -520,13 +549,18 @@ The following repository documents provide additional information:
 
 ## Licensing and attribution
 
-SecAtlas is licensed under the **MIT License**.
+* **Content:** Licensed under the **[Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/)**.
+* **Code:** Licensed under the **[MIT License](LICENSE)**.
+* **Sources & AI Assistance:** Parts of this knowledge base are AI-assisted and synthesized from publicly available resources. Referenced works, trademarks, standards, and other third-party materials remain the property of their respective owners and may be subject to separate copyright or licensing terms.
 
-You are free to use, copy, modify, merge, publish, distribute, sublicense and sell copies of the software, subject to the terms and conditions in [LICENSE](LICENSE).
+Under the CC BY-NC-SA 4.0 license for content, you are free to share and adapt the material under the following terms:
 
-Some third-party assets, references, trademarks, standards and other materials may be subject to separate copyright or licensing terms.
+- **Attribution** – Give appropriate credit, provide a link to the license, and indicate if changes were made.
+- **NonCommercial** – Do not use the material for commercial purposes.
+- **ShareAlike** – Distribute adaptations under the same license.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for additional information.
+
 
 ---
 

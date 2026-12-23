@@ -1,0 +1,347 @@
+---
+slug: en/backend/access-control
+title: Access control – authorization done right
+description: Broken access control explained – IDOR/BOLA, BFLA, mass assignment, path tampering, multi-tenant isolation and deny-by-default authorization patterns.
+sidebar:
+  order: 2
+  label: Access control
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Authentication](/en/backend/authentication-sessions/) establishes identity; it does not grant object access.
+- **Attack surface:** [API risks](/en/risks/owasp-api-top-10/) explain object-level authorization failures.
+- **Practice:** Verify object access with synthetic accounts in the [isolated backend exercise](/en/practice/backend/).
+{% /related-concepts %}
+
+Broken access control is **#1 in the OWASP Top 10:2025** – and it is the bug class scanners find worst, because only your business logic knows *who may do what to which object*.
+Authentication answers "who are you?", authorization answers "**may you do this, to this resource, right now?**" – and it must be answered on the server for every single request.
+
+{% aside type="tip" title="TL;DR" %}
+- Hiding a button in the UI is **not** authorization – every API endpoint must enforce it server-side.
+- Check access at the **object level**: load data scoped by owner/tenant (`WHERE id = ? AND tenant_id = ?`), not by ID alone.
+- **Deny by default:** routes without an explicit policy must fail closed.
+- Never bind request bodies directly to models – use DTOs / allowlisted fields to stop mass assignment.
+- Centralise policies (middleware, policy engine) and test them with **two accounts** per role.
+{% /aside %}
+
+## Authentication vs. authorization
+
+| | Authentication (authN) | Authorization (authZ) |
+| --- | --- | --- |
+| Question | Who are you? | What may you do? |
+| Evidence | Password + MFA, passkey, client certificate, session cookie, token signature | Roles, attributes, relationships, ownership, tenant |
+| Failure status | `401 Unauthorized` (misnomer: means unauthenticated) | `403 Forbidden` (or `404` to hide existence) |
+| Typical bug | Weak passwords, broken JWT validation | IDOR, missing function-level checks, mass assignment |
+
+```mermaid
+flowchart LR
+    R["Incoming request"] --> N{"Authenticated?<br/>(session / token valid)"}
+    N -- "no" --> E401["401 – stop"]
+    N -- "yes" --> P{"Policy registered<br/>for this route?"}
+    P -- "no" --> D["403 – deny by default"]
+    P -- "yes" --> Z{"Policy allows<br/>subject + action + resource?"}
+    Z -- "no" --> E403["403 / 404 – log it"]
+    Z -- "yes" --> H["Handler<br/>(queries scoped by owner/tenant)"]
+```
+
+## Authorization models
+
+| Model | Decision based on | Example rule | Good for | Watch out |
+| --- | --- | --- | --- | --- |
+| **RBAC** (role-based) | Roles assigned to users | `role == 'admin'` may delete users | Coarse-grained admin/user/support splits | Role explosion; says nothing about *which* object |
+| **ABAC** (attribute-based) | Attributes of subject, resource, action, environment | `user.department == doc.department && time in office hours` | Fine-grained, context-aware rules | Harder to audit; attributes must be trustworthy |
+| **ReBAC** (relationship-based) | Graph of relationships | `user` is `editor` of `folder` that contains `doc` | Sharing models (Google Drive-style), hierarchies | Needs a dedicated engine (Zanzibar-style) at scale |
+
+Most real systems combine them: RBAC for functions (*can call* `DELETE /users`), ownership/ReBAC/ABAC for objects (*can delete this user*).
+
+## IDOR / BOLA – Broken Object Level Authorization
+
+Try the [object access example](/en/practice/backend/) to compare an unchecked lookup with an ownership check.
+
+An **Insecure Direct Object Reference** (IDOR) – called **BOLA** in the OWASP API Security Top 10 (API1:2023) – occurs when the server uses a client-supplied identifier to fetch an object without checking that the caller may access it. Changing `/invoices/1001` to `/invoices/1002` reveals someone else's invoice.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// Express – any logged-in user can read any invoice
+app.get('/api/invoices/:id', requireAuth, async (req, res) => {
+  const invoice = await db.invoice.findUnique({ where: { id: req.params.id } });
+  if (!invoice) return res.sendStatus(404);
+  res.json(invoice);
+});
+```
+```java
+// Spring – authenticated, but no ownership check
+@GetMapping("/api/invoices/{id}")
+public Invoice get(@PathVariable Long id) {
+    return invoiceRepository.findById(id).orElseThrow(NotFoundException::new);
+}
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+// Express – the query itself is scoped to the caller's tenant and ownership
+app.get('/api/invoices/:id', requireAuth, async (req, res) => {
+  const invoice = await db.invoice.findFirst({
+    where: { id: req.params.id, tenantId: req.user.tenantId, ownerId: req.user.id },
+  });
+  if (!invoice) return res.sendStatus(404); // same answer for "missing" and "not yours"
+  res.json(invoice);
+});
+```
+```java
+// Spring – repository method scoped to the authenticated principal
+@GetMapping("/api/invoices/{id}")
+public InvoiceDto get(@PathVariable Long id, @AuthenticationPrincipal AppUser user) {
+    return invoiceRepository.findByIdAndOwnerId(id, user.getId())
+        .map(InvoiceDto::from)
+        .orElseThrow(NotFoundException::new);
+}
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Authentication (`requireAuth`) only proves *someone* is logged in – it says nothing about *this* invoice.
+- Scoping the query by `ownerId`/`tenantId` makes the check impossible to forget in the handler and avoids loading foreign data at all.
+- Random UUIDs instead of sequential IDs make guessing harder, but are **not** an access control – IDs leak via URLs, logs, referrers and shared links.
+
+## BFLA – Broken Function Level Authorization
+
+**BFLA** (API5:2023) means a *function* is reachable by users who should not have it – classically, admin endpoints that are "protected" only because the admin UI is not shown to normal users.
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```tsx
+// Frontend hides the button …
+{user.role === 'admin' && <button onClick={() => api.delete(`/api/users/${id}`)}>Delete</button>}
+```
+```ts
+// … but the API only checks that someone is logged in
+app.delete('/api/users/:id', requireAuth, async (req, res) => {
+  await db.user.delete({ where: { id: req.params.id } });
+  res.sendStatus(204);
+});
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+const requireRole = (...roles: string[]) => (req, res, next) =>
+  roles.includes(req.user?.role) ? next() : res.sendStatus(403);
+
+const admin = express.Router();
+admin.use(requireAuth, requireRole('admin'));   // whole router is admin-only
+admin.delete('/users/:id', async (req, res) => {
+  await db.user.delete({ where: { id: req.params.id } });
+  audit.log('user.deleted', { actor: req.user.id, target: req.params.id });
+  res.sendStatus(204);
+});
+app.use('/api/admin', admin);
+```
+{% /tabitem %}
+{% /tabs %}
+
+{% aside type="danger" title="Frontend hiding ≠ authorization" %}
+Attackers read your JavaScript bundle, OpenAPI spec and network tab. Every route the SPA *could* call is discoverable. Route guards in React/Angular/Vue are UX, not security.
+{% /aside %}
+
+## Mass assignment / BOPLA
+
+**Broken Object Property Level Authorization** (API3:2023) combines two problems: exposing properties the caller must not *read* (excessive data exposure) and accepting properties the caller must not *write* (**mass assignment**).
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// Body: { "displayName": "Eve", "role": "admin", "emailVerified": true }
+app.patch('/api/me', requireAuth, async (req, res) => {
+  const user = await db.user.update({
+    where: { id: req.user.id },
+    data: { ...req.body },          // every column is writable
+  });
+  res.json(user);                   // also returns passwordHash, mfaSecret …
+});
+```
+```java
+// Spring – binding the JPA entity directly
+@PatchMapping("/api/me")
+public User update(@RequestBody User patch, @AuthenticationPrincipal AppUser me) {
+    patch.setId(me.getId());
+    return userRepository.save(patch); // role, enabled, … all bindable
+}
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+import { z } from 'zod';
+
+const UpdateMe = z.object({
+  displayName: z.string().min(1).max(80).optional(),
+  locale: z.enum(['en', 'de']).optional(),
+}).strict();                         // unknown keys (role, …) → 400
+
+app.patch('/api/me', requireAuth, async (req, res) => {
+  const parsed = UpdateMe.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: 'Invalid body' });
+  const user = await db.user.update({
+    where: { id: req.user.id },
+    data: parsed.data,
+    select: { id: true, displayName: true, locale: true },  // output allowlist
+  });
+  res.json(user);
+});
+```
+```java
+// Spring – dedicated request DTO with only the writable fields
+public record UpdateMeRequest(@Size(max = 80) String displayName, String locale) {}
+
+@PatchMapping("/api/me")
+public MeDto update(@Valid @RequestBody UpdateMeRequest req, @AuthenticationPrincipal AppUser me) {
+    User user = userRepository.findById(me.getId()).orElseThrow();
+    if (req.displayName() != null) user.setDisplayName(req.displayName());
+    if (req.locale() != null) user.setLocale(req.locale());
+    return MeDto.from(userRepository.save(user));
+}
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Input DTOs/schemas are an **allowlist of writable fields**; output DTOs/`select` are an allowlist of readable fields.
+- Same issue in Rails (`params.permit`), Laravel (`$fillable`/`$guarded`), ASP.NET (`[Bind]`, separate view models) and GraphQL input types.
+
+## Path and verb tampering
+
+Access rules bound to URL patterns or HTTP methods can be bypassed when the router and the security layer **normalise differently**.
+
+| Technique | Example | Mitigation |
+| --- | --- | --- |
+| Case / trailing slash | `/ADMIN`, `/admin/`, `/admin/.` | Enforce authZ at the handler/router level, not with a separate regex/proxy rule |
+| Encoding | `/%61dmin`, `/admin%2f..` | Normalise once, then authorise; reject ambiguous encodings |
+| Path parameters | `/admin;jsessionid=x` (Java servlet containers) | Use the framework's path matcher for security rules (e.g. Spring Security request matchers) |
+| Verb tampering | Rule protects `GET /admin`, but `HEAD`/`POST` or `X-HTTP-Method-Override: DELETE` reach the handler | Protect resources for **all** methods; disable method-override headers |
+| Header-based routing | `X-Original-URL`, `X-Rewrite-URL` honoured by some proxies/frameworks | Strip these headers at the edge unless explicitly needed |
+
+## Multi-tenant isolation
+
+In SaaS systems the most damaging IDOR is **cross-tenant**: tenant A reads tenant B's data. Layer the defenses:
+
+1. **Derive** the tenant from the authenticated session/token – never from a request header or body field the client controls.
+2. **Scope every query** by `tenant_id` (repository base class, ORM middleware/extension, or query helpers that require a tenant).
+3. **Enforce in the database** with PostgreSQL Row Level Security (RLS) as a safety net:
+
+```sql
+ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE invoices FORCE ROW LEVEL SECURITY;   -- also applies to the table owner
+
+CREATE POLICY tenant_isolation ON invoices
+  USING (tenant_id = current_setting('app.tenant_id')::uuid)
+  WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
+```
+
+```ts
+// Per request, inside a transaction: bind the tenant for this connection only
+await db.$transaction(async (tx) => {
+  await tx.$queryRaw`SELECT set_config('app.tenant_id', ${req.user.tenantId}, true)`;
+  return tx.invoice.findMany();   // RLS filters rows even if a WHERE is forgotten
+});
+```
+
+- `set_config(…, true)` is transaction-local, so pooled connections do not leak the tenant to the next request.
+- Superusers and roles with `BYPASSRLS` ignore policies – the application must connect with a normal role.
+
+## Trusting JWT claims
+
+- Only trust claims from a token whose **signature, issuer, audience and expiry** you verified (see [Authentication & sessions](/en/backend/authentication-sessions/)).
+- Claims are a **snapshot**: a `role: admin` claim stays valid until the token expires even if the user was demoted. Keep access tokens short-lived and re-check critical permissions against the source of truth.
+- Never accept authorization-relevant data (`role`, `tenantId`, `isAdmin`) from unsigned places – request bodies, query strings, custom headers, or decoded-but-unverified JWTs.
+
+## Deny by default and centralised policy
+
+{% tabs syncKey="code-example" %}
+{% tabitem label="❌ Vulnerable" %}
+```ts
+// Opt-in security: every new route is public until someone remembers the check
+app.get('/api/reports', listReports);
+app.get('/api/reports/:id', requireAuth, getReport);
+app.post('/api/reports/:id/share', shareReport);   // forgotten
+```
+{% /tabitem %}
+{% tabitem label="✅ Safer" %}
+```ts
+type Policy = (user: User | undefined, req: Request) => boolean | Promise<boolean>;
+const routePolicies = new Map<string, Policy>();
+
+function route(method: 'get' | 'post' | 'patch' | 'delete', path: string,
+               policy: Policy, handler: RequestHandler) {
+  routePolicies.set(`${method.toUpperCase()} ${path}`, policy);
+  app[method](path, async (req, res, next) => {
+    try {
+      if (!(await policy(req.user, req))) return res.sendStatus(403);
+      return handler(req, res, next);
+    } catch (err) {
+      return next(err);               // errors fail closed (no access)
+    }
+  });
+}
+
+export const isPublic: Policy = () => true;          // explicit, greppable
+export const isAuthenticated: Policy = (u) => !!u;
+
+route('get', '/api/health', isPublic, health);
+route('post', '/api/reports/:id/share', canShareReport, shareReport);
+
+// Catch-all: anything not registered via route() is denied
+app.use('/api', (_req, res) => res.sendStatus(403));
+```
+{% /tabitem %}
+{% /tabs %}
+
+- Every route must name a policy; `isPublic` is an explicit, reviewable decision rather than an accident.
+- For complex rules, move decisions into a **policy engine** and keep handlers thin: [Open Policy Agent (OPA)](https://www.openpolicyagent.org/) with Rego, [Cedar](https://www.cedarpolicy.com/) (used by Amazon Verified Permissions), or [Casbin](https://casbin.org/) as an embeddable library. Spring Security (`@PreAuthorize`) and ASP.NET Core policies offer the same idea in-framework.
+
+## Prevention checklist
+
+- Enforce authorization **server-side on every request**, including APIs used only by "internal" or admin UIs.
+- Deny by default: unknown routes, missing policies and exceptions in policy code result in 403.
+- Scope every data access by owner/tenant; return `404` for objects the caller may not see.
+- Use input DTOs/schemas with `strict()`/allowlists; use output DTOs/`select` to avoid leaking fields.
+- Derive identity, role and tenant from verified session/token data only.
+- Apply rules to all HTTP methods; strip method-override and URL-rewrite headers at the edge.
+- Add database-level guardrails (RLS, separate schemas or databases for high-isolation tenants).
+- Log authorization failures with user, resource and action, and alert on spikes (see [A09](/en/backend/errors-logging-monitoring/)).
+- Rate-limit enumeration-prone endpoints (`/api/users/:id`, `/api/orders/:id`).
+
+## How to test / detect
+
+- **Two-account testing:** create user A and user B (and an admin, and a user in another tenant). Perform every action as A, replay each request with B's session and compare. Do it for reads *and* writes.
+- **Burp Suite [Autorize](https://portswigger.net/bappstore/f9bbac8c4acf4aefa4d7dc92a991af2f) extension:** browse as a high-privilege user; Autorize automatically replays each request with a low-privilege (and an unauthenticated) session and flags responses that look identical.
+- **Parameter tampering:** change IDs in paths, query strings, JSON bodies and GraphQL variables; add fields like `role`, `isAdmin`, `tenantId`, `ownerId` to update requests.
+- **Function discovery:** read the JS bundle, `openapi.json`/Swagger UI, GraphQL introspection; call admin routes as a normal user.
+- **Automation:** integration tests that assert `403/404` for foreign objects (one test per endpoint and role); the OWASP Authorization Testing Automation Cheat Sheet describes a matrix-driven approach.
+- **SAST:** Semgrep/CodeQL rules for routes without auth middleware and for `req.body` spread into ORM writes.
+
+## Mapping
+
+| Weakness | CWE | OWASP Top 10:2025 / API 2023 | CIA | Typical severity |
+| --- | --- | --- | --- | --- |
+| Missing authorization | [CWE-862](https://cwe.mitre.org/data/definitions/862.html) | [A01 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) | C, I | {% severity level="high" /%} |
+| Incorrect authorization | [CWE-863](https://cwe.mitre.org/data/definitions/863.html) | A01 | C, I | {% severity level="high" /%} |
+| IDOR / BOLA | [CWE-639](https://cwe.mitre.org/data/definitions/639.html) | A01 · [API1:2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) | C, I | {% severity level="high" /%} |
+| BFLA | [CWE-285](https://cwe.mitre.org/data/definitions/285.html) | A01 · [API5:2023](https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/) | C, I, A | {% severity level="critical" /%} |
+| Mass assignment / BOPLA | [CWE-915](https://cwe.mitre.org/data/definitions/915.html) | [A08 Software or Data Integrity Failures](https://owasp.org/Top10/2025/A08_2025-Software_or_Data_Integrity_Failures/) · [API3:2023](https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/) | I | {% severity level="high" /%} |
+| Forced browsing | [CWE-425](https://cwe.mitre.org/data/definitions/425.html) | A01 | C | {% severity level="medium" /%} |
+| Improper access control (general) | [CWE-284](https://cwe.mitre.org/data/definitions/284.html) | A01 | C, I, A | {% severity level="high" /%} |
+
+Missing authorization (CWE-862) climbed to **#4** in the [2025 CWE Top 25](/en/risks/cwe-top-25/); CWE-863, CWE-284 and CWE-639 are also on the list.
+
+{% linkcard title="Next: Authentication & sessions" href="/en/backend/authentication-sessions/" description="Password hashing, MFA, passkeys, session management and JWT pitfalls." /%}
+
+## References
+
+- [OWASP Top 10:2025 – A01 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/)
+- [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- [OWASP Insecure Direct Object Reference Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html)
+- [OWASP Mass Assignment Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html)
+- [OWASP Multi-Tenant Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html)
+- [OWASP Authorization Testing Automation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Testing_Automation_Cheat_Sheet.html)
+- [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/)
+- [PortSwigger Web Security Academy – Access control](https://portswigger.net/web-security/access-control) and [IDOR](https://portswigger.net/web-security/access-control/idor)
+- [PostgreSQL – Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html)

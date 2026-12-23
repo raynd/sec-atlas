@@ -22,13 +22,13 @@ function example(locale, sourcePath) {
 
 for (const [path, sourcePath] of examples) {
 	test(`${path} examples match across languages`, () => {
-		assert.equal(example('de/', sourcePath), example('default/', sourcePath));
+		assert.equal(example('de/', sourcePath), example('en/', sourcePath));
 	});
 
 	if (!['practice/frontend', 'practice/svg-security'].includes(path)) {
 		test(`${path} example runs in an isolated Node process`, () => {
 			const result = spawnSync(process.execPath, ['--input-type=module'], {
-				input: example('default/', sourcePath),
+				input: example('en/', sourcePath),
 				encoding: 'utf8',
 				timeout: 5000,
 			});
