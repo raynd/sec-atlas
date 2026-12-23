@@ -46,7 +46,21 @@
 	}
 	[data-palette="slate"],
 	:root:has(meta[name="secatlas-palette"][content="slate"]) {
-		--brand: oklch(0.5 0.012 260);
+		--brand: oklch(0.32 0.012 260);
+	}
+
+	/*
+	 * The archive reads like a printed archive: light-gray "dark white"
+	 * paper with near-black ink in light mode; dark mode keeps the
+	 * charcoal theme as-is.
+	 */
+	:root[data-theme="light"]:has(meta[name="secatlas-palette"][content="slate"]) {
+		--sa-surface: oklch(0.94 0.004 260);
+		--sa-surface-subtle: oklch(0.9 0.006 260);
+		--sa-surface-raised: oklch(0.97 0.003 260);
+		--sa-surface-nav: oklch(0.96 0.003 260);
+		--sa-text-primary: oklch(0.25 0.008 260);
+		--sa-text-secondary: oklch(0.4 0.01 260);
 	}
 	[data-palette="orange"],
 	:root:has(meta[name="secatlas-palette"][content="orange"]) {
