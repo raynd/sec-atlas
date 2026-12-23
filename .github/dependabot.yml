@@ -1,0 +1,26 @@
+# Dependabot configuration for SecAtlas.
+#
+# Commit messages use Conventional Commits (chore(deps): ...) so pull requests
+# pass the commitlint title check in .github/workflows/pull-request.yml and are
+# parsed correctly by release-please. `include: scope` appends (deps) or
+# (deps-dev) depending on the kind of dependency being updated.
+version: 2
+updates:
+  # pnpm workspace: the root lockfile covers apps/* and packages/*.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # SHA-pinned actions used by the workflows in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
