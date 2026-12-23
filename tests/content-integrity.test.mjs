@@ -5,10 +5,8 @@ import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { sidebar as cybersecurity } from '../apps/cybersecurity/sidebar.mjs';
 import { sidebar } from '../apps/portal/sidebar.mjs';
-import { sidebarSlugs } from '../packages/config/sidebar.mjs';
-import { escapeMarkdownTableCell, packageIds } from '../packages/content-tools/dependencies.mjs';
+import { escapeMarkdownTableCell } from '../packages/content-tools/dependencies.mjs';
 import { inventory, internalLinks as markdownLinks } from '../packages/content-tools/inventory.mjs';
-import { legacy } from '../packages/content-tools/routes.mjs';
 import { exploreCards, homeSections } from '../packages/ui/home-sections.mjs';
 import { apps, appUrl, locales } from '../packages/ui/navigation.mjs';
 import { evidence, patterns } from '../packages/ui/patterns.mjs';
@@ -17,27 +15,18 @@ const staticRoot = 'apps/portal/public';
 const applications = await Promise.all(Object.keys(apps).map(inventory));
 const byUrl = new Map(applications.flatMap((app) => app.pages.map((page) => [page.url, page])));
 const languages = Object.keys(locales);
-// Editorial regression checks below use the pre-split slugs, not filesystem locations.
+// Editorial regression checks below key pages by slug, not filesystem location.
 const pagesByLocale = new Map(
 	languages.map((locale) => [
 		locale,
 		new Map(
-			legacy
-				.filter((row) => row.locale === locale)
-				.map(({ owner, slug }) => [
-					slug || 'index',
-					byUrl.get(appUrl(owner, locale, slug ? `${slug}/` : '')).path,
-				]),
+			[...byUrl.values()]
+				.filter((page) => page.locale === locale)
+				.map((page) => [page.slug || 'index', page.path]),
 		),
 	]),
 );
 const englishPages = pagesByLocale.get('en');
-
-test('third-party inventory covers every locked version exactly once', () => {
-	const index = readFileSync('docs/dependencies.md', 'utf8');
-	const listed = [...index.matchAll(/^\| \[`([^`]+)`\]/gm)].map((match) => match[1]);
-	assert.deepEqual(listed.sort(), packageIds);
-});
 
 test('dependency credits are escaped for Markdown table cells after normalization', () => {
 	assert.equal(escapeMarkdownTableCell('<script'), '&lt;script');
@@ -87,20 +76,7 @@ test('Cybersecurity Fundamentals overview retains its established route in every
 	}
 });
 
-test('domain content follows the new source hierarchy without changing its routes', () => {
-	for (const { owner, locale, slug, source, counterpart } of legacy) {
-		const page = byUrl.get(appUrl(owner, locale, slug ? `${slug}/` : ''));
-		assert.ok(page, `Missing ${owner}/${locale}/${slug}`);
-		assert.ok(
-			legacy.some((row) => row.url === counterpart && row.owner === owner && row.slug === slug),
-		);
-		if (owner === 'portal') {
-			assert.equal(page.source, source);
-		} else {
-			assert.doesNotMatch(page.source, /^security\/|^technical\/(frontend|backend|network)\//);
-			if (owner !== 'cybersecurity') assert.equal(page.source, source.split('/').at(-1));
-		}
-	}
+test('cybersecurity domain topics use flat source files', () => {
 	for (const locale of languages) {
 		for (const topic of ['frontend/xss', 'backend/injection', 'network/network-fundamentals']) {
 			assert.equal(byUrl.get(appUrl('cybersecurity', locale, `${topic}/`)).source, `${topic}.mdoc`);
@@ -271,16 +247,6 @@ test('sidebar page entries are unique and resolve across supported locales', asy
 	for (const app of applications) {
 		const { sidebar } = await import(`../apps/${app.id}/sidebar.mjs`);
 		visit(sidebar);
-		const order = (row) =>
-			row.sidebar.map((part) => String(parseInt(part, 10)).padStart(3, '0')).join('/');
-		const previous = legacy
-			.filter((row) => row.owner === app.id && row.locale === 'en' && row.sidebar)
-			.sort((a, b) => order(a).localeCompare(order(b)))
-			.map((row) => row.slug);
-		assert.deepEqual(
-			sidebarSlugs(sidebar).filter((slug) => previous.includes(slug)),
-			previous,
-		);
 	}
 });
 

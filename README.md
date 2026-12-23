@@ -539,7 +539,6 @@ Avoid duplicating content across applications. Where a topic overlaps multiple s
 
 The following repository documents provide additional information:
 
-- [Architecture and application routing](docs/architecture.md)
 - [Contribution guidelines](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Security policy](SECURITY.md)

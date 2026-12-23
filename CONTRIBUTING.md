@@ -7,10 +7,10 @@ in an [issue](https://github.com/raynd/sec-atlas/issues) before starting work.
 
 ## Edit an article
 
-1. Find the [owning application](docs/architecture.md#applications-and-routes). Edit the matching
+1. Find the owning application in `packages/ui/navigation.mjs`. Edit the matching
    files under `apps/<id>/src/content/docs/en/` and `de/`. Preserve explicit slugs:
-   a public URL need not match the source path. For new pages, follow
-   [adding an article](docs/architecture.md#adding-an-article), including the sidebar step.
+   a public URL need not match the source path. For new pages, add the source files
+   and register the slug in the app's `sidebar.mjs`.
 2. Cite primary sources and date claims that can change. Distinguish requirements from
    recommendations and fictional examples. Use synthetic data, avoid confidential details
    and keep exercises within authorized settings.
@@ -37,7 +37,6 @@ pnpm build:app cybersecurity
 For site changes, run `pnpm validate` in a POSIX shell. It runs `pnpm typecheck`, `pnpm lint`,
 the tests, a standalone Node build and API check, then the full static build and Pages checks.
 For repository-only prose changes, check links, anchors and any commands you change.
-Don’t regenerate `docs/migration.json` for article edits; it records a historical baseline.
 
 Inspect affected pages in English and German. Check links, diagrams, narrow screens, both
 themes and keyboard navigation. Don’t describe a check as passed if you didn’t run it.

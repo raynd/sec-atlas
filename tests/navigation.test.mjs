@@ -154,19 +154,27 @@ test('invalid registrations cannot claim an existing app, port, locale or output
 	assert.throws(() => registry([extra]), /Missing portal/);
 });
 
-test('old and explicit article links retain language, query and fragment across applications', () => {
+test('explicit article links retain language, query and fragment across applications', () => {
 	const path = 'fundamentals/cia-triad/?source=portal#integrit%C3%A4t';
-	const old = `/de/${path}`;
-	assert.equal(resolveLink(old), `${apps.cybersecurity.base}de/${path}`);
-	assert.equal(resolveLink(`/cybersecurity${old}`), resolveLink(old));
+	const explicit = `/cybersecurity/de/${path}`;
+	assert.equal(resolveLink(explicit), `${apps.cybersecurity.base}de/${path}`);
 	assert.equal(
-		resolveLink(old, true),
-		`http://localhost:${apps.cybersecurity.port}${resolveLink(old)}`,
+		resolveLink(explicit, true),
+		`http://localhost:${apps.cybersecurity.port}${resolveLink(explicit)}`,
 	);
 	assert.equal(resolveLink('/portal/en/'), appUrl('portal', 'en'));
-	assert.throws(() => resolveLink('/de/nonexistent/'), /Unknown legacy link/);
 	assert.throws(() => appUrl('portal', 'unknown'), /Unknown application or locale/);
-	for (const link of ['../overview/', '#heading', 'https://example.org/', '//example.org/']) {
+	// Links without a registered app prefix, or with an unknown locale, pass through.
+	for (const link of [
+		`/de/${path}`,
+		'/de/nonexistent/',
+		'/unknown/en/x/',
+		'/portal/fr/',
+		'../overview/',
+		'#heading',
+		'https://example.org/',
+		'//example.org/',
+	]) {
 		assert.equal(resolveLink(link), link);
 	}
 });

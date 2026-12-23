@@ -1,6 +1,4 @@
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { apps, origin, projectBase } from '../packages/ui/navigation.mjs';
 
 const [command, target = 'portal'] = process.argv.slice(2);
@@ -10,21 +8,11 @@ if (target !== 'all' && !ids.includes(target)) {
 }
 const selected = target === 'all' ? ids : [target];
 
-if (['manifest', 'test', 'audit'].includes(command)) {
+if (['manifest', 'test'].includes(command)) {
 	const { inventory } = await import('../packages/content-tools/inventory.mjs');
 	const applications = await Promise.all(selected.map(inventory));
 	if (command === 'manifest') {
 		console.log(JSON.stringify({ origin, projectBase, applications }));
-	} else if (command === 'audit') {
-		const { legacy } = await import('../packages/content-tools/routes.mjs');
-		for (const { owner, locale, slug, sha256 } of legacy) {
-			const app = applications.find((app) => app.id === owner);
-			const page = app.pages.find((p) => p.locale === locale && p.slug === slug);
-			if (createHash('sha256').update(readFileSync(page.path)).digest('hex') !== sha256) {
-				throw new Error(`${page.path}: source differs from the pre-migration inventory`);
-			}
-		}
-		console.log(`${legacy.length} originals match the pre-migration inventory byte for byte.`);
 	} else {
 		for (const app of applications) console.log(`${app.id}: ${app.pages.length} localized pages`);
 	}

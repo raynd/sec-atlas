@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
-from sites import APPS, BASE, LEGACY, NODE, ORIGIN, ROOT, manifest, redirects
+from sites import APPS, BASE, NODE, ORIGIN, ROOT, manifest, redirects
 
 errors = []
 parser = argparse.ArgumentParser()
@@ -385,15 +385,6 @@ def check_workspace():
             errors.append(f"{path}: wrong compatibility page language")
     for path in expected.symmetric_difference(pages):
         errors.append(f"{path}: unexpected or missing HTML route")
-    for row in LEGACY:
-        original = site + row["locale"] + "/" + (row["slug"] + "/" if row["slug"] else "")
-        if original != row["url"]:
-            errors.append(f"{row['url']}: missing original URL mapping")
-        path = ROOT / APPS[row["owner"]]["destination"] / row["locale"] / row["slug"] / "index.html"
-        if path.is_file():
-            missing = set(row["fragments"]) - page_anchors(path)
-            if missing:
-                errors.append(f"{path}: lost legacy fragments {missing}")
 
 
 pages = {}

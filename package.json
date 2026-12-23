@@ -16,7 +16,6 @@
     "build": "pnpm build:all && pnpm compose && pnpm check:pages --allow-missing-snapshot",
     "build:node": "SECATLAS_NODE=true pnpm build:all && SECATLAS_NODE=true pnpm compose",
     "test:app": "node scripts/apps.mjs test",
-    "check:migration": "node scripts/apps.mjs audit all",
     "check:node": "node scripts/check-node.mjs",
     "check:pages": "python3 scripts/check-pages-build.py",
     "typecheck": "astro check --minimumSeverity warning",

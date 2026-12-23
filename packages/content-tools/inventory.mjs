@@ -6,7 +6,7 @@ import { apps, appUrl, locales } from '@secatlas/ui/navigation';
 import { z } from 'astro/zod';
 import { parse } from 'yaml';
 import { reviewSchema } from './review-schema.ts';
-import { legacy, resolveLink } from './routes.mjs';
+import { resolveLink } from './routes.mjs';
 
 const frontmatter = z.object({
 	title: z.string().trim().min(1),
@@ -92,12 +92,6 @@ export async function inventory(id) {
 			if (path.startsWith(`${apps[id].base}${page.locale}/`) && !sources.has(path)) {
 				throw new Error(`${page.path}: missing local target ${path}`);
 			}
-		}
-	}
-	for (const old of legacy.filter((row) => row.owner === id)) {
-		const page = pages.find((p) => p.locale === old.locale && p.slug === old.slug);
-		if (!page || page.metadata.slug !== old.frontmatter.slug) {
-			throw new Error(`Lost original route or explicit slug: ${old.url}`);
 		}
 	}
 	return { ...apps[id], pages };

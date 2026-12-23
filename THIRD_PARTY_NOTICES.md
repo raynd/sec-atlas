@@ -1,9 +1,9 @@
 # SecAtlas third-party notices
 
-Use this document with the [package inventory](docs/dependencies.md) and the original
-notices in the distribution you received. The inventory is keyed to [pnpm-lock.yaml](pnpm-lock.yaml),
-not the ranges in `package.json`. It includes development tools and optional packages for
-other platforms. Presence in the lockfile is **not** evidence that a package runs in a browser.
+Use this document with the original notices in the distribution you received. Package
+versions are keyed to [pnpm-lock.yaml](pnpm-lock.yaml), not the ranges in `package.json`.
+The lockfile includes development tools and optional packages for other platforms.
+Presence in the lockfile is **not** evidence that a package runs in a browser.
 
 ## Scope of the project license
 
@@ -23,7 +23,7 @@ licenses below or establish ownership of everything in the repository.
 
 | Distribution | Where to find the notices |
 | --- | --- |
-| Source checkout | This file, [dependency inventory](docs/dependencies.md), [project license](LICENSE) and the individual skill licenses below. A frozen install adds the original package files. |
+| Source checkout | This file, the [project license](LICENSE) and the individual skill licenses below. A frozen install adds the original package files. |
 | Static app | At the app’s output root: `bundled-licenses.json` (Vite’s package records and available license texts), `third-party-notices.txt` (project license, this document and supplemental texts), `ibm-plex-sans-OFL.txt` and `fira-code-OFL.txt`. Retain all four. |
 | GitHub Pages | [Composition](scripts/compose-pages.py) preserves those files at `dist/pages/` for the portal and `dist/pages/<id>/` for each domain. For example, `/sec-atlas/cybersecurity/third-party-notices.txt`. |
 | Standalone Node | The seven public mounts are under `dist/client/`; `dist/server/bundled-licenses.json` describes the server bundle. Keep the server records and installed runtime dependencies with their notices. |
@@ -38,9 +38,8 @@ binary or third-party right in an article. Paths in the distributed text refer t
 
 ## Software
 
-The [versioned index](docs/dependencies.md) lists direct and transitive packages, their
-roles, sources, license identifiers, available copyright credits and notice locations.
-Each package’s own `package.json` and license files take precedence over summaries here.
+The table below groups the main components by role. Each package’s own `package.json`
+and license files take precedence over summaries here.
 
 | Use | Components |
 | --- | --- |
@@ -133,7 +132,7 @@ the actual agreement privately; the latter was not available for this audit.
 
 The maintainer must confirm each intended use with the vendor before opting in. Never
 publish license keys, purchase details, private agreements or font binaries as notices.
-See [the exact input paths and checks](docs/architecture.md#optional-monolisa).
+See [`packages/config/monolisa.mjs`](packages/config/monolisa.mjs) for the exact input paths and validation.
 
 ## Agent skills and documentation
 
@@ -234,13 +233,9 @@ source obligations for Lightning CSS. The npm index alone cannot clear a contain
 
 1. Install from the frozen lockfile. Leave MonoLisa disabled. Run `pnpm build:node`
    and then `pnpm build` to regenerate both distributions and their license records.
-2. Run `node packages/content-tools/dependencies.mjs`. If a platform-specific package
-   isn't installed, review its name and obtain permission before using `--registry` to
-   request that exact version’s public npm metadata. The command never installs or runs it.
-3. Review [the generated index](docs/dependencies.md), especially changed license expressions,
+2. Review the license records and this file, especially changed license expressions,
    missing texts, nested notices and new browser or server packages. Check original terms,
-   update the supplemental writer where needed, then run `pnpm validate`. Its tests
-   compare the inventory with the lockfile, so regenerate the index before running them.
-4. For skill updates, compare [the pins](skills-lock.json), all bundled files and the
+   update the supplemental writer where needed, then run `pnpm validate`.
+3. For skill updates, compare [the pins](skills-lock.json), all bundled files and the
    upstream license, README and `NOTICE` at that revision. For content or asset changes,
    record provenance and adaptations separately; they are not in the npm graph.
