@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.9.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.8.0...sec-atlas-v0.9.0) (2026-12-30)
+
+
+### Features
+
+* **ui:** rebuild the hero as a full-bleed drawing sheet ([b79820e](https://github.com/raynd/sec-atlas/commit/b79820efbe63edcbb193827e360bacda61936d39))
+
+
+### Bug Fixes
+
+* **ci:** accept the icon font preload in the pages validator ([df632b2](https://github.com/raynd/sec-atlas/commit/df632b273249fb3d8a4af71aa8e8428b3a27fdf1))
+* **ui:** guard the card section headings against missing titles ([dd077bd](https://github.com/raynd/sec-atlas/commit/dd077bd5fd2dc05473d11728319e452783bf043f))
+* **ui:** restore the data-hero marker on the drawing-sheet hero ([b00dde2](https://github.com/raynd/sec-atlas/commit/b00dde260c3deec8fa7949b52448ab943c2307ed))
+
 ## [0.8.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.7.0...sec-atlas-v0.8.0) (2026-12-30)
 
 
