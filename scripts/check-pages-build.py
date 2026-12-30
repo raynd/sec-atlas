@@ -242,8 +242,10 @@ def check_article(app, article):
         errors.append(f"{path}: incorrect favicon or sitemap link")
     if not page.styles or not page.scripts or not page.images or not page.viewer:
         errors.append(f"{path}: missing styles, scripts, image or graphic viewer")
-    if len(page.font_preloads) != 1 or page.font_preloads[0] not in page.font_urls:
-        errors.append(f"{path}: expected one preload matching a declared webfont")
+    # The text font and the icon font are both preloaded; every preload must
+    # still match a webfont declared on the page.
+    if not page.font_preloads or not set(page.font_preloads) <= page.font_urls:
+        errors.append(f"{path}: font preload without a declared webfont")
     for url in page.font_urls:
         if not url.startswith(base + "_astro/fonts/") or not (ROOT / url.removeprefix(BASE)).is_file():
             errors.append(f"{path}: missing or non-local webfont: {url}")
