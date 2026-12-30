@@ -14,20 +14,32 @@
 	.home-section + .home-section {
 		margin-block-start: var(--sa-section-space);
 	}
+	/*
+	 * Standalone section head: title plus optional subheadline, grouped so the
+	 * pair reads as one unit and keeps clear space below it.
+	 */
+	.home-section__head {
+		display: grid;
+		gap: var(--sa-space-3);
+		margin-block-end: var(--sa-space-6);
+	}
 	.home-section__title {
-		font: var(--sa-type-display-l);
+		font: var(--sa-type-section-title);
 		letter-spacing: var(--sa-track-heading);
 		hyphens: auto;
-		padding-block-start: var(--sa-space-4);
-		border-block-start: var(--sa-rule);
+	}
+	.home-section__subtitle {
+		font: var(--sa-type-lead);
+		color: var(--sa-text-secondary);
+		max-inline-size: var(--sa-lead-measure);
+		text-wrap: pretty;
 	}
 	/*
-	 * Heading that lives inside the card it introduces: no rule above it and no
-	 * top padding, since the card's own padding and border already frame it.
+	 * Heading that lives inside the card it introduces: card-scale type, since
+	 * the card's own padding and border already frame it.
 	 */
 	.home-section__title--inset {
-		padding-block-start: 0;
-		border-block-start: none;
+		font: var(--sa-type-display-l);
 	}
 
 	/*
@@ -42,10 +54,6 @@
 		background: var(--sa-card-surface-quiet);
 		border: var(--sa-border-width) solid var(--sa-card-border);
 	}
-	.section-card .home-section__title--inset {
-		margin-block-end: 0;
-	}
-
 	/* Prose paragraphs live outside .sl-markdown-content on the home page. */
 	.explore-intro {
 		font: var(--sa-type-body-lg);

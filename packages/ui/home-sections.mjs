@@ -20,6 +20,10 @@ export const homeSections = [
 		id: 'domains',
 		kind: 'domains',
 		title: { en: 'Security domains', de: 'Sicherheitsbereiche' },
+		subtitle: {
+			en: 'Six domains cover the full breadth of Security, from digital systems to people, physical sites and supply chains.',
+			de: 'Sechs Bereiche decken die gesamte Breite der Sicherheit ab – von digitalen Systemen bis zu Menschen, physischen Standorten und Lieferketten.',
+		},
 		anchor: { en: 'domains', de: 'domains' },
 	},
 	{

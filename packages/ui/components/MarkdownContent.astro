@@ -40,9 +40,16 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
                         aria-labelledby={section.title ? headingId : undefined}
                     >
                         {section.title && !cardedKinds.has(section.kind) && (
-                            <h2 id={headingId} class="home-section__title">
-                                {section.title[locale]}
-                            </h2>
+                            <div class="home-section__head">
+                                <h2 id={headingId} class="home-section__title">
+                                    {section.title[locale]}
+                                </h2>
+                                {section.subtitle && (
+                                    <p class="home-section__subtitle">
+                                        {section.subtitle[locale]}
+                                    </p>
+                                )}
+                            </div>
                         )}
                         {section.kind === "quicklinks" && (
                             <nav class="quicklinks" aria-label={section.label?.[locale]}>
