@@ -10,6 +10,9 @@ const language = localeKey(locale);
 const portal = app.id === 'portal';
 const de = language === 'de';
 const { hero } = entry.data;
+/* Sheet number for the title block: the motif's place in the atlas series. */
+const sheets = ['atlas', 'network', 'framework', 'perimeter', 'roles', 'chain', 'terrain', 'archive'];
+const sheet = String(sheets.indexOf(app.motif) + 1).padStart(2, '0');
 type Action = { link: string; text: string };
 const actions: Action[] = portal ? hero.actions : [
 	{ link: '#topics', text: de ? 'Themen entdecken' : 'Explore topics' },
@@ -18,7 +21,7 @@ const actions: Action[] = portal ? hero.actions : [
 ---
 
 {Astro.url.pathname !== siteTitleHref ? <DefaultHero /> : (
-	<div class="atlas-hero" data-hero={app.id}>
+	<div class="atlas-hero">
 		<div class="copy">
 			<p class="sa-label">
 				<Icon name={app.icon} size="1.35em" />
@@ -34,7 +37,13 @@ const actions: Action[] = portal ? hero.actions : [
 			</div>
 		</div>
 		<div class="plate">
+			<span class="frame" aria-hidden="true"></span>
 			<div class="drawing"><Blueprint motif={app.motif} /></div>
+			<div class="title-block">
+				<span>SecAtlas</span>
+				<span>{app.id} · {app.motif}</span>
+				<span>sheet {sheet} / 08</span>
+			</div>
 		</div>
 	</div>
 )}

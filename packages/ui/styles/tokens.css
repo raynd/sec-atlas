@@ -365,10 +365,21 @@
 			var(--sa-neutral-975)
 		);
 		--sa-hero-surface: var(--sa-brand-deep);
-		/* Headline reads as near-black ink, not brand tint; the brand stays in
-		   the label, rule, and illustration accents around it. */
-		--sa-hero-ink: var(--sa-text-primary);
+		/*
+		 * The hero is a drawing sheet: light ink and lines on the deep ground,
+		 * in both themes. The grid, glow and frame tint off the line colour so
+		 * the whole sheet stays chromatic instead of going grey.
+		 */
+		--sa-hero-ink: var(--sa-blue-100);
+		--sa-hero-ink-muted: color-mix(in oklab, var(--sa-hero-ink) 74%, transparent);
 		--sa-hero-line: var(--sa-palette-dark-primary, var(--sa-blue-300));
+		--sa-hero-grid: color-mix(in oklab, var(--sa-hero-line) 18%, transparent);
+		--sa-hero-glow: color-mix(in oklab, var(--sa-hero-line) 13%, transparent);
+		--sa-hero-frame: color-mix(in oklab, var(--sa-hero-line) 65%, transparent);
+		--sa-hero-hairline: color-mix(in oklab, var(--sa-hero-line) 32%, transparent);
+		--sa-hero-cta: var(--sa-neutral-0);
+		--sa-hero-cta-ink: var(--sa-brand-deep);
+		--sa-hero-cta-hover: var(--sa-blue-100);
 		--sa-interactive-primary: var(--sa-brand-primary);
 		--sa-brand-accent: var(--sa-interactive-primary);
 		--sa-brand-accent-hover: var(--sa-brand-primary-hover);

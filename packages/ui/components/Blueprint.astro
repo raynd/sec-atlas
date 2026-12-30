@@ -84,15 +84,12 @@ const [shadowX, shadowY, shadowRX, shadowRY] = shadows[motif];
 			<stop offset=".7" stop-color="#000" stop-opacity=".10" />
 			<stop offset="1" stop-color="#000" stop-opacity="0" />
 		</radialGradient>
+		<pattern id="sa-blueprint-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+			<path d="M0 0V7" stroke="currentColor" stroke-width="1" />
+		</pattern>
 	</defs>
 	<ellipse cx={shadowX} cy={shadowY} rx={shadowRX} ry={shadowRY}
 		fill="url(#sa-blueprint-shadow)" stroke="none" />
-	<g opacity=".28" stroke-width="1">
-		{Array.from({ length: 15 }, (_, i) => (
-			<path d={`M0 ${i * 40 - 280}l560 280 M560 ${i * 40 - 280}l-560 280`} />
-		))}
-	</g>
-	<path d="M16 24h16m-8-8v16 M528 24h16m-8-8v16 M16 316h16m-8-8v16 M528 316h16m-8-8v16" />
 	<path d={traces[motif]} stroke-dasharray={motif === 'chain' || motif === 'roles' ? undefined : '5 5'} stroke-width="2" />
 	{motif === 'atlas' && (
 		/* Story of the stack: raw signal enters at the base, structured
@@ -131,9 +128,20 @@ const [shadowX, shadowY, shadowRX, shadowRY] = shadows[motif];
 				<path d={`M${-r} 0L0 ${r/2} ${r} 0v${depth}L0 ${r/2 + depth} ${-r} ${depth}Z`}
 					fill="var(--drawing-base)" />
 				<path d={`M0 ${r/2}l${r} ${-r/2}v${depth}l${-r} ${r/2}Z`} fill="currentColor" fill-opacity={accent ? '.5' : '.38'} />
+				{accent && (
+					<path d={`M0 ${r/2}l${r} ${-r/2}v${depth}l${-r} ${r/2}Z`}
+						fill="url(#sa-blueprint-hatch)" stroke="none" opacity=".5" />
+				)}
 				<path d={`M${-r} 0 0 ${-r/2} ${r} 0 0 ${r/2}Z`} fill="var(--drawing-base)" fill-opacity=".8" />
 				<path d={`M${-r} 0 0 ${-r/2} ${r} 0 0 ${r/2}Z`} fill="currentColor" fill-opacity={accent ? '.34' : (i % 2 ? '.24' : '.08')} />
 				{r > 48 && <path d={`M${-r/2} 0 0 ${-r/4} ${r/2} 0 0 ${r/4}Z M${-r} 0H${r} M0 ${-r/2}V${r/2}`} opacity=".65" />}
+				{accent && (
+					/* Survey target on the focal block of the story. */
+					<g opacity=".85">
+						<circle r="9" />
+						<path d="M-15 0H15M0 -15V15" />
+					</g>
+				)}
 				<rect x="-4" y="-4" width="8" height="8" fill="currentColor" />
 			</g>
 		);
