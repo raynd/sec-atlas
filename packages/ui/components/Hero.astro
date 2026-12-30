@@ -21,7 +21,7 @@ const actions: Action[] = portal ? hero.actions : [
 ---
 
 {Astro.url.pathname !== siteTitleHref ? <DefaultHero /> : (
-	<div class="atlas-hero">
+	<div class="atlas-hero" data-hero={app.id}>
 		<div class="copy">
 			<p class="sa-label">
 				<Icon name={app.icon} size="1.35em" />
