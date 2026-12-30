@@ -102,7 +102,7 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
                         {section.kind === "heads-up" && (
                             <SecurityAlerts title={section.title?.[locale]} headingId={headingId} />
                         )}
-                        {section.kind === "explore" && (
+                        {section.kind === "explore" && section.title && (
                             <div class="section-card">
                                 <h2
                                     id={headingId}
@@ -144,7 +144,7 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
                                 </CardGrid>
                             </div>
                         )}
-                        {section.kind === "glossary" && (
+                        {section.kind === "glossary" && section.title && (
                             <div class="section-card">
                                 <h2
                                     id={headingId}
