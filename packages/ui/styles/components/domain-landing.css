@@ -66,6 +66,13 @@
 	.domain-content .topics a:first-child .index {
 		margin-block-start: var(--sa-space-2);
 	}
+	/* The featured card keeps the solid brand fill, so its index and
+	   description use muted on-solid ink rather than the theme's dark ink
+	   (which the light card tiers above rely on). */
+	.domain-content .topics a:first-child .index,
+	.domain-content .topics a:first-child .topic small {
+		color: color-mix(in oklab, var(--sa-on-solid) 78%, transparent);
+	}
 	.domain-content .topic {
 		text-wrap: balance;
 	}
