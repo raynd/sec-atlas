@@ -46,7 +46,7 @@
 	}
 	[data-palette="slate"],
 	:root:has(meta[name="secatlas-palette"][content="slate"]) {
-		--brand: oklch(0.32 0.012 260);
+		--brand: oklch(0.45 0.012 260);
 	}
 
 	/*
