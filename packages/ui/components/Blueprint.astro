@@ -45,6 +45,24 @@ const traces = {
 	archive: 'M78 74H482V287H78Z M132 145H428 M101 222H459 M206 74V287 M354 74V287',
 	terrain: 'M70 238H490 M280 29V310',
 };
+// A single soft contact shadow per motif grounds the composition without
+// muddying stacked layers: [centre x, centre y, radius x, radius y].
+const shadows: Record<Props['motif'], [number, number, number, number]> = {
+	atlas: [280, 296, 185, 34],
+	network: [280, 298, 195, 36],
+	framework: [280, 288, 205, 38],
+	perimeter: [280, 262, 235, 40],
+	roles: [280, 288, 205, 34],
+	chain: [280, 284, 225, 38],
+	archive: [280, 288, 185, 34],
+	terrain: [280, 296, 205, 30],
+};
+// The block that carries the focal "accent" lighting for each story.
+const accents: Partial<Record<Props['motif'], number>> = {
+	framework: 49, // keystone tier
+	roles: 57, // root node
+	archive: 145, // the drawer pulled from the stack
+};
 function ridge(row: number) {
 	return Array.from({ length: 21 }, (_, i) => {
 		const rise = Math.max(
@@ -55,10 +73,20 @@ function ridge(row: number) {
 		return `${46 + i * 19 + row * 5},${161 + row * 9 - rise}`;
 	}).join(' ');
 }
+const [shadowX, shadowY, shadowRX, shadowRY] = shadows[motif];
 ---
 
 <svg aria-hidden="true" focusable="false" viewBox="0 0 560 340" fill="none"
 	stroke="currentColor" stroke-width="1.5" data-motif={motif}>
+	<defs>
+		<radialGradient id="sa-blueprint-shadow">
+			<stop offset="0" stop-color="#000" stop-opacity=".26" />
+			<stop offset=".7" stop-color="#000" stop-opacity=".10" />
+			<stop offset="1" stop-color="#000" stop-opacity="0" />
+		</radialGradient>
+	</defs>
+	<ellipse cx={shadowX} cy={shadowY} rx={shadowRX} ry={shadowRY}
+		fill="url(#sa-blueprint-shadow)" stroke="none" />
 	<g opacity=".28" stroke-width="1">
 		{Array.from({ length: 15 }, (_, i) => (
 			<path d={`M0 ${i * 40 - 280}l560 280 M560 ${i * 40 - 280}l-560 280`} />
@@ -77,15 +105,41 @@ function ridge(row: number) {
 	{motif === 'terrain' && Array.from({ length: 17 }, (_, i) => (
 		<polyline points={ridge(i)} fill="var(--drawing-base)" fill-opacity=".55" />
 	))}
-	{blocks[motif].map(([x, y, r, depth], i) => (
-		<g transform={`translate(${x} ${y})`}>
-			<path d={`M${-r} 0L0 ${r/2} ${r} 0v${depth}L0 ${r/2 + depth} ${-r} ${depth}Z`}
-				fill="var(--drawing-base)" />
-			<path d={`M0 ${r/2}l${r} ${-r/2}v${depth}l${-r} ${r/2}Z`} fill="currentColor" fill-opacity=".38" />
-			<path d={`M${-r} 0 0 ${-r/2} ${r} 0 0 ${r/2}Z`} fill="var(--drawing-base)" fill-opacity=".8" />
-			<path d={`M${-r} 0 0 ${-r/2} ${r} 0 0 ${r/2}Z`} fill="currentColor" fill-opacity={i % 2 ? '.24' : '.08'} />
-			{r > 48 && <path d={`M${-r/2} 0 0 ${-r/4} ${r/2} 0 0 ${r/4}Z M${-r} 0H${r} M0 ${-r/2}V${r/2}`} opacity=".65" />}
-			<rect x="-4" y="-4" width="8" height="8" fill="currentColor" />
+	{motif === 'network' && (
+		/* Packets in flight along the links. */
+		<g fill="currentColor" stroke="none">
+			<circle cx="193" cy="110" r="3.5" />
+			<circle cx="367" cy="110" r="3.5" />
+			<circle cx="280" cy="205" r="3.5" />
 		</g>
-	))}
+	)}
+	{motif === 'perimeter' && (
+		/* The single controlled gate in an otherwise closed wall. */
+		<path d="M258 206 280 217 302 206" stroke-width="2.5" />
+	)}
+	{motif === 'chain' && (
+		/* Direction of flow through the supply chain. */
+		<g stroke-width="2">
+			<path d="M142 126l15 8-15 8" />
+			<path d="M410 156l15 8-15 8" />
+		</g>
+	)}
+	{blocks[motif].map(([x, y, r, depth], i) => {
+		const accent = accents[motif] === y;
+		return (
+			<g transform={`translate(${x} ${y})`}>
+				<path d={`M${-r} 0L0 ${r/2} ${r} 0v${depth}L0 ${r/2 + depth} ${-r} ${depth}Z`}
+					fill="var(--drawing-base)" />
+				<path d={`M0 ${r/2}l${r} ${-r/2}v${depth}l${-r} ${r/2}Z`} fill="currentColor" fill-opacity={accent ? '.5' : '.38'} />
+				<path d={`M${-r} 0 0 ${-r/2} ${r} 0 0 ${r/2}Z`} fill="var(--drawing-base)" fill-opacity=".8" />
+				<path d={`M${-r} 0 0 ${-r/2} ${r} 0 0 ${r/2}Z`} fill="currentColor" fill-opacity={accent ? '.34' : (i % 2 ? '.24' : '.08')} />
+				{r > 48 && <path d={`M${-r/2} 0 0 ${-r/4} ${r/2} 0 0 ${r/4}Z M${-r} 0H${r} M0 ${-r/2}V${r/2}`} opacity=".65" />}
+				<rect x="-4" y="-4" width="8" height="8" fill="currentColor" />
+			</g>
+		);
+	})}
+	{motif === 'archive' && (
+		/* The pulled drawer is retrieved downward from the stack. */
+		<path d="M280 168v22m0 0-6-8m6 8 6-8" stroke-width="2" />
+	)}
 </svg>
