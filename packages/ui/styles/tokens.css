@@ -173,15 +173,15 @@
 		 *   panel-pad     inside notes, panels and quiet cards
 		 *   grid-gap      between items of a grid or a stack of cards
 		 */
-		--sa-chapter-gap: clamp(var(--sa-space-8), 4vw, var(--sa-space-16));
-		--sa-panel-pad: clamp(var(--sa-space-4), 2vw, var(--sa-space-6));
+		--sa-chapter-gap: clamp(var(--sa-space-12), 5vw, var(--sa-space-16));
+		--sa-panel-pad: clamp(var(--sa-space-5), 2.5vw, var(--sa-space-8));
 		--sa-panel-tint: 62%;
 		--sa-underline-offset: 0.16em;
 		--sa-spread-width: 96rem;
-		--sa-gutter: max(var(--sa-space-5), 5vw, (100vw - var(--sa-spread-width)) / 2);
-		--sa-section-space: clamp(var(--sa-space-16), 7vw, var(--sa-space-32));
-		--sa-card-pad: clamp(var(--sa-space-5), 2.6vw, var(--sa-space-12));
-		--sa-grid-gap: clamp(var(--sa-space-4), 2vw, var(--sa-space-8));
+		--sa-gutter: max(var(--sa-space-6), 6vw, (100vw - var(--sa-spread-width)) / 2);
+		--sa-section-space: clamp(var(--sa-space-16), 9vw, var(--sa-space-32));
+		--sa-card-pad: clamp(var(--sa-space-6), 3.2vw, var(--sa-space-12));
+		--sa-grid-gap: clamp(var(--sa-space-5), 2.5vw, var(--sa-space-8));
 		--sa-pair: repeat(2, minmax(0, 1fr));
 		--sa-spread: minmax(0, 3fr) minmax(0, 2fr);
 		--sa-index: minmax(0, 1fr) minmax(0, 3fr);
