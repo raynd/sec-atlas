@@ -14,9 +14,15 @@
 		background: var(--alerts-background);
 	}
 
-	.security-alerts > p:first-child {
+	.security-alerts > p:first-of-type {
 		max-inline-size: var(--sa-prose-measure);
 		font: var(--sa-type-body-lg);
+	}
+
+	/* The home-page heading sits inside the panel; give it breathing room
+	   before the description (the panel is block flow, not a grid). */
+	.security-alerts .home-section__title--inset {
+		margin-block-end: var(--sa-space-5);
 	}
 
 	.security-alerts ol {

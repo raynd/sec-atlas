@@ -21,6 +21,30 @@
 		padding-block-start: var(--sa-space-4);
 		border-block-start: var(--sa-rule);
 	}
+	/*
+	 * Heading that lives inside the card it introduces: no rule above it and no
+	 * top padding, since the card's own padding and border already frame it.
+	 */
+	.home-section__title--inset {
+		padding-block-start: 0;
+		border-block-start: none;
+	}
+
+	/*
+	 * Parent card that groups a section heading, its intro and a grid of nested
+	 * link cards. The quiet tier keeps the container calm so the nested cards
+	 * (regular tier, own hairline) read as the interactive layer inside it.
+	 */
+	.section-card {
+		display: grid;
+		gap: var(--sa-grid-gap);
+		padding: var(--sa-card-pad);
+		background: var(--sa-card-surface-quiet);
+		border: var(--sa-border-width) solid var(--sa-card-border);
+	}
+	.section-card .home-section__title--inset {
+		margin-block-end: 0;
+	}
 
 	/* Prose paragraphs live outside .sl-markdown-content on the home page. */
 	.explore-intro {

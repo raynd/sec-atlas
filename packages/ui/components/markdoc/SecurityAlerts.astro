@@ -1,6 +1,14 @@
 ---
 import { cisaCatalog } from '../../navigation.mjs';
 
+interface Props {
+	/** Optional heading rendered inside the panel (home page section title). */
+	title?: string;
+	/** id for the optional heading, targeted by the section's aria-labelledby. */
+	headingId?: string;
+}
+const { title, headingId } = Astro.props;
+
 const t = Astro.locals.t;
 const text = {
 	description: t('secatlas.alerts.description'),
@@ -21,6 +29,11 @@ const text = {
 	data-stale={text.stale} data-checked={text.checked} data-catalog={text.catalog} data-added={text.added}
 	data-snapshot={import.meta.env.PROD && process.env.SECATLAS_NODE !== 'true' ? text.snapshot : undefined}
 	data-snapshot-stale={text.snapshotStale}>
+	{title && (
+		<h2 id={headingId} class="home-section__title home-section__title--inset">
+			{title}
+		</h2>
+	)}
 	<p>{text.description}</p>
 	<p class="security-alerts__status" data-alert-status aria-live="polite">{text.fallback}</p>
 	<ol data-alert-list></ol>

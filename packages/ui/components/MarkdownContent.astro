@@ -20,6 +20,11 @@ const headsUpAnchor =
     homeSections.find((section) => section.kind === "heads-up")?.anchor?.[locale] ??
     "security-heads-up";
 const glossaryLinks = homeSections.find((section) => section.kind === "glossary")?.links ?? [];
+/*
+ * These sections render their heading inside the card they introduce, so the
+ * standalone <h2> + rule above the content is suppressed for them.
+ */
+const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
 ---
 
 {home && portal ? (
@@ -33,7 +38,7 @@ const glossaryLinks = homeSections.find((section) => section.kind === "glossary"
                         class:list={["home-section", `home-section--${section.kind}`]}
                         aria-labelledby={section.title ? headingId : undefined}
                     >
-                        {section.title && (
+                        {section.title && !cardedKinds.has(section.kind) && (
                             <h2 id={headingId} class="home-section__title">
                                 {section.title[locale]}
                             </h2>
@@ -86,9 +91,17 @@ const glossaryLinks = homeSections.find((section) => section.kind === "glossary"
                                     ))}
                             </div>
                         )}
-                        {section.kind === "heads-up" && <SecurityAlerts />}
+                        {section.kind === "heads-up" && (
+                            <SecurityAlerts title={section.title?.[locale]} headingId={headingId} />
+                        )}
                         {section.kind === "explore" && (
-                            <>
+                            <div class="section-card">
+                                <h2
+                                    id={headingId}
+                                    class="home-section__title home-section__title--inset"
+                                >
+                                    {section.title[locale]}
+                                </h2>
                                 <p class="explore-intro">
                                     {de ? (
                                         <>
@@ -121,23 +134,31 @@ const glossaryLinks = homeSections.find((section) => section.kind === "glossary"
                                         />
                                     ))}
                                 </CardGrid>
-                            </>
+                            </div>
                         )}
                         {section.kind === "glossary" && (
-                            <CardGrid>
-                                {glossaryLinks.map((card) => (
-                                    <LinkCard
-                                        title={card.title[locale]}
-                                        href={appUrl(
-                                            card.appId,
-                                            locale,
-                                            card.suffix,
-                                            import.meta.env.DEV,
-                                        )}
-                                        description={card.description[locale]}
-                                    />
-                                ))}
-                            </CardGrid>
+                            <div class="section-card">
+                                <h2
+                                    id={headingId}
+                                    class="home-section__title home-section__title--inset"
+                                >
+                                    {section.title[locale]}
+                                </h2>
+                                <CardGrid>
+                                    {glossaryLinks.map((card) => (
+                                        <LinkCard
+                                            title={card.title[locale]}
+                                            href={appUrl(
+                                                card.appId,
+                                                locale,
+                                                card.suffix,
+                                                import.meta.env.DEV,
+                                            )}
+                                            description={card.description[locale]}
+                                        />
+                                    ))}
+                                </CardGrid>
+                            </div>
                         )}
                     </section>
                 );
