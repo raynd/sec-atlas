@@ -23,15 +23,10 @@
 	}
 
 	/* Prose paragraphs live outside .sl-markdown-content on the home page. */
-	.explore-intro,
-	.home-section--glossary p {
+	.explore-intro {
 		font: var(--sa-type-body-lg);
 		max-inline-size: var(--sa-prose-measure);
 		text-wrap: pretty;
-	}
-	.home-section--glossary :where(p) a {
-		color: var(--sa-interactive-primary);
-		text-underline-offset: var(--sa-underline-offset);
 	}
 
 	/*
@@ -84,9 +79,22 @@
 	.home-section--introduction .starlight-aside__content {
 		max-inline-size: var(--sa-measure);
 	}
-	.home-section--explore .card-grid {
+
+	/*
+	 * Explore and glossary render their destinations as LinkCards in a grid.
+	 * One column on narrow screens, a two-up grid from 40rem so the cards sit
+	 * on the light card tiers with breathing room instead of a stacked list.
+	 */
+	.home-section--explore .card-grid,
+	.home-section--glossary .card-grid {
 		grid-template-columns: minmax(0, 1fr);
-		gap: 0;
+		gap: var(--sa-grid-gap);
+	}
+	@media (min-width: 40rem) {
+		.home-section--explore .card-grid,
+		.home-section--glossary .card-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 	@media (min-width: 40rem) {
 		.directory {
@@ -111,10 +119,19 @@
 			--teaser-columns: var(--sa-spread);
 			--teaser-padding: var(--sa-grid-gap);
 		}
-		.home-section--explore .sl-link-card .stack {
-			display: grid;
-			grid-template-columns: var(--sa-index);
-			gap: var(--sa-grid-gap);
+	}
+
+	/*
+	 * The incident archive is a single full-width banner, not a cell of the
+	 * domains grid: one featured card whose overview sits beside its actions
+	 * from 40rem up. Placed last so it wins over the .directory grid rules.
+	 */
+	.incident-archive {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	@media (min-width: 40rem) {
+		.incident-archive .card-teaser {
+			--teaser-columns: var(--sa-spread);
 		}
 	}
 }

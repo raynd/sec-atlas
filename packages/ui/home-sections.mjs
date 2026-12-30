@@ -44,10 +44,26 @@ export const homeSections = [
 		kind: 'glossary',
 		title: { en: 'Glossary and references', de: 'Glossar und Referenzen' },
 		anchor: { en: 'glossary-and-references', de: 'glossar-und-referenzen' },
-		links: {
-			glossary: { appId: 'portal', suffix: 'reference/glossary/' },
-			references: { appId: 'portal', suffix: 'start/quick-reference/' },
-		},
+		links: [
+			{
+				appId: 'portal',
+				suffix: 'reference/glossary/',
+				title: { en: 'Glossary', de: 'Glossar' },
+				description: {
+					en: 'Look up the terminology used across the atlas.',
+					de: 'Nach den Begriffen nachschlagen, die im Atlas verwendet werden.',
+				},
+			},
+			{
+				appId: 'portal',
+				suffix: 'start/quick-reference/',
+				title: { en: 'References', de: 'Referenzen' },
+				description: {
+					en: 'Standards, learning resources, vulnerability databases and risk lists.',
+					de: 'Standards, Lernressourcen, Schwachstellendatenbanken und Risikolisten.',
+				},
+			},
+		],
 	},
 ];
 

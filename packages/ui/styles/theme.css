@@ -56,7 +56,8 @@
 
 	.card-teaser,
 	.card,
-	.sl-link-card {
+	.sl-link-card,
+	.security-alerts {
 		/* biome-ignore lint/complexity/noImportantStyles: opt out of the square-edge rule above. */
 		border-radius: var(--sa-radius-card) !important;
 	}

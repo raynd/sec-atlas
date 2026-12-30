@@ -1,10 +1,16 @@
 @layer secatlas.components {
+	/*
+	 * The heads-up panel is a card on the light tiers: a full hairline border
+	 * and rounded corners (from the geometry layer) instead of the old top
+	 * accent rule. The status-info accent lives on the links and the status
+	 * pill, so the panel keeps its alert semantics without a heavy top bar.
+	 */
 	.security-alerts {
-		--alerts-background: var(--sa-surface-subtle);
+		--alerts-background: var(--sa-card-surface);
 		--alerts-accent: var(--sa-status-info);
 		overflow-wrap: anywhere;
 		padding: var(--sa-panel-pad);
-		border-block-start: var(--sa-rule-width) solid var(--alerts-accent);
+		border: var(--sa-border-width) solid var(--sa-card-border);
 		background: var(--alerts-background);
 	}
 
