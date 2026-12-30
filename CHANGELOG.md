@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.8.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.7.0...sec-atlas-v0.8.0) (2026-12-30)
+
+
+### Features
+
+* **ui:** add depth, lighting and storytelling to the blueprint motifs ([2e995ad](https://github.com/raynd/sec-atlas/commit/2e995ada357b668b6525b7cdcba47b5e5d9bd68d))
+* **ui:** align portal home sections with the light card system ([9bd47fa](https://github.com/raynd/sec-atlas/commit/9bd47fa92d80c5b95b988de92ad2e425de341e2b))
+* **ui:** give the security domains heading a subheadline and more presence ([700ed74](https://github.com/raynd/sec-atlas/commit/700ed7450869d6b50a4b51d03e4ffc3c1e0a1343))
+* **ui:** light card tiers, rounded buttons and prominent card actions ([b59145f](https://github.com/raynd/sec-atlas/commit/b59145fd31dc8b14c8a9ed213283cdc5e211e6e0))
+* **ui:** migrate iconography to self-hosted Material Symbols ([fbc3d35](https://github.com/raynd/sec-atlas/commit/fbc3d35bab4b7e8b192edf02d6d9f1775b261de5))
+* **ui:** move home section headings inside their cards ([1761193](https://github.com/raynd/sec-atlas/commit/17611930310ecc39bae5272f36b4379d0a9e06fd))
+* **ui:** widen responsive spacing rhythm across layout tokens ([bcdcede](https://github.com/raynd/sec-atlas/commit/bcdcedea22e5c2048e0514552ba3898d79de6fa2))
+
+
+### Bug Fixes
+
+* **ui:** keep the solid featured topic card readable ([3a2ca6a](https://github.com/raynd/sec-atlas/commit/3a2ca6a39f72fc2af00ecea8b582af9e2b65fa6e))
+* **ui:** lighten the slate brand so the featured banner reads light ([9e0c2a7](https://github.com/raynd/sec-atlas/commit/9e0c2a7d974cbf13f6bde7755d5849246e6c1a3a))
+
 ## [0.7.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.6.1...sec-atlas-v0.7.0) (2026-12-23)
 
 
