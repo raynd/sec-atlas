@@ -23,8 +23,8 @@
 	.domain-content :is(.topics, .references, .related) a svg {
 		flex-shrink: 0;
 	}
-	/* Same deep solid card tiers as the home grid: base tier for standard
-	   links, the featured first card keeps the strong tier, near-white ink. */
+	/* Standard topic links sit on the light card tiers with theme ink; the
+	   featured first card keeps the deep solid fill as the page accent. */
 	.domain-content .sa-grid > a {
 		padding: var(--sa-panel-pad);
 		background: var(--sa-card-surface);

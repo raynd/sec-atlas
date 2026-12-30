@@ -1,50 +1,26 @@
 @layer secatlas.components {
+	/*
+	 * Light card system: a full surface from the card-surface tiers, a hairline
+	 * border and rounded corners (the radius comes from the geometry layer).
+	 * The heading link stretches across the whole card; the interactive
+	 * children in .links lift above that overlay. Rules are ordered by
+	 * ascending specificity so later rules never lose an unintended cascade.
+	 */
 	.card-teaser {
 		--teaser-ink: var(--sa-card-ink);
 		--teaser-surface: var(--sa-card-surface);
 		--teaser-copy: var(--sa-card-ink-muted);
-		--sa-focus-ring: var(--teaser-ink);
+		--teaser-border: var(--sa-card-border);
+		position: relative;
 		display: grid;
 		grid-template-columns: var(--teaser-columns, minmax(0, 1fr));
 		align-content: space-between;
 		gap: var(--sa-space-6);
 		padding: var(--teaser-padding, var(--sa-panel-pad));
 		background: var(--teaser-surface);
+		border: var(--sa-border-width) solid var(--teaser-border);
 		overflow-wrap: anywhere;
 		color: var(--teaser-ink);
-	}
-
-	.directory .card-teaser:first-child {
-		--teaser-ink: var(--sa-on-solid);
-		--teaser-copy: var(--teaser-ink);
-		--teaser-surface: var(--sa-card-surface-strong);
-		--teaser-padding: var(--sa-card-pad);
-	}
-
-	.directory .card-teaser:first-child h3 {
-		font: var(--sa-type-display-l);
-	}
-
-	.directory .card-teaser:first-child p {
-		font: var(--sa-type-intro);
-	}
-
-	/* Secondary entries stay full-bleed cards on a quiet surface, not border-only rows. */
-	.directory .card-teaser:nth-child(n + 4) {
-		--teaser-surface: var(--sa-card-surface-quiet);
-	}
-
-	.card-teaser .overview {
-		display: grid;
-		gap: var(--sa-space-3);
-		align-content: start;
-	}
-
-	.card-teaser .sa-label {
-		display: flex;
-		align-items: center;
-		gap: var(--sa-space-2);
-		margin-block-end: var(--sa-space-2);
 	}
 
 	.card-teaser p {
@@ -61,70 +37,135 @@
 		hyphens: auto;
 	}
 
-	.card-teaser a {
-		display: inline-flex;
-		gap: var(--sa-space-2);
-		align-items: center;
-		color: var(--teaser-ink);
-		min-block-size: var(--sa-target);
-		text-underline-offset: var(--sa-space-1);
-	}
-
-	.card-teaser h3 a {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		text-decoration: none;
-		gap: var(--sa-space-3);
-		text-wrap: balance;
-	}
-
-	.card-teaser h3 svg {
-		font-size: var(--sa-size-h3);
-	}
-
-	.card-teaser a:hover {
-		text-decoration: underline;
-		text-decoration-thickness: var(--sa-rule-width);
-	}
-
 	.card-teaser ul {
 		list-style: none;
 		padding: 0;
-	}
-
-	.card-teaser .links {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: var(--sa-space-3);
-		font: var(--sa-type-nav);
-		hyphens: auto;
-	}
-
-	.card-teaser .quicklinks li {
-		border-block-start: var(--sa-border-width) solid
-			color-mix(in oklab, currentColor 32%, transparent);
-	}
-
-	.card-teaser .quicklinks a {
-		display: flex;
-		padding-block: var(--sa-space-2);
-		text-decoration: none;
-	}
-
-	.card-teaser .quicklinks a:hover {
-		text-decoration: underline;
-	}
-
-	.card-teaser .sources {
-		font: var(--sa-type-caption);
 	}
 
 	.card-teaser a svg {
 		flex-shrink: 0;
 	}
 
+	.card-teaser .overview {
+		display: grid;
+		gap: var(--sa-space-3);
+		align-content: start;
+	}
+
+	.card-teaser .sa-label {
+		display: flex;
+		align-items: center;
+		gap: var(--sa-space-2);
+		margin-block-end: var(--sa-space-2);
+		color: var(--teaser-copy);
+	}
+
+	.card-teaser .links {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--sa-space-5);
+		hyphens: auto;
+	}
+
+	.card-teaser .card-cta {
+		align-self: start;
+	}
+
+	.card-teaser .quicklinks {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.card-teaser .sources {
+		font: var(--sa-type-caption);
+	}
+
+	.card-teaser h3 a {
+		color: inherit;
+		text-decoration: none;
+		text-wrap: balance;
+	}
+
+	/* The heading link stretches across the whole card. */
+	.card-teaser .card-link::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+
+	.card-teaser .sa-label svg {
+		color: var(--sa-brand-primary);
+	}
+
+	.card-teaser .quicklinks li {
+		border-block-start: var(--sa-hairline);
+	}
+
+	.card-teaser .quicklinks a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--sa-space-3);
+		min-block-size: var(--sa-target);
+		padding-block: var(--sa-space-2);
+		font: var(--sa-type-nav);
+		color: var(--teaser-ink);
+		text-decoration: none;
+	}
+
+	.card-teaser .sources a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sa-space-2);
+		color: var(--teaser-copy);
+		text-underline-offset: var(--sa-space-1);
+	}
+
 	.card-teaser:focus-within h3 a {
 		text-decoration: underline;
+	}
+
+	.card-teaser .quicklinks a svg {
+		color: var(--sa-brand-primary);
+	}
+
+	/* Interactive children lift above the stretched-link overlay. */
+	.card-teaser .links :is(a, .sa-button) {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* Featured entry: brand wash with a brand border, larger padding and type. */
+	.directory .card-teaser:first-child {
+		--teaser-surface: var(--sa-card-surface-strong);
+		--teaser-border: color-mix(in oklab, var(--sa-brand-primary) 45%, var(--sa-card-border));
+		--teaser-padding: var(--sa-card-pad);
+	}
+
+	/* Secondary entries stay full-bleed cards on a quiet surface, not border-only rows. */
+	.directory .card-teaser:nth-child(n + 4) {
+		--teaser-surface: var(--sa-card-surface-quiet);
+	}
+
+	.directory .card-teaser:first-child h3 {
+		font: var(--sa-type-display-l);
+	}
+
+	.directory .card-teaser:first-child p {
+		font: var(--sa-type-intro);
+	}
+
+	.card-teaser .quicklinks li:last-child {
+		border-block-end: var(--sa-hairline);
+	}
+
+	.card-teaser .quicklinks a:hover {
+		text-decoration: underline;
+		text-underline-offset: var(--sa-space-1);
+	}
+
+	.card-teaser .sources a:hover {
+		color: var(--teaser-ink);
 	}
 }

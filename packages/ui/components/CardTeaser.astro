@@ -1,6 +1,7 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
 import { apps, appUrl, domainLabel, localeKey } from '../navigation.mjs';
+import Button from './Button.astro';
 
 interface Props {
 	id: string;
@@ -9,6 +10,7 @@ interface Props {
 const app = apps[Astro.props.id];
 if (!app?.visible) throw new Error(`Unknown card teaser: ${Astro.props.id}`);
 const locale = localeKey(Astro.locals.starlightRoute.locale);
+const de = locale === 'de';
 const label = app.labels[locale];
 const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 ---
@@ -22,17 +24,24 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 			</div>
 		)}
 		<h3>
-			<a href={href()}>
-				<span>{label}<span class="sr-only">{locale === 'de' ? ' – Übersicht' : ' overview'}</span></span>
-				<Icon name="right-arrow" />
+			<a class="card-link" href={href()}>
+				{label}<span class="sr-only">{de ? ' – Übersicht' : ' overview'}</span>
 			</a>
 		</h3>
 		{app.description && <p>{app.description[locale]}</p>}
 	</div>
 	<div class="links">
+		<Button href={href()} variant="primary" icon="right-arrow" class="card-cta">
+			{de ? 'Bereich öffnen' : 'Open domain'}
+		</Button>
 		<ul class="quicklinks">
 			{app.topics.map(({ paths, labels }) => (
-				<li><a href={href(paths[locale])}>{labels[locale]}</a></li>
+				<li>
+					<a href={href(paths[locale])}>
+						{labels[locale]}
+						<Icon name="right-arrow" />
+					</a>
+				</li>
 			))}
 		</ul>
 		{app.resources && (

@@ -36,11 +36,10 @@
 
 	/*
 	 * Start-here rail: the entry points of the atlas, indexed like the domain
-	 * cards below. Deep card surface with near-white ink; destinations carry a
-	 * mono index, the in-page jump stays an unnumbered action.
+	 * cards below. Card-tier surface with theme ink; destinations carry a mono
+	 * index, the in-page jump stays an unnumbered action.
 	 */
 	nav.quicklinks {
-		--sa-focus-ring: var(--sa-card-ink);
 		counter-reset: quicklink;
 		display: flex;
 		flex-wrap: wrap;

@@ -1,4 +1,105 @@
 @layer secatlas.components {
+	/*
+	 * The shared button system. Every variant composes the same skeleton and
+	 * only swaps the three local surface properties, so a new variant is three
+	 * lines and never touches layout. Radii come from the geometry layer.
+	 */
+	.sa-button {
+		--sa-button-background: transparent;
+		--sa-button-ink: var(--sa-text-primary);
+		--sa-button-border: transparent;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--sa-space-2);
+		min-block-size: var(--sa-target);
+		padding-block: var(--sa-space-2);
+		padding-inline: var(--sa-space-5);
+		font: var(--sa-type-button);
+		color: var(--sa-button-ink);
+		background: var(--sa-button-background);
+		border: var(--sa-border-width) solid var(--sa-button-border);
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			background-color var(--sa-duration-fast) var(--sa-easing-standard),
+			border-color var(--sa-duration-fast) var(--sa-easing-standard),
+			color var(--sa-duration-fast) var(--sa-easing-standard);
+	}
+
+	.sa-button svg {
+		flex-shrink: 0;
+	}
+
+	.sa-button:hover {
+		text-decoration: none;
+	}
+
+	/* Primary: the filled brand action, one per view at most. */
+	.sa-button--primary {
+		--sa-button-background: var(--sa-brand-primary);
+		--sa-button-ink: var(--sa-brand-foreground);
+		--sa-button-border: var(--sa-brand-primary);
+	}
+
+	.sa-button--primary:hover {
+		--sa-button-background: var(--sa-brand-primary-hover);
+		--sa-button-border: var(--sa-brand-primary-hover);
+	}
+
+	/* Secondary: a soft brand tint for the supporting action. */
+	.sa-button--secondary {
+		--sa-button-background: var(--sa-brand-subtle);
+		--sa-button-ink: var(--sa-interactive-primary);
+	}
+
+	.sa-button--secondary:hover {
+		--sa-button-background: color-mix(
+			in oklab,
+			var(--sa-brand-primary) 22%,
+			var(--sa-brand-subtle)
+		);
+	}
+
+	/* Outlined: a bordered action on busy or tinted surfaces. */
+	.sa-button--outlined {
+		--sa-button-ink: var(--sa-interactive-primary);
+		--sa-button-border: var(--sa-brand-border);
+	}
+
+	.sa-button--outlined:hover {
+		--sa-button-background: var(--sa-brand-subtle);
+	}
+
+	/* Ghost: no resting chrome, a tint on hover. */
+	.sa-button--ghost {
+		--sa-button-ink: var(--sa-interactive-primary);
+	}
+
+	.sa-button--ghost:hover {
+		--sa-button-background: var(--sa-brand-subtle);
+	}
+
+	/* Link: reads as text, behaves as a button. */
+	.sa-button--link {
+		--sa-button-ink: var(--sa-interactive-primary);
+		min-block-size: auto;
+		padding-block: var(--sa-space-1);
+		padding-inline: 0;
+	}
+
+	.sa-button--link:hover {
+		text-decoration: underline;
+		text-underline-offset: var(--sa-underline-offset);
+	}
+
+	/* Small: dense contexts such as card footers and toolbars. */
+	.sa-button--small {
+		min-block-size: 1.75rem;
+		padding-inline: var(--sa-space-3);
+		font: var(--sa-type-nav);
+	}
+
 	.sl-link-button {
 		font: var(--sa-type-button);
 	}

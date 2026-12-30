@@ -194,6 +194,8 @@
 		--sa-break-spread: 64rem;
 		--sa-break-toc: 72rem;
 		--sa-radius-default: 0;
+		--sa-radius-card: 0.75rem;
+		--sa-radius-button: 999px;
 		--sa-border-width: 1px;
 		--sa-rule-width: 2px;
 		--sa-accent-width: 3px;
@@ -330,25 +332,25 @@
 		--sa-surface-hover: var(--sa-brand-subtle);
 
 		/*
-		 * Card surfaces — a three-tier solid system. Every card is a full, deep
-		 * surface carrying near-white text, so a grid reads as a hierarchy of brand
-		 * intensity rather than a row of pastel tints. Each tier mixes from
-		 * --sa-brand-deep (theme-adaptive) so the light and dark themes stay
-		 * cohesive; --sa-card-ink keeps the text near-white on all three tiers.
+		 * Card surfaces — a three-tier light system. Cards sit on the page
+		 * surface with a hairline border, and the ink follows the theme text
+		 * colors, so a grid reads as a hierarchy of brand intensity while both
+		 * themes stay cohesive.
 		 *
-		 *   strong  featured entry: full brand fill
-		 *   (base)  standard card: deep brand, a step back in intensity
-		 *   quiet   secondary card: deep neutral, the calmest tier
+		 *   strong  featured entry: brand wash with a brand border
+		 *   (base)  standard card: subtle surface
+		 *   quiet   secondary card: page surface, the calmest tier
 		 */
-		--sa-card-surface: color-mix(
+		--sa-card-surface: var(--sa-surface-subtle);
+		--sa-card-surface-quiet: var(--sa-surface);
+		--sa-card-surface-strong: color-mix(
 			in oklab,
-			var(--sa-brand-deep) 68%,
-			var(--sa-palette-light-hover, var(--sa-blue-800))
+			var(--sa-brand-primary) 14%,
+			var(--sa-surface-subtle)
 		);
-		--sa-card-surface-quiet: color-mix(in oklab, var(--sa-brand-deep) 88%, var(--sa-neutral-900));
-		--sa-card-surface-strong: var(--sa-brand-solid);
-		--sa-card-ink: var(--sa-neutral-0);
-		--sa-card-ink-muted: color-mix(in oklab, var(--sa-neutral-0) 78%, transparent);
+		--sa-card-ink: var(--sa-text-primary);
+		--sa-card-ink-muted: var(--sa-text-secondary);
+		--sa-card-border: var(--sa-divider);
 		/*
 		 * brand-deep keeps a high share of the (already darkened) brand so the
 		 * deep tiers stay chromatic instead of collapsing toward neutral gray —

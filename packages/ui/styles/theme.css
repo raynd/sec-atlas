@@ -41,6 +41,25 @@
 	::picker(select) {
 		border-radius: var(--sa-radius-default, 0);
 	}
+
+	/*
+	 * Rounded exceptions. Important declarations resolve in reverse layer
+	 * order, so these opt-outs must live in this same layer, after the
+	 * universal rule. Buttons and cards are the only rounded shapes; every
+	 * other edge stays square.
+	 */
+	.sa-button,
+	.sl-link-button {
+		/* biome-ignore lint/complexity/noImportantStyles: opt out of the square-edge rule above. */
+		border-radius: var(--sa-radius-button) !important;
+	}
+
+	.card-teaser,
+	.card,
+	.sl-link-card {
+		/* biome-ignore lint/complexity/noImportantStyles: opt out of the square-edge rule above. */
+		border-radius: var(--sa-radius-card) !important;
+	}
 }
 
 @layer secatlas.base {

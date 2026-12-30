@@ -31,6 +31,7 @@ Jedes Farbmuster zeigt die Primärfarben für **hell / dunkel**. Das Anwendungsv
 | Kräftige und dunkle Karten mit hellem Text | `--sa-brand-solid`, `--sa-brand-deep`, `--sa-on-solid` |
 | Kartenflächen, drei Stufen | `--sa-card-surface-strong`, `--sa-card-surface`, `--sa-card-surface-quiet` |
 | Abstandsrhythmus | `--sa-gutter`, `--sa-section-space`, `--sa-chapter-gap`, `--sa-card-pad`, `--sa-panel-pad`, `--sa-grid-gap` |
+| Eckenradien | `--sa-radius-default`, `--sa-radius-card`, `--sa-radius-button` |
 | Hintergrund, Text und Grafik im Kopfbereich | `--sa-hero-surface`, `--sa-hero-ink`, `--sa-hero-line` |
 | Bereichsunabhängiger Status | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
 
@@ -51,7 +52,7 @@ Kombiniere in Komponenten die Schriftrolle mit der passenden Laufweite, etwa `--
 
 ## Layout und Geometrie
 
-Alle Ecken sind rechtwinklig. Die gemeinsame CSS-Ebene `geometry` setzt `--sa-radius-default: 0` auch bei Kennzeichnungen, Dialogen, Bildern und Suchfeldern durch. Definiere keine lokalen Radien. Trenne Bedienelemente durch Rahmen oder unterschiedliche Flächen und halte den Fokusrahmen frei.
+Alle Ecken sind standardmäßig rechtwinklig. Die gemeinsame CSS-Ebene `geometry` setzt `--sa-radius-default: 0` auch bei Kennzeichnungen, Dialogen, Bildern und Suchfeldern durch. Schaltflächen und Karten sind die Ausnahme: Sie wählen über dieselbe Ebene `--sa-radius-button` und `--sa-radius-card`. Definiere keine lokalen Radien anderswo. Trenne Bedienelemente durch Rahmen oder unterschiedliche Flächen und halte den Fokusrahmen frei.
 
 Startseiten nutzen die volle Fensterbreite. Farbpalette und Grafikmotiv jedes Bereichs stammen aus dem Anwendungsverzeichnis. Halte die Grafik von Überschrift und Einleitung getrennt. Die Frage beim ersten Thema zeigt, was der verlinkte Artikel erklärt. Auf dem Portal müssen Übersicht, Schnellzugriffe und Quellen jeder Bereichskarte einzeln per Tastatur erreichbar sein.
 
@@ -74,13 +75,17 @@ Jede Karte ist ein voller Hintergrund — eine echte Fläche, nie nur ein Rahmen
 
 | Stufe | Token | Gestaltung |
 | --- | --- | --- |
-| Hervorgehoben | `--sa-card-surface-strong` | Vollfarbige Markenfüllung mit hellem Text (`--sa-on-solid`) |
-| Standard | `--sa-card-surface` | Markengefärbte Fläche mit Marken-Schriftfarbe |
-| Ruhig | `--sa-card-surface-quiet` | Neutrale Fläche; Marken-Schriftfarbe nur in Links |
+| Hervorgehoben | `--sa-card-surface-strong` | Marken-Wash mit Marken-Rahmen, Theme-Schriftfarbe |
+| Standard | `--sa-card-surface` | Dezente Fläche mit Theme-Schriftfarbe |
+| Ruhig | `--sa-card-surface-quiet` | Seitenfläche, die ruhigste Stufe |
 
 Nutze `--sa-gutter` an beiden Seiten, `--sa-section-space` zwischen Abschnitten und `--sa-card-pad` innerhalb hervorgehobener Karten. Ab 40rem zeigt das Verzeichnis Einträge paarweise. Ab 64rem steht der erste Bereich neben zwei Kurzbeschreibungen. Darunter folgt eine Reihe von Einträgen mit Trennlinien. Auf den Bereichsseiten stehen die Überschriften ab dieser Breite neben dem Themenverzeichnis. Links zu verwandten Bereichen nutzen die Farben der Zielseiten.
 
 Für Tabellen und Diagramme stehen im Artikel 46rem zur Verfügung, für Fließtext höchstens 62ch. Nutze `--sa-chapter-gap` zwischen Hauptabschnitten und `--sa-panel-pad` innerhalb von Hinweisen. Ab einer Lesespaltenbreite von 36rem stehen kurze Bezeichnungen neben der Mitteilung. Vergleiche teilen sich ab 40rem, die Seitenleiste wird ab 50rem und das Inhaltsverzeichnis ab 72rem eingeblendet.
+
+## Schaltflächen
+
+`.sa-button` ist das gemeinsame Schaltflächensystem: Es rendert als Link oder native Schaltfläche und setzt ein gemeinsames Gerüst aus den Marken-Tokens zusammen. Die Varianten sind `--primary` (die gefüllte Markenaktion, höchstens eine pro Ansicht), `--secondary` (weiche Marken-Tönung für die unterstützende Aktion), `--outlined` (Aktion mit Rahmen auf belebten oder getönten Flächen), `--ghost` (ohne Ruhe-Chrome, Tönung beim Überfahren) und `--link` (liest sich als Text, verhält sich wie eine Schaltfläche). `--small` ergänzt dichte Kontexte wie Kartenfüße. Jede Variante tauscht nur Flächen-Eigenschaften aus; eine neue Variante berührt nie das Layout.
 
 ## Komponenten schreiben
 

@@ -31,6 +31,7 @@ Each swatch previews its **light / dark** primary colours. The application regis
 | Filled and dark cards with light text | `--sa-brand-solid`, `--sa-brand-deep`, `--sa-on-solid` |
 | Card surfaces, three tiers | `--sa-card-surface-strong`, `--sa-card-surface`, `--sa-card-surface-quiet` |
 | Spacing rhythm | `--sa-gutter`, `--sa-section-space`, `--sa-chapter-gap`, `--sa-card-pad`, `--sa-panel-pad`, `--sa-grid-gap` |
+| Corner radii | `--sa-radius-default`, `--sa-radius-card`, `--sa-radius-button` |
 | Hero surface, text and drawing | `--sa-hero-surface`, `--sa-hero-ink`, `--sa-hero-line` |
 | Status, independent of app | `--sa-status-info`, `--sa-status-success`, `--sa-status-warning`, `--sa-status-danger` |
 
@@ -51,7 +52,7 @@ In components, pair a font role such as `--sa-type-h2` with its tracking token, 
 
 ## Layout and geometry
 
-Every edge is square. The shared `geometry` layer enforces `--sa-radius-default: 0`, including on badges, dialogs, images and search controls. Do not add local radii. Use a border or a different surface to separate controls and keep the focus outline clear.
+Every edge is square by default. The shared `geometry` layer enforces `--sa-radius-default: 0`, including on badges, dialogs, images and search controls. Buttons and cards are the exception: they opt into `--sa-radius-button` and `--sa-radius-card` through the same layer. Do not add local radii elsewhere. Use a border or a different surface to separate controls and keep the focus outline clear.
 
 Landing pages use the full viewport width. Each app supplies its palette and drawing motif through the registry. Keep the graphic separate from the heading and introduction. The first topic is the featured entry; its question explains why to follow the link. On the Portal, keep each domain’s overview, quick links and sources independently focusable.
 
@@ -74,13 +75,17 @@ Every card is a full background — a real surface, never a border-only or tint-
 
 | Tier | Token | Treatment |
 | --- | --- | --- |
-| Featured | `--sa-card-surface-strong` | Solid brand fill with light text (`--sa-on-solid`) |
-| Standard | `--sa-card-surface` | Brand-tinted surface with brand ink |
-| Quiet | `--sa-card-surface-quiet` | Neutral surface; brand ink appears in links only |
+| Featured | `--sa-card-surface-strong` | Brand wash with a brand border, theme ink |
+| Standard | `--sa-card-surface` | Subtle surface with theme ink |
+| Quiet | `--sa-card-surface-quiet` | Page surface, the calmest tier |
 
 Use `--sa-gutter` at both edges, `--sa-section-space` between sections and `--sa-card-pad` inside featured cards. At 40rem the directory pairs entries. At 64rem the first domain sits beside two shorter summaries, followed by a row of entries separated by rules. Domain pages place headings beside the topic index at this width. Related links use the colours of their destinations.
 
 Article panels allow 46rem for tables and diagrams; prose is limited to 62ch. Use `--sa-chapter-gap` between major sections and `--sa-panel-pad` inside notes. When the reading column reaches 36rem, short labels sit beside the message. Comparisons split at 40rem, the sidebar docks at 50rem and the contents rail at 72rem.
+
+## Buttons
+
+`.sa-button` is the shared button system: it renders as a link or a native button and composes one skeleton from the brand tokens. The variants are `--primary` (the filled brand action, one per view at most), `--secondary` (a soft brand tint for the supporting action), `--outlined` (a bordered action on busy or tinted surfaces), `--ghost` (no resting chrome, a tint on hover) and `--link` (reads as text, behaves as a button). Add `--small` for dense contexts such as card footers. Every variant only swaps surface properties, so a new variant never touches layout.
 
 ## Writing components
 
