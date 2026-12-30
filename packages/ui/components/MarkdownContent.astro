@@ -1,10 +1,11 @@
 ---
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
-import { Aside, CardGrid, Icon, LinkCard } from "@astrojs/starlight/components";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 import { exploreCards, homeSections } from "../home-sections.mjs";
 import { activeApp, appUrl, apps, domains, localeKey } from "../navigation.mjs";
 import CardTeaser from "./CardTeaser.astro";
 import DomainLanding from "./DomainLanding.astro";
+import Icon from "./Icon.astro";
 import SecurityAlerts from "./markdoc/SecurityAlerts.astro";
 import ReviewStatus from "./ReviewStatus.astro";
 
@@ -48,7 +49,7 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
                                 <span class="sa-label">{section.label?.[locale]}</span>
                                 <a href={`#${headsUpAnchor}`}>
                                     {de ? "Security-Hinweise" : "Security heads-up"}
-                                    <Icon name="down-arrow" />
+                                    <Icon name="arrow_downward" />
                                 </a>
                                 {apps.portal.topics.map(({ appId, labels, paths }) => (
                                     <a
@@ -60,7 +61,7 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
                                         )}
                                     >
                                         {labels[locale]}
-                                        <Icon name="right-arrow" />
+                                        <Icon name="arrow_forward" />
                                     </a>
                                 ))}
                             </nav>

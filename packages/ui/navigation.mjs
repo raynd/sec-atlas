@@ -99,7 +99,7 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
  *   motif: 'atlas'|'network'|'framework'|'perimeter'|'roles'|'chain'|'terrain'|'archive',
  *   related?: string[],
  *   featureQuestion?: { en: string, de: string },
- *   icon: import('@astrojs/starlight/types').StarlightIcon,
+ *   icon: string,
  *   aliases?: Record<string, string>,
  *   description?: { en: string, de: string },
  *   topics: (ReturnType<typeof topic>|ReturnType<typeof appTopic>)[],
@@ -113,7 +113,7 @@ const entries = [
 		...application('portal', 4322, 'SecAtlas', 'SecAtlas', false),
 		palette: 'blue',
 		motif: 'atlas',
-		icon: 'open-book',
+		icon: 'public',
 		topics: [
 			topic('introduction/core-concepts', 'Foundations', 'Grundlagen'),
 			learningPaths,
@@ -131,7 +131,7 @@ const entries = [
 			en: 'Which assets does a service depend on, and what could put them at risk?',
 			de: 'Von welchen Werten hängt ein Dienst ab und was könnte sie gefährden?',
 		},
-		icon: 'padlock',
+		icon: 'lan',
 		description: {
 			en: 'Protect data, applications and networks throughout their lifecycle.',
 			de: 'Schütze Daten, Anwendungen und Netzwerke über ihren gesamten Lebenszyklus.',
@@ -174,7 +174,7 @@ const entries = [
 				labels: { en: 'NIST Cybersecurity Framework', de: 'NIST Cybersecurity Framework' },
 			},
 		],
-		icon: 'list-format',
+		icon: 'account_tree',
 		description: {
 			en: 'Decide who owns risk, how decisions are made and what evidence to keep.',
 			de: 'Kläre, wer Risiken verantwortet, wie Entscheidungen fallen und welche Nachweise zählen.',
@@ -209,7 +209,7 @@ const entries = [
 				labels: { en: 'NIST · Facility access', de: 'NIST · Gebäudezutritt' },
 			},
 		],
-		icon: 'setting',
+		icon: 'shield',
 		description: {
 			en: 'Plan for safe access to facilities and protect the equipment inside.',
 			de: 'Plane den sicheren Zutritt zu Standorten und schütze die Geräte vor Ort.',
@@ -249,7 +249,7 @@ const entries = [
 				},
 			},
 		],
-		icon: 'comment',
+		icon: 'group',
 		description: {
 			en: 'Manage access as roles change and build a culture of safe reporting.',
 			de: 'Passe Zugriffe bei Rollenwechseln an und fördere eine offene Meldekultur.',
@@ -294,7 +294,7 @@ const entries = [
 				},
 			},
 		],
-		icon: 'server',
+		icon: 'factory',
 		description: {
 			en: 'Trace dependencies between industrial systems, connected devices and suppliers.',
 			de: 'Verfolge Abhängigkeiten zwischen Industrieanlagen, vernetzten Geräten und Lieferanten.',
@@ -326,7 +326,7 @@ const entries = [
 				},
 			},
 		],
-		icon: 'analytics',
+		icon: 'terrain',
 		description: {
 			en: 'Understand hybrid threats and how societies can prepare for disruption.',
 			de: 'Verstehe hybride Bedrohungen und wie sich Gesellschaften auf Störungen vorbereiten.',
@@ -351,7 +351,7 @@ const entries = [
 			en: 'What can documented incidents teach us about prevention and recovery?',
 			de: 'Was lehren dokumentierte Vorfälle über Prävention und Wiederherstellung?',
 		},
-		icon: 'document',
+		icon: 'archive',
 		description: {
 			en: 'Study source-checked incident reporting, understand control gaps and learn from recovery.',
 			de: 'Untersuche quellengeprüfte Berichte, erkenne Kontrolllücken und lerne aus der Wiederherstellung.',

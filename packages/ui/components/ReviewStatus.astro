@@ -1,5 +1,5 @@
 ---
-import { Icon } from '@astrojs/starlight/components';
+import Icon from './Icon.astro';
 
 const { entry, lang } = Astro.locals.starlightRoute;
 const { review } = entry.data;
@@ -13,7 +13,7 @@ const formattedDate = review
 
 <div class="review-status">
 	<p class:list={['review-status__badge', { 'review-status__badge--reviewed': review }]}>
-		<Icon name={review ? 'approve-check-circle' : 'information'} size="1rem" aria-hidden="true" />
+		<Icon name={review ? 'check_circle' : 'info'} size="1rem" />
 		{review ? (
 			<span>{t('secatlas.review.reviewed')} <time datetime={review.date}>{formattedDate}</time> {t('secatlas.review.by')} {review.reviewer}</span>
 		) : (

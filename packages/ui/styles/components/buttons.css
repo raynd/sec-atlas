@@ -27,10 +27,6 @@
 			color var(--sa-duration-fast) var(--sa-easing-standard);
 	}
 
-	.sa-button svg {
-		flex-shrink: 0;
-	}
-
 	.sa-button:hover {
 		text-decoration: none;
 	}

@@ -1,0 +1,29 @@
+---
+/**
+ * Material Symbols icon. `name` is a ligature (e.g. "shield", "arrow_forward")
+ * resolved by the self-hosted Material Symbols Outlined font registered in
+ * site.mjs. The glyph paints with currentColor, so it inherits the surrounding
+ * text colour and both themes. Icons are decorative by default (aria-hidden);
+ * pass `label` to expose one to assistive technology as a named image.
+ */
+interface Props {
+	/** Material Symbols ligature name, e.g. "shield". */
+	name: string;
+	/** Icon size as a CSS font-size, e.g. "1.25em". Defaults to the stylesheet value. */
+	size?: string;
+	/** Accessible name; when set the icon is announced as an image instead of hidden. */
+	label?: string;
+	/** Additional class names. */
+	class?: string;
+}
+const { name, size, label, class: className } = Astro.props;
+const classes = ['sa-icon', className].filter(Boolean).join(' ');
+---
+
+<span
+	class={classes}
+	aria-hidden={label ? undefined : 'true'}
+	role={label ? 'img' : undefined}
+	aria-label={label}
+	style={size ? `--sa-icon-size: ${size}` : undefined}
+>{name}</span>

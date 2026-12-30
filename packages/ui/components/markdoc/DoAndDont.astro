@@ -1,5 +1,5 @@
 ---
-import { Icon } from '@astrojs/starlight/components';
+import Icon from '../Icon.astro';
 interface Props {
 	do: string;
 	avoid: string;
@@ -9,7 +9,7 @@ const de = Astro.locals.starlightRoute.locale === 'de';
 
 <dl class="comparison" data-pattern="do-dont">
 	<div>
-		<dt><Icon name="approve-check" />{de ? 'Empfohlen' : 'Do'}</dt>
+		<dt><Icon name="task_alt" />{de ? 'Empfohlen' : 'Do'}</dt>
 		<dd>{Astro.props.do}</dd>
 	</div>
 	<div>

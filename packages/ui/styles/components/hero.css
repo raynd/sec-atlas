@@ -53,9 +53,6 @@
 		text-underline-offset: var(--sa-space-1);
 		font: var(--sa-type-button);
 	}
-	.atlas-hero a svg {
-		flex-shrink: 0;
-	}
 	.atlas-hero a:first-child {
 		padding: var(--sa-space-4) var(--sa-space-6);
 		color: var(--sa-brand-foreground);

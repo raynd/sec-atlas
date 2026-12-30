@@ -154,6 +154,30 @@ export function siteConfig(id, sidebar, extraCss = []) {
 					],
 				},
 			},
+			{
+				// Icon font: glyphs are addressed by ligature (e.g. "shield").
+				// `block` keeps the ligature text invisible until the glyphs are
+				// ready, so no raw icon names flash before the font loads.
+				name: 'Material Symbols Outlined',
+				cssVariable: '--sa-icons',
+				provider: fontProviders.local(),
+				display: 'block',
+				weights: ['100 700'],
+				styles: ['normal'],
+				options: {
+					variants: [
+						{
+							src: [
+								import.meta.resolve(
+									'@fontsource-variable/material-symbols-outlined/files/material-symbols-outlined-icons-wght-normal.woff2',
+								),
+							],
+							weight: '100 700',
+							style: 'normal',
+						},
+					],
+				},
+			},
 		],
 		integrations: [
 			{
@@ -161,7 +185,7 @@ export function siteConfig(id, sidebar, extraCss = []) {
 				hooks: {
 					'astro:build:done': async ({ dir }) => {
 						await writeNotices(dir);
-						for (const family of ['ibm-plex-sans', 'fira-code']) {
+						for (const family of ['ibm-plex-sans', 'fira-code', 'material-symbols-outlined']) {
 							await copyFile(
 								new URL(import.meta.resolve(`@fontsource-variable/${family}/LICENSE`)),
 								new URL(`${family}-OFL.txt`, dir),

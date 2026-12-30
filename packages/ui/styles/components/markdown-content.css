@@ -88,15 +88,14 @@
 		font: var(--sa-type-index);
 		color: var(--sa-card-ink-muted);
 	}
-	nav.quicklinks svg {
-		flex-shrink: 0;
+	nav.quicklinks .sa-icon {
 		color: var(--sa-card-ink-muted);
 	}
 	nav.quicklinks a:hover {
 		text-decoration: underline;
 	}
 	nav.quicklinks a:hover::before,
-	nav.quicklinks a:hover svg {
+	nav.quicklinks a:hover .sa-icon {
 		color: var(--sa-card-ink);
 	}
 

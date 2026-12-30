@@ -1,7 +1,7 @@
 ---
 import Title from '@astrojs/starlight/components/PageTitle.astro';
-import { Icon } from '@astrojs/starlight/components';
 import { activeApp, appUrl, localeKey } from '../navigation.mjs';
+import Icon from './Icon.astro';
 
 const { entry, siteTitleHref } = Astro.locals.starlightRoute;
 const locale = localeKey(Astro.locals.starlightRoute.locale);

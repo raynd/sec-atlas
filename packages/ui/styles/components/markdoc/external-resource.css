@@ -19,10 +19,6 @@
 		text-underline-offset: var(--sa-underline-offset);
 	}
 
-	.resource a svg {
-		flex-shrink: 0;
-	}
-
 	.resource span {
 		margin-inline-start: auto;
 		font: var(--sa-type-identifier);

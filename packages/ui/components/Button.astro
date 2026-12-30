@@ -1,14 +1,13 @@
 ---
-import { Icon } from '@astrojs/starlight/components';
-import type { StarlightIcon } from '@astrojs/starlight/types';
+import Icon from './Icon.astro';
 
 interface Props {
 	/** Renders an anchor when set, a native button otherwise. */
 	href?: string;
 	variant?: 'primary' | 'secondary' | 'outlined' | 'ghost' | 'link';
 	size?: 'default' | 'small';
-	/** Starlight icon name rendered before the label. */
-	icon?: StarlightIcon;
+	/** Material Symbols ligature name rendered before the label. */
+	icon?: string;
 	class?: string;
 }
 

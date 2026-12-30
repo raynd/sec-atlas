@@ -20,9 +20,6 @@
 		color: inherit;
 		text-underline-offset: var(--sa-space-1);
 	}
-	.domain-content :is(.topics, .references, .related) a svg {
-		flex-shrink: 0;
-	}
 	/* Standard topic links sit on the light card tiers with theme ink; the
 	   featured first card keeps the deep solid fill as the page accent. */
 	.domain-content .sa-grid > a {
@@ -114,14 +111,14 @@
 	.domain-content .related a {
 		border-block-start: var(--sa-rule-width) solid var(--sa-brand-primary);
 	}
-	.domain-content .related a svg:last-child {
+	.domain-content .related a .sa-icon:last-child {
 		margin-inline-start: auto;
 	}
 	@media (width < 40rem) {
 		.domain-content .topics a:first-child {
 			grid-template-columns: 1fr auto;
 		}
-		.domain-content .topics a:first-child svg {
+		.domain-content .topics a:first-child .sa-icon {
 			grid-area: 1 / 2;
 		}
 		.domain-content .topics a:first-child .topic {

@@ -21,7 +21,7 @@
 		transform: skew(-20deg);
 	}
 	.sa-breadcrumbs a,
-	.sa-breadcrumbs li svg {
+	.sa-breadcrumbs li .sa-icon {
 		color: var(--sa-brand-primary);
 	}
 	.sa-breadcrumbs a {

@@ -1,7 +1,7 @@
 ---
-import { Icon } from '@astrojs/starlight/components';
 import { apps, appUrl, domainLabel, localeKey } from '../navigation.mjs';
 import Button from './Button.astro';
+import Icon from './Icon.astro';
 
 interface Props {
 	id: string;
@@ -31,7 +31,7 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 		{app.description && <p>{app.description[locale]}</p>}
 	</div>
 	<div class="links">
-		<Button href={href()} variant="primary" icon="right-arrow" class="card-cta">
+		<Button href={href()} variant="primary" icon="arrow_forward" class="card-cta">
 			{de ? 'Bereich öffnen' : 'Open domain'}
 		</Button>
 		<ul class="quicklinks">
@@ -39,7 +39,7 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 				<li>
 					<a href={href(paths[locale])}>
 						{labels[locale]}
-						<Icon name="right-arrow" />
+						<Icon name="arrow_forward" />
 					</a>
 				</li>
 			))}
@@ -47,7 +47,7 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 		{app.resources && (
 			<ul class="sources">
 				{app.resources.map(({ href, labels }) => (
-					<li><a href={href}><Icon name="external" />{labels[locale]}</a></li>
+					<li><a href={href}><Icon name="open_in_new" />{labels[locale]}</a></li>
 				))}
 			</ul>
 		)}

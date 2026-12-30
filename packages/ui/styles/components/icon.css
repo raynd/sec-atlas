@@ -1,0 +1,31 @@
+@layer secatlas.components {
+	/*
+	 * Material Symbols icon font — self-hosted and registered in site.mjs as the
+	 * --sa-icons family variable. Each icon is addressed by its ligature name
+	 * (<span class="sa-icon">shield</span>) and paints with currentColor, so it
+	 * follows the surrounding text colour and both themes automatically.
+	 *
+	 * The glyph sits inside a padded em box, so --sa-icon-scale compensates to
+	 * keep icons optically balanced against text at the same size. Size and
+	 * stroke weight stay tunable per context via the two custom properties.
+	 */
+	.sa-icon {
+		display: inline-block;
+		flex-shrink: 0;
+		font-family: var(--sa-icons, "Material Symbols Outlined");
+		font-style: normal;
+		font-weight: normal;
+		font-size: calc(var(--sa-icon-size, 1.25em) * var(--sa-icon-scale, 1.15));
+		line-height: 1;
+		letter-spacing: normal;
+		white-space: nowrap;
+		word-wrap: normal;
+		direction: ltr;
+		text-transform: none;
+		font-feature-settings: "liga";
+		-webkit-font-feature-settings: "liga";
+		font-variation-settings: "wght" var(--sa-icon-weight, 400);
+		-webkit-font-smoothing: antialiased;
+		vertical-align: middle;
+	}
+}

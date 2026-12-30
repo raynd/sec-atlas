@@ -67,10 +67,6 @@
 		font-weight: inherit;
 	}
 
-	.panel .heading svg {
-		flex-shrink: 0;
-	}
-
 	.panel .title {
 		font: var(--sa-type-h3);
 		letter-spacing: var(--sa-track-heading);

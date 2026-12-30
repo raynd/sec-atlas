@@ -292,6 +292,9 @@ importers:
       '@fontsource-variable/ibm-plex-sans':
         specifier: 5.3.1
         version: 5.3.1
+      '@fontsource-variable/material-symbols-outlined':
+        specifier: 6.0.0
+        version: 6.0.0
       '@secatlas/ui':
         specifier: workspace:*
         version: link:../ui
@@ -890,6 +893,9 @@ packages:
 
   '@fontsource-variable/ibm-plex-sans@5.3.1':
     resolution: {integrity: sha512-q1+RXYULMId4Bi579nef8g5v1frmpfniMguOQrVzENha/xDrXlwP2WNl6hkZuNm0lLfHKHIaxVpZX85TKnaoyw==}
+
+  '@fontsource-variable/material-symbols-outlined@6.0.0':
+    resolution: {integrity: sha512-57wmY+OeB5EHhNZS4dTMI4B99L9wW4+saPDocFGIHPNT0kEupTSObHFGNOIqZ/Zw9ueASCwptqJcREfJ2O/Bgg==}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -3851,6 +3857,8 @@ snapshots:
   '@fontsource-variable/fira-code@5.3.1': {}
 
   '@fontsource-variable/ibm-plex-sans@5.3.1': {}
+
+  '@fontsource-variable/material-symbols-outlined@6.0.0': {}
 
   '@iconify/types@2.0.0': {}
 

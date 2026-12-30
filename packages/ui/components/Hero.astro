@@ -1,9 +1,8 @@
 ---
 import DefaultHero from '@astrojs/starlight/components/Hero.astro';
-import { Icon } from '@astrojs/starlight/components';
-import type { StarlightIcon } from '@astrojs/starlight/types';
 import { activeApp, domainLabel, localeKey } from '../navigation.mjs';
 import Blueprint from './Blueprint.astro';
+import Icon from './Icon.astro';
 
 const { entry, siteTitleHref, locale } = Astro.locals.starlightRoute;
 const app = activeApp(import.meta.env.BASE_URL);
@@ -11,7 +10,7 @@ const language = localeKey(locale);
 const portal = app.id === 'portal';
 const de = language === 'de';
 const { hero } = entry.data;
-type Action = { link: string; text: string; icon?: { name: StarlightIcon } };
+type Action = { link: string; text: string };
 const actions: Action[] = portal ? hero.actions : [
 	{ link: '#topics', text: de ? 'Themen entdecken' : 'Explore topics' },
 	{ link: '#resources', text: de ? 'Quellen und Lernpfade' : 'Resources and learning' },
@@ -29,8 +28,8 @@ const actions: Action[] = portal ? hero.actions : [
 			<h1 id="_top" data-page-title>{portal ? hero.title : app.labels[language]}</h1>
 			{!portal && <p class="lede">{app.description?.[language]}</p>}
 			<div class="actions">
-				{actions.map(({ link, text, icon }) => (
-					<a href={link}>{text}<Icon name={icon?.name ?? 'down-arrow'} /></a>
+				{actions.map(({ link, text }) => (
+					<a href={link}>{text}<Icon name={portal ? 'arrow_forward' : 'arrow_downward'} /></a>
 				))}
 			</div>
 		</div>

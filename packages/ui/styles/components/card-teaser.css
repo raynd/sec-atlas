@@ -42,10 +42,6 @@
 		padding: 0;
 	}
 
-	.card-teaser a svg {
-		flex-shrink: 0;
-	}
-
 	.card-teaser .overview {
 		display: grid;
 		gap: var(--sa-space-3);
@@ -94,7 +90,7 @@
 		inset: 0;
 	}
 
-	.card-teaser .sa-label svg {
+	.card-teaser .sa-label .sa-icon {
 		color: var(--sa-brand-primary);
 	}
 
@@ -126,7 +122,7 @@
 		text-decoration: underline;
 	}
 
-	.card-teaser .quicklinks a svg {
+	.card-teaser .quicklinks a .sa-icon {
 		color: var(--sa-brand-primary);
 	}
 
