@@ -12,7 +12,7 @@ const de = locale === 'de';
 		<h2 id="topics" class="section-heading">{de ? 'Themen entdecken' : 'Explore topics'}</h2>
 		<div class="sa-grid topics">
 			{app.topics.map(({ paths, labels }, index) => (
-				<a href={appUrl(app.id, locale, paths[locale], import.meta.env.DEV)}>
+				<a class="sa-card" href={appUrl(app.id, locale, paths[locale], import.meta.env.DEV)}>
 					<span class="index" aria-hidden="true" data-pagefind-ignore>{String(index + 1).padStart(2, '0')}</span>
 					<span class="topic">
 						{labels[locale]}
@@ -27,7 +27,7 @@ const de = locale === 'de';
 		<h2 id="foundations" class="section-heading">{de ? 'Grundlagen' : 'Foundations'}</h2>
 		<div class="sa-grid learning">
 			<div class="reading"><slot /></div>
-			<section class="references" aria-labelledby="resources">
+			<section class="references sa-card" aria-labelledby="resources">
 				<h3 id="resources" class="sa-label">{de ? 'Quellen' : 'Resources'}</h3>
 				{app.resources?.map(({ href, labels }) => (
 					<a href={href}><Icon name="open_in_new" />{labels[locale]}</a>
@@ -42,7 +42,7 @@ const de = locale === 'de';
 		<h2 id="related" class="section-heading">{de ? 'Verwandte Bereiche' : 'Related domains'}</h2>
 		<div class="sa-grid related">
 			{app.related?.map((id) => (
-				<a href={appUrl(id, locale, '', import.meta.env.DEV)}
+				<a class="sa-card" href={appUrl(id, locale, '', import.meta.env.DEV)}
 					data-palette={apps[id].palette}>
 					<Icon name={apps[id].icon} />
 					{apps[id].labels[locale]}

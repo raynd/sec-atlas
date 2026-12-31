@@ -1,7 +1,7 @@
 ---
 import DefaultHero from '@astrojs/starlight/components/Hero.astro';
 import { activeApp, domainLabel, localeKey } from '../navigation.mjs';
-import Blueprint from './Blueprint.astro';
+import DomainScene from './DomainScene.astro';
 import Icon from './Icon.astro';
 
 const { entry, siteTitleHref, locale } = Astro.locals.starlightRoute;
@@ -10,9 +10,6 @@ const language = localeKey(locale);
 const portal = app.id === 'portal';
 const de = language === 'de';
 const { hero } = entry.data;
-/* Sheet number for the title block: the motif's place in the atlas series. */
-const sheets = ['atlas', 'network', 'framework', 'perimeter', 'roles', 'chain', 'terrain', 'archive'];
-const sheet = String(sheets.indexOf(app.motif) + 1).padStart(2, '0');
 type Action = { link: string; text: string };
 const actions: Action[] = portal ? hero.actions : [
 	{ link: '#topics', text: de ? 'Themen entdecken' : 'Explore topics' },
@@ -22,27 +19,22 @@ const actions: Action[] = portal ? hero.actions : [
 
 {Astro.url.pathname !== siteTitleHref ? <DefaultHero /> : (
 	<div class="atlas-hero" data-hero={app.id}>
-		<div class="copy">
-			<p class="sa-label">
-				<Icon name={app.icon} size="1.35em" />
-				SecAtlas <span>/</span>
-				{portal ? (de ? 'Wissensportal' : 'Knowledge portal') : domainLabel(app, language)}
-			</p>
-			<h1 id="_top" data-page-title>{portal ? hero.title : app.labels[language]}</h1>
-			{!portal && <p class="lede">{app.description?.[language]}</p>}
-			<div class="actions">
-				{actions.map(({ link, text }) => (
-					<a href={link}>{text}<Icon name={portal ? 'arrow_forward' : 'arrow_downward'} /></a>
-				))}
+		<div class="hero-inner">
+			<div class="copy">
+				<p class="sa-label">
+					SecAtlas <span aria-hidden="true">/</span>
+					{portal ? (de ? 'Wissensportal' : 'Knowledge portal') : domainLabel(app, language)}
+				</p>
+				<h1 id="_top" data-page-title>{portal ? hero.title : app.labels[language]}</h1>
+				{!portal && <p class="lede">{app.description?.[language]}</p>}
+				<div class="actions">
+					{actions.map(({ link, text }) => (
+						<a href={link}>{text}<Icon name={portal ? 'arrow_forward' : 'arrow_downward'} /></a>
+					))}
+				</div>
 			</div>
-		</div>
-		<div class="plate">
-			<span class="frame" aria-hidden="true"></span>
-			<div class="drawing"><Blueprint motif={app.motif} /></div>
-			<div class="title-block">
-				<span>SecAtlas</span>
-				<span>{app.id} · {app.motif}</span>
-				<span>sheet {sheet} / 08</span>
+			<div class="scene">
+				<DomainScene motif={app.motif} />
 			</div>
 		</div>
 	</div>

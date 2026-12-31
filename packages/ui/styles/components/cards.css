@@ -10,6 +10,18 @@
 		overflow-wrap: anywhere;
 	}
 
+	/*
+	 * Shared card base for the light card system: the standard surface tier
+	 * with a hairline border and theme ink. Cards opt into rounded corners
+	 * through the geometry layer; component rules override the surface,
+	 * border or ink for featured tiers and palette accents.
+	 */
+	.sa-card {
+		background: var(--sa-card-surface);
+		border: var(--sa-border-width) solid var(--sa-card-border);
+		color: var(--sa-card-ink);
+	}
+
 	.sl-link-card {
 		--card-background: var(--sa-card-surface);
 		column-gap: var(--sa-space-4);

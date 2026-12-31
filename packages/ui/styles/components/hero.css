@@ -1,44 +1,53 @@
 @layer secatlas.components {
 	/*
-	 * The hero is a drawing sheet: deep ground, centred copy, and a full-bleed
-	 * plate below carrying the motif over an isometric grid that fades at the
-	 * edges, a pool of light under the drawing, corner registration brackets
-	 * and a title block along the bottom edge — the chrome of a technical
-	 * drawing, so every domain opens on its own sheet.
+	 * The hero opens each domain on a soft brand wash: the story on the left,
+	 * a hand-drawn scene of that domain on the right. In dark mode the wash
+	 * deepens into the brand ground and the scene's tokens flip with it, so the
+	 * same picture reads in both themes. The copy leads; the illustration gives
+	 * it a face.
 	 */
 	.atlas-hero {
 		position: relative;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
 		overflow: clip;
 		background: var(--sa-hero-surface);
 		color: var(--sa-hero-ink);
 	}
+	/* A pool of brand light behind the scene, so the picture sits in depth. */
+	.atlas-hero::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(52% 68% at 76% 42%, var(--sa-hero-glow), transparent 72%);
+		pointer-events: none;
+	}
+	.atlas-hero .hero-inner {
+		position: relative;
+		display: grid;
+		align-items: center;
+		gap: var(--sa-section-space);
+		padding: var(--sa-section-space) var(--sa-gutter);
+	}
 	.atlas-hero .copy {
 		display: grid;
-		justify-items: center;
+		justify-items: start;
 		gap: var(--sa-space-5);
 		min-inline-size: 0;
-		padding: var(--sa-chapter-gap) var(--sa-gutter) var(--sa-space-12);
-		text-align: center;
-	}
-	.atlas-hero .sa-label,
-	.atlas-hero .actions,
-	.atlas-hero a {
-		display: flex;
-		align-items: center;
-		gap: var(--sa-space-3);
+		text-align: start;
 	}
 	.atlas-hero .sa-label {
+		color: var(--sa-hero-ink-muted);
+		margin-block-end: 0;
+	}
+	.atlas-hero .sa-label span {
 		color: var(--sa-hero-line);
-		margin-block-end: var(--sa-space-2);
+		padding-inline: var(--sa-space-1);
 	}
 	.atlas-hero h1 {
 		font: var(--sa-type-display-xl);
 		letter-spacing: var(--sa-track-display);
 		overflow-wrap: anywhere;
 		text-wrap: balance;
-		max-inline-size: 22ch;
+		max-inline-size: 18ch;
 		color: var(--sa-hero-ink);
 	}
 	.atlas-hero h1:lang(de) {
@@ -54,102 +63,61 @@
 		color: var(--sa-hero-ink-muted);
 	}
 	.atlas-hero .actions {
+		display: flex;
 		flex-wrap: wrap;
-		justify-content: center;
-		gap: var(--sa-space-3) var(--sa-space-6);
-		margin-block-start: var(--sa-space-4);
+		align-items: center;
+		gap: var(--sa-space-4) var(--sa-space-6);
+		margin-block-start: var(--sa-space-2);
 	}
-	.atlas-hero a {
-		padding-block: var(--sa-space-3);
+	.atlas-hero .actions a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sa-space-2);
+		font: var(--sa-type-button);
 		color: var(--sa-hero-ink);
 		text-underline-offset: var(--sa-space-1);
-		font: var(--sa-type-button);
 	}
-	.atlas-hero a:first-child {
-		padding: var(--sa-space-4) var(--sa-space-6);
-		color: var(--sa-hero-cta-ink);
+	.atlas-hero .actions a:first-child {
+		padding: var(--sa-space-3) var(--sa-space-6);
+		border-radius: var(--sa-radius-button);
 		background: var(--sa-hero-cta);
+		color: var(--sa-hero-cta-ink);
 		text-decoration: none;
 	}
-	.atlas-hero a:hover {
-		color: var(--sa-hero-line);
-	}
-	.atlas-hero a:first-child:hover {
+	.atlas-hero .actions a:first-child:hover {
 		background: var(--sa-hero-cta-hover);
 		color: var(--sa-hero-cta-ink);
 	}
-	.atlas-hero .plate {
-		position: relative;
-		display: grid;
-		justify-items: center;
-		/* Occluding fills inside the motif match the sheet ground. */
-		--drawing-base: var(--sa-hero-surface);
+	.atlas-hero .actions a:not(:first-child):hover {
 		color: var(--sa-hero-line);
-		padding-block: var(--sa-space-8) 0;
 	}
-	/* Isometric grid, masked so the sheet stays calm towards its edges. */
-	.atlas-hero .plate::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		background-image:
-			repeating-linear-gradient(116.57deg, var(--sa-hero-grid) 0 1px, transparent 1px 36px),
-			repeating-linear-gradient(63.43deg, var(--sa-hero-grid) 0 1px, transparent 1px 36px);
-		mask-image: radial-gradient(120% 95% at 50% 40%, black 30%, transparent 75%);
+	.atlas-hero .scene {
+		justify-self: center;
+		inline-size: min(100%, 30rem);
+		min-inline-size: 0;
 	}
-	/* Pool of light the motif sits in. */
-	.atlas-hero .plate::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(58% 52% at 50% 44%, var(--sa-hero-glow), transparent 72%);
-	}
-	/* Corner registration brackets, kept clear of the title block. */
-	.atlas-hero .frame {
-		position: absolute;
-		inset: var(--sa-space-4) var(--sa-space-4) var(--sa-space-12);
-		z-index: 1;
-		pointer-events: none;
-		background:
-			linear-gradient(var(--sa-hero-frame), var(--sa-hero-frame)) 0 0 / 28px 1.5px,
-			linear-gradient(var(--sa-hero-frame), var(--sa-hero-frame)) 0 0 / 1.5px 28px,
-			linear-gradient(var(--sa-hero-frame), var(--sa-hero-frame)) 100% 0 / 28px 1.5px,
-			linear-gradient(var(--sa-hero-frame), var(--sa-hero-frame)) 100% 0 / 1.5px 28px,
-			linear-gradient(var(--sa-hero-frame), var(--sa-hero-frame)) 0 100% / 28px 1.5px,
-			linear-gradient(var(--sa-hero-frame), var(--sa-hero-frame)) 0 100% / 1.5px 28px,
-			linear-gradient(var(--sa-hero-frame), var(--sa-hero-frame)) 100% 100% / 28px 1.5px,
-			linear-gradient(var(--sa-hero-frame), var(--sa-hero-frame)) 100% 100% / 1.5px 28px;
-		background-repeat: no-repeat;
-	}
-	.atlas-hero .drawing {
-		position: relative;
-		z-index: 1;
-		inline-size: min(100%, 26rem);
-		padding-inline: var(--sa-gutter);
-	}
-	.atlas-hero .title-block {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		justify-content: space-between;
-		gap: var(--sa-space-4);
-		inline-size: 100%;
-		padding: var(--sa-space-3) var(--sa-gutter);
-		border-block-start: 1px solid var(--sa-hero-hairline);
-		font: var(--sa-type-metadata);
-		letter-spacing: var(--sa-track-label);
-		text-transform: uppercase;
-		color: var(--sa-hero-ink-muted);
-	}
-	@media (min-width: 50rem) {
-		.atlas-hero .copy {
-			padding-block: var(--sa-section-space) var(--sa-space-16);
+	@media (min-width: 56rem) {
+		.atlas-hero .hero-inner {
+			grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+			gap: var(--sa-space-16);
 		}
-		.atlas-hero .plate {
-			padding-block: var(--sa-space-16) 0;
+		.atlas-hero .scene {
+			inline-size: min(100%, 34rem);
 		}
-		.atlas-hero .drawing {
-			inline-size: min(100%, 52rem);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.atlas-hero .scene {
+			animation: sa-hero-rise 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+		}
+		@keyframes sa-hero-rise {
+			from {
+				opacity: 0;
+				transform: translateY(var(--sa-space-4));
+			}
+			to {
+				opacity: 1;
+				transform: none;
+			}
 		}
 	}
 }

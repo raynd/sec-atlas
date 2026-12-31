@@ -186,7 +186,7 @@ license inferred from the current website’s source code.
 > CWE™ is free to use by any organization or individual for any research, development, and/or commercial purposes, per these CWE Terms of Use. Accordingly, The MITRE Corporation hereby grants you a non-exclusive, royalty-free license to use CWE for research, development, and commercial purposes. Any copy you make for such purposes is authorized on the condition that you reproduce MITRE’s copyright designation and this license in any such copy. CWE is a trademark of The MITRE Corporation. Please contact cwe@mitre.org if you require further clarification on this issue.
 
 The four tracked SVG files are identical copies of the SecAtlas shield in the portal and
-shared UI. [Blueprint](packages/ui/components/Blueprint.astro) draws inline SVG. No separate
+shared UI. [DomainScene](packages/ui/components/DomainScene.astro) draws inline SVG. No separate
 raster illustration collection, third-party template directory or downloaded icon pack was
 found. Shared components render [Starlight’s built-in icons](https://starlight.astro.build/reference/icons/).
 Starlight is MIT, copyright (c) 2023 Astro contributors. Its package does not document

@@ -59,7 +59,8 @@
 	.card,
 	.sl-link-card,
 	.section-card,
-	.security-alerts {
+	.security-alerts,
+	.sa-card {
 		/* biome-ignore lint/complexity/noImportantStyles: opt out of the square-edge rule above. */
 		border-radius: var(--sa-radius-card) !important;
 	}

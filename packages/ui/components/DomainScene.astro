@@ -1,0 +1,342 @@
+---
+import type { apps } from '../navigation.mjs';
+
+interface Props {
+	motif: (typeof apps)[string]['motif'];
+}
+const { motif } = Astro.props;
+---
+
+<!--
+ * Hand-drawn hero scenes, one per domain. Each is a small narrative picture —
+ * a globe for the atlas, a shielded network for cybersecurity, pillars for
+ * governance — drawn in one friendly language: a soft brand-wash stage, rounded
+ * "sticker" shapes filled from the card tiers, brand-coloured strokes and a
+ * single solid accent per scene. Every colour is a theme token, so the picture
+ * re-tints with the app palette and flips cleanly in dark mode.
+ *
+ * Class contract (see <style> below):
+ *   .stage / .stage-shadow  soft wash fills, no stroke
+ *   .surface                card-tier fill (stroke comes from .line or none)
+ *   .line                   brand stroke, no fill of its own
+ *   .accent                 solid brand fill, no stroke
+ *   .on-accent              solid knockout fill in the base paper colour, no stroke
+ *   .stroke-accent          brand stroke only (check marks, ticks)
+ *   .stroke-on-accent        base-colour stroke only (ticks on the accent)
+-->
+<svg
+	class="scene-svg"
+	viewBox="0 0 480 360"
+	fill="none"
+	aria-hidden="true"
+	focusable="false"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	data-motif={motif}
+>
+	{/* Shared stage: a soft brand wash the subject sits on, plus a grounding shadow. */}
+	<path
+		class="stage"
+		d="M240 32C336 32 424 92 424 180 424 268 336 330 240 330 144 330 56 268 56 180 56 92 144 32 240 32Z"
+	/>
+	<ellipse class="stage-shadow" cx="240" cy="326" rx="132" ry="12" />
+
+	{
+		motif === 'atlas' && (
+			/* The portal: a world of security knowledge, linked node to node. */
+			<g>
+				<circle class="surface line" cx="240" cy="178" r="86" stroke-width="2.5" />
+				<g class="line" stroke-width="1.5" opacity=".5">
+					<ellipse cx="240" cy="178" rx="30" ry="86" />
+					<ellipse cx="240" cy="178" rx="60" ry="86" />
+					<path d="M240 92V264" />
+					<path d="M160 143h160M160 213h160M180 115h120M180 241h120M154 178h172" />
+				</g>
+				{/* One pin marks a place in the atlas. */}
+				<path class="accent" d="M206 140c-8 0-14 6-14 14 0 11 14 23 14 23s14-12 14-23c0-8-6-14-14-14Z" />
+				<circle class="on-accent" cx="206" cy="154" r="5" />
+				{/* Linked nodes orbiting the globe. */}
+				<g class="line" stroke-width="2" stroke-dasharray="2 7" opacity=".8">
+					<path d="M356 106q-36 6-50 32" />
+					<path d="M362 234q-32-4-48-26" />
+					<path d="M116 124q28 10 40 32" />
+				</g>
+				<g class="accent">
+					<circle cx="360" cy="102" r="8" />
+					<circle cx="366" cy="238" r="8" />
+					<circle cx="112" cy="120" r="8" />
+				</g>
+				<g class="on-accent">
+					<circle cx="360" cy="102" r="3" />
+					<circle cx="366" cy="238" r="3" />
+					<circle cx="112" cy="120" r="3" />
+				</g>
+			</g>
+		)
+	}
+
+	{
+		motif === 'network' && (
+			/* Cybersecurity: a shield guarding the connected estate. */
+			<g>
+				<g class="line" stroke-width="2" opacity=".85">
+					<path d="M206 130 142 98M274 130l64-32M206 214l-64 34M274 214l64 34" />
+				</g>
+				<g class="accent">
+					<circle cx="174" cy="114" r="3.5" />
+					<circle cx="306" cy="114" r="3.5" />
+					<circle cx="174" cy="231" r="3.5" />
+					<circle cx="306" cy="231" r="3.5" />
+				</g>
+				{/* The shield: the one solid accent in the scene. */}
+				<path class="accent" d="M240 86l74 27v60c0 50-31 83-74 99-43-16-74-49-74-99v-60l74-27Z" />
+				<path class="stroke-on-accent" d="m213 176 19 19 37-41" stroke-width="7" />
+				{/* Four endpoints the shield protects. */}
+				<g class="surface line" stroke-width="2">
+					<rect x="106" y="74" width="44" height="34" rx="9" />
+					<rect x="330" y="74" width="44" height="34" rx="9" />
+					<rect x="101" y="240" width="44" height="34" rx="9" />
+					<rect x="335" y="240" width="44" height="34" rx="9" />
+				</g>
+				<g class="line" stroke-width="2">
+					<path d="M120 97a6 6 0 0 1 6-6 8 8 0 0 1 15-2 5 5 0 0 1 2 10h-17a6 6 0 0 1-6-2Z" />
+					<path d="M342 84h20M342 91h20M342 98h20" />
+					<path d="M113 252h24M109 264h32" />
+					<rect x="350" y="246" width="14" height="22" rx="3" />
+				</g>
+			</g>
+		)
+	}
+
+	{
+		motif === 'framework' && (
+			/* Governance: the institution that owns risk and keeps the evidence. */
+			<g>
+				<path class="accent" d="M120 124 240 58l120 66Z" />
+				<rect class="surface line" x="130" y="124" width="220" height="18" rx="5" stroke-width="2.5" />
+				<g class="surface line" stroke-width="2.5">
+					<rect x="152" y="142" width="26" height="110" rx="7" />
+					<rect x="227" y="142" width="26" height="110" rx="7" />
+					<rect x="302" y="142" width="26" height="110" rx="7" />
+				</g>
+				<g class="line" stroke-width="1.5" opacity=".45">
+					<path d="M160 154v86M235 154v86M310 154v86" />
+				</g>
+				<rect class="surface line" x="120" y="252" width="240" height="16" rx="5" stroke-width="2.5" />
+				<rect class="surface line" x="102" y="268" width="276" height="16" rx="5" stroke-width="2.5" />
+				{/* The record of the decisions: a signed checklist. */}
+				<g transform="rotate(7 330 208)">
+					<rect class="surface line" x="302" y="174" width="54" height="68" rx="9" stroke-width="2.5" />
+					<path class="line" d="M313 192h32M313 204h32" stroke-width="2" opacity=".55" />
+					<path class="stroke-accent" d="m315 224 6 6 14-16" stroke-width="3.5" />
+				</g>
+			</g>
+		)
+	}
+
+	{
+		motif === 'perimeter' && (
+			/* Physical security: a facility behind a controlled line. */
+			<g>
+				<rect class="surface line" x="178" y="110" width="124" height="142" rx="12" stroke-width="2.5" />
+				<path class="line" d="M178 138h124" stroke-width="2" opacity=".5" />
+				<rect class="accent" x="226" y="192" width="28" height="60" rx="6" />
+				<g class="line" stroke-width="2">
+					<rect x="196" y="152" width="22" height="22" rx="5" />
+					<rect x="262" y="152" width="22" height="22" rx="5" />
+				</g>
+				{/* Perimeter fence with a single open gate. */}
+				<g class="line" stroke-width="2.5">
+					<path d="M66 268h116M66 292h116" />
+					<path d="M298 268h116M298 292h116" />
+					<path d="M78 258v44M114 258v44M150 258v44M330 258v44M366 258v44M402 258v44" />
+					<path d="m182 292 24-30M298 292l-24-30" stroke-width="3" />
+				</g>
+				{/* A watching eye on the wall. */}
+				<g class="line" stroke-width="2.5">
+					<path d="M348 110V80" />
+					<rect class="surface" x="334" y="60" width="32" height="19" rx="6" />
+				</g>
+				<circle class="accent" cx="359" cy="69.5" r="4" />
+			</g>
+		)
+	}
+
+	{
+		motif === 'roles' && (
+			/* Personnel security: people and the access they carry, round the lifecycle. */
+			<g>
+				{/* The lifecycle loop behind the subject. */}
+				<path
+					class="line"
+					d="M148 100a120 120 0 0 1 198 20"
+					stroke-width="2"
+					stroke-dasharray="3 8"
+					opacity=".55"
+				/>
+				<path class="accent" d="m342 112 13 13-18 5Z" />
+				{/* Person. */}
+				<circle class="surface line" cx="180" cy="142" r="27" stroke-width="2.5" />
+				<path class="surface line" d="M138 264c0-34 19-58 42-58s42 24 42 58Z" stroke-width="2.5" />
+				{/* Lanyard and badge. */}
+				<path class="line" d="m196 166 36 20v10" stroke-width="2" />
+				<rect class="surface line" x="214" y="196" width="76" height="96" rx="12" stroke-width="2.5" />
+				<rect class="accent" x="238" y="188" width="28" height="12" rx="4" />
+				<circle class="accent" cx="252" cy="230" r="15" opacity=".25" />
+				<circle class="accent" cx="252" cy="225" r="6" />
+				<path class="stroke-accent" d="M242 242c2-6 6-9 10-9s8 3 10 9" stroke-width="2.5" />
+				<g class="line" stroke-width="2" opacity=".55">
+					<path d="M230 264h44M230 276h30" />
+				</g>
+			</g>
+		)
+	}
+
+	{
+		motif === 'chain' && (
+			/* OT, IoT and supply chains: the plant, the links, the connected device. */
+			<g>
+				{/* Factory. */}
+				<path class="accent" d="M86 198l34-28v28l34-28v28l34-28v28Z" />
+				<rect class="surface line" x="86" y="198" width="136" height="74" rx="8" stroke-width="2.5" />
+				<rect class="surface line" x="190" y="142" width="18" height="56" rx="5" stroke-width="2.5" />
+				<g class="line" stroke-width="2" opacity=".5">
+					<path d="M199 130c0-6 8-6 8-12M207 134c0-5 6-5 6-10" />
+				</g>
+				<g class="line" stroke-width="2" opacity=".65">
+					<rect x="106" y="218" width="24" height="24" rx="5" />
+					<rect x="142" y="218" width="24" height="24" rx="5" />
+				</g>
+				{/* Chain links carrying the flow. */}
+				<g class="line" stroke-width="2.5">
+					<ellipse cx="264" cy="218" rx="26" ry="15" />
+					<ellipse cx="300" cy="218" rx="26" ry="15" />
+				</g>
+				<path class="line" d="M230 218h8M332 218h10" stroke-width="2" opacity=".55" />
+				{/* Connected device with its signal. */}
+				<rect class="surface line" x="346" y="186" width="64" height="64" rx="14" stroke-width="2.5" />
+				<circle class="accent" cx="378" cy="218" r="9" />
+				<g class="line" stroke-width="2" opacity=".65">
+					<path d="M364 174a20 20 0 0 1 28 0M356 162a32 32 0 0 1 44 0" />
+				</g>
+			</g>
+		)
+	}
+
+	{
+		motif === 'terrain' && (
+			/* Strategic security: society on its terrain, held under a protective arc. */
+			<g>
+				{/* Rolling terrain in layered washes. */}
+				<path class="stage" d="M60 262c58-50 124-50 182-16 54 32 116 32 176-8v82H60Z" opacity=".85" />
+				<path class="stage-shadow" d="M60 290c70-34 136-34 194-6 50 24 104 24 166-4v34H60Z" opacity=".7" />
+				{/* The protective arc over what it guards. */}
+				<path class="line" d="M118 260a122 122 0 0 1 244 0" stroke-width="2.5" stroke-dasharray="7 7" />
+				{/* A small town inside the arc. */}
+				<g class="surface line" stroke-width="2">
+					<rect x="178" y="212" width="30" height="50" rx="5" />
+					<rect x="214" y="192" width="34" height="70" rx="5" />
+					<rect x="254" y="222" width="28" height="40" rx="5" />
+				</g>
+				<g class="line" stroke-width="1.5" opacity=".5">
+					<path d="M188 224h10M188 236h10M224 204h14M224 216h14M224 228h14M262 232h10M262 244h10" />
+				</g>
+				{/* The watchtower: early warning above the skyline. */}
+				<g class="line" stroke-width="2.5">
+					<path d="M314 262v-54" />
+					<path class="surface" d="M302 208h24l-6-14h-12Z" />
+				</g>
+				<circle class="accent" cx="314" cy="188" r="5" />
+				<g class="line" stroke-width="2" opacity=".65">
+					<path d="M324 180a14 14 0 0 1 0 16M332 172a24 24 0 0 1 0 32" />
+				</g>
+			</g>
+		)
+	}
+
+	{
+		motif === 'archive' && (
+			/* Incident archive: the record, pulled out and studied. */
+			<g>
+				<rect class="surface line" x="128" y="104" width="140" height="180" rx="14" stroke-width="2.5" />
+				<g class="line" stroke-width="2" opacity=".5">
+					<path d="M128 164h140M128 224h140" />
+				</g>
+				<g class="accent">
+					<rect x="174" y="128" width="48" height="9" rx="4.5" />
+					<rect x="174" y="248" width="48" height="9" rx="4.5" />
+				</g>
+				{/* The pulled drawer, the story of the scene. */}
+				<g transform="translate(38 0)">
+					<rect class="surface line" x="128" y="164" width="140" height="60" rx="10" stroke-width="2.5" />
+					<rect class="accent" x="174" y="189" width="48" height="9" rx="4.5" />
+					<g class="line" stroke-width="2" opacity=".55">
+						<path d="M144 180h40M144 192h28" />
+					</g>
+				</g>
+				{/* A report lifted from the drawer, under the magnifier. */}
+				<g transform="rotate(8 330 160)">
+					<rect class="surface line" x="300" y="122" width="60" height="76" rx="8" stroke-width="2.5" />
+					<path class="line" d="M312 140h36M312 152h36M312 164h24" stroke-width="2" opacity=".55" />
+					<path class="stroke-accent" d="m314 182 6 6 14-16" stroke-width="3.5" />
+				</g>
+				<circle class="stage" cx="336" cy="168" r="34" />
+				<circle class="line" cx="336" cy="168" r="34" stroke-width="2.5" />
+				<path class="line" d="m360 192 24 24" stroke-width="5" />
+				<path class="line" d="M322 168a14 14 0 0 1 14-14" stroke-width="2" opacity=".55" />
+			</g>
+		)
+	}
+</svg>
+
+<style>
+	/* Scene-local aliases: the picture is composed only from theme tokens, so it
+	   re-tints with the app palette and flips with the theme. */
+	.scene-svg {
+		--scene-stage: color-mix(in oklab, var(--sa-brand-primary) 10%, transparent);
+		--scene-stage-deep: color-mix(in oklab, var(--sa-brand-primary) 17%, transparent);
+		--scene-surface: var(--sa-card-surface);
+		--scene-line: var(--sa-brand-primary);
+		--scene-accent: var(--sa-brand-primary);
+		/*
+		 * On-accent is knocked out in the base paper colour, which flips with
+		 * the theme: light ink on the mid-dark accent of light mode, dark ink
+		 * on the light accent of dark mode. That keeps ticks and dots legible
+		 * on every palette in both themes.
+		 */
+		--scene-on-accent: var(--sa-surface);
+		display: block;
+		inline-size: 100%;
+		block-size: auto;
+	}
+	.scene-svg .stage {
+		fill: var(--scene-stage);
+		stroke: none;
+	}
+	.scene-svg .stage-shadow {
+		fill: var(--scene-stage-deep);
+		stroke: none;
+	}
+	.scene-svg .surface {
+		fill: var(--scene-surface);
+	}
+	.scene-svg .line {
+		stroke: var(--scene-line);
+	}
+	.scene-svg .accent {
+		fill: var(--scene-accent);
+		stroke: none;
+	}
+	.scene-svg .on-accent {
+		fill: var(--scene-on-accent);
+		stroke: none;
+	}
+	.scene-svg .stroke-accent {
+		fill: none;
+		stroke: var(--scene-accent);
+	}
+	.scene-svg .stroke-on-accent {
+		fill: none;
+		stroke: var(--scene-on-accent);
+	}
+</style>

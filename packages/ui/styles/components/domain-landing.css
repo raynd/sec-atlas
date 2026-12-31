@@ -21,7 +21,7 @@
 		text-underline-offset: var(--sa-space-1);
 	}
 	/* Standard topic links sit on the light card tiers with theme ink; the
-	   featured first card keeps the deep solid fill as the page accent. */
+	   featured first card uses the strong brand-wash tier as the page accent. */
 	.domain-content .sa-grid > a {
 		padding: var(--sa-panel-pad);
 		background: var(--sa-card-surface);
@@ -31,6 +31,7 @@
 	}
 	.domain-content .sa-grid > a:hover {
 		background: color-mix(in oklab, var(--sa-brand-primary) 14%, var(--sa-card-surface));
+		border-color: var(--sa-brand-primary);
 		text-decoration: underline;
 	}
 	.domain-content .topics .index,
@@ -53,22 +54,17 @@
 		align-items: start;
 		padding: var(--sa-card-pad);
 		gap: var(--sa-grid-gap);
-		background: var(--sa-brand-solid);
-		color: var(--sa-on-solid);
+		background: var(--sa-card-surface-strong);
+		border-color: color-mix(in oklab, var(--sa-brand-primary) 45%, var(--sa-card-border));
+		color: var(--sa-card-ink);
 		font: var(--sa-type-display-l);
 	}
 	.domain-content .topics a:first-child:hover {
-		background: var(--sa-brand-deep);
+		background: color-mix(in oklab, var(--sa-brand-primary) 22%, var(--sa-card-surface-strong));
+		border-color: color-mix(in oklab, var(--sa-brand-primary) 65%, var(--sa-card-border));
 	}
 	.domain-content .topics a:first-child .index {
 		margin-block-start: var(--sa-space-2);
-	}
-	/* The featured card keeps the solid brand fill, so its index and
-	   description use muted on-solid ink rather than the theme's dark ink
-	   (which the light card tiers above rely on). */
-	.domain-content .topics a:first-child .index,
-	.domain-content .topics a:first-child .topic small {
-		color: color-mix(in oklab, var(--sa-on-solid) 78%, transparent);
 	}
 	.domain-content .topic {
 		text-wrap: balance;
@@ -89,8 +85,7 @@
 	}
 	.domain-content .references {
 		padding: var(--sa-panel-pad);
-		background: var(--sa-surface-subtle);
-		color: var(--sa-interactive-primary);
+		color: var(--sa-card-ink);
 	}
 	.domain-content .references h3 {
 		color: var(--sa-text-secondary);
@@ -100,7 +95,11 @@
 		padding-block: var(--sa-space-3);
 		border-block-start: var(--sa-hairline);
 		font: var(--sa-type-nav);
+		color: var(--sa-card-ink);
 		text-decoration: none;
+	}
+	.domain-content .references a .sa-icon {
+		color: var(--sa-brand-primary);
 	}
 	.domain-content .references a:hover {
 		text-decoration: underline;
@@ -108,8 +107,10 @@
 	.domain-content .references a:last-child {
 		padding-block-end: 0;
 	}
-	.domain-content .related a {
-		border-block-start: var(--sa-rule-width) solid var(--sa-brand-primary);
+	/* Related links are cards; the destination icon carries the linked app's
+	   palette colour (data-palette re-scopes --sa-brand-primary per link). */
+	.domain-content .related a .sa-icon:first-child {
+		color: var(--sa-brand-primary);
 	}
 	.domain-content .related a .sa-icon:last-child {
 		margin-inline-start: auto;

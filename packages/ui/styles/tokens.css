@@ -303,6 +303,20 @@
 		--sa-status-info-bg: var(--sa-blue-100);
 		--sa-focus-ring: var(--sa-blue-600);
 
+		/*
+		 * Hero, light theme: a soft brand wash the scene sits on, with dark ink.
+		 * The call to action is the deep brand tier so white ink stays legible on
+		 * every palette, including the light orange brand.
+		 */
+		--sa-hero-surface: color-mix(in oklab, var(--sa-brand-primary) 6%, var(--sa-surface));
+		--sa-hero-ink: var(--sa-text-primary);
+		--sa-hero-ink-muted: var(--sa-text-secondary);
+		--sa-hero-line: var(--sa-brand-primary);
+		--sa-hero-glow: color-mix(in oklab, var(--sa-brand-primary) 9%, transparent);
+		--sa-hero-cta: var(--sa-brand-deep);
+		--sa-hero-cta-ink: var(--sa-on-solid);
+		--sa-hero-cta-hover: color-mix(in oklab, var(--sa-brand-deep) 86%, var(--sa-neutral-0));
+
 		--sl-color-gray-1: var(--sa-neutral-900);
 		--sl-color-gray-2: var(--sa-text-secondary);
 		--sl-color-gray-3: var(--sa-neutral-500);
@@ -364,22 +378,6 @@
 			var(--sa-palette-light-hover, var(--sa-blue-800)) 75%,
 			var(--sa-neutral-975)
 		);
-		--sa-hero-surface: var(--sa-brand-deep);
-		/*
-		 * The hero is a drawing sheet: light ink and lines on the deep ground,
-		 * in both themes. The grid, glow and frame tint off the line colour so
-		 * the whole sheet stays chromatic instead of going grey.
-		 */
-		--sa-hero-ink: var(--sa-blue-100);
-		--sa-hero-ink-muted: color-mix(in oklab, var(--sa-hero-ink) 74%, transparent);
-		--sa-hero-line: var(--sa-palette-dark-primary, var(--sa-blue-300));
-		--sa-hero-grid: color-mix(in oklab, var(--sa-hero-line) 18%, transparent);
-		--sa-hero-glow: color-mix(in oklab, var(--sa-hero-line) 13%, transparent);
-		--sa-hero-frame: color-mix(in oklab, var(--sa-hero-line) 65%, transparent);
-		--sa-hero-hairline: color-mix(in oklab, var(--sa-hero-line) 32%, transparent);
-		--sa-hero-cta: var(--sa-neutral-0);
-		--sa-hero-cta-ink: var(--sa-brand-deep);
-		--sa-hero-cta-hover: var(--sa-blue-100);
 		--sa-interactive-primary: var(--sa-brand-primary);
 		--sa-brand-accent: var(--sa-interactive-primary);
 		--sa-brand-accent-hover: var(--sa-brand-primary-hover);
@@ -402,5 +400,19 @@
 			var(--sa-palette-dark-primary, var(--sa-blue-300)) 13%,
 			var(--sa-neutral-975)
 		);
+
+		/*
+		 * Hero, dark theme: the wash deepens into the brand ground, ink flips
+		 * light, and the call to action becomes a white pill with dark ink —
+		 * the same picture, inverted.
+		 */
+		--sa-hero-surface: color-mix(in oklab, var(--sa-brand-primary) 14%, var(--sa-surface));
+		--sa-hero-ink: var(--sa-text-primary);
+		--sa-hero-ink-muted: var(--sa-text-secondary);
+		--sa-hero-line: var(--sa-brand-primary);
+		--sa-hero-glow: color-mix(in oklab, var(--sa-brand-primary) 16%, transparent);
+		--sa-hero-cta: var(--sa-neutral-0);
+		--sa-hero-cta-ink: var(--sa-neutral-975);
+		--sa-hero-cta-hover: var(--sa-brand-subtle);
 	}
 }
