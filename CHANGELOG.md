@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.10.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.9.0...sec-atlas-v0.10.0) (2026-12-31)
+
+
+### Features
+
+* **portal:** intro abstract and redesigned quicklink chips ([9296b08](https://github.com/raynd/sec-atlas/commit/9296b080f1674cfc61fd6f7104794eb9afe88d8d))
+* **ui:** hand-crafted SVG hero scenes for portal and domains ([e7c6fb2](https://github.com/raynd/sec-atlas/commit/e7c6fb28c6a512c631bc145812abc035383538f5))
+* **ui:** review status as a visible pill badge ([0b018ba](https://github.com/raynd/sec-atlas/commit/0b018ba198343e9527b11737287455b05a498e66))
+
+
+### Bug Fixes
+
+* **portal:** use a valid Material Symbols ligature for the risks quicklink ([d661352](https://github.com/raynd/sec-atlas/commit/d6613521880d82622b0765698607470491563854))
+
 ## [0.9.0](https://github.com/raynd/sec-atlas/compare/sec-atlas-v0.8.0...sec-atlas-v0.9.0) (2026-12-30)
 
 
