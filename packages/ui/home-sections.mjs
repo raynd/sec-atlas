@@ -91,7 +91,7 @@ export const quicklinks = [
 		title: { en: 'Glossary', de: 'Glossar' },
 	},
 	{
-		icon: 'risk_assessment',
+		icon: 'threat_intelligence',
 		appId: 'portal',
 		suffix: 'risks/overview/',
 		title: { en: 'Risks & threats', de: 'Risiken & Bedrohungen' },
