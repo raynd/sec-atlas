@@ -55,56 +55,65 @@
 		border: var(--sa-border-width) solid var(--sa-card-border);
 	}
 	/* Prose paragraphs live outside .sl-markdown-content on the home page. */
-	.explore-intro {
+	.explore-intro,
+	.home-intro {
 		font: var(--sa-type-body-lg);
 		max-inline-size: var(--sa-prose-measure);
 		text-wrap: pretty;
 	}
 
 	/*
-	 * Start-here rail: the entry points of the atlas, indexed like the domain
-	 * cards below. Card-tier surface with theme ink; destinations carry a mono
-	 * index, the in-page jump stays an unnumbered action.
+	 * Start-here rail: the entry points of the atlas as rounded chips — icon +
+	 * label pills on the card tier, prominent enough to act as the page's
+	 * primary navigation, light enough to stay above the domain cards below.
+	 * The chip set is data-driven (home-sections.mjs): reorder or add links
+	 * there; each carries a topic icon and resolves to an in-page anchor or
+	 * an app route. Hover follows the outlined-button pattern: brand tint,
+	 * brand border, brand ink — the icon inherits currentColor with it.
 	 */
 	nav.quicklinks {
-		counter-reset: quicklink;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--sa-space-3) var(--sa-card-pad);
+		gap: var(--sa-space-4);
 		padding: var(--sa-panel-pad) var(--sa-card-pad);
 		background: var(--sa-card-surface);
 		color: var(--sa-card-ink);
 	}
 	nav.quicklinks .sa-label {
+		flex-basis: 100%;
 		color: var(--sa-card-ink-muted);
 	}
-	nav.quicklinks a {
+	nav.quicklinks .quicklinks__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--sa-space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	nav.quicklinks .quicklinks__list a {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sa-space-2);
-		min-height: var(--sa-target);
+		min-block-size: var(--sa-target);
+		padding-block: var(--sa-space-2);
+		padding-inline: var(--sa-space-5);
+		border: var(--sa-border-width) solid var(--sa-card-border);
+		border-radius: var(--sa-radius-button);
+		background: var(--sa-card-surface-quiet);
 		color: var(--sa-card-ink);
+		font: var(--sa-type-nav);
 		text-decoration: none;
-		text-underline-offset: var(--sa-space-1);
+		transition:
+			background-color var(--sa-duration-fast) var(--sa-easing-standard),
+			border-color var(--sa-duration-fast) var(--sa-easing-standard),
+			color var(--sa-duration-fast) var(--sa-easing-standard);
 	}
-	nav.quicklinks a:not(:first-of-type) {
-		counter-increment: quicklink;
-	}
-	nav.quicklinks a:not(:first-of-type)::before {
-		content: counter(quicklink, decimal-leading-zero);
-		font: var(--sa-type-index);
-		color: var(--sa-card-ink-muted);
-	}
-	nav.quicklinks .sa-icon {
-		color: var(--sa-card-ink-muted);
-	}
-	nav.quicklinks a:hover {
-		text-decoration: underline;
-	}
-	nav.quicklinks a:hover::before,
-	nav.quicklinks a:hover .sa-icon {
-		color: var(--sa-card-ink);
+	nav.quicklinks .quicklinks__list a:hover {
+		border-color: var(--sa-brand-border);
+		background: var(--sa-brand-subtle);
+		color: var(--sa-interactive-primary);
 	}
 
 	.home-section--introduction .starlight-aside__content {

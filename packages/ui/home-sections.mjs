@@ -8,13 +8,140 @@
  * - `title`  visible `<h2>` heading (omit for heading-less sections).
  * - `anchor` heading id targeted by in-page links and legacy redirects.
  * - `label`  accessible name for sections without a visible heading.
+ *
+ * Link-bearing sections (quicklinks, glossary) keep their entries in the
+ * typed exports below and reference them from `links`, so renderers consume
+ * precisely-shaped data instead of a union of every section's link shape.
  */
+
+/**
+ * @typedef {Object} LocalizedText
+ * @property {string} en
+ * @property {string} de
+ */
+
+/**
+ * A start-here chip. `icon` is a Material Symbols ligature; the chip targets
+ * an in-page `anchor` (locale-keyed) or an app route via `appId` + `suffix`
+ * (resolved through appUrl).
+ *
+ * @typedef {Object} Quicklink
+ * @property {string} icon
+ * @property {LocalizedText} title
+ * @property {LocalizedText} [anchor]
+ * @property {string} [appId]
+ * @property {string} [suffix]
+ */
+
+/**
+ * A glossary/reference card link.
+ *
+ * @typedef {Object} GlossaryLink
+ * @property {string} appId
+ * @property {string} suffix
+ * @property {LocalizedText} title
+ * @property {LocalizedText} description
+ */
+
+/**
+ * @typedef {Object} HomeSection
+ * @property {string} id
+ * @property {string} kind
+ * @property {LocalizedText} [title]
+ * @property {LocalizedText} [subtitle]
+ * @property {LocalizedText} [label]
+ * @property {LocalizedText} [anchor]
+ * @property {Quicklink[] | GlossaryLink[]} [links]
+ */
+
+/**
+ * The start-here chips, in display order. Reorder, add or remove entries to
+ * reshape the rail; each chip carries a topic `icon` and a `title`.
+ *
+ * @type {Quicklink[]}
+ */
+export const quicklinks = [
+	{
+		icon: 'warning',
+		anchor: { en: 'security-heads-up', de: 'security-hinweise' },
+		title: { en: 'Security heads-up', de: 'Security-Hinweise' },
+	},
+	{
+		icon: 'menu_book',
+		appId: 'portal',
+		suffix: 'introduction/core-concepts/',
+		title: { en: 'Foundations', de: 'Grundlagen' },
+	},
+	{
+		icon: 'route',
+		appId: 'portal',
+		suffix: 'start/learning-path/',
+		title: { en: 'Learning paths', de: 'Lernpfade' },
+	},
+	{
+		icon: 'bolt',
+		appId: 'portal',
+		suffix: 'start/quick-reference/',
+		title: { en: 'Quick reference', de: 'Kurzreferenz' },
+	},
+	{
+		icon: 'dictionary',
+		appId: 'portal',
+		suffix: 'reference/glossary/',
+		title: { en: 'Glossary', de: 'Glossar' },
+	},
+	{
+		icon: 'risk_assessment',
+		appId: 'portal',
+		suffix: 'risks/overview/',
+		title: { en: 'Risks & threats', de: 'Risiken & Bedrohungen' },
+	},
+	{
+		icon: 'history',
+		appId: 'incident-archive',
+		suffix: '#latest-incidents',
+		title: { en: 'Incident Archive', de: 'Vorfallsarchiv' },
+	},
+];
+
+/**
+ * The glossary/reference cards, in display order.
+ *
+ * @type {GlossaryLink[]}
+ */
+export const glossaryLinks = [
+	{
+		appId: 'portal',
+		suffix: 'reference/glossary/',
+		title: { en: 'Glossary', de: 'Glossar' },
+		description: {
+			en: 'Look up the terminology used across the atlas.',
+			de: 'Nach den Begriffen nachschlagen, die im Atlas verwendet werden.',
+		},
+	},
+	{
+		appId: 'portal',
+		suffix: 'start/quick-reference/',
+		title: { en: 'References', de: 'Referenzen' },
+		description: {
+			en: 'Standards, learning resources, vulnerability databases and risk lists.',
+			de: 'Standards, Lernressourcen, Schwachstellendatenbanken und Risikolisten.',
+		},
+	},
+];
+
+/** @type {HomeSection[]} */
 export const homeSections = [
-	{ id: 'quicklinks', kind: 'quicklinks', label: { en: 'Start here', de: 'Schnelleinstieg' } },
 	{
 		id: 'introduction',
 		kind: 'introduction',
 		label: { en: 'Introduction', de: 'Einführung' },
+	},
+	{
+		id: 'quicklinks',
+		kind: 'quicklinks',
+		label: { en: 'Start here', de: 'Schnelleinstieg' },
+		links: quicklinks,
 	},
 	{
 		id: 'domains',
@@ -48,26 +175,7 @@ export const homeSections = [
 		kind: 'glossary',
 		title: { en: 'Glossary and references', de: 'Glossar und Referenzen' },
 		anchor: { en: 'glossary-and-references', de: 'glossar-und-referenzen' },
-		links: [
-			{
-				appId: 'portal',
-				suffix: 'reference/glossary/',
-				title: { en: 'Glossary', de: 'Glossar' },
-				description: {
-					en: 'Look up the terminology used across the atlas.',
-					de: 'Nach den Begriffen nachschlagen, die im Atlas verwendet werden.',
-				},
-			},
-			{
-				appId: 'portal',
-				suffix: 'start/quick-reference/',
-				title: { en: 'References', de: 'Referenzen' },
-				description: {
-					en: 'Standards, learning resources, vulnerability databases and risk lists.',
-					de: 'Standards, Lernressourcen, Schwachstellendatenbanken und Risikolisten.',
-				},
-			},
-		],
+		links: glossaryLinks,
 	},
 ];
 

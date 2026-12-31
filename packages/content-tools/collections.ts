@@ -35,6 +35,7 @@ export const collections = {
 				'secatlas.graphic.close': z.string().optional(),
 				'secatlas.home.caution.title': z.string().optional(),
 				'secatlas.home.caution.text': z.string().optional(),
+				'secatlas.home.intro.text': z.string().optional(),
 				'secatlas.review.unreviewed': z.string().optional(),
 				'secatlas.review.reviewed': z.string().optional(),
 				'secatlas.review.by': z.string().optional(),
