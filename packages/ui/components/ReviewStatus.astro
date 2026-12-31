@@ -13,7 +13,7 @@ const formattedDate = review
 
 <div class="review-status">
 	<p class:list={['review-status__badge', { 'review-status__badge--reviewed': review }]}>
-		<Icon name={review ? 'check_circle' : 'info'} size="1rem" />
+		<Icon name={review ? 'verified_user' : 'rate_review'} size="0.9em" />
 		{review ? (
 			<span>{t('secatlas.review.reviewed')} <time datetime={review.date}>{formattedDate}</time> {t('secatlas.review.by')} {review.reviewer}</span>
 		) : (

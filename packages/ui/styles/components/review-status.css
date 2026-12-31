@@ -1,21 +1,31 @@
 @layer secatlas.components {
 	.review-status {
-		margin-block-end: var(--sa-space-5);
+		margin-block: var(--sa-space-5);
 		font: var(--sa-type-caption);
 	}
 
+	/*
+	 * The review state as a visible status pill: the same badge on every page
+	 * of every domain, tinted with the status tokens so it reads in both
+	 * themes. Unreviewed content carries the info tone, human-reviewed content
+	 * the success tone; the icon names the topic (review, verified reviewer).
+	 */
 	.review-status__badge {
 		display: inline-flex;
 		align-items: center;
 		gap: var(--sa-space-2);
 		margin: 0;
-		color: var(--sa-text-secondary);
-		font: var(--sa-type-metadata);
+		padding: var(--sa-space-2) var(--sa-space-4);
+		border-radius: var(--sa-radius-button);
+		background: var(--sa-status-info-bg);
+		color: var(--sa-status-info);
+		font: var(--sa-type-badge);
 		letter-spacing: var(--sa-track-meta);
 		font-variant-numeric: tabular-nums;
 	}
 
 	.review-status__badge--reviewed {
+		background: var(--sa-status-success-bg);
 		color: var(--sa-status-success);
 	}
 
