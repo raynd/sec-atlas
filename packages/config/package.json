@@ -9,7 +9,7 @@
   "dependencies": {
     "@astrojs/markdoc": "^2.1.7",
     "@astrojs/node": "^11.2.1",
-    "@astrojs/starlight": "^0.43.3",
+    "@astrojs/starlight": "^0.43.4",
     "@fontsource-variable/fira-code": "5.3.1",
     "@fontsource-variable/ibm-plex-sans": "5.3.1",
     "@fontsource-variable/material-symbols-outlined": "6.0.0",
