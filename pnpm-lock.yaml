@@ -19,11 +19,11 @@ importers:
         specifier: ^11.2.1
         version: 11.2.1(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       astro:
         specifier: ^7.5.2
         version: 7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
@@ -65,11 +65,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -92,11 +92,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -119,11 +119,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -146,11 +146,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -173,11 +173,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -200,11 +200,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -227,11 +227,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -254,11 +254,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -284,8 +284,8 @@ importers:
         specifier: ^11.2.1
         version: 11.2.1(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@fontsource-variable/fira-code':
         specifier: 5.3.1
         version: 5.3.1
@@ -321,11 +321,11 @@ importers:
         specifier: ^2.1.7
         version: 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@astrojs/starlight':
-        specifier: ^0.43.3
-        version: 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+        specifier: ^0.43.4
+        version: 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
-        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
+        version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
       '@skis/config':
         specifier: workspace:*
         version: link:../config
@@ -498,6 +498,15 @@ packages:
 
   '@astrojs/starlight@0.43.3':
     resolution: {integrity: sha512-/VsF4gyWoJeoVvjWe40xHrL6b7SOWX72UPbvaVb8jeMso9GVWn9zY2OxjLWZLHr899D2fy+l9szFGsti3mfFvA==}
+    peerDependencies:
+      '@astrojs/markdown-remark': ^7.3.0
+      astro: ^7.2.10
+    peerDependenciesMeta:
+      '@astrojs/markdown-remark':
+        optional: true
+
+  '@astrojs/starlight@0.43.4':
+    resolution: {integrity: sha512-rykVQSfSuXYknY2rMJlNvFBtNEFDU8WJV1eZJC67k7MF3WmyfPc5CIj7GjW6+1J5CKQ3w+vLyStVJgWfor/ECQ==}
     peerDependencies:
       '@astrojs/markdown-remark': ^7.3.0
       astro: ^7.2.10
@@ -3392,10 +3401,10 @@ snapshots:
       sitemap: 10.0.0
       zod: 4.6.7
 
-  '@astrojs/starlight-markdoc@0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))':
+  '@astrojs/starlight-markdoc@0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))':
     dependencies:
       '@astrojs/markdoc': 2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
-      '@astrojs/starlight': 0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
+      '@astrojs/starlight': 0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)
 
   '@astrojs/starlight@0.43.3(astro@7.5.1(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)':
     dependencies:
@@ -3430,7 +3439,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)':
+  '@astrojs/starlight@0.43.4(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3)':
     dependencies:
       '@astrojs/markdown-satteri': 0.4.10
       '@astrojs/mdx': 8.2.0(@astrojs/markdown-satteri@0.4.10)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
