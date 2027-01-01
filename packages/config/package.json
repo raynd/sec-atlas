@@ -10,7 +10,7 @@
     "@astrojs/markdoc": "^2.1.7",
     "@astrojs/node": "^11.2.1",
     "@astrojs/starlight": "^0.43.4",
-    "@fontsource-variable/fira-code": "5.3.1",
+    "@fontsource-variable/fira-code": "6.0.0",
     "@fontsource-variable/ibm-plex-sans": "6.0.1",
     "@fontsource-variable/material-symbols-outlined": "6.0.0",
     "@skis/ui": "workspace:*",
@@ -20,6 +20,6 @@
     "mermaid": "^12.4.1"
   },
   "devDependencies": {
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   }
 }
