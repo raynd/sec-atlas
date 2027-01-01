@@ -60,6 +60,18 @@
 		max-inline-size: var(--sa-prose-measure);
 		text-wrap: pretty;
 	}
+	/*
+	 * The introduction's title is the hero tagline, promoted to display scale.
+	 * Half width keeps the long sentence from sprawling across the page; the
+	 * floor keeps it readable on narrow screens, where 50% would be too tight.
+	 */
+	.home-intro-title {
+		font: var(--sa-type-display-m);
+		letter-spacing: var(--sa-track-heading);
+		max-inline-size: max(50%, 20rem);
+		text-wrap: balance;
+		hyphens: auto;
+	}
 
 	/*
 	 * Start-here rail: the entry points of the atlas as rounded chips — icon +
