@@ -290,8 +290,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource-variable/ibm-plex-sans':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.1
+        version: 6.0.1
       '@fontsource-variable/material-symbols-outlined':
         specifier: 6.0.0
         version: 6.0.0
@@ -900,8 +900,8 @@ packages:
   '@fontsource-variable/fira-code@5.3.1':
     resolution: {integrity: sha512-oAo260uOuppbU9jM3fHISk7EFMiV2Rl9s1Lfd5NGVS9yJIUAjdtraTTz1iCL/glrum7T8oWOuiqj2MnoSdBIrg==}
 
-  '@fontsource-variable/ibm-plex-sans@5.3.1':
-    resolution: {integrity: sha512-q1+RXYULMId4Bi579nef8g5v1frmpfniMguOQrVzENha/xDrXlwP2WNl6hkZuNm0lLfHKHIaxVpZX85TKnaoyw==}
+  '@fontsource-variable/ibm-plex-sans@6.0.1':
+    resolution: {integrity: sha512-1JKylNcfUTqACAuvHqRrbdDrBOzDWximB7Ja8hkjTccIbOTi71I98LIet5qVmV0UO7HZ7D3r+lc7Yyy+Wo0WCQ==}
 
   '@fontsource-variable/material-symbols-outlined@6.0.0':
     resolution: {integrity: sha512-57wmY+OeB5EHhNZS4dTMI4B99L9wW4+saPDocFGIHPNT0kEupTSObHFGNOIqZ/Zw9ueASCwptqJcREfJ2O/Bgg==}
@@ -3865,7 +3865,7 @@ snapshots:
 
   '@fontsource-variable/fira-code@5.3.1': {}
 
-  '@fontsource-variable/ibm-plex-sans@5.3.1': {}
+  '@fontsource-variable/ibm-plex-sans@6.0.1': {}
 
   '@fontsource-variable/material-symbols-outlined@6.0.0': {}
 
