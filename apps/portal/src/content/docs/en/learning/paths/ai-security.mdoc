@@ -1,0 +1,37 @@
+---
+slug: en/learning-paths/ai-security
+title: AI Security Learning Path
+description: "Build a practical map of AI security: data, models, applications, agents and infrastructure, from threat modeling to verification."
+sidebar:
+  label: AI Security
+---
+
+AI security covers the protection of AI-enabled systems: the data they consume, the models they run, the applications built on them and the infrastructure underneath. It is more than model robustness — data flows, supply chains and operations matter just as much. Start with the [AI Security overview](/cybersecurity/en/ai-security/overview/) for the canonical map.
+
+## Objectives and prerequisites
+
+Understand where AI enters a system, which risks apply to which layer, and how to verify controls. Basic familiarity with applications and data pipelines helps; the [AI Security references](/cybersecurity/en/ai-security/references/) map the current risk taxonomies, including the OWASP Top 10 for LLM Applications. No machine-learning expertise is required.
+
+## Apply to an AI-enabled system
+
+1. Orient yourself with the [AI Security quick dive](/cybersecurity/en/ai-security/quick-dive/) and the [Cheat Sheet](/cybersecurity/en/ai-security/cheat-sheet/).
+2. Threat-model one AI feature with [AI threat modeling](/cybersecurity/en/ai-security/threat-modeling/): identify data sources, model boundaries, user inputs and outputs.
+3. For AI applications, study [prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/), [RAG and data security](/cybersecurity/en/ai-security/applications/rag-and-data-security/) and [output handling and privacy](/cybersecurity/en/ai-security/applications/output-and-privacy/).
+4. For models, review [model security](/cybersecurity/en/ai-security/models/model-security/) and [supply chain and data](/cybersecurity/en/ai-security/models/supply-chain-and-data/).
+5. Place the feature in its lifecycle with [governance and lifecycle](/cybersecurity/en/ai-security/governance-and-lifecycle/), then plan checks with [verification and response](/cybersecurity/en/ai-security/verification-and-response/).
+
+## Example and best practice
+
+For a support chatbot with RAG: trace one user question from input through retrieval to generated output. Identify where untrusted content enters (retrieved documents, user prompts), which permissions the retrieval layer has and how outputs are filtered before they reach users. Record which controls you would verify and how.
+
+Prefer least-privilege data access, explicit trust boundaries between retrieval and generation, output handling that treats model text as untrusted, and lifecycle checks that survive model or vendor changes.
+
+## Common gaps
+
+Common problems include treating prompts as trusted instructions, giving the model broad data access without need, ignoring the model supply chain, skipping lifecycle reviews after model updates and lacking any verification plan for AI features.
+
+## Exercise and validation
+
+Use a sandbox or an authorized environment. Threat-model one AI feature, map its data flows and identify at least three risks from the current LLM risk taxonomy with a control for each. Verify one control end to end. Do not test AI systems you are not authorized to assess.
+
+Continue to the [AI Agents](/portal/en/learning-paths/ai-agents/) path for systems that act with tools, memory and agency.

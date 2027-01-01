@@ -1,0 +1,37 @@
+---
+slug: en/learning-paths/ai-agents
+title: AI Agents Learning Path
+description: "Secure agents that act: tool access, memory, agency, sandboxing, oversight and monitoring for agentic systems."
+sidebar:
+  label: AI Agents
+---
+
+AI agents combine a model with tools, memory and the ability to act: they call APIs, read and write data and chain steps on their own. That agency changes the risk profile — an agent can cause real effects, not just produce text. Start with [AI agents and agentic systems](/cybersecurity/en/ai-security/agents/overview/) for orientation.
+
+## Objectives and prerequisites
+
+Understand what agents add to the threat surface, where their permissions and data come from, and how to keep human oversight meaningful. Familiarity with the [AI Security](/portal/en/learning-paths/ai-security/) basics and with APIs and access control helps.
+
+## Apply to an agentic system
+
+1. Read the [agents overview](/cybersecurity/en/ai-security/agents/overview/) and [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) to map what your agent can do.
+2. Inventory tools and integrations: review [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/), [tool security](/cybersecurity/en/ai-security/agents/tool-security/) and [excessive agency](/cybersecurity/en/ai-security/agents/excessive-agency/).
+3. Examine what the agent remembers: [memory and context security](/cybersecurity/en/ai-security/agents/memory-security/) and how injected content can persist.
+4. Contain the blast radius with [sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/) and least-privilege credentials.
+5. Make oversight real with [human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/) and plan detection with [monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+
+## Example and best practice
+
+For an agent that reads tickets and updates a tracking system: list every tool it can call, the data each tool exposes and the actions it may take without approval. Require human approval for state-changing actions, scope credentials to the minimum, log every tool call and test what happens when a ticket contains hostile instructions.
+
+Prefer explicit allowlists of tools and actions, short-lived scoped credentials, isolation between agent runs and audit logs that make every step reconstructable.
+
+## Common gaps
+
+Common problems include agents with broad standing credentials, tools registered without review, memory that stores untrusted content as instructions, approval steps that are only cosmetic and no monitoring of agent behavior after deployment.
+
+## Exercise and validation
+
+In an authorized sandbox, give a test agent one read tool and one write tool. Attempt to make it exceed its scope through crafted input, then verify that approval gates, logging and isolation stop or record the attempt. Do not connect agents to production systems without approval.
+
+Continue to [Cybersecurity Operations](/cybersecurity/en/security-operations/overview/) for the monitoring and response practices that also cover agent activity.

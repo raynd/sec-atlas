@@ -1,0 +1,37 @@
+---
+slug: de/learning-paths/ai-security
+title: Lernpfad KI-Sicherheit
+description: "Eine praktische Karte der KI-Sicherheit aufbauen: Daten, Modelle, Anwendungen, Agenten und Infrastruktur – von der Bedrohungsmodellierung bis zur Verifikation."
+sidebar:
+  label: KI-Sicherheit
+---
+
+KI-Sicherheit umfasst den Schutz KI-gestützter Systeme: der Daten, die sie verarbeiten, der Modelle, auf denen sie laufen, der Anwendungen, die darauf aufbauen, und der Infrastruktur darunter. Sie ist mehr als Modell-Robustheit – Datenflüsse, Lieferketten und Betrieb sind genauso wichtig. Der kanonische Leitfaden [KI-Sicherheit](/cybersecurity/de/ai-security/overview/) bietet die Karte.
+
+## Lernziele und Voraussetzungen
+
+Verstehe, wo KI in ein System eintritt, welche Risiken welche Ebene betreffen und wie du Kontrollen verifizierst. Grundkenntnisse über Anwendungen und Datenpipelines helfen; die [Referenzen zur KI-Sicherheit](/cybersecurity/de/ai-security/references/) kartieren die aktuellen Risikotaxonomien, darunter die OWASP Top 10 für LLM-Anwendungen. Kein Machine-Learning-Fachwissen erforderlich.
+
+## Auf eine KI-Funktion anwenden
+
+1. Orientiere dich mit dem [KI-Sicherheit Quick Dive](/cybersecurity/de/ai-security/quick-dive/) und dem [Cheat Sheet](/cybersecurity/de/ai-security/cheat-sheet/).
+2. Modelliere mit [Threat Modeling für KI-Systeme](/cybersecurity/de/ai-security/threat-modeling/) eine KI-Funktion: Datenquellen, Modellgrenzen, Benutzereingaben und Ausgaben identifizieren.
+3. Für KI-Anwendungen: [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/), [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/) und [Ausgabeverarbeitung und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/) durcharbeiten.
+4. Für Modelle: [Modellsicherheit](/cybersecurity/de/ai-security/models/model-security/) und [Daten- und Lieferkettenintegrität bei KI](/cybersecurity/de/ai-security/models/supply-chain-and-data/) prüfen.
+5. Ordne die Funktion mit [KI-Governance und Sicherheitslebenszyklus](/cybersecurity/de/ai-security/governance-and-lifecycle/) ein und plane Prüfungen mit [KI-Sicherheitsverifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/).
+
+## Beispiel und Best Practice
+
+Für einen Support-Chatbot mit RAG: Verfolge eine Benutzerfrage von der Eingabe über den Retrieval bis zur generierten Ausgabe. Identifiziere, wo nicht vertrauenswürdige Inhalte eindringen (abgerufene Dokumente, Benutzereingaben), welche Rechte die Retrieval-Ebene hat und wie Ausgaben gefiltert werden, bevor sie Nutzer erreichen. Halte fest, welche Kontrollen du verifizieren würdest und wie.
+
+Bevorzuge Least-Privilege-Datenzugriff, explizite Vertrauensgrenzen zwischen Retrieval und Generierung, eine Ausgabeverarbeitung, die Modelltext als nicht vertrauenswürdig behandelt, und Lebenszyklus-Prüfungen, die Modell- oder Anbieterwechsel überstehen.
+
+## Häufige Lücken
+
+Häufige Probleme: Prompts als vertrauenswürdige Anweisungen behandeln, dem Modell breiten Datenzugriff ohne Bedarf geben, die Modell-Lieferkette ignorieren, Lebenszyklus-Reviews nach Modellupdates überspringen und keinen Verifikationsplan für KI-Funktionen haben.
+
+## Übung und Validierung
+
+Nutze eine Sandbox oder eine autorisierte Umgebung. Modelliere eine KI-Funktion, kartiere ihre Datenflüsse und benenne mindestens drei Risiken aus der aktuellen LLM-Risikotaxonomie mit je einer Kontrolle. Verifiziere eine Kontrolle durchgängig. Teste keine KI-Systeme, die nicht ausdrücklich geprüft werden dürfen.
+
+Der Pfad [KI-Agenten](/portal/de/learning-paths/ai-agents/) behandelt Systeme, die mit Werkzeugen, Gedächtnis und Handlungsspielraum handeln.

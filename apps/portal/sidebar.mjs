@@ -25,6 +25,9 @@ export const sidebar = [
 			'learning-paths/secure-backend',
 			'learning-paths/network-security',
 			'learning-paths/cloud-security',
+			'learning-paths/ai-security',
+			'learning-paths/ai-agents',
+			'learning-paths/secops',
 			'learning-paths/devsecops',
 		]),
 		group('Hands-on practice', { de: 'Praxisübungen' }, [

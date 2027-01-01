@@ -1,0 +1,37 @@
+---
+slug: de/learning-paths/ai-agents
+title: Lernpfad KI-Agenten
+description: "Agenten absichern, die handeln: Tool-Zugriff, Gedächtnis, Handlungsspielraum, Sandboxing, Aufsicht und Monitoring für agentische Systeme."
+sidebar:
+  label: KI-Agenten
+---
+
+KI-Agenten verbinden ein Modell mit Werkzeugen, Gedächtnis und Handlungsfähigkeit: Sie rufen APIs auf, lesen und schreiben Daten und verketten Schritte selbstständig. Dieser Handlungsspielraum verändert das Risikoprofil – ein Agent kann reale Effekte erzeugen, nicht nur Text. [KI-Agenten und agentische Systeme](/cybersecurity/de/ai-security/agents/overview/) bietet die Orientierung.
+
+## Lernziele und Voraussetzungen
+
+Verstehe, was Agenten zur Angriffsfläche hinzufügen, woher ihre Rechte und Daten kommen und wie du menschliche Aufsicht aussagekräftig hältst. Vertrautheit mit den Grundlagen der [KI-Sicherheit](/portal/de/learning-paths/ai-security/) sowie mit APIs und Zugriffskontrolle hilft.
+
+## Auf ein agentisches System anwenden
+
+1. Lies [KI-Agenten und agentische Systeme](/cybersecurity/de/ai-security/agents/overview/) und [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/), um zu kartieren, was dein Agent tun kann.
+2. Inventarisiere Tools und Integrationen: [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/), [Tool Poisoning und Output-Manipulation](/cybersecurity/de/ai-security/agents/tool-security/) und [Excessive Agency und Agent-Hijacking](/cybersecurity/de/ai-security/agents/excessive-agency/) prüfen.
+3. Untereuche, woran sich der Agent erinnert: [Memory- und Kontextsicherheit](/cybersecurity/de/ai-security/agents/memory-security/) und wie injizierte Inhalte persistieren können.
+4. Begrenze den Blast Radius mit [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/) und Least-Privilege-Credentials.
+5. Mache Aufsicht real mit [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/) und plane Erkennung mit [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+
+## Beispiel und Best Practice
+
+Für einen Agenten, der Tickets liest und ein Tracking-System aktualisiert: Liste jedes Tool auf, das er aufrufen kann, die Daten, die jedes Tool exponiert, und die Aktionen, die er ohne Freigabe ausführen darf. Verlange menschliche Freigabe für zustandsändernde Aktionen, begrenze Credentials auf das Minimum, protokolliere jeden Tool-Aufruf und teste, was passiert, wenn ein Ticket feindliche Anweisungen enthält.
+
+Bevorzuge explizite Allowlists für Tools und Aktionen, kurzlebige, eng begrenzte Credentials, Isolation zwischen einzelnen Agent-Ausführungen und Audit-Logs, die jeden Schritt rekonstruierbar machen.
+
+## Häufige Lücken
+
+Häufige Probleme: Agenten mit breiten dauerhaft gültigen Credentials, ohne Review registrierte Tools, Gedächtnis, das nicht vertrauenswürdige Inhalte als Anweisungen speichert, Freigabeschritte, die nur Kosmetik sind, und kein Monitoring des Agentenverhaltens nach dem Deployment.
+
+## Übung und Validierung
+
+Gib einem Test-Agenten in einer autorisierten Sandbox ein Lesetool und ein Schreibtool. Versuche, ihn über präparierte Eingaben aus seinem Scope herauszuführen, und verifiziere dann, ob Freigabe-Gates, Logging und Isolation den Versuch stoppen oder dokumentieren. Verbinde keine Agenten mit Produktionssystemen ohne Genehmigung.
+
+Der [Cybersecurity-Betrieb](/cybersecurity/de/security-operations/overview/) behandelt Monitoring und Reaktion, die auch die Agenten-Aktivität abdecken.

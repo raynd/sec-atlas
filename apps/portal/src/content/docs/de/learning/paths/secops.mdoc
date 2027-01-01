@@ -1,0 +1,37 @@
+---
+slug: de/learning-paths/secops
+title: Lernpfad SecOps
+description: "Erkennung, Triage, Reaktion und Forensik aufbauen: von Logging und Monitoring bis zu Metriken, die Entscheidungen tragen."
+sidebar:
+  label: SecOps
+---
+
+Security Operations verwandelt Logs, Alarme und Incidents in Entscheidungen: Was passiert, wie schlimm ist es und wer handelt als Nächstes? Es verbindet Monitoring, Erkennung, Reaktion und Wiederherstellung zu einer wiederholbaren Praxis. Der [Cybersecurity-Betrieb](/cybersecurity/de/security-operations/overview/) bietet die kanonische Karte.
+
+## Lernziele und Voraussetzungen
+
+Verstehe, welche Ereignisse zählen, wie du sie triagst und wie du definiert reagierst. Grundkenntnisse über Netzwerke, Logs und [Incident Response](/cybersecurity/de/devsecops/incident-response/) helfen.
+
+## Auf einen Betriebsablauf anwenden
+
+1. Orientiere dich mit dem [Security Operations Quick Dive](/cybersecurity/de/security-operations/quick-dive/) und dem [Cheat Sheet](/cybersecurity/de/security-operations/cheat-sheet/).
+2. Schaffe die Datenbasis: Prüfe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/) und entscheide, welche Quellen du erheben und aufbewahren musst.
+3. Baue Erkennung und Triage auf: Verbinde Alarme mit [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) und [Threat Intelligence](/cybersecurity/de/threat-intelligence/overview/), damit Befunde Kontext und Verantwortliche haben.
+4. Plane Reaktion mit [Incident Response](/cybersecurity/de/devsecops/incident-response/) und übe sie; nutze [digitale Forensik](/cybersecurity/de/security-operations/forensics/), wenn die Bewissicherung zählt.
+5. Miss, was wirkt, mit [Sicherheitsmetriken](/cybersecurity/de/security-operations/metrics/) und überprüfe sie regelmäßig.
+
+## Beispiel und Best Practice
+
+Für einen vermuteten Konto-Missbrauch: Definiere das Erkennungssignal (Impossible Travel, neues Gerät, ungewöhnlicher Export), die Triage-Fragen (welches Konto, welche Rechte, welche Daten betroffen), die Eindämmungsschritte (Sitzungswiderruf, Credential-Reset) und die zu sichernden Beweise. Gib jedem Schritt eine Zuständigkeit und ein Zeitfenster.
+
+Bevorzuge Alarmqualität statt Alarmmenge, dokumentierte Runbooks, klare Eskalationswege und Metriken, die Erkennungs- und Eindämmungszeit zeigen, nicht nur Ticketzahlen.
+
+## Häufige Lücken
+
+Häufige Probleme: Logs, die niemand sichtet, Alarme ohne Verantwortliche, Reaktionspläne, die nur auf Papier existieren, Forensik, die zu spät startet, um Beweise zu sichern, und Metriken, die Aktivität statt Ergebnisse messen.
+
+## Übung und Validierung
+
+Führe ein Tabletop-Exercise für einen synthetischen Incident durch: Wähle ein Szenario, liste die nötigen Log-Quellen auf, entwirf Triage- und Eindämmungsschritte und kläre, wer über die Eskalation entscheidet. Verifiziere, dass du die Timeline allein aus Logs rekonstruieren könntest. Starte keine Erkennungswerkzeuge auf Organisationssystemen ohne Genehmigung.
+
+Der [DevSecOps-Pfad](/portal/de/learning-paths/devsecops/) behandelt Sicherheitsaktivitäten in der Auslieferung-Pipeline.

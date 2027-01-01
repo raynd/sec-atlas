@@ -126,7 +126,7 @@ const entries = [
 		aliases: { 'fundamentals/backups': 'fundamentals/cia-triad' },
 		palette: 'teal',
 		motif: 'network',
-		related: ['governance', 'ot-iot-supply-chain'],
+		related: ['governance', 'ot-iot-supply-chain', 'strategic-security'],
 		featureQuestion: {
 			en: 'Which assets does a service depend on, and what could put them at risk?',
 			de: 'Von welchen Werten hängt ein Dienst ab und was könnte sie gefährden?',
@@ -186,11 +186,9 @@ const entries = [
 				'Datenschutz und Kontinuität',
 			),
 			topic(
-				'cybersecurity-domain/non-technical/overview',
-				'Ownership and evidence',
-				'Zuständigkeiten und Nachweise',
-				'establish-ownership-and-evidence',
-				'zuständigkeiten-und-nachweise',
+				'governance/risk-management',
+				'Security risk management',
+				'Sicherheits-Risikomanagement',
 			),
 		],
 	},
@@ -332,14 +330,8 @@ const entries = [
 			de: 'Verstehe hybride Bedrohungen und wie sich Gesellschaften auf Störungen vorbereiten.',
 		},
 		topics: [
+			topic('strategic-security/overview', 'Overview', 'Überblick'),
 			topic('fundamentals/hybrid-warfare', 'Hybrid threats', 'Hybride Bedrohungen'),
-			topic(
-				'fundamentals/hybrid-warfare',
-				'From assessment to resilience',
-				'Von der Bewertung zur Resilienz',
-				'lifecycle-from-assessment-to-resilience',
-				'lebenszyklus-von-der-bewertung-zur-resilienz',
-			),
 		],
 	},
 	{

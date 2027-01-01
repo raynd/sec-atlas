@@ -1,0 +1,37 @@
+---
+slug: en/learning-paths/secops
+title: SecOps Learning Path
+description: "Build detection, triage, response and forensics practices: from logging and monitoring to metrics that drive decisions."
+sidebar:
+  label: SecOps
+---
+
+Security operations turns logs, alerts and incidents into decisions: what is happening, how bad it is and who acts next. It connects monitoring, detection, response and recovery into a repeatable practice. Start with [Cybersecurity Operations](/cybersecurity/en/security-operations/overview/) for the canonical map.
+
+## Objectives and prerequisites
+
+Understand which events matter, how to triage them and how to respond in a defined way. Basic knowledge of networks, logs and [incident response](/cybersecurity/en/devsecops/incident-response/) helps.
+
+## Apply to an operations workflow
+
+1. Orient yourself with the [Security Operations quick dive](/cybersecurity/en/security-operations/quick-dive/) and the [Cheat Sheet](/cybersecurity/en/security-operations/cheat-sheet/).
+2. Establish the data foundation: review [errors, logging and monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) and decide which sources you must collect and retain.
+3. Build detection and triage: connect alerts to [vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) and [threat intelligence](/cybersecurity/en/threat-intelligence/overview/) so findings have context and owners.
+4. Plan response with [incident response](/cybersecurity/en/devsecops/incident-response/) and practice it; use [digital forensics](/cybersecurity/en/security-operations/forensics/) when evidence preservation matters.
+5. Measure what works with [security metrics](/cybersecurity/en/security-operations/metrics/) and review them regularly.
+
+## Example and best practice
+
+For a suspected account compromise: define the detection signal (impossible travel, new device, unusual export), the triage questions (which account, which permissions, what data touched), the containment steps (session revocation, credential reset) and the evidence to preserve. Assign each step an owner and a time box.
+
+Prefer alert quality over alert volume, documented runbooks, clear escalation paths and metrics that show time to detect and time to contain, not just ticket counts.
+
+## Common gaps
+
+Common problems include logs nobody reviews, alerts without owners, response plans that exist only on paper, forensics started too late to preserve evidence and metrics that measure activity instead of outcomes.
+
+## Exercise and validation
+
+Run a tabletop exercise for a synthetic incident: pick a scenario, list the required log sources, draft the triage and containment steps and identify who decides on escalation. Verify you could reconstruct the timeline from logs alone. Do not run detection tooling against organizational systems without approval.
+
+Continue to [DevSecOps](/portal/en/learning-paths/devsecops/) for security activities in the delivery pipeline.
