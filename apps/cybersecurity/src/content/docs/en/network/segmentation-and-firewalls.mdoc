@@ -1,0 +1,143 @@
+---
+slug: en/network/segmentation-and-firewalls
+title: Segmentation & firewalls
+description: "How to segment networks to limit blast radius and design firewall rules that hold: default deny, zone design, egress filtering, microsegmentation and cloud security groups."
+sidebar:
+  order: 8
+  label: Segmentation & Firewalls
+---
+
+Segmentation is the control that decides **how far an attacker gets after the first compromise**. A flat network is one breach deep: any foothold — a phishing email, an exposed admin panel, a compromised laptop — can reach every database, printer and server. A segmented network contains the breach to one zone and forces the attacker to cross logged, denied boundaries for every step further.
+
+[Network defense](/cybersecurity/en/network/network-defense/) covers firewalls and segmentation at overview level; this page goes deeper: zone design, rule hygiene, egress filtering and how segmentation works in cloud environments.
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Network fundamentals](/cybersecurity/en/network/network-fundamentals/) explains ports, protocols and where filtering happens.
+- **Attack path:** [Network attacks](/cybersecurity/en/network/network-attacks/) shows what lateral movement looks like when segmentation is missing.
+- **Application side:** [SSRF](/cybersecurity/en/backend/ssrf/) is the application-level version of the same problem — egress filtering limits its reach.
+{% /related-concepts %}
+
+{% aside type="tip" title="TL;DR" %}
+- Segment by **trust level**, not by team or location: users, applications, data and management are different zones.
+- **Default deny** between zones, in both directions, with logging on denies.
+- **Egress filtering** is segmentation too: unrestricted outbound traffic is how exfiltration and SSRF leave the building.
+- A firewall between two hosts is **not** a segmented network — segmentation is about zones and the transitions between them.
+- Review rules on a schedule; `ANY/ANY` "temporary" rules become permanent.
+{% /aside %}
+
+## Why segment: blast radius and lateral movement
+
+Consider a realistic chain: an employee clicks a phishing link → malware runs on the workstation → the attacker scans the network → finds a database with default credentials → dumps customer data.
+
+Every arrow in that chain is a **network transition**. Segmentation attacks the chain at the network layer:
+
+- The workstation zone cannot reach the data zone at all — the scan finds nothing.
+- Even if it could, the database is in a zone that only the application zone may reach, on one port, from one host.
+- The exfiltration attempt leaves through egress-filtered outbound traffic that alerts instead of flowing.
+
+None of these steps requires catching the phishing email. Segmentation converts "one compromise = full breach" into "one compromise = one contained incident".
+
+## Zone design
+
+A practical starting model — adapt the granularity to your environment, but keep the trust logic:
+
+| Zone | Contains | May reach | Must not reach |
+| --- | --- | --- | --- |
+| **User / edge** | Workstations, Wi-Fi users, VPN concentrator | Internet (filtered), named application services | Data zone, management zone, other users' segments |
+| **Application** | Web servers, app servers, containers | Data zone on DB/cache ports only; internet for updates/APIs (egress-filtered) | User zone, management zone |
+| **Data** | Databases, caches, message brokers, file stores | Application zone responses only; update feeds (egress-filtered) | User zone, internet-initiated connections |
+| **Management** | Bastion, monitoring, IdP, backup | Managed devices on management ports | General user traffic, internet-initiated access |
+
+Rules of thumb:
+
+- **Transitions are explicit and logged.** Every allowed zone-to-zone path is a firewall rule with an owner and a purpose.
+- **Management is its own zone.** SSH/RDP/Kubernetes API access comes from the management zone or VPN only — never from user zones or the internet.
+- **East-west matters as much as north-south.** Most legacy segmentation only filters internet ingress; the lateral movement happens between internal zones.
+- **Users do not talk to users.** Workstation-to-workstation traffic (SMB, RDP) is a worm's highway; deny it by default.
+
+## Implementation mechanisms
+
+| Mechanism | Layer | Granularity | Notes |
+| --- | --- | --- | --- |
+| Physical separation / dedicated hardware | 1–3 | Site level | Highest isolation, lowest flexibility; common for OT and payment environments. |
+| VLANs + inter-VLAN routing/firewalling | 2–3 | Subnet level | The workhorse; cheap, well understood. VLAN hopping and default VLANs are the classic misconfigurations. |
+| VRFs / private subnets | 3 | Routing domain level | Cloud-native equivalent of VLANs; routing tables replace physical topology. |
+| Host firewalls | 3–4 | Host level | Enforce zone rules on the host itself (e.g., `nftables`, Windows Firewall); survives network misconfiguration. |
+| Security groups / NSGs | 3–4 | Instance/NIC level | Cloud default-deny primitives; see below. |
+| Microsegmentation | 2–7 | Workload level | Agent or hypervisor-enforced policies per workload; highest granularity, highest operational cost. |
+| Service mesh mTLS policies | 7 | Service level | Application-layer identity; complements network segmentation, does not replace it. |
+
+Choose the cheapest mechanism that enforces the zone model consistently. A small team with clean VLANs and strict security groups beats a microsegmentation product nobody maintains.
+
+## Firewall rule design
+
+Firewalls evaluate rules **in order, first match wins**. Rule quality decides whether the policy holds:
+
+- **Default deny last, always.** The final rule blocks everything not explicitly allowed — ingress and egress.
+- **Specific beats broad.** `10.0.2.0/24 → 10.0.3.5:5432` beats `app-zone → db-zone`. Every broad rule is a future `ANY/ANY`.
+- **Log denies.** A denied connection that nobody logs is a segmentation failure you will never see.
+- **One purpose per rule, documented.** Rules without an owner and purpose cannot be reviewed — and unreviewed rules accumulate.
+- **Hunt for shadowing.** A rule fully covered by an earlier rule is dead weight; a rule that accidentally allows what a later rule denies is a trap. Quarterly review with rule-analysis tooling.
+- **Change management.** Firewall changes are security changes: reviewed, versioned, reversible. "Temporary" exceptions get expiry dates.
+
+{% warning-box title="The ANY/ANY anti-pattern" %}
+"Open everything between the zones so nothing breaks" converts segmentation into a label. If an application needs a path, the fix is a specific rule for that path — not a blanket allowance. Track every exception: exceptions are where breaches happen.
+{% /warning-box %}
+
+## Egress filtering: the other direction
+
+Ingress filtering gets the attention; **egress is where data leaves**. Default-deny outbound and allowlist destinations:
+
+- Servers reach only the endpoints they need: package mirrors, payment APIs, update feeds, DNS (and DNS only to your resolvers).
+- This limits **exfiltration** (malware cannot phone home to any C2 channel) and **SSRF reach** (a compromised web server cannot pivot to internal metadata services or arbitrary hosts). See [SSRF](/cybersecurity/en/backend/ssrf/).
+- Allow DNS explicitly but monitor it: DNS tunneling hides in allowed traffic. See [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/).
+- Block outbound to known-bad and to unrouted private ranges from public-facing zones.
+
+## Segmentation in the cloud
+
+Cloud networks replace VLANs with software constructs — the zone model still applies:
+
+- **Security groups (SGs)** are instance-level allowlists: stateful, default deny, reference other SGs as sources (`sg-app` may reach `sg-db:5432`). This is the primary segmentation tool.
+- **Network ACLs (NACLs)** are subnet-level and stateless: use them as a second layer for broad denials (e.g., block all traffic from known-bad ranges), not as your main control.
+- **Subnet tiers** map to zones: public subnets for load balancers, private subnets for applications, isolated subnets (no internet gateway path) for data.
+- **VPC peering/transit gateways** are zone transitions: route tables and SGs must enforce the same deny-by-default logic as on-prem firewalls. Peering two VPCs "to make it work" merges the zones.
+- **Kubernetes:** network policies are the cluster's segmentation tool — default-deny all, then allow per namespace/label. Without them, every pod can reach every other pod.
+
+## WAF placement
+
+A WAF filters HTTP(S) requests in front of web applications. It is a useful layer — rate limiting, known-attack signatures, bot filtering — but:
+
+- It does **not** replace secure code or access control; it filters requests, not logic flaws.
+- It belongs **in front of** the application zone, not instead of segmentation: a WAF on a flat network still leaves everything behind it reachable.
+- Place it where TLS terminates and inspect only what you intend to inspect (TLS inspection has privacy and performance costs). See [Network defense](/cybersecurity/en/network/network-defense/).
+
+## Verify segmentation
+
+- **Test the transitions:** from a host in each zone, attempt connections to every other zone. Every attempt should fail **and appear in the logs**.
+- **Scan from outside:** your public IP ranges should answer only on intended ports (80/443, mail if applicable). See [Testing](#testing) below and the [Network fundamentals](/cybersecurity/en/network/network-fundamentals/) port table.
+- **Review the rulebase quarterly:** count `ANY` rules, shadowed rules, rules without owners. The trend matters more than the absolute number.
+- **Check the exceptions:** every documented exception should still be needed; remove what is not.
+
+## Common mistakes
+
+- Segmentation by team or floor instead of by trust level — the attacker does not care about your org chart.
+- VLANs without inter-VLAN filtering: a VLAN is a broadcast domain, not a security boundary, unless routing enforces policy.
+- Filtering only north-south: internet ingress is hardened while east-west is wide open.
+- Management ports (SSH, RDP, Kubernetes API, database consoles) reachable from user zones or the internet.
+- Firewall rules added under incident pressure and never reviewed again.
+- Cloud: one oversized security group ("default") attached to everything, or peering used to bypass segmentation.
+- Assuming the WAF segments: it filters HTTP, it does not isolate zones.
+
+## Testing
+
+- Zone-transition tests from representative hosts in each zone (fail + log expected).
+- External exposure scans on your own ranges (nmap/masscan) on a schedule and after major changes.
+- Rulebase review with analysis tooling; exception register reviewed with the same cadence.
+- Tabletop: "workstation compromised at 02:00" — walk the lateral movement paths on paper, then verify each in the rulebase.
+
+## References
+
+- [NIST SP 800-41](https://csrc.nist.gov/pubs/sp/800/41/final) — guidelines on firewalls and firewall policy.
+- [NIST SP 800-125v2](https://csrc.nist.gov/pubs/sp/800/125/v2/r2/final) — network segmentation guidance, including OT.
+- [CIS Controls](https://www.cisecurity.org/controls) — Control 12 (network infrastructure management), Control 13 (network monitoring and defense).
+- [OWASP Top 10:2025](https://owasp.org/www-project-top-ten/) — A01 Broken Access Control (SSRF merged in), relevant for egress filtering.

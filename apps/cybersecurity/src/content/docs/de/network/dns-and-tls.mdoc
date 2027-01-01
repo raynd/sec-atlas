@@ -1,0 +1,120 @@
+---
+slug: de/network/dns-and-tls
+title: DNS- & TLS-Sicherheit
+description: Wie DNS-Auflösung angegriffen und abgesichert wird (DNSSEC, DoH/DoT, CAA, Lifecycle-Hygiene) und wie TLS realen Schutz liefert (Validierung, PKI, HSTS, mTLS, Pinning-Trade-offs).
+sidebar:
+  order: 9
+  label: DNS & TLS Security
+---
+
+Zwei Protokolle stehen unter fast jeder Anfrage: **DNS** übersetzt Namen in Adressen, und **TLS** schützt den Traffic, der folgt. Beide sind Vertrauensinfrastruktur — DNS entscheidet, *wohin* du Traffic schickst, TLS entscheidet, *mit wem* du sprichst. Angriffe auf eines von beiden leiten Traffic um oder erlauben das Mitschneiden, ohne deinen Anwendungscode überhaupt zu berühren.
+
+[Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/) behandelt den TLS-1.3-Handshake und DNS-Auflösungs-Basics; diese Seite geht tiefer auf die Sicherheitsseite ein: wie jedes Protokoll angegriffen wird, was die Abwehrmaßnahmen tatsächlich garantieren und die operative Hygiene, die sie funktionsfähig hält.
+
+{% related-concepts title="Learning connections" %}
+- **Voraussetzung:** [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/) erklärt den TLS-Handshake und die DNS-Auflösungskette.
+- **Angriffsbeispiele:** [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/) behandelt DNS-Spoofing und MITM im Angriffskatalog.
+- **Verwandtes Lifecycle-Risiko:** verwaiste DNS-Records führen zu [Subdomain Takeover](/cybersecurity/de/network/subdomain-takeover/).
+{% /related-concepts %}
+
+{% aside type="tip" title="TL;DR" %}
+- DNS ist eine **cache-verteilte Datenbank ohne eingebaute Authentifizierung** — jede Abwehr (DNSSEC, DoH, Monitoring) kompensiert genau das.
+- TLS schützt nur, wenn **beide Seiten validieren**: Zertifikate, Hostnamen und Kette. Verschlüsselung ohne Validierung ist trivial per MITM angreifbar.
+- **HSTS** rüstet HTTP nach dem ersten Besuch auf HTTPS um — aber nur für Browser, die den Header vorher schon gesehen haben.
+- Zertifikats**ablauf ist die häufigste selbstverursachte Störung**; automatisiere Ausstellung und Erneuerung (ACME) und überwache beides.
+- DNS-Records leben länger als Dienste: **dekommissioniere Records mit dem Dienst**, sonst lädst du zum Takeover ein.
+{% /aside %}
+
+## DNS: wie Auflösung funktioniert (und warum sie angreifbar ist)
+
+Eine Namensauflösung durchläuft eine Kette: Stub-Resolver (dein OS) → rekursiver Resolver (dein ISP oder die Firmen-DNS) → Root-Server → TLD-Server (`.com`, `.de`) → autoritative Server der Zone. Antworten werden **bei jedem Schritt gecacht**, um das Internet schnell zu halten.
+
+Zwei Eigenschaften machen DNS für Angreifer attraktiv:
+
+1. **Keine Authentifizierung per Default.** Ein klassischer Resolver vertraut jeder Antwort, die „wie eine Antwort auf seine Anfrage aussieht“. Spoofing bedeutet, Transaktions-IDs und die Quelladresse der Abfrage zu raten — historisch einfach genug für Angreifer auf dem Pfad.
+2. **Caching verteilt das Gift.** Eine gefälschte Antwort, die ein rekursiver Resolver cacht, betrifft jeden Client dahinter, bis die TTL abläuft.
+
+### DNS-Angriffe
+
+| Angriff | Mechanismus | Auswirkung |
+| --- | --- | --- |
+| **Cache-Poisoning / Spoofing** | Gefälschte Antworten werden vor der legitimen eingespeist | Nutzer werden zu Angreifer-Infrastruktur umgeleitet |
+| **Rogue Resolver / MITM-DNS** | Angreifer kontrolliert den Resolver, den Clients nutzen (Rogue-WLAN, DHCP-Hijack) | Totale Kontrolle über Namensauflösung |
+| **Amplification-DDoS** | Offene Resolvers beantworten gefälschte Quell-Adressen mit großen Antworten | Volumetrischer Angriff gegen Opfer |
+| **Verwaiste Records / Takeover** | CNAME zeigt auf einen deaktivierten Dienst, den eine andere Partei beanspruchen kann | Angreifer liefert Content auf deiner Subdomain aus |
+| **Tunneling / Exfiltration** | Daten versteckt in DNS-Abfragen (lange Subdomain-Labels, TXT-Records) | Datenexfiltration an Egress-Filter vorbei |
+
+### DNSSEC: was es tut und was nicht
+
+DNSSEC ergänzt DNS-Daten kryptografische Signaturen: jede Zone signiert ihre Records, eine Vertrauenskette läuft von der Root hinunter, und validierende Resolvers verwerfen Antworten, die nicht prüfen.
+
+- **Was es garantiert:** **Authentizität und Integrität** der Daten — die Antwort kam wirklich von der autoritativen Zone und wurde nicht verändert.
+- **Was es nicht tut:** es **verschlüsselt** nicht (Abfragen sind weiterhin sichtbar), garantiert keine **Verfügbarkeit** (signierte Zonen können weiterhin per DDoS überflutet werden) und hilft nur, wenn der **Resolver validiert** — Signieren ohne Validierung ändert nichts.
+- Deploye Signierung in Zonen, die du kontrollierst, aktiviere Validierung auf Resolvern, die du betreibst, und überwache Validierungs-Fehler (fehlkonfigurierte Signaturen verursachen Ausfälle, nicht nur Risiko).
+
+### Verschlüsseltes DNS: DoT, DoH, DoQ
+
+- **DoT (DNS over TLS, Port 853)** und **DoH (DNS over HTTPS, Port 443)** verschlüsseln den Pfad Client → Resolver: On-Pfad-Beobachter (WLAN-Betreiber, ISPs) können Abfragen nicht mehr sehen oder manipulieren.
+- DoH bettet DNS in HTTPS-Traffic ein, was auch naive DNS-basierte Filterung konterkariert — in manchen Umgebungen ein Compliance-Aspekt.
+- Enterprise-Muster: betreib interne, validierende, geloggte Resolvers; erlaube DoH/DoT nur zu diesen Resolvern; blockiere direkten ausgehenden Port 53 ins Internet.
+
+### Operative DNS-Hygiene
+
+- **CAA-Records** schränken ein, welche Zertifizierungsstellen für deine Domains Zertifikate ausstellen dürfen — eine billige Eingrenzung, wenn eine CA kompromittiert oder falsch ausstellt.
+- **Registrar- und Zonenschutz:** Registrar-Lock, DNSSEC an der Zone, Änderungs-Alarmierung bei NS- und kritischen Record-Änderungen.
+- **Split-Horizon-DNS:** interne Namen lösen intern auf; leake keine interne Topologie durch öffentliche Zonen.
+- **Lifecycle-Disziplin:** jeder Record hat einen Owner und einen Dienst; stirbt der Dienst, stirbt der Record. Verwaiste CNAMEs sind die Ursache von [Subdomain Takeover](/cybersecurity/de/network/subdomain-takeover/).
+- **Überwache die Zone:** alarmiere bei neuen Records, geänderten Records und NXDOMAIN-Spitzen (ein Signal für Tunneling oder DGA).
+
+## TLS: was es tatsächlich garantiert
+
+TLS liefert drei Dinge — **Vertraulichkeit** (Verschlüsselung), **Integrität** (Tamper-Erkennung) und **Authentifizierung** (der Peer beweist seine Identität per Zertifikat). Die dritte ist die, die Teams vergessen: Verschlüsselung ohne Authentifizierung ist Geheimhaltung ohne Vertrauen — und genau das nutzt ein MITM-Proxi aus.
+
+### Zertifikatsvalidierung: der Teil, der nicht optional sein darf
+
+Ein Client validiert ein Server-Zertifikat durch Prüfung von:
+
+1. **Kette:** das Zertifikat führt zu einer vertrauenswürdigen Root-CA im Trust Store des Clients.
+2. **Hostname:** das Zertifikat ist für den Namen ausgestellt, zu dem verbunden wird (SAN-Einträge).
+3. **Gültigkeit:** nicht abgelaufen, nicht widerrufen (CRL/OCSP — mit bekannten Verfügbarkeits-Trade-offs).
+4. **Zweck:** das Zertifikat ist für die beabsichtigte Nutzung zugelassen (Server-Authentifizierung).
+
+Jeder reale TLS-Fehlermodus ist ein Validierungs-Shortcut: `verify=False` im Code, self-signed-Zertifikate, die „einmal akzeptiert“ in der Produktion landeten, Wildcard-Zertifikate, die alles abdecken, oder interne CAs, deren Roots nie die Client-Trust-Store erreicht haben. Siehe [Secrets & Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/) für die kryptografische Seite.
+
+### PKI-Betrieb
+
+- **Automatisiere Ausstellung und Erneuerung** (ACME/Let's Encrypt oder interne ACME): Ablauf ist die häufigste Ursache für „unsere Site ist für alle down, nur nicht für uns“-Vorfälle.
+- **Certificate Transparency (CT):** öffentlich geloggte Zertifikate machen Fehlausstellung erkennbar; überwache CT-Logs für deine Domains, um missbräuchliche Ausstellung zu erwischen.
+- **Wildcards vs. Einzel-Zertifikate:** Wildcards vereinfachen den Betrieb, konzentrieren aber Risiko — ein geleakter Wildcard-Schlüssel exponiert jede Subdomain. Bevorzuge Einzel- oder kurzlebige Zertifikate, wo Automatisierung es erlaubt.
+- **Interne PKI:** interne Dienste brauchen trotzdem TLS; betreib eine kleine interne CA mit Offline-Roots, statt öffentliche Zertifikate intern wiederzuverwenden oder TLS im Netzwerk zu überspringen.
+
+### TLS 1.3 und Konfigurations-Hygiene
+
+- **TLS 1.3** entfernte Legacy-Algorithmen und unsichere Renegotiation, verkürzte den Handshake auf 1-RTT und machte 0-RTT optional (mit Replay-Risiken). Bevorzuge 1.3; akzeptiere 1.2 als Minimum für Kompatibilität. Siehe [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/) für die Handshake-Details.
+- **Nur moderne Cipher-Suiten** auf 1.2 (AEAD-Suiten: AES-GCM, ChaCha20-Poly1305); deaktiviere SSL/TLS 1.0/1.1, RC4, 3DES, Export-Suiten.
+- **HSTS** (`Strict-Transport-Security: max-age=31536000; includeSubDomains`) sagt Browsern, für die Domain HTTPS zu nutzen — es schließt die HTTP-Downgrade-Lücke beim Erstbesuch, aber erst nach dem ersten validierten Besuch. `preload` trägt die Domain in die Hardcode-Listen der Browser auf: füge sie erst hinzu, nachdem **alle** Subdomains HTTPS ausliefern. Siehe [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/).
+- **mTLS** für Dienste untereinander: beide Seiten präsentieren Zertifikate und erhalten gegenseitige Authentifizierung und Identität für Zero-Trust-Service-Meshes. Die Zertifikats-Lifecycle (Ausstellung, Rotation, Revocation) ist die Betriebskosten.
+
+### Zertifikats-Pinning: Trade-offs
+
+Pinning (Einschränkung, welche Schlüssel/CAs ein Client für eine Domain akzeptiert) hatte einmal einen Vorschlag in HTTP-Headern (HPKP) — **deprecated und aus Browsern entfernt**, weil ein schlechter Pin legitime Nutzer aussperren und das CA-Ökosystem beschädigen konnte. Moderne Entsprechungen:
+
+- **CT-Monitoring** erwischen Fehlausstellung, ohne Clients zu brechen.
+- **mTLS** gibt kryptografische Identität, wo sie zählt (Dienst zu Dienst).
+- **HSTS-Preload** deckt den Downgrade-Fall ab.
+- Pinning bleibt vertretbar in **geschlossenen Ökosystemen** (Apps mit kontrollierten Update-Kanälen, OT-Umgebungen) — nie für öffentliche Web-Properties.
+
+## Verifizieren
+
+- **TLS:** SSL Labs oder `testssl.sh` gegen deine eigenen Endpoints — Protokollversionen, Cipher-Suiten, Kette, HSTS. Nach jeder Änderung erneut ausführen.
+- **Ablauf:** Monitoring mit Alarmen bei 30/14/7 Tagen; teste den Erneuerungspfad, nicht nur den Alarm.
+- **DNS:** DNSSEC-Validierungs-Checks (`dig +dnssec`), Resolver-Audit (keine offenen Resolvers), CAA-Präsenz, CT-Log-Monitoring für deine Domains.
+- **Lifecycle:** periodisches Audit von DNS-Records gegen lebende Dienste; verwaiste Records entfernen. Siehe [Subdomain Takeover](/cybersecurity/de/network/subdomain-takeover/).
+- **Validierungs-Shortcuts:** durchsuche Codebases nach `verify=False`, `rejectUnauthorized: false`, `InsecureSkipVerify` — jeder Treffer ist eine MITM-Lücke.
+
+## Referenzen
+
+- [RFC 8446 (TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc8446), [RFC 9110 (HTTP Semantics, HSTS-Kontext)](https://datatracker.ietf.org/doc/html/rfc9110).
+- [RFC 4033–4035 (DNSSEC)](https://datatracker.ietf.org/doc/html/rfc4033), [RFC 7858 (DNS over TLS)](https://datatracker.ietf.org/doc/html/rfc7858), [RFC 8484 (DNS over HTTPS)](https://datatracker.ietf.org/doc/html/rfc8484).
+- [RFC 8659 (CAA)](https://datatracker.ietf.org/doc/html/rfc8659), [RFC 6962 (Certificate Transparency)](https://datatracker.ietf.org/doc/html/rfc6962).
+- [CWE-295](https://cwe.mitre.org/data/definitions/295.html) (unsachgemäße Zertifikatsvalidierung), [CWE-297](https://cwe.mitre.org/data/definitions/297.html) (unsachgemäße Validierung eines Zertifikats), [CWE-350](https://cwe.mitre.org/data/definitions/350.html) (Reverse-DNS-Auflösung für sicherheitsrelevante Operation).

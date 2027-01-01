@@ -1,0 +1,73 @@
+---
+slug: de/backend/quick-dive
+title: Backend-Sicherheit – Quick Dive
+description: "Verstehe die Grundlagen der Backend-Sicherheit in 10–15 Minuten: Begriffe, Kernprinzipien, wichtigste Bedrohungen, typische Schwachstellen, Abwehr und häufige Fehler."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive vermittelt ein arbeitsfähiges Verständnis der Backend-Sicherheit: das Vokabular, das mentale Modell, die Bedrohungen, die am wichtigsten sind, und die Abwehrmaßnahmen, die sie stoppen. Er ist eine Orientierung, kein Referenzwerk – jedes Thema verlinkt auf eine ausführlichere Erklärung.
+
+## Wichtige Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Vertrauensgrenze** | Die Linie zwischen Code, den du kontrollierst, und Daten, die du nicht kontrollierst. Jede Anfrage überschreitet sie. |
+| **Parametrisierte Query** | Eine Anweisung, bei der Daten getrennt vom SQL-Text gebunden werden, damit Input nie zu Code werden kann. |
+| **Allowlist** | Nur bekannte gute Werte akzeptieren. Das Gegenteil einer Blocklist, an der Angreifer vorbeikommen. |
+| **BOLA / IDOR** | Broken Object Level Authorization: Zugriff auf fremde Objekte durch Ändern einer Kennung. |
+| **BFLA** | Broken Function Level Authorization: ein normaler Nutzer kann privilegierte Funktionen aufrufen. |
+| **Mass Assignment** | Das Framework bindet alle vom Client gesendeten Felder an ein Modell – inklusive `role` oder `isAdmin`. |
+| **Session** | Serverseitiger Zustand, der eine authentifizierte Anfrage mit einer Identität verknüpft; ihre Lebensdauer ist Angriffsfläche. |
+| **JWT** | Ein signiertes Token mit Claims. Verifizierungs-Fehler (`alg: none`, schwache Schlüssel) und Speicher-Fehler sind die üblichen Fehler. |
+| **Secret** | Jede Zugangsdaten-Art: API-Keys, Passwörter, Signaturschlüssel. Wo sie lebt und wie sie rotiert, entscheidet ihr Risiko. |
+| **Fail closed** | Bei Fehler oder Timeout verweigern. Fail-open macht jeden Bug zur Umgehung. |
+| **mTLS** | Mutual TLS: Beide Seiten präsentieren Zertifikate; üblich für die Authentifizierung zwischen Diensten. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Behandle jeden Input als nicht vertrauenswürdig** — Bodies, Query-Parameter, Header, Dateien, Queue-Messages, Antworten von Drittanbieter-APIs. Validiere serverseitig, immer.
+2. **Deny by default.** Autorisierung ist eine Allowlist-Prüfung auf jeder Anfrage, kein im UI verstecktes Menü.
+3. **Nutze die sicheren APIs der Plattform.** Parametrisierte Queries, ORM-Bindings, kontextabhängige Encoding – füge niemals Daten in Code ein.
+4. **Least privilege überall.** Datenbank-Konten, Service-Rollen, API-Scopes, Dateirechte: Jede Komponente erhält das Minimum, das sie braucht.
+5. **Fail closed und logge.** Fehler verweigern den Zugriff, Secrets erreichen nie Logs, sicherheitsrelevante Ereignisse werden zur Erkennung aufgezeichnet.
+{% /key-takeaway %}
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | Wie sie wirkt | Auswirkung | Wichtigste Abwehr |
+| --- | --- | --- | --- |
+| SQL-/Command-Injection | Input wird Teil einer Query oder eines Befehls | Datenleck, Remote Code Execution | Parametrisierung, Allowlists, Datenbank-Konten mit Least Privilege |
+| Broken Access Control | Fehlende oder umgehbare Eigentümerschafts-/Funktionsprüfungen | Zugriff auf fremde Mandanten-Daten | Serverseitige Autorisierung auf jeder Anfrage |
+| Zugangsdaten- und Session-Angriffe | Stuffing, Phishing, gestohlene oder fixierte Sessions | Account Takeover | Argon2id, MFA, Session-Rotation, kurze Lebensdauern |
+| SSRF | Der Server ruft vom Angreifer gewählte URLs ab | Cloud-Metadata-Diebstahl, laterale Bewegung | Allowlists, IP-Pinning, Egress-Kontrollen |
+| Unsichere Deserialisierung | Serialisierte Objekte führen Angreifer-Logik aus | Remote Code Execution | Niemals nicht vertrauenswürdige Daten deserialisieren; Datenformate nutzen |
+| Secret-Leckage | Schlüssel in Repos, Logs, Fehlerseiten oder Bundles | Alles, was der Schlüssel schützt | Secrets-Manager, Rotation, Pre-Commit-Scanning |
+
+## Typische Schwachstellen und ihre Behebung
+
+- **SQL aus konkatenierten Strings** → parametrisierte Queries oder ein ORM mit gebundenen Parametern. Siehe [Injection](/cybersecurity/de/backend/injection/).
+- **`GET /api/orders/123` ohne Eigentümerschaftsprüfung** → prüfe auf jeder Anfrage, ob der authentifizierte Nutzer das Objekt besitzt. Siehe [Zugriffskontrolle](/cybersecurity/de/backend/access-control/).
+- **`role` aus dem Request-Body akzeptiert** → binde nur die Felder, die der Endpoint besitzt (Allowlist-Binding). Siehe [Zugriffskontrolle](/cybersecurity/de/backend/access-control/).
+- **Passwörter mit MD5 oder SHA-1 gehasht** → Argon2id (min. 19 MiB, 2 Iterationen, Parallelität 1) oder scrypt, mit Salts pro Nutzer. Siehe [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/).
+- **JWT mit `alg: none` oder hardcodetem Schlüssel akzeptiert** → Signatur, Algorithmus und Claims gegen konfigurierte Schlüssel prüfen; bevorzuge JWT-Bibliotheken der Plattform. Siehe [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/).
+- **Stack-Traces und SQL-Fehler in Antworten** → generische Fehlerseiten, Details nur in Logs. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+- **Secrets in Git committet** → sofort rotieren, in einen Secrets-Manager verschieben, Historie scannen. Siehe [Secrets & Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+
+{% warning-box title="Häufige Fehler" %}
+- Sich darauf verlassen, dass das Frontend versteckt, was der Server verweigern sollte.
+- Blocklisten für Injection („wir filtern Anführungszeichen und Bindestriche“) statt Parametrisierung.
+- Autorisierung einmal beim Login geprüft statt auf jeder Anfrage.
+- Secrets in Umgebungsvariablen, die in Logs, Crash-Reports und CI-Ausgabe landen.
+- „Interne“ Dienste als vertrauenswürdig behandeln — SSRF und laterale Bewegung sehen das anders.
+- Objekte, XML oder YAML aus nicht vertrauenswürdigen Quellen deserialisieren.
+{% /warning-box %}
+
+## Wohin als Nächstes
+
+- [Cheat Sheet](/cybersecurity/de/backend/cheat-sheet/) — Input-Regeln, Zugriffskontrolle-Muster, Secrets und Krypto als Kurzreferenz.
+- [Security Checklist](/cybersecurity/de/backend/checklist/) — verifiziere eine reale Anwendung Stufe für Stufe.
+- [API-Sicherheit](/cybersecurity/de/backend/api-security/) — REST- und GraphQL-Spezifika.
+- [Testing](/cybersecurity/de/backend/testing/) — wie du deine Abwehrmaßnahmen überprüfst.

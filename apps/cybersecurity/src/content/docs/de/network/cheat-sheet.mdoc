@@ -1,0 +1,107 @@
+---
+slug: de/network/cheat-sheet
+title: Netzwerksicherheit – Cheat Sheet
+description: "Praktische Kurzreferenz: Firewall-Regeln, riskante Ports, TLS- und DNS-Anforderungen, WLAN-Einstellungen, Segmentierungsmuster und Monitoring-Signale."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Dieses Cheat Sheet ist eine operative Referenz für die Netzwerksicherheit: die Firewall-Grundhaltung, die Ports, die nie offen sein dürfen, die durchzusetzenden TLS- und DNS-Einstellungen und die Wireless-Baseline, die ausgerollt wird. Jeder Punkt verlinkt auf den Guide, der ihn erklärt. Eine Einführung in das *Warum* hinter diesen Kontrollen liefert der [Quick Dive](/cybersecurity/de/network/quick-dive/).
+
+## Kernprinzipien
+
+- **Default deny** in beide Richtungen; jede Erlaubnis ist bewusst und reviewed.
+- **Defense in depth:** Firewall + Segmentierung + Verschlüsselung + Monitoring.
+- **In Transit verschlüsseln und** Zertifikate und Hostnamen **verifizieren**.
+- **Nach Vertrauen segmentieren, nicht nach Team:** Nutzer, Workloads, Daten und Admin-Zonen sind getrennt.
+- **Überwachen:** Flow-Logs, DNS-Logs und IDS-Alarme machen stillen Kompromiss sichtbar.
+
+## Firewall-Regeln
+
+| Regel | Einstellung |
+| --- | --- |
+| Default-Policy | Ingress **und** Egress verweigern; Verweigerungen loggen. |
+| Allow-Regeln | Spezifische Quelle → spezifisches Ziel → spezifischer Port/Protokoll. Kein `ANY/ANY`. |
+| Management-Zugriff (SSH/RDP) | Nur aus VPN/Bastion oder Admin-Netzwerk; nie aus dem Internet. |
+| Datenbanken, Caches, Suche, Broker | Nur private Subnetze; nur die Security Group der Anwendung erlauben. |
+| Egress | Nur die Ziele erlauben, die deine Dienste wirklich brauchen; alles andere blocken. |
+| Regel-Hygiene | Quartalsweise reviewen; veraltete und überlagerte Regeln entfernen; Zweck jeder Regel dokumentieren. |
+
+## Ports, die nie dem Internet ausgesetzt gehören
+
+| Port | Dienst | Warum |
+| --- | --- | --- |
+| 21, 23 | FTP, Telnet | Klartext-Zugangsdaten — SFTP/SSH stattdessen nutzen. |
+| 445, 137–139 | SMB, NetBIOS | Wurmfähige Historie; nie exponieren. |
+| 1433, 3306, 5432, 6379, 9200, 27017 | Datenbanken, Caches, Suche | Häufige Quelle von Massendaten-Lecks. |
+| 3389, 5900 | RDP, VNC | Brute-Force- und Ransomware-Einstiegspunkte — nur VPN/ZTNA. |
+| 2375 | Docker Engine API | Ohne Authentifizierung = Remote-Root auf dem Host. |
+
+Die vollständige Tabelle aller bekannter riskanten Ports steht in den [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/). Internetweite Scanner finden einen neu exponierten Port innerhalb von Minuten bis Stunden.
+
+## TLS-Kurzregeln
+
+- TLS **1.2 minimum, 1.3 bevorzugt**; nur moderne Cipher-Suiten; legacy Renegotiation deaktivieren.
+- **Zertifikate und Hostnamen auf jedem Client validieren** — Verschlüsselung ohne Validierung ist trivial per MITM angreifbar.
+- **HSTS** (`max-age=31536000; includeSubDomains`) auf öffentlichen Sites; `preload` erst nach Prüfung aller Subdomains.
+- Automatisiertes Zertifikatsmanagement (ACME) — Ablauf ist die häufigste selbstverursachte Störung.
+- Dienst zu Dienst: **mTLS**, wo das Bedrohungsmodell gegenseitige Authentifizierung erfordert. Siehe [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/).
+
+## DNS-Kurzregeln
+
+- **DNSSEC**-Validierung auf Resolvern, wo unterstützt; Zonen, die du kontrollierst, signieren.
+- **Verschlüsseltes DNS** (DoH/DoT) für Clients in nicht vertrauenswürdigen Netzen.
+- **CAA-Records**, um einzuschränken, welche CAs für deine Domains ausstellen dürfen.
+- **Record-Änderungen überwachen** und verwaiste Records aufräumen — die Ursache von [Subdomain Takeover](/cybersecurity/de/network/subdomain-takeover/).
+- Resolvers: nie für das Internet öffnen (Amplification-DDoS); Split-Horizon für interne Namen.
+
+## Wireless-Baseline
+
+- **WPA3-Personal (SAE)** oder **WPA2/WPA3-Enterprise (802.1X + RADIUS)**; PMF (802.11w) erforderlich.
+- Nie WEP, nie WPA-TKIP; WPS deaktivieren.
+- Lange, eindeutige Pre-Shared-Keys für persönliche SSIDs; bei Personalwechsel rotieren.
+- **Gastnetze isoliert** von internen Netzen und voneinander.
+- IoT in einer dedizierten SSID/VLAN ohne Pfad zu sensiblen Zonen.
+- Rogue-AP-Erkennung (WIDS/WIPS) für Büros mit sensiblen Daten. Siehe [Wireless-Sicherheit](/cybersecurity/de/network/wireless-security/).
+
+## Segmentierungsmuster
+
+| Zone | Enthält | Übergangsregel |
+| --- | --- | --- |
+| Nutzer / Edge | Workstations, WLAN-Nutzer | Default deny zu allen Zonen außer Internet und benannten Diensten. |
+| Anwendung | Web-/App-Server | Aus der Edge nur auf Service-Ports erreichbar; erreicht die Datenzone nur auf DB-Ports. |
+| Daten | Datenbanken, Caches, Broker | Nur aus der Anwendungszone erreichbar; kein direkter Internetpfad. |
+| Admin / Management | Bastion, Monitoring, IdP | Nur aus VPN/Admin-VLAN erreichbar; MFA erzwungen. |
+
+Ost-West-Traffic zwischen Zonen wird geloggt und ist default deny. Siehe [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/).
+
+## Monitoring-Signale
+
+- Neue offene Ports oder unerwartete ausgehende Verbindungen von Servern.
+- DNS-Anomalien: NXDOMAIN-Spitzen (Tunneling/DGA), Abfragen zu neu registrierten Domains, Record-Änderungen.
+- Auth-Fehler-Spitzen gegenüber VPN, RDP, SSH und Admin-Oberflächen.
+- Flow-Anomalien: Host-zu-Host-Traffic, der nie stattgefunden hat (laterale Bewegung).
+- IDS/IPS-Alarme korreliert mit Asset-Kritikalität, nicht mit Rohvolumen.
+
+## Verifizieren
+
+- Externe Exposition: scanne deine eigenen öffentlichen IP-Bereiche von außen (nmap, masscan) — erwarte nur 80/443 (und Mail, falls ihr es betreibt).
+- TLS: SSL Labs oder `testssl.sh` gegen deine eigenen Endpoints; Überwachung von Zertifikatsablauf.
+- Segmentierung: Zone-zu-Zone-Verbindungen von einem Test-Host versuchen; jede sollte fehlschlagen und geloggt werden.
+- Wireless: Site-Survey auf Rogue APs; Konfigurations-Audit gegen die obige Baseline.
+- Systematischer Prozess: [Security Checklist](/cybersecurity/de/network/checklist/).
+
+## Verwandte Deep Dives
+
+[Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/) · [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/) · [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/) · [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/) · [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/) · [Wireless-Sicherheit](/cybersecurity/de/network/wireless-security/) · [Subdomain Takeover](/cybersecurity/de/network/subdomain-takeover/)
+
+## Referenzen
+
+- [RFC 8446 (TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc8446), [RFC 8484 (DNS over HTTPS)](https://datatracker.ietf.org/doc/html/rfc8484), [RFC 4033–4035 (DNSSEC)](https://datatracker.ietf.org/doc/html/rfc4033).
+- [NIST SP 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) — Familien SC (System- und Kommunikationschutz) und AC (Zugriffskontrolle).
+- [BSI Schutzprofile](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Schutzprofile/schutzprofile_node.html) — deutsche Baseline-Profile für IT-Systeme.
+- [Wi-Fi Alliance: WPA3-Spezifikation](https://www.wi-fi.org/discover-wi-fi/security) — SAE- und PMF-Anforderungen.

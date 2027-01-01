@@ -1,0 +1,58 @@
+---
+slug: en/backend/overview
+title: Backend Security
+description: "Orientation for backend security: what the discipline covers, why it matters, its main threats and defenses, and where to start."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+**Backend security** covers everything that runs on the server: application logic, data access, APIs, authentication, and the secrets and keys that protect them. The server is the trust boundary of your application — every request from a browser, mobile app or third party is untrusted input, and every database row, file and internal service is a resource that only your code can protect.
+
+The stakes are concrete: **Broken Access Control is A01:2025** in the OWASP Top 10 — the most common web application risk — and injection remains **A05:2025**. Most backend breaches start with one of a few moves: an endpoint that forgot an ownership check, a query built from string concatenation, a secret committed to a repository, or a session that never expires.
+
+{% cardgrid %}
+{% linkcard title="Quick Dive" href="/cybersecurity/en/backend/quick-dive/" description="Understand the essentials in 10–15 minutes." /%}
+{% linkcard title="Cheat Sheet" href="/cybersecurity/en/backend/cheat-sheet/" description="Find answers quickly: input rules, access control, secrets, crypto." /%}
+{% linkcard title="Security Checklist" href="/cybersecurity/en/backend/checklist/" description="Verify design, implementation and operation." /%}
+{% /cardgrid %}
+
+## What backend security protects
+
+- **Data at rest and in transit** — user data, credentials and business secrets in databases, files and backups.
+- **Business logic** — workflows that move money, grant access or change state; flaws here are not found by scanners.
+- **Availability** — endpoints and resources that must keep working under load and abuse.
+- **Trust in your platform** — sessions, APIs and integrations that other systems depend on.
+
+## Main threats
+
+| Threat | In one line | Deep dive |
+| --- | --- | --- |
+| Injection (SQL, NoSQL, command, template) | Untrusted data is interpreted as code or commands | [Injection](/cybersecurity/en/backend/injection/) |
+| Broken access control (IDOR/BOLA, BFLA) | Users reach objects or functions they should not | [Access control](/cybersecurity/en/backend/access-control/) |
+| Authentication & session failures | Weak login, stolen or never-expiring sessions | [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) |
+| SSRF | The server is tricked into making attacker-chosen requests | [SSRF](/cybersecurity/en/backend/ssrf/) |
+| File & deserialization flaws | Uploads, paths and serialized objects become code or filesystem paths | [Files & deserialization](/cybersecurity/en/backend/files-and-deserialization/) |
+| Cryptographic & secrets failures | Weak crypto, hardcoded or leaked secrets | [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/) |
+| API abuse | Object-level access, resource limits, business-flow abuse | [API security](/cybersecurity/en/backend/api-security/) |
+
+## Scope
+
+**In scope:** server-side code and APIs, data access and storage, authentication and authorization, secrets and key management, cryptographic usage, and error handling and security logging on the server.
+
+**Out of scope:** code running in the browser ([Frontend Security](/cybersecurity/en/frontend/overview/)), network infrastructure and transport ([Network Security](/cybersecurity/en/network/overview/)), and the build and release process ([Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/)). The same vulnerability classes often appear on both sides of an application; the difference is where the trust boundary sits.
+
+## Relationship to other disciplines
+
+- **Frontend security:** the server never trusts the client; frontend controls are user experience, not enforcement.
+- **Network security:** SSRF and lateral movement turn application bugs into network problems; segmentation limits the blast radius.
+- **DevSecOps:** dependencies, CI pipelines and testing are part of the backend attack surface.
+- **Operations:** security logging and monitoring turn backend bugs into detectable events. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+
+## What to learn first
+
+1. [Injection](/cybersecurity/en/backend/injection/) — the classic bug class, still A05:2025.
+2. [Access control](/cybersecurity/en/backend/access-control/) — the #1 risk (A01:2025) and the hardest to get right.
+3. [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) — identity is the new perimeter.
+4. [API security](/cybersecurity/en/backend/api-security/) — most modern applications are APIs first.
+5. [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/) — using crypto correctly and keeping keys secret.

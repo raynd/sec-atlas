@@ -1,0 +1,56 @@
+---
+slug: en/network/overview
+title: Network Security
+description: "Orientation for network security: what the discipline covers, why it matters, its main threats and defenses, and where to start."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+**Network security** protects data in motion and the infrastructure that moves it: the protocols between client and server, the networks applications run on, and the DNS and wireless layers everyone depends on. Where application security defends code, network security defends the path — and assumes the path is observable, interceptable and sometimes hostile.
+
+The stakes are concrete: a flat network turns one compromised server into a full breach through lateral movement, an unvalidated DNS response redirects users to attacker infrastructure, and an unencrypted Wi-Fi network leaks the credentials of everyone connected to it.
+
+{% cardgrid %}
+{% linkcard title="Quick Dive" href="/cybersecurity/en/network/quick-dive/" description="Understand the essentials in 10–15 minutes." /%}
+{% linkcard title="Cheat Sheet" href="/cybersecurity/en/network/cheat-sheet/" description="Find answers quickly: firewalls, TLS, DNS, wireless, segmentation." /%}
+{% linkcard title="Security Checklist" href="/cybersecurity/en/network/checklist/" description="Verify design, configuration and operation." /%}
+{% /cardgrid %}
+
+## What network security protects
+
+- **Data in transit** — credentials, sessions and customer data crossing networks.
+- **Infrastructure integrity** — servers, DNS, wireless and cloud networking that applications depend on.
+- **Availability** — resistance to disruption (DDoS) and degradation.
+- **Blast radius** — segmentation decides how far an attacker gets after the first compromise.
+
+## Main threats
+
+| Threat | In one line | Deep dive |
+| --- | --- | --- |
+| MITM, ARP and DNS spoofing | The attacker inserts themselves into the path | [Network attacks](/cybersecurity/en/network/network-attacks/) |
+| DDoS | Volume or protocol abuse makes services unavailable | [Network attacks](/cybersecurity/en/network/network-attacks/) |
+| Flat networks, weak segmentation | One compromise reaches everything | [Segmentation & firewalls](/cybersecurity/en/network/segmentation-and-firewalls/) |
+| DNS abuse | Poisoning, hijacking, dangling records | [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/) · [Subdomain takeover](/cybersecurity/en/network/subdomain-takeover/) |
+| Weak or misconfigured TLS | Encrypted traffic that can be intercepted or downgraded | [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/) |
+| Rogue or weak Wi-Fi | Evil twins and weak encryption leak credentials | [Wireless security](/cybersecurity/en/network/wireless-security/) |
+
+## Scope
+
+**In scope:** network protocols and their security (IP, TCP, DNS, TLS, Wi-Fi), firewall and segmentation design, IDS/IPS and network monitoring, VPN/ZTNA access, and wireless infrastructure.
+
+**Out of scope:** application code ([Backend Security](/cybersecurity/en/backend/overview/)), browser behavior ([Frontend Security](/cybersecurity/en/frontend/overview/)), and cloud platform configuration ([Cloud Security](/cybersecurity/en/technical-security/cloud-security/)). Network controls and application controls overlap — egress filtering limits SSRF, TLS protects API traffic — but each discipline owns its layer.
+
+## Relationship to other disciplines
+
+- **Backend security:** SSRF turns application bugs into network pivoting; egress controls and segmentation limit the damage. See [SSRF](/cybersecurity/en/backend/ssrf/).
+- **Operations:** network telemetry — flow logs, DNS logs, IDS alerts — is a primary detection source.
+- **IoT and OT:** operational environments need adapted controls for safety and continuity; see the OT/IoT supply-chain app.
+
+## What to learn first
+
+1. [Network fundamentals](/cybersecurity/en/network/network-fundamentals/) — the stack and where threats live at each layer.
+2. [Network attacks](/cybersecurity/en/network/network-attacks/) — what defenders must recognize.
+3. [Network defense](/cybersecurity/en/network/network-defense/) — the layered control set.
+4. [Segmentation & firewalls](/cybersecurity/en/network/segmentation-and-firewalls/) — blast-radius control.
+5. [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/) — the two protocols everything depends on.

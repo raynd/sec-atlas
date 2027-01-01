@@ -1,0 +1,81 @@
+---
+slug: en/backend/api-security
+title: API Security
+description: "API security fundamentals for backend developers: REST and GraphQL risks, authentication, object- and function-level authorization, rate limiting, versioning and the OWASP API Security Top 10."
+sidebar:
+  order: 5
+  label: API Security
+---
+
+Most modern applications are APIs first: the browser is one client among many — mobile apps, partners, integrations, internal services. An API exposes your data model directly to the internet, so the bugs that matter are the ones that skip the UI: object-level access, function-level access, resource limits and abuse of legitimate flows.
+
+This page covers the fundamentals. The full risk catalogue is the [OWASP API Security Top 10:2023](/portal/en/risks/owasp-api-top-10/), which this page maps to concrete backend practices.
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Access control](/cybersecurity/en/backend/access-control/) explains the authorization patterns (BOLA, BFLA) that APIs inherit.
+- **Attack surface:** the [OWASP API Security Top 10](/portal/en/risks/owasp-api-top-10/) is the canonical risk list for APIs.
+- **Practice:** verify object access with synthetic accounts in the [isolated backend exercise](/portal/en/practice/backend/).
+{% /related-concepts %}
+
+## Why APIs break differently
+
+A web UI accidentally enforces some access control: users only see the buttons and links they are meant to use. An API has no such accidents — every endpoint is callable by anyone who can reach it, with any parameters, in any order. Three consequences:
+
+- **The data model is the attack surface.** Every field you return is a field an attacker can read; every field you accept is a field they can write.
+- **Machine clients never get tired.** Scripts replay, enumerate and parallelize your endpoints far beyond human speed.
+- **Versions live forever.** Old API versions keep running after the UI moved on — often without the checks the new version has (API9).
+
+## Authentication for APIs
+
+- **Use standard protocols:** OAuth 2.0 / OpenID Connect for delegated and third-party access; mTLS or short-lived signed tokens for service-to-service. Avoid bespoke "login" endpoints that accept username and password.
+- **API keys are credentials, not identities.** They identify an integration, not a user — scope them narrowly, rotate them, and never use them as the sole factor for user data.
+- **Tokens carry claims; verify all of them.** Signature, algorithm, `exp`, `iss`, `aud` — and never trust a claim the client can edit. See [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+- **Design scopes as an allowlist.** `orders:read` beats `full-access`; the narrower the scope, the smaller the blast radius of a leaked token (API2).
+
+## Authorization: object, function, property
+
+The three authorization failures that dominate real API breaches (API1, API3, API5):
+
+| Failure | Example | Fix |
+| --- | --- | --- |
+| **BOLA** (object level) | `GET /api/orders/10042` returns another user's order | Scope every query by the authenticated identity: `WHERE owner_id = :user` |
+| **BFLA** (function level) | A normal user can call `POST /api/admin/refunds` | Role/function check on every privileged endpoint, server-side |
+| **BOPLA** (property level) | Response includes `internalNotes`; or `PATCH` accepts `role` | Return only allowed fields; bind only allowed fields on write |
+
+Deny by default: a route is public only when explicitly marked so, and every new endpoint inherits the checks of its group. See [Access control](/cybersecurity/en/backend/access-control/).
+
+## Resource limits and abuse (API4, API6)
+
+- **Rate limit per identity and per source** — login, search, export and any expensive endpoint; return `429` with `Retry-After`.
+- **Cap payloads, pages and timeouts.** `?limit=1000000` and unbounded pagination are availability and exfiltration bugs at once.
+- **Watch business flows, not just endpoints.** API6 is legitimate functionality abused at scale: scalping, signup spam, referral fraud, credential stuffing through your own login. Rate limits plus anomaly detection (velocity, geography, device diversity) are the defense.
+- **Outbound calls are your bill too.** Webhooks and integrations triggered by user input need allowlists and quotas — see [SSRF](/cybersecurity/en/backend/ssrf/).
+
+## GraphQL specifics
+
+GraphQL concentrates risk: one endpoint, arbitrary queries, deep joins.
+
+- **Authorize in resolvers, not in the query.** Schema-level hints are not enforcement; every resolver re-checks object access.
+- **Limit depth and complexity.** Reject queries above a depth/complexity budget; disable or restrict introspection and batching in production if you do not need them.
+- **Persisted queries** reduce injection-like abuse but do not replace resolver authorization.
+- **Rate limit by query cost**, not just request count — one expensive query can cost more than a thousand simple ones.
+
+## Versioning, inventory and consumption
+
+- **Inventory every endpoint** (API9): undocumented and shadow endpoints are unmonitored endpoints. Deprecate old versions explicitly; do not let them rot.
+- **Consume third-party APIs safely** (API10): validate and sanitize their responses as untrusted input — a compromised or malicious upstream is an injection vector into your system.
+- **Webhooks:** verify signatures, reject replays (timestamp + nonce), and treat the payload as untrusted.
+- **CORS for APIs:** allowlist exact origins; never combine `Access-Control-Allow-Origin: *` with credentials. See [CORS & cross-origin](/cybersecurity/en/frontend/cors-and-cross-origin/).
+
+## Testing APIs
+
+- Two-account tests for every sensitive endpoint (owner vs. non-owner, read vs. write, list vs. direct). See [Testing](/cybersecurity/en/backend/testing/).
+- Schema-aware fuzzing for crashes and type confusion; authorization tests for semantics.
+- Verify rate limits and pagination caps from a script, not by feel.
+
+## References
+
+- [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0xa0-frontispiece/) — API1–API10 with mitigations.
+- [OWASP Top 10:2025](https://owasp.org/www-project-top-ten/) — A01 Broken Access Control, A04 Cryptographic Failures.
+- [RFC 6749 (OAuth 2.0)](https://datatracker.ietf.org/doc/html/rfc6749) and [RFC 9700 (OAuth 2.0 Security Best Current Practice)](https://datatracker.ietf.org/doc/html/rfc9700).
+- [CWE-639](https://cwe.mitre.org/data/definitions/639.html) (authorization bypass through user-controlled key), [CWE-770](https://cwe.mitre.org/data/definitions/770.html) (unrestricted resource consumption).

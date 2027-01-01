@@ -1,0 +1,73 @@
+---
+slug: en/backend/quick-dive
+title: Backend Security — Quick Dive
+description: "Understand backend security essentials in 10–15 minutes: terminology, core principles, main threats, typical vulnerabilities, defenses and common mistakes."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of backend security: the vocabulary, the mental model, the threats that matter most and the defenses that stop them. It is an orientation, not a reference — every topic links to a deeper guide.
+
+## Essential terminology
+
+| Term | Meaning |
+| --- | --- |
+| **Trust boundary** | The line between code you control and data you do not. Every request crosses it. |
+| **Parameterized query** | A statement where data is bound separately from the SQL text, so input can never become code. |
+| **Allowlist** | Accepting only known-good values. The opposite of a blocklist, which attackers route around. |
+| **BOLA / IDOR** | Broken Object Level Authorization: reaching another user's object by changing an identifier. |
+| **BFLA** | Broken Function Level Authorization: a normal user can call privileged functions. |
+| **Mass assignment** | The framework binds all client-sent fields to a model, including `role` or `isAdmin`. |
+| **Session** | Server-side state that maps an authenticated request to an identity; its lifetime is attack surface. |
+| **JWT** | A signed token carrying claims. Verification bugs (`alg: none`, weak keys) and storage bugs are the usual failures. |
+| **Secret** | Any credential: API keys, passwords, signing keys. Where it lives and how it rotates decides its risk. |
+| **Fail closed** | On error or timeout, deny. Fail-open turns every bug into a bypass. |
+| **mTLS** | Mutual TLS: both sides present certificates; common for service-to-service authentication. |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **Treat every input as untrusted** — bodies, query parameters, headers, files, queue messages, third-party API responses. Validate on the server, always.
+2. **Deny by default.** Authorization is an allowlist check on every request, not a menu hidden in the UI.
+3. **Use the platform's safe APIs.** Parameterized queries, ORM bindings, context-aware encoding — never concatenate data into code.
+4. **Least privilege everywhere.** Database accounts, service roles, API scopes, file permissions: each component gets the minimum it needs.
+5. **Fail closed and log.** Errors deny access, secrets never reach logs, and security-relevant events are recorded for detection.
+{% /key-takeaway %}
+
+## Main threats
+
+| Threat | How it works | Impact | Primary defense |
+| --- | --- | --- | --- |
+| SQL/command injection | Input becomes part of a query or command | Data breach, remote code execution | Parameterization, allowlists, least-privilege database accounts |
+| Broken access control | Missing or bypassable ownership/function checks | Cross-tenant data access | Server-side authorization on every request |
+| Credential & session attacks | Stuffing, phishing, stolen or fixed sessions | Account takeover | Argon2id, MFA, session rotation, short lifetimes |
+| SSRF | The server fetches attacker-chosen URLs | Cloud metadata theft, internal pivoting | Allowlists, IP pinning, egress controls |
+| Insecure deserialization | Serialized objects execute attacker logic | Remote code execution | Never deserialize untrusted data; use data formats |
+| Secret leakage | Keys in repos, logs, error pages or bundles | Everything the key protects | Secrets managers, rotation, pre-commit scanning |
+
+## Typical vulnerabilities and their fixes
+
+- **String-concatenated SQL** → parameterized queries or an ORM with bound parameters. See [Injection](/cybersecurity/en/backend/injection/).
+- **`GET /api/orders/123` without an ownership check** → verify the authenticated user owns the object on every request. See [Access control](/cybersecurity/en/backend/access-control/).
+- **`role` accepted from the request body** → bind only the fields the endpoint owns (allowlist binding). See [Access control](/cybersecurity/en/backend/access-control/).
+- **Passwords hashed with MD5 or SHA-1** → Argon2id (min. 19 MiB, 2 iterations, parallelism 1) or scrypt, with per-user salts. See [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+- **JWT accepted with `alg: none` or a hardcoded key** → verify signature, algorithm and claims against configured keys; prefer platform JWT libraries. See [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+- **Stack traces and SQL errors in responses** → generic error pages, details to logs only. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- **Secrets committed to Git** → rotate immediately, move to a secrets manager, scan history. See [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+
+{% warning-box title="Common mistakes" %}
+- Relying on the frontend to hide what the server should refuse.
+- Blocklists for injection ("we filter quotes and dashes") instead of parameterization.
+- Authorization checked once at login instead of on every request.
+- Secrets in environment variables that end up in logs, crash reports and CI output.
+- Treating "internal" services as trusted — SSRF and lateral movement disagree.
+- Deserializing objects, XML or YAML from untrusted sources.
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/backend/cheat-sheet/) — input rules, access control patterns, secrets and crypto quick reference.
+- [Security Checklist](/cybersecurity/en/backend/checklist/) — verify a real application stage by stage.
+- [API Security](/cybersecurity/en/backend/api-security/) — REST and GraphQL specifics.
+- [Testing](/cybersecurity/en/backend/testing/) — how to verify your defenses.

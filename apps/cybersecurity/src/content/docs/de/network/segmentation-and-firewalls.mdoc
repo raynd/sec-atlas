@@ -1,0 +1,143 @@
+---
+slug: de/network/segmentation-and-firewalls
+title: Segmentierung & Firewalls
+description: "Wie du Netzwerke segmentierst, um den Blast Radius zu begrenzen, und Firewall-Regeln entwirfst, die halten: Default deny, Zonendesign, Egress-Filterung, Microsegmentierung und Cloud-Security-Groups."
+sidebar:
+  order: 8
+  label: Segmentierung & Firewalls
+---
+
+Segmentierung ist die Kontrolle, die entscheidet, **wie weit ein Angreifer nach dem ersten Kompromiss kommt**. Ein flaches Netzwerk ist einen Breach tief: jeder Foothold — eine Phishing-Mail, ein exponiertes Admin-Panel, ein kompromittierter Laptop — erreicht jede Datenbank, jeden Drucker und jeden Server. Ein segmentiertes Netzwerk begrenzt den Breach auf eine Zone und zwingt den Angreifer, für jeden weiteren Schritt geloggte, verweigerte Grenzen zu überqueren.
+
+[Netzwerkverteidigung](/cybersecurity/de/network/network-defense/) behandelt Firewalls und Segmentierung auf Übersichtsebene; diese Seite geht tiefer: Zonendesign, Regel-Hygiene, Egress-Filterung und wie Segmentierung in Cloud-Umgebungen funktioniert.
+
+{% related-concepts title="Learning connections" %}
+- **Voraussetzung:** [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/) erklärt Ports, Protokolle und wo Filterung stattfindet.
+- **Angriffspfad:** [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/) zeigt, wie laterale Bewegung aussieht, wenn Segmentierung fehlt.
+- **Anwendungsseite:** [SSRF](/cybersecurity/de/backend/ssrf/) ist die anwendungsnahe Version desselben Problems — Egress-Filterung begrenzt seine Reichweite.
+{% /related-concepts %}
+
+{% aside type="tip" title="TL;DR" %}
+- Segmentiere nach **Vertrauensstufe**, nicht nach Team oder Standort: Nutzer, Anwendungen, Daten und Management sind verschiedene Zonen.
+- **Default deny** zwischen Zonen, in beide Richtungen, mit Logging auf Verweigerungen.
+- **Egress-Filterung ist Segmentierung auch:** unbegrenzter ausgehender Traffic ist, wie Exfiltration und SSRF das Gebäude verlassen.
+- Eine Firewall zwischen zwei Hosts ist **kein** segmentiertes Netzwerk — Segmentierung handelt von Zonen und den Übergängen zwischen ihnen.
+- Reviewe Regeln nach Zeitplan; `ANY/ANY`-Regeln, die „temporär“ sind, werden permanent.
+{% /aside %}
+
+## Warum segmentieren: Blast Radius und laterale Bewegung
+
+Betrachte eine realistische Kette: Ein Mitarbeiter klickt einen Phishing-Link → Malware läuft auf der Workstation → der Angreifer scannt das Netzwerk → findet eine Datenbank mit Standard-Zugangsdaten → exportiert Kundendaten.
+
+Jeder Pfeil in dieser Kette ist ein **Netzwerk-Übergang**. Segmentierung greift die Kette auf der Netzwerk-Ebene an:
+
+- Die Workstation-Zone erreicht die Datenzone gar nicht — der Scan findet nichts.
+- Selbst wenn sie es könnte, ist die Datenbank in einer Zone, die nur die Anwendungszone auf einem Port von einem Host erreichen darf.
+- Der Exfiltrationsversuch verlässt das Netzwerk über Egress-gefilterten ausgehenden Traffic, der alarmiert statt zu fließen.
+
+Keiner dieser Schritte erfordert das Fangen der Phishing-Mail. Segmentierung macht aus „ein Kompromiss = vollständiger Breach“ „ein Kompromiss = ein abgegrenzter Vorfall“.
+
+## Zonendesign
+
+Ein praktisches Startmodell — passe die Granularität deiner Umgebung an, aber behalte die Vertrauenslogik bei:
+
+| Zone | Enthält | Darf erreichen | Darf nicht erreichen |
+| --- | --- | --- | --- |
+| **Nutzer / Edge** | Workstations, WLAN-Nutzer, VPN-Konzentrator | Internet (gefiltert), benannte Anwendungsdienste | Datenzone, Management-Zone, andere Nutzer-Segmente |
+| **Anwendung** | Web-Server, App-Server, Container | Datenzone nur auf DB-/Cache-Ports; Internet für Updates/APIs (Egress-gefiltert) | Nutzer-Zone, Management-Zone |
+| **Daten** | Datenbanken, Caches, Message-Broker, File-Stores | Antworten der Anwendungszone nur; Update-Feeds (Egress-gefiltert) | Nutzer-Zone, Internet-initiierte Verbindungen |
+| **Management** | Bastion, Monitoring, IdP, Backup | Verwaltete Geräte auf Management-Ports | Allgemeiner Nutzer-Traffic, Internet-initiierter Zugriff |
+
+Faustregeln:
+
+- **Übergänge sind explizit und geloggt.** Jeder erlaubte Zonen-zu-Zonen-Pfad ist eine Firewall-Regel mit Owner und Zweck.
+- **Management ist eine eigene Zone.** SSH/RDP/Kubernetes-API-Zugriff kommt nur aus der Management-Zone oder dem VPN — nie aus Nutzer-Zonen oder dem Internet.
+- **Ost-West ist so wichtig wie Nord-Süd.** Die meisten Legacy-Segmentierungen filtern nur Internet-Ingress; laterale Bewegung passiert zwischen internen Zonen.
+- **Nutzer reden nicht mit Nutzern.** Workstation-zu-Workstation-Traffic (SMB, RDP) ist die Autobahn eines Wurms; verweigere ihn default.
+
+## Implementierungsmechanismen
+
+| Mechanismus | Schicht | Granularität | Hinweise |
+| --- | --- | --- | --- |
+| Physische Trennung / dedizierte Hardware | 1–3 | Standortebene | Höchste Isolation, geringste Flexibilität; üblich für OT- und Zahlungsumgebungen. |
+| VLANs + Inter-VLAN-Routing/-Filterung | 2–3 | Subnetzebene | Das Arbeitspferd; günstig, gut verstanden. VLAN-Hopping und Default-VLANs sind die klassischen Fehlkonfigurationen. |
+| VRFs / private Subnetze | 3 | Routing-Domäne | Cloud-native Entsprechung von VLANs; Routing-Tabellen ersetzen die physische Topologie. |
+| Host-Firewalls | 3–4 | Host-Ebene | Erzwingen Zonen-Regeln auf dem Host selbst (z. B. `nftables`, Windows Firewall); übersteht Netzwerk-Fehlkonfiguration. |
+| Security Groups / NSGs | 3–4 | Instanz-/NIC-Ebene | Cloud-Default-deny-Primitive; siehe unten. |
+| Microsegmentierung | 2–7 | Workload-Ebene | Agent- oder Hypervisor-erzwungene Richtlinien pro Workload; höchste Granularität, höchste Betriebskosten. |
+| Service-Mesh-mTLS-Richtlinien | 7 | Service-Ebene | Identität auf Anwendungsebene; ergänzt Netzwerke-Segmentierung, ersetzt sie nicht. |
+
+Wähle den günstigsten Mechanismus, der das Zonenmodell konsistent durchsetzt. Ein kleines Team mit sauberen VLANs und strengen Security Groups schlägt ein Microsegmentierungs-Produkt, das niemand pflegt.
+
+## Firewall-Regel-Design
+
+Firewalls werten Regeln **in Reihenfolge aus, erster Treffer gewinnt**. Regelqualität entscheidet, ob die Richtlinie hält:
+
+- **Default deny zuletzt, immer.** Die letzte Regel blockiert alles, was nicht explizit erlaubt ist — Ingress und Egress.
+- **Spezifisch schlägt pauschal.** `10.0.2.0/24 → 10.0.3.5:5432` schlägt `app-zone → db-zone`. Jede breite Regel ist ein zukünftiges `ANY/ANY`.
+- **Logge Verweigerungen.** Eine verweigerte Verbindung, die niemand loggt, ist ein Segmentierungs-Fehler, den du nie sehen wirst.
+- **Ein Zweck pro Regel, dokumentiert.** Regeln ohne Owner und Zweck können nicht reviewed werden — und ungereviewte Regeln akkumulieren sich.
+- **Jage Shadowing.** Eine Regel, die vollständig von einer früheren abgedeckt ist, ist totes Gewicht; eine Regel, die versehentlich erlaubt, was eine spätere verweigert, ist eine Falle. Quartalsweise Review mit Regelanalyse-Tooling.
+- **Change Management.** Firewall-Änderungen sind Sicherheits-Änderungen: reviewed, versioniert, reversibel. „Temporäre“ Ausnahmen bekommen Ablaufdaten.
+
+{% warning-box title="Das ANY/ANY-Antipattern" %}
+„Öffne alles zwischen den Zonen, damit nichts kaputtgeht“ macht Segmentierung zu einem Etikett. Wenn eine Anwendung einen Pfad braucht, ist die Lösung eine spezifische Regel für diesen Pfad — keine pauschale Erlaubnis. Verfolge jede Ausnahme: Ausnahmen sind, wo Breaches passieren.
+{% /warning-box %}
+
+## Egress-Filterung: die andere Richtung
+
+Ingress-Filterung bekommt die Aufmerksamkeit; **Egress ist, wo Daten das Haus verlassen**. Default-deny ausgehend und Allowlist der Ziele:
+
+- Server erreichen nur die Endpunkte, die sie brauchen: Paket-Mirrors, Zahlungs-APIs, Update-Feeds, DNS (und DNS nur zu deinen Resolvern).
+- Das begrenzt **Exfiltration** (Malware kann nicht zu einem beliebigen C2-Kanal „phone home“) und **SSRF-Reichweite** (ein kompromittierter Web-Server kann nicht zu internen Metadaten-Diensten oder beliebigen Hosts pivotten). Siehe [SSRF](/cybersecurity/de/backend/ssrf/).
+- Erlaube DNS explizit, aber überwache es: DNS-Tunneling versteckt sich in erlaubtem Traffic. Siehe [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/).
+- Blockiere ausgehend zu known-bad und zu nicht gerouteten privaten Bereichen aus öffentlich exponierten Zonen.
+
+## Segmentierung in der Cloud
+
+Cloud-Netzwerke ersetzen VLANs durch Software-Konstrukte — das Zonenmodell gilt weiterhin:
+
+- **Security Groups (SGs)** sind Instanz-Level-Allowlists: stateful, default deny, referenzieren andere SGs als Quellen (`sg-app` darf `sg-db:5432` erreichen). Das ist das primäre Segmentierungswerkzeug.
+- **Network ACLs (NACLs)** sind Subnetzebene und stateless: nutze sie als zweite Schicht für breite Verweigerungen (z. B. alle Traffic aus known-bad-Bereichen blockieren), nicht als deine Hauptkontrolle.
+- **Subnet-Ebenen** mapen auf Zonen: öffentliche Subnetze für Load Balancer, private Subnetze für Anwendungen, isolierte Subnetze (kein Internet-Gateway-Pfad) für Daten.
+- **VPC-Peering/Transit-Gateways** sind Zonen-Übergänge: Routing-Tabellen und SGs müssen dieselbe Deny-by-default-Logik wie On-Prem-Firewalls durchsetzen. Zwei VPCs „zum Funktionieren“ zu peeren, merged die Zonen.
+- **Kubernetes:** Network Policies sind das Segmentierungswerkzeug des Clusters — default-deny all, dann erlauben pro Namespace/Label. Ohne sie erreicht jeder Pod jeden anderen Pod.
+
+## WAF-Platzierung
+
+Eine WAF filtert HTTP(S)-Anfragen vor Web-Anwendungen. Sie ist eine nützliche Schicht — Rate-Limiting, Signaturen bekannter Angriffe, Bot-Filterung — aber:
+
+- Sie ersetzt **keinen** sicheren Code oder Zugriffskontrolle; sie filtert Anfragen, keine Logik-Fehler.
+- Sie gehört **vor** die Anwendungszone, nicht an die Stelle von Segmentierung: eine WAF in einem flachen Netzwerk lässt immer noch alles dahinter erreichbar.
+- Platziere sie, wo TLS terminiert, und inspiziere nur, was du inspizieren willst (TLS-Inspection hat Privacy- und Performance-Kosten). Siehe [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/).
+
+## Segmentierung verifizieren
+
+- **Teste die Übergänge:** versuche von einem Host in jeder Zone Verbindungen in jede andere Zone. Jeder Versuch sollte fehlschlagen **und in den Logs auftauchen**.
+- **Scanne von außen:** deine öffentlichen IP-Bereiche sollten nur auf beabsichtigten Ports antworten (80/443, Mail falls zutreffend). Siehe [Testing](#testing) unten und die Port-Tabelle in den [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/).
+- **Reviewe die Rulebase quartalsweise:** zähle `ANY`-Regeln, überlagerte Regeln, Regeln ohne Owner. Der Trend ist wichtiger als die absolute Zahl.
+- **Prüfe die Ausnahmen:** jede dokumentierte Ausnahme sollte noch benötigt werden; entferne, was nicht benötigt wird.
+
+## Häufige Fehler
+
+- Segmentierung nach Team oder Etage statt nach Vertrauensstufe — dem Angreifer ist deine Organisationsstruktur egal.
+- VLANs ohne Inter-VLAN-Filterung: ein VLAN ist eine Broadcast-Domain, keine Sicherheitsgrenze, außer Routing erzwingt Policy.
+- Nur Nord-Süd filtern: Internet-Ingress ist gehärtet, während Ost-West weit offen ist.
+- Management-Ports (SSH, RDP, Kubernetes-API, Datenbank-Konsolen) aus Nutzer-Zonen oder dem Internet erreichbar.
+- Firewall-Regeln, die unter Incident-Druck hinzugefügt und nie wieder reviewed werden.
+- Cloud: eine zu große Security Group („default“), die an alles angehängt ist, oder Peering, das genutzt wird, um Segmentierung zu umgehen.
+- Annehmen, dass die WAF segmentiert: sie filtert HTTP, sie isoliert keine Zonen.
+
+## Testing
+
+- Zonen-Übergangstests von repräsentativen Hosts in jeder Zone (Fehlschlag + Logging erwartet).
+- Expositionsscans auf deinen eigenen Bereichen (nmap/masscan) nach Zeitplan und nach größeren Änderungen.
+- Rulebase-Review mit Analyse-Tooling; Ausnahmen-Register im gleichen Rhythmus reviewed.
+- Tabletop: „Workstation um 02:00 kompromittiert“ — die lateralen Bewegungspfade auf Papier durchgehen, dann jeden in der Rulebase verifizieren.
+
+## Referenzen
+
+- [NIST SP 800-41](https://csrc.nist.gov/pubs/sp/800/41/final) — Leitlinien zu Firewalls und Firewall-Policy.
+- [NIST SP 800-125v2](https://csrc.nist.gov/pubs/sp/800/125/v2/r2/final) — Guidance zu Netzwerk-Segmentierung, einschließlich OT.
+- [CIS Controls](https://www.cisecurity.org/controls) — Control 12 (Netzwerk-Infrastruktur-Management), Control 13 (Netzwerk-Monitoring und -Verteidigung).
+- [OWASP Top 10:2025](https://owasp.org/www-project-top-ten/) — A01 Broken Access Control (SSRF integriert), relevant für Egress-Filterung.

@@ -1,0 +1,54 @@
+---
+slug: en/backend/checklist
+title: Backend Security — Security Checklist
+description: Actionable verification for backend security across design, development, configuration, deployment, operation, testing and incident response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when designing, implementing, operating or reviewing a server-side application or API. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every project — skip consciously, not silently.
+
+## Design
+
+- [ ] Verify that every trust boundary is identified: public endpoints, authenticated endpoints, admin interfaces, webhooks, third-party integrations, and the data each carries.
+- [ ] Verify that authentication and authorization are defined **server-side** with deny-by-default routing; public endpoints are an explicit decision, not an accident. See [Access control](/cybersecurity/en/backend/access-control/).
+- [ ] Verify that sensitive data flows are mapped: what is stored, in which fields, encrypted or hashed, and whether it is needed at all.
+- [ ] Verify that business-logic abuse cases are considered (quota limits, race conditions, workflow skipping) — scanners do not find these. See [OWASP Top 10 A06 Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/).
+- [ ] Verify that the session and token strategy is decided before implementation: lifetimes, rotation, revocation, storage. See [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+
+## Development
+
+- [ ] Verify that every database call is parameterized or built through an ORM with bound parameters; no string concatenation of input into queries or commands. See [Injection](/cybersecurity/en/backend/injection/).
+- [ ] Verify that object access is scoped to the authenticated user (ownership or tenant check) on every request, not just at login.
+- [ ] Verify that request bodies bind only allowed fields; `role`, `isAdmin` and balance-like fields are never client-settable.
+- [ ] Verify that file uploads are type-checked by content, stored outside the web root with generated names, and served safely. See [Files & deserialization](/cybersecurity/en/backend/files-and-deserialization/).
+- [ ] Verify that no secrets are hardcoded, committed or logged; configuration comes from a secrets manager or injected environment. See [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+- [ ] Verify that outbound requests (webhooks, URL previews, integrations) validate the destination against an allowlist. See [SSRF](/cybersecurity/en/backend/ssrf/).
+
+## Configuration & deployment
+
+- [ ] Verify that TLS is enforced (HTTPS only, modern protocols and ciphers, HSTS on public sites) and that internal service traffic is encrypted where the threat model requires it.
+- [ ] Verify that error responses are generic; stack traces, SQL and internal hostnames never reach clients.
+- [ ] Verify that security-relevant logging is enabled: authentication events, access-control denials, validation failures, admin actions — without secrets or sensitive payloads. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- [ ] Verify that rate limiting and resource limits (payload size, pagination caps, timeouts) are configured on public endpoints. See [API security](/cybersecurity/en/backend/api-security/).
+- [ ] Verify that dependencies are current and audited in CI, and that deserialization of untrusted data is absent by design.
+
+## Operation
+
+- [ ] Verify that secrets are rotated on schedule and on suspicion, and that repository/history scanning catches leaks.
+- [ ] Verify that monitoring covers the A09:2025 signals: auth-failure spikes, authorization denials, unusual egress, error-rate anomalies — with alerts that someone acts on.
+- [ ] Verify that sessions and tokens can be revoked (logout everywhere, key rotation) and that revocation is tested.
+- [ ] Verify that backups are encrypted, access-controlled, and that restoration is tested.
+
+## Testing
+
+- [ ] Verify that the [Testing guide](/cybersecurity/en/backend/testing/) criteria are met: two-account authorization tests, injection probes in an authorized environment, dependency audit.
+- [ ] Verify that automated checks (SAST, DAST, API fuzzing, secret scanning) run in CI and fail the build on regressions.
+- [ ] Verify that authorization regressions have tests: every sensitive endpoint has an owner/non-owner test pair.
+
+## Incident response
+
+- [ ] Verify that a backend incident plan exists: contain (revoke sessions/keys, disable endpoints), assess (logs, data scope), fix, add regression tests. See [Incident response](/cybersecurity/en/devsecops/incident-response/).
+- [ ] Verify that credential and secret compromise procedures cover rotation of all affected secrets and forced session invalidation.
+- [ ] Verify that data-breach assessment steps (what data, whose, notification obligations) are defined before an incident, not during one.

@@ -1,0 +1,92 @@
+---
+slug: en/network/wireless-security
+title: Wireless security
+description: "Wi-Fi security from WEP to WPA3: why pre-shared keys leak, how evil twins and deauthentication attacks work, 802.1X/RADIUS, PMF, rogue AP detection and network isolation."
+sidebar:
+  order: 10
+  label: Wireless Security
+---
+
+Wi-Fi is a **shared broadcast medium**: every frame is, in principle, receivable by anyone in range with the right radio. Wireless security therefore has two jobs — keep unauthorized devices off the network, and protect traffic from observers who are physically nearby. Both jobs failed historically: WEP fell in hours, WPA-TKIP in years, and WPA2-Personal still leaks under the right conditions.
+
+This page covers what each generation actually protects, how the classic attacks work from a defender's perspective, and the baseline for a secure wireless environment. For the attack catalogue, see [Network attacks](/cybersecurity/en/network/network-attacks/).
+
+{% related-concepts title="Learning connections" %}
+- **Attack context:** [Network attacks](/cybersecurity/en/network/network-attacks/) covers rogue access points and evil twins in the wider attack catalogue.
+- **Containment:** [Segmentation & firewalls](/cybersecurity/en/network/segmentation-and-firewalls/) decides what a wireless compromise can reach.
+- **Transport protection:** [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/) protects applications even on untrusted Wi-Fi.
+{% /related-concepts %}
+
+{% aside type="tip" title="TL;DR" %}
+- **WPA3-Personal (SAE)** resists password guessing; **WPA2/WPA3-Enterprise (802.1X + RADIUS)** gives per-user authentication and revocation — use it wherever identity matters.
+- **PMF (802.11w)** protects management frames; without it, deauthentication is a free disruption tool. WPA3 requires it.
+- A strong pre-shared key is a **long, unique passphrase** — short Wi-Fi passwords fall to offline dictionary attacks against captured handshakes.
+- **Isolate:** guest and IoT networks get their own SSID/VLAN with no path to sensitive zones.
+- **Detect rogue APs:** an evil twin needs no crack — it only needs to look more attractive than your real network.
+{% /aside %}
+
+## Why wireless is different
+
+- **The medium is shared and broadcast.** Unlike switched Ethernet, Wi-Fi frames travel to everyone in range; encryption is the only barrier between a client and an eavesdropper.
+- **Physical proximity replaces network position.** The attacker does not need a route into your network — a parked van with a radio is enough.
+- **Authentication happens per client, per connection.** Every device joining (and every reconnect) is an authentication event you can control — or ignore.
+
+## The generations, and what actually broke
+
+| Generation | Mechanism | Status | Why |
+| --- | --- | --- | --- |
+| **WEP** (1997) | Static RC4 key, weak IV | **Broken** | Key recovery in minutes with passive capture; no per-session keys. |
+| **WPA** (2003) | TKIP (RC4 wrapper) | **Broken** | Fixes WEP's IV handling but keeps the weak cipher; superseded within years. |
+| **WPA2-Personal** (2004) | AES-CCMP + pre-shared key (PSK) | **Weak for guessing** | The 4-way handshake lets an attacker capture an authenticator's handshake and brute-force the PSK **offline**. Strong passphrases survive; short ones do not. |
+| **WPA2-Enterprise** (2004) | AES-CCMP + 802.1X/RADIUS, per-user keys | **Solid** | Per-user credentials, central revocation, no shared secret. PEAP vs. EAP-TLS differs in how the client is protected — see below. |
+| **WPA3-Personal** (2018) | SAE (dragonfly handshake), PMF required | **Current baseline** | Resists offline password guessing; forward secrecy per session. Weak passwords still weaken it — SAE stops the *offline* attack, not a good guess. |
+| **WPA3-Enterprise** (2018) | 802.1X + 192-bit security modes | **For high-assurance** | Required for environments with classified or payment-adjacent data. |
+
+Two historical notes worth knowing: **KRACK** (2017) was a protocol-level nonce-reuse flaw in the 4-way handshake — fixed by updates, a reminder that "WPA2" is a label, not a guarantee. And **WPS** (the PIN method) had a brute-forceable design flaw; disable it everywhere.
+
+## How the classic attacks work (defender's view)
+
+- **Evil twin / rogue AP.** The attacker broadcasts the same (or a more attractive) SSID with a stronger signal. Devices that auto-join, or users who pick the louder network, connect to the attacker — who then proxies traffic, phishes a captive portal, or simply watches. Defense: WPA3-Enterprise/802.1X (the fake AP cannot authenticate users), rogue detection, user education on captive portals.
+- **Deauthentication + handshake capture.** Management frames are unauthenticated (without PMF): an attacker deauthenticates a client, forces a reconnect, captures the 4-way handshake, and attacks the PSK offline. Defense: PMF (drops forged deauth frames), WPA3-SAE, strong passphrases.
+- **Offline PSK cracking.** Given a captured handshake, every guess is checked locally at attacker speed. A passphrase like `summer2024!` falls in minutes; a 20+ character random passphrase does not fall at all. Defense: long unique passphrases (Enterprise removes the shared secret entirely).
+- **Open networks + session hijack.** On public/open Wi-Fi, unencrypted traffic is readable and users are trained to enter credentials everywhere. Defense: assume the medium is hostile — TLS everywhere, VPN for corporate access, no sensitive transactions on open Wi-Fi. See [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/).
+- **Evil maid / malicious client.** A device with legitimate access (laptop, IoT camera) attacks the wired network or other wireless clients. Defense: client isolation, NAC (only known/registered devices associate), segmentation.
+
+## Enterprise wireless: 802.1X, RADIUS and EAP methods
+
+Enterprise Wi-Fi replaces the shared PSK with **per-user (or per-device) authentication** via 802.1X: the access point forwards credentials to a RADIUS server, which validates them against a directory (AD, LDAP) or certificates.
+
+| EAP method | What it authenticates | Notes |
+| --- | --- | --- |
+| **PEAP-MSCHAPv2** | User (password) inside a TLS tunnel | Common, workable; the tunnel protects the password hash exchange, but client validation matters — a fake RADIUS can still phish. |
+| **EAP-TLS** | Client **and** server certificates | Strongest: no shared password to phish; requires certificate lifecycle management (issuance, renewal, revocation). |
+| **EAP-TTLS / PAP** | User inside TLS tunnel | Legacy variants; prefer EAP-TLS or PEAP with strict server-certificate validation. |
+
+Operational rules:
+
+- **Validate the RADIUS server certificate on every client** — otherwise the "secure" tunnel terminates at the attacker's fake AP.
+- **Revoke on departure:** offboarding must disable directory accounts *and* certificates; PSK-only networks cannot revoke one device without changing the key for everyone.
+- **Separate roles:** staff, guest and IoT get different SSIDs/VLANs mapped to different authorization policies in the RADIUS/WLC.
+
+## Network design for wireless
+
+- **Isolation by default:** guest Wi-Fi reaches the internet and nothing else; IoT gets a dedicated VLAN with no path to servers or workstations (many IoT devices cannot run modern TLS or be patched at all). See [Segmentation & firewalls](/cybersecurity/en/network/segmentation-and-firewalls/).
+- **Client isolation** within an SSID where devices do not need to talk to each other (guests, hospitality).
+- **Controller-managed APs** with centralized firmware updates, rogue WIPS detection and radio management — consumer "mesh" gear without these features is the wrong tool for offices.
+- **Disable what you do not use:** WPS, legacy 802.11 rates (802.11b), optional SSID broadcasts do **not** provide security (they only reduce casual visibility) — do not rely on hidden SSIDs.
+- **MAC randomization caveat:** modern devices randomize MAC addresses, so MAC-based allowlists and tracking are unreliable; authenticate devices with 802.1X or certificates instead.
+
+## Verify
+
+- **Configuration audit:** WPA3 or WPA2/WPA3-Enterprise active, PMF required, WPS disabled, legacy rates off, default AP passwords changed.
+- **Rogue survey:** periodic site survey (WLC WIPS reports or a manual walk) for unexpected APs and ad-hoc networks; investigate every hit — most are neighbors, some are not.
+- **Isolation test:** from the guest/IoT VLAN, attempt connections to internal ranges — all should fail and be logged.
+- **Password strength:** if PSKs are used, verify passphrase length/uniqueness policy; prefer migrating identity-bearing devices to Enterprise.
+- **Client validation:** confirm clients validate the RADIUS/server certificate (test with a fake AP in a lab, never in production).
+
+## References
+
+- [Wi-Fi Alliance: WPA3 specification](https://www.wi-fi.org/discover-wi-fi/security) — SAE and PMF requirements.
+- [IEEE 802.11-2020](https://standards.ieee.org/ieee/802.11/7906/) and [IEEE 802.1X](https://standards.ieee.org/ieee/802.1X/1574/) — the underlying standards.
+- [NIST SP 800-48](https://csrc.nist.gov/pubs/sp/800/48/final) — guide to wireless network security (legacy WEP/WPA guidance, still structurally relevant).
+- [BSI Grundschutz: drahtlose Netzwerke](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Grundschutzkataloge/Grundschutzkataloge_node.html) — German baseline recommendations for wireless.

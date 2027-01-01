@@ -1,0 +1,58 @@
+---
+slug: de/application-security/overview
+title: Application Security
+description: "Orientierung zur Application Security: Was die Disziplin abdeckt, wie Frontend-, Backend- und API-Sicherheit zusammenhängen und welche Frameworks sie strukturieren."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+**Application Security** umfasst die Sicherheit der Software, die du baust: den Code, die APIs, die Datenflüsse und den Prozess, der sie hervorbringt. Sie ist die Disziplin, die für jedes Feature fragt: *Was kann ein Angreifer damit anstellen, und was tun wir dagegen?* Anders als Netzwerk- oder Endpoint-Sicherheit, wo du Vorhandenes härtest, lebt Application Security stromaufwärts — in Design-Entscheidungen, Code-Review und den Tests, die sie absichern.
+
+Das ökonomische Argument ist einfach: eine Kategorie wie [Broken Access Control (A01:2025)](/portal/de/risks/owasp-top-10/) im OWASP Top 10 ist kein Produktfehler und kein Konfigurationsversehen — es ist eine fehlende Prüfung in Code, den jemand geschrieben hat. Jede der zehn Kategorien bildet auf eine Entscheidung während der Entwicklung ab.
+
+## Was Application Security abdeckt
+
+- **Sicheres Design und Anforderungen** — Threat Modeling, Abuse Cases, Sicherheitsanforderungen neben funktionalen. Siehe [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/).
+- **Sichere Implementierung** — die Schwachstellenklassen (Injection, Zugriffskontrolle, Krypto-Missbrauch) und die Muster, die sie verhindern.
+- **Verifizierung** — Code-Review, SAST/DAST, Abhängigkeits-Audits und die Tests, die belegen, dass Kontrollen halten. Siehe [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/).
+- **Reaktion** — Schwachstellenmanagement und Incident Response, wenn Kontrollen trotzdem versagen. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+
+## Die Abschnitte unter diesem Dach
+
+| Abschnitt | Vertrauensgrenze | Deckt ab |
+| --- | --- | --- |
+| [Frontend-Sicherheit](/cybersecurity/de/frontend/overview/) | Der Browser | Code, der im Browser der Nutzer läuft: XSS, CSRF, CSP, Cookies und Tokens, Clickjacking, Supply Chain. |
+| [Backend-Sicherheit](/cybersecurity/de/backend/overview/) | Der Server | Serverseitige Logik und APIs: Injection, Zugriffskontrolle, Authentifizierung und Sessions, SSRF, Dateien, Secrets, Kryptografie. |
+
+Dieselben Schwachstellenklassen treten oft auf beiden Seiten auf — Injection existiert im DOM und in SQL — aber die **Vertrauensgrenze entscheidet die Ownership**: der Browser erzwingt Isolation, der Server erzwingt Autorisierung. Eine Kontrolle, die nur eine Seite liefern kann, gehört zu dieser Seite; eine Kontrolle, die beide braucht (CORS, Token-Handling), wird einmal entworfen und zweimal implementiert.
+
+Netzwerk-Infrastruktur rund um Anwendungen — Firewalls, Segmentierung, DNS, TLS, Wireless — deckt die [Netzwerksicherheit](/cybersecurity/de/network/overview/) ab; Anwendungs-Traffic hängt davon ab, aber die Disziplinen bleiben getrennt.
+
+## Die Frameworks, die das Feld strukturieren
+
+- **[OWASP Top 10:2025](/portal/de/risks/owasp-top-10/)** — die zehn kritischsten Web-Anwendungsrisiken, das gemeinsame Vokabular für Triage und Priorisierung.
+- **[OWASP API Security Top 10:2023](/portal/de/risks/owasp-api-top-10/)** — der API-spezifische Katalog: BOLA, BFLA, Ressourcenverbrauch, Missbrauch von Geschäftsabläufen.
+- **[OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/)** — der Application Security Verification Standard: konkrete, testbare Anforderungen (V1–V14) über Authentifizierung, Zugriffskontrolle, Validierung und mehr. Nutze ihn als Rückgrat eines Verifizierungsprogramms.
+- **[OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/)** — Implementierungs-Guidance pro Schwachstellenklasse; das Muster, dem die Cheat Sheets dieser Plattform folgen.
+- **[CWE Top 25](https://cwe.mitre.org/top25/)** — der Katalog der Software-Schwächen hinter den Rankings; nützlich, um Funde auf Ursachen abzubilden.
+
+## Wie du diese Abschnitte nutzt
+
+Jeder Abschnitt folgt demselben Template:
+
+1. **Einführung** — was die Disziplin abdeckt und wo der Einstieg ist.
+2. **Quick Dive** — die Grundlagen in 10–15 Minuten.
+3. **Cheat Sheet** — operative Kurzreferenz, nach Zeitplan reviewed.
+4. **Security Checklist** — verifizierbare Aussagen pro Lifecycle-Stufe.
+5. **Topic-Deep-Dives** — eine Seite pro Schwachstellenklasse oder Mechanismus.
+6. **Testing** — wie du die Kontrollen verifizierst und was jede Methode beweisen kann.
+
+Starte mit dem Quick Dive des Abschnitts, der zu deinem Alltag passt, hab das Cheat Sheet zur Hand und führe die Checklist vor dem Shipping aus.
+
+## Womit du anfangen solltest
+
+1. [OWASP Top 10:2025](/portal/de/risks/owasp-top-10/) — das gemeinsame Vokabular; alles andere verweist darauf.
+2. [Frontend-Sicherheit](/cybersecurity/de/frontend/overview/) oder [Backend-Sicherheit](/cybersecurity/de/backend/overview/) — je nachdem, wo du Code schreibst.
+3. [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) — die Bugs finden, bevor sie existieren.
+4. [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/) — wo Security im Softwarebau hingehört.

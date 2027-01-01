@@ -1,0 +1,120 @@
+---
+slug: en/network/dns-and-tls
+title: DNS & TLS security
+description: How DNS resolution can be attacked and secured (DNSSEC, DoH/DoT, CAA, lifecycle hygiene) and how TLS delivers real protection (validation, PKI, HSTS, mTLS, pinning trade-offs).
+sidebar:
+  order: 9
+  label: DNS & TLS Security
+---
+
+Two protocols sit under almost every request: **DNS** translates names into addresses, and **TLS** protects the traffic that follows. Both are trust infrastructure — DNS decides *where* you send traffic, TLS decides *who* you are talking to. Attacking either one redirects or intercepts traffic without touching your application code at all.
+
+[Network fundamentals](/cybersecurity/en/network/network-fundamentals/) covers the TLS 1.3 handshake and DNS resolution basics; this page goes deeper into the security side: how each protocol is attacked, what the defenses actually guarantee, and the operational hygiene that keeps them working.
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Network fundamentals](/cybersecurity/en/network/network-fundamentals/) explains the TLS handshake and DNS resolution chain.
+- **Attack examples:** [Network attacks](/cybersecurity/en/network/network-attacks/) covers DNS spoofing and MITM in the attack catalogue.
+- **Related lifecycle risk:** dangling DNS records lead to [subdomain takeover](/cybersecurity/en/network/subdomain-takeover/).
+{% /related-concepts %}
+
+{% aside type="tip" title="TL;DR" %}
+- DNS is a **cache-distributed database with no built-in authentication** — every defense (DNSSEC, DoH, monitoring) compensates for that.
+- TLS only protects if **both sides validate**: certificates, hostnames and chain. Encryption without validation is trivially MITM-able.
+- **HSTS** upgrades HTTP to HTTPS after the first visit — but only for browsers that have seen the header before.
+- Certificate **expiry is the most common self-inflicted outage**; automate issuance and renewal (ACME) and monitor.
+- DNS records outlive services: **decommission records with the service** or you invite takeover.
+{% /aside %}
+
+## DNS: how resolution works (and why it is attackable)
+
+A name lookup walks a chain: stub resolver (your OS) → recursive resolver (your ISP or company DNS) → root servers → TLD servers (`.com`, `.de`) → authoritative servers for the zone. Answers are **cached at every step** to keep the internet fast.
+
+Two properties make DNS attractive to attackers:
+
+1. **No authentication by default.** A classic resolver trusts any answer that "looks like" a response to its query. Spoofing means guessing transaction IDs and the query's source address — historically easy enough for on-path attackers.
+2. **Caching distributes the poison.** One forged answer cached by a recursive resolver affects every client behind it until TTL expiry.
+
+### DNS attacks
+
+| Attack | Mechanism | Impact |
+| --- | --- | --- |
+| **Cache poisoning / spoofing** | Forged responses injected before the legitimate one | Users redirected to attacker infrastructure |
+| **Rogue resolver / MITM DNS** | Attacker controls the resolver clients use (rogue Wi-Fi, DHCP hijack) | Total name-resolution control |
+| **Amplification DDoS** | Open resolvers answer spoofed-source queries with large responses | Volumetric attack against victims |
+| **Dangling records / takeover** | CNAME points to a decommissioned service another party can claim | Attacker serves content on your subdomain |
+| **Tunneling / exfiltration** | Data hidden in DNS queries (long subdomain labels, TXT records) | Data exfiltration past egress filters |
+
+### DNSSEC: what it does and does not do
+
+DNSSEC adds cryptographic signatures to DNS data: each zone signs its records, a chain of trust runs from the root down, and validating resolvers reject answers that do not verify.
+
+- **What it guarantees:** data **authenticity and integrity** — the answer really came from the authoritative zone and was not modified.
+- **What it does not do:** it does not **encrypt** (queries are still visible), does not guarantee **availability** (signed zones can still be DDoSed), and only helps if the **resolver validates** — signing without validation changes nothing.
+- Deploy signing on zones you control, enable validation on resolvers you operate, and monitor for validation failures (misconfigured signatures cause outages, not just risk).
+
+### Encrypted DNS: DoT, DoH, DoQ
+
+- **DoT (DNS over TLS, port 853)** and **DoH (DNS over HTTPS, port 443)** encrypt the client→resolver path: on-path observers (Wi-Fi operators, ISPs) can no longer see or tamper with queries.
+- DoH blends DNS into HTTPS traffic, which also defeats naive DNS-based filtering — a compliance consideration in some environments.
+- Enterprise pattern: run validating, logged resolvers internally; allow DoH/DoT only to those resolvers; block direct outbound 53 to the internet.
+
+### Operational DNS hygiene
+
+- **CAA records** restrict which certificate authorities may issue certificates for your domains — a cheap containment if a CA is compromised or misissues.
+- **Registrar and zone protection:** registrar lock, DNSSEC at the zone, change alerting on NS and critical record changes.
+- **Split-horizon DNS:** internal names resolve internally; do not leak internal topology through public zones.
+- **Lifecycle discipline:** every record has an owner and a service; when the service dies, the record dies. Dangling CNAMEs are the root cause of [subdomain takeover](/cybersecurity/en/network/subdomain-takeover/).
+- **Monitor the zone:** alert on new records, changed records, and NXDOMAIN spikes (a signal for tunneling or DGA).
+
+## TLS: what it actually guarantees
+
+TLS provides three things — **confidentiality** (encryption), **integrity** (tamper detection) and **authentication** (the peer proves its identity via certificates). The third is the one teams forget: encryption without authentication is secrecy without trust, and it is exactly what a MITM proxy exploits.
+
+### Certificate validation: the part that must not be optional
+
+A client validates a server certificate by checking:
+
+1. **Chain:** the certificate leads to a trusted root CA in the client's trust store.
+2. **Hostname:** the certificate is issued for the name being connected to (SAN entries).
+3. **Validity:** not expired, not revoked (CRL/OCSP — with known availability trade-offs).
+4. **Purpose:** the certificate is allowed for the intended use (server authentication).
+
+Every real-world TLS failure mode is a validation shortcut: `verify=False` in code, self-signed certificates "accepted once" in production, wildcard certificates covering everything, or internal CAs whose roots never reached client trust stores. See [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/) for the cryptographic side.
+
+### PKI operations
+
+- **Automate issuance and renewal** (ACME/Let's Encrypt or internal ACME): expiry is the most common cause of "our site is down for everyone but us" incidents.
+- **Certificate Transparency (CT):** publicly logged certificates make misissuance detectable; monitor CT logs for your domains to catch rogue issuance.
+- **Wildcards vs. individual certificates:** wildcards simplify operations but concentrate risk — one leaked wildcard key exposes every subdomain. Prefer individual or short-lived certificates where automation allows.
+- **Internal PKI:** internal services still need TLS; run a small internal CA with offline roots rather than reusing public certificates internally or skipping TLS inside the network.
+
+### TLS 1.3 and configuration hygiene
+
+- **TLS 1.3** removed legacy algorithms and unsafe renegotiation, cut the handshake to 1-RTT, and made 0-RTT optional (with replay caveats). Prefer 1.3; accept 1.2 as minimum for compatibility. See [Network fundamentals](/cybersecurity/en/network/network-fundamentals/) for the handshake details.
+- **Modern cipher suites only** on 1.2 (AEAD suites: AES-GCM, ChaCha20-Poly1305); disable SSL/TLS 1.0/1.1, RC4, 3DES, export suites.
+- **HSTS** (`Strict-Transport-Security: max-age=31536000; includeSubDomains`) tells browsers to use HTTPS for the domain — it closes the first-visit HTTP downgrade gap, but only after the first validated visit. `preload` lists the domain in browsers' hardcode lists: add it only after verifying **all** subdomains serve HTTPS. See [Security headers & CSP](/cybersecurity/en/frontend/security-headers-csp/).
+- **mTLS** for service-to-service: both sides present certificates, giving mutual authentication and identity for zero-trust service meshes. Certificate lifecycle (issuance, rotation, revocation) is the operational cost.
+
+### Certificate pinning: trade-offs
+
+Pinning (restricting which keys/CAs a client accepts for a domain) once had a proposal in HTTP headers (HPKP) — **deprecated and removed from browsers** because a bad pin could lock out legitimate users and the CA ecosystem. Modern equivalents:
+
+- **CT monitoring** catches misissuance without breaking clients.
+- **mTLS** gives cryptographic identity where it matters (service-to-service).
+- **HSTS preload** covers the downgrade case.
+- Pinning remains reasonable in **closed ecosystems** (apps with controlled update channels, OT environments) — never for public web properties.
+
+## Verify
+
+- **TLS:** SSL Labs or `testssl.sh` against your own endpoints — protocol versions, cipher suites, chain, HSTS. Re-run after every change.
+- **Expiry:** monitoring with alerts at 30/14/7 days; test the renewal path, not just the alert.
+- **DNS:** DNSSEC validation checks (`dig +dnssec`), resolver audit (no open resolvers), CAA presence, CT log monitoring for your domains.
+- **Lifecycle:** periodic audit of DNS records against live services; remove dangling records. See [Subdomain takeover](/cybersecurity/en/network/subdomain-takeover/).
+- **Validation shortcuts:** grep codebases for `verify=False`, `rejectUnauthorized: false`, `InsecureSkipVerify` — every hit is a MITM opening.
+
+## References
+
+- [RFC 8446 (TLS 1.3)](https://datatracker.ietf.org/doc/html/rfc8446), [RFC 9110 (HTTP Semantics, HSTS context)](https://datatracker.ietf.org/doc/html/rfc9110).
+- [RFC 4033–4035 (DNSSEC)](https://datatracker.ietf.org/doc/html/rfc4033), [RFC 7858 (DNS over TLS)](https://datatracker.ietf.org/doc/html/rfc7858), [RFC 8484 (DNS over HTTPS)](https://datatracker.ietf.org/doc/html/rfc8484).
+- [RFC 8659 (CAA)](https://datatracker.ietf.org/doc/html/rfc8659), [RFC 6962 (Certificate Transparency)](https://datatracker.ietf.org/doc/html/rfc6962).
+- [CWE-295](https://cwe.mitre.org/data/definitions/295.html) (improper certificate validation), [CWE-297](https://cwe.mitre.org/data/definitions/297.html) (improper validation of certificate), [CWE-350](https://cwe.mitre.org/data/definitions/350.html) (reverse DNS resolution for security-relevant operation).

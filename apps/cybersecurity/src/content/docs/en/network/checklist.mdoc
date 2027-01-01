@@ -1,0 +1,54 @@
+---
+slug: en/network/checklist
+title: Network Security — Security Checklist
+description: Actionable verification for network security across design, configuration, deployment, operation, monitoring, testing and incident response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when designing, operating or reviewing a network environment. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every environment — skip consciously, not silently.
+
+## Design
+
+- [ ] Verify that trust zones are defined by sensitivity, not by team or location: users, applications, data and management are separate zones with explicit transitions. See [Segmentation & firewalls](/cybersecurity/en/network/segmentation-and-firewalls/).
+- [ ] Verify that every required service has a documented path: source, destination, port, protocol and owner — this becomes the firewall allowlist.
+- [ ] Verify that remote access is defined (VPN/ZTNA with MFA) and that management interfaces have no internet path.
+- [ ] Verify that wireless requirements are defined: employee, guest and IoT networks with different policies and isolation rules. See [Wireless security](/cybersecurity/en/network/wireless-security/).
+- [ ] Verify that DNS and certificate lifecycles are owned: who creates records, who renews certificates, who decommissions services. See [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/).
+
+## Configuration & deployment
+
+- [ ] Verify that firewalls default to deny in both directions, with logging on denies and no `ANY/ANY` rules. See [Network defense](/cybersecurity/en/network/network-defense/).
+- [ ] Verify that egress is allowlisted: servers reach only the destinations they need (limits exfiltration and SSRF reach).
+- [ ] Verify that databases, caches, search engines, brokers and admin interfaces are on private subnets with security groups allowing only the application.
+- [ ] Verify that TLS 1.2+ with modern ciphers is enforced, certificates are automatically renewed, and HSTS is set on public sites. See [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/).
+- [ ] Verify that DNSSEC validation is enabled on resolvers where supported, CAA records restrict issuing CAs, and open resolvers do not exist.
+- [ ] Verify that wireless uses WPA3 or WPA2/WPA3-Enterprise with PMF, WPS is disabled, and guest and IoT networks are isolated. See [Wireless security](/cybersecurity/en/network/wireless-security/).
+
+## Operation
+
+- [ ] Verify that firewall rules are reviewed on a schedule: stale, shadowed and undocumented rules are removed.
+- [ ] Verify that DNS records are inventoried and dangling records are removed when services are decommissioned. See [Subdomain takeover](/cybersecurity/en/network/subdomain-takeover/).
+- [ ] Verify that certificate expiry is monitored and alerting works before expiry, not after outage.
+- [ ] Verify that firmware of firewalls, access points and switches is updated on a schedule with reboots planned.
+
+## Monitoring & detection
+
+- [ ] Verify that flow logs, DNS logs and IDS/IPS alerts are collected centrally and retained long enough to investigate.
+- [ ] Verify that alerts exist for: new listening ports, unexpected east-west traffic, auth-failure spikes on VPN/RDP/SSH, DNS anomalies (NXDOMAIN spikes, newly seen domains).
+- [ ] Verify that alerts are correlated with asset criticality and have named responders — volume alone is noise.
+- [ ] Verify that rogue access point detection covers offices handling sensitive data.
+
+## Testing
+
+- [ ] Verify that external exposure is scanned regularly from the outside: expect only intended public services (80/443, mail if applicable).
+- [ ] Verify that segmentation is tested: zone-to-zone connections from a test host fail and are logged.
+- [ ] Verify that TLS configurations are checked (SSL Labs / testssl.sh) after every change and on a schedule.
+- [ ] Verify that a wireless site survey for rogue APs is performed periodically.
+
+## Incident response
+
+- [ ] Verify that a network incident plan exists: contain (isolate segment, block IP/range, disable AP), assess (flow/DNS/auth logs), eradicate, recover. See [Incident response](/cybersecurity/en/devsecops/incident-response/).
+- [ ] Verify that lateral movement scenarios are rehearsed: from a compromised workstation, what can be reached, and how fast is it contained?
+- [ ] Verify that DNS hijack and subdomain takeover response steps are defined: record removal, provider coordination, user communication.

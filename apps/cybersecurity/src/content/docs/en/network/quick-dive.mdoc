@@ -1,0 +1,73 @@
+---
+slug: en/network/quick-dive
+title: Network Security — Quick Dive
+description: "Understand network security essentials in 10–15 minutes: terminology, core principles, main threats, typical misconfigurations, defenses and common mistakes."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of network security: the vocabulary, the mental model, the threats that matter most and the defenses that stop them. It is an orientation, not a reference — every topic links to a deeper guide.
+
+## Essential terminology
+
+| Term | Meaning |
+| --- | --- |
+| **OSI / TCP-IP model** | Layered view of networking (link → network → transport → application). Every layer has its own attacks and controls. |
+| **Firewall** | Rule-based filter for traffic: allow or deny by source, destination, port and protocol. |
+| **Default deny** | Block everything, then allow only what is needed — in both directions (ingress *and* egress). |
+| **IDS / IPS** | Intrusion detection/prevention system: watches traffic for known attack patterns; IPS can block, IDS only alerts. |
+| **WAF** | Web application firewall: filters HTTP(S) requests in front of web apps; complements, never replaces, secure code. |
+| **VLAN / segmentation** | Splitting one network into isolated segments so a compromise in one does not reach the others. |
+| **Egress filtering** | Controlling what your network may reach *outbound* — limits data exfiltration and SSRF reach. |
+| **VPN / ZTNA** | Remote access: VPN puts you on the network; zero trust verifies identity and device per request instead. |
+| **mTLS** | Mutual TLS: both sides present certificates; standard for service-to-service authentication. |
+| **DNSSEC** | Cryptographic signing of DNS responses so resolvers can verify authenticity. |
+| **DoH / DoT** | DNS over HTTPS / DNS over TLS: encrypts DNS queries against on-path eavesdropping and tampering. |
+| **802.1X / WPA3** | Enterprise Wi-Fi authentication (RADIUS) and the current Wi-Fi security standard (SAE, PMF). |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **Default deny, both directions.** Ingress and egress start blocked; every allowance is a deliberate, reviewed decision.
+2. **Defense in depth.** Firewall + segmentation + encryption + monitoring: assume each layer fails and plan for the next.
+3. **Encrypt in transit — and verify.** TLS everywhere, but also validate certificates and hostnames; encryption you do not verify is theater.
+4. **Segment to limit blast radius.** Users, workloads, databases and admin interfaces live in different zones with explicit, logged transitions.
+5. **Monitor and verify.** Flow logs, DNS logs and IDS alerts turn silent compromise into detectable events; test rules, do not assume them.
+{% /key-takeaway %}
+
+## Main threats
+
+| Threat | How it works | Impact | Primary defense |
+| --- | --- | --- | --- |
+| MITM / ARP / DNS spoofing | Attacker positions between client and server | Credential and session theft | TLS + HSTS, DNSSEC, network access control |
+| Eavesdropping | Cleartext protocols or weak Wi-Fi encryption | Credential and data capture | TLS everywhere, WPA3, no Telnet/FTP |
+| DDoS | Volume or protocol abuse exhausts resources | Outage | Upstream filtering, rate limiting, capacity |
+| Lateral movement | Compromised host reaches everything on a flat network | Full-environment breach | Segmentation, default-deny east-west, egress filtering |
+| Rogue access point | Evil twin tricks devices into connecting | Credential capture, MITM | WPA3-Enterprise, rogue AP detection, user education |
+| DNS abuse | Poisoning, hijacking, dangling records | Traffic redirection, takeover | DNSSEC, monitoring, domain lifecycle hygiene |
+
+## Typical misconfigurations and their fixes
+
+- **`ANY/ANY` firewall rules** ("so nothing breaks") → replace with explicit allow rules; audit quarterly. See [Segmentation & firewalls](/cybersecurity/en/network/segmentation-and-firewalls/).
+- **Databases, caches and admin panels reachable from the internet** → private subnets, security groups, bastion/ZTNA for maintenance. See [Network fundamentals](/cybersecurity/en/network/network-fundamentals/).
+- **No egress filtering** → default-deny outbound; allowlist destinations your services actually need.
+- **Wi-Fi with WEP/WPA or a short pre-shared key** → WPA3 (or WPA2-Enterprise with strong keys); disable WPS. See [Wireless security](/cybersecurity/en/network/wireless-security/).
+- **DNS without validation or monitoring** → DNSSEC where supported, alerting on record changes, cleanup of dangling records. See [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/).
+- **TLS with expired certificates, weak ciphers or no HSTS** → automated certificate management, TLS 1.2+ with modern suites, HSTS on public sites.
+
+{% warning-box title="Common mistakes" %}
+- Treating the internal network as trusted — flat networks are how one breach becomes ten.
+- Forgetting egress: exfiltration and SSRF both leave through the front door if outbound is unrestricted.
+- Assuming "we have a firewall" means segmentation — a firewall between two hosts is not a segmented network.
+- Managing Wi-Fi with default passwords and no rogue-AP detection.
+- Letting DNS records outlive the services they point to (subdomain takeover).
+- Configuring TLS once and never checking expiry, ciphers or hostname coverage again.
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/network/cheat-sheet/) — firewall rules, ports, TLS/DNS/wireless quick reference.
+- [Security Checklist](/cybersecurity/en/network/checklist/) — verify a real environment stage by stage.
+- [Network fundamentals](/cybersecurity/en/network/network-fundamentals/) — the stack behind everything above.
+- [Network defense](/cybersecurity/en/network/network-defense/) — the full layered control set.

@@ -1,0 +1,58 @@
+---
+slug: de/backend/overview
+title: Backend-Sicherheit
+description: "Orientierung zur Backend-Sicherheit: Was die Disziplin abdeckt, warum sie wichtig ist, die wichtigsten Bedrohungen und Abwehrmaßnahmen sowie der Einstieg."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+**Backend-Sicherheit** umfasst alles, was auf dem Server läuft: Anwendungslogik, Datenzugriff, APIs, Authentifizierung sowie die Secrets und Schlüssel, die sie schützen. Der Server ist die Vertrauensgrenze deiner Anwendung – jede Anfrage aus einem Browser, einer Mobile-App oder von einem Drittanbieter ist nicht vertrauenswürdiger Input, und jede Datenbankzeile, Datei und jeder interne Dienst ist eine Ressource, die nur dein Code schützen kann.
+
+Das Risiko ist konkret: **Broken Access Control ist A01:2025** im OWASP Top 10 – das häufigste Web-Anwendungsrisiko – und Injection bleibt **A05:2025**. Die meisten Backend-Breachs beginnen mit einem von wenigen Schritten: ein Endpoint, der eine Eigentümerschaftsprüfung vergessen hat, eine Query aus String-Konkatenation gebaut, ein Secret in ein Repository committet oder eine Session, die nie abläuft.
+
+{% cardgrid %}
+{% linkcard title="Quick Dive" href="/cybersecurity/de/backend/quick-dive/" description="Verstehe die Grundlagen in 10–15 Minuten." /%}
+{% linkcard title="Cheat Sheet" href="/cybersecurity/de/backend/cheat-sheet/" description="Finde schnell Antworten: Input-Regeln, Zugriffskontrolle, Secrets, Krypto." /%}
+{% linkcard title="Security Checklist" href="/cybersecurity/de/backend/checklist/" description="Verifiziere Design, Implementierung und Betrieb." /%}
+{% /cardgrid %}
+
+## Was die Backend-Sicherheit schützt
+
+- **Ruhende und übertragene Daten** — Nutzerdaten, Zugangsdaten und Geschäftsgeheimnisse in Datenbanken, Dateien und Backups.
+- **Geschäftslogik** — Workflows, die Geld bewegen, Zugriff gewähren oder Zustand ändern; Fehler hier finden keine Scanner.
+- **Verfügbarkeit** — Endpoints und Ressourcen, die unter Last und Missbrauch weiterarbeiten müssen.
+- **Vertrauen in deine Plattform** — Sessions, APIs und Integrationen, von denen andere Systeme abhängen.
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | In einem Satz | Deep Dive |
+| --- | --- | --- |
+| Injection (SQL, NoSQL, Command, Template) | Nicht vertrauenswürdige Daten werden als Code oder Befehle interpretiert | [Injection](/cybersecurity/de/backend/injection/) |
+| Broken Access Control (IDOR/BOLA, BFLA) | Nutzer erreichen Objekte oder Funktionen, die sie nicht erreichen sollen | [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) |
+| Authentifizierungs- und Session-Fehler | Schwacher Login, gestohlene oder nie ablaufende Sessions | [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/) |
+| SSRF | Der Server wird dazu gebracht, im Namen des Angreifers Anfragen zu stellen | [SSRF](/cybersecurity/de/backend/ssrf/) |
+| Datei- und Deserialisierungs-Fehler | Uploads, Pfade und serialisierte Objekte werden zu Code oder Dateisystem-Pfaden | [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/) |
+| Krypto- und Secret-Fehler | Schwache Krypto, hardcodete oder geleakte Secrets | [Secrets & Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/) |
+| API-Missbrauch | Objektbezogener Zugriff, Ressourcenlimits, Missbrauch von Geschäftsabläufen | [API-Sicherheit](/cybersecurity/de/backend/api-security/) |
+
+## Umfang
+
+**Im Umfang:** serverseitiger Code und APIs, Datenzugriff und -speicherung, Authentifizierung und Autorisierung, Secrets- und Schlüsselmanagement, Kryptografie-Nutzung sowie Fehlerbehandlung und Security-Logging auf dem Server.
+
+**Nicht im Umfang:** Code, der im Browser läuft ([Frontend-Sicherheit](/cybersecurity/de/frontend/overview/)), Netzwerk-Infrastruktur und Transport ([Netzwerksicherheit](/cybersecurity/de/network/overview/)) sowie Build- und Release-Prozess ([Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/)). Dieselben Schwachstellenklassen treten oft auf beiden Seiten einer Anwendung auf; entscheidend ist, wo die Vertrauensgrenze liegt.
+
+## Verhältnis zu anderen Disziplinen
+
+- **Frontend-Sicherheit:** Der Server vertraut dem Client nie; Frontend-Kontrollen sind Nutzererfahrung, keine Durchsetzung.
+- **Netzwerksicherheit:** SSRF und laterale Bewegung machen aus Anwendungsfehlern Netzwerkprobleme; Segmentierung begrenzt den Blast Radius.
+- **DevSecOps:** Abhängigkeiten, CI-Pipelines und Testing sind Teil der Backend-Angriffsfläche.
+- **Betrieb:** Security-Logging und Monitoring machen Backend-Fehler zu erkennbaren Ereignissen. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+
+## Womit du anfangen solltest
+
+1. [Injection](/cybersecurity/de/backend/injection/) — die klassische Fehlerklasse, weiterhin A05:2025.
+2. [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) — das Risiko Nr. 1 (A01:2025) und am schwersten richtig zu umsetzen.
+3. [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/) — Identität ist die neue Perimeter.
+4. [API-Sicherheit](/cybersecurity/de/backend/api-security/) — die meisten modernen Anwendungen sind APIs first.
+5. [Secrets & Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/) — Krypto richtig einsetzen und Schlüssel geheim halten.

@@ -1,0 +1,73 @@
+---
+slug: de/network/quick-dive
+title: Netzwerksicherheit – Quick Dive
+description: "Verstehe die Grundlagen der Netzwerksicherheit in 10–15 Minuten: Begriffe, Kernprinzipien, wichtigste Bedrohungen, typische Fehlkonfigurationen, Abwehr und häufige Fehler."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive vermittelt ein arbeitsfähiges Verständnis der Netzwerksicherheit: das Vokabular, das mentale Modell, die Bedrohungen, die am wichtigsten sind, und die Abwehrmaßnahmen, die sie stoppen. Er ist eine Orientierung, kein Referenzwerk – jedes Thema verlinkt auf eine ausführlichere Erklärung.
+
+## Wichtige Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **OSI-/TCP-IP-Modell** | Geschichtete Sicht auf Netzwerke (Link → Network → Transport → Application). Jede Schicht hat eigene Angriffe und Kontrollen. |
+| **Firewall** | Regelbasierter Filter für Traffic: erlauben oder verweigern nach Quelle, Ziel, Port und Protokoll. |
+| **Default deny** | Alles blockieren und dann nur erlauben, was nötig ist — in beide Richtungen (Ingress *und* Egress). |
+| **IDS / IPS** | Intrusion Detection/Prevention System: beobachtet Traffic auf bekannte Angriffsmuster; das IPS kann blockieren, das IDS nur alarmieren. |
+| **WAF** | Web Application Firewall: filtert HTTP(S)-Anfragen vor Web-Anwendungen; ergänzt, ersetzt aber niemals sicheren Code. |
+| **VLAN / Segmentierung** | Ein Netzwerk in isolierte Segmente aufteilen, damit ein Kompromiss in einem Segment die anderen nicht erreicht. |
+| **Egress-Filterung** | Kontrollieren, was dein Netzwerk *ausgehend* erreichen darf — begrenzt Datenexfiltration und SSRF-Reichweite. |
+| **VPN / ZTNA** | Remote-Zugriff: ein VPN setzt dich ins Netzwerk; Zero Trust verifiziert stattdessen Identität und Gerät pro Anfrage. |
+| **mTLS** | Mutual TLS: beide Seiten präsentieren Zertifikate; Standard für die Authentifizierung zwischen Diensten. |
+| **DNSSEC** | Kryptografische Signatur von DNS-Antworten, damit Resolvers deren Echtheit prüfen können. |
+| **DoH / DoT** | DNS over HTTPS / DNS over TLS: verschlüsselt DNS-Abfragen gegen Eavesdropping und Manipulation auf dem Pfad. |
+| **802.1X / WPA3** | Enterprise-WLAN-Authentifizierung (RADIUS) und der aktuelle WLAN-Sicherheitsstandard (SAE, PMF). |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Default deny, in beide Richtungen.** Ingress und Egress starten blockiert; jede Erlaubnis ist eine bewusste, reviewte Entscheidung.
+2. **Defense in depth.** Firewall + Segmentierung + Verschlüsselung + Monitoring: gehe davon aus, dass jede Schicht ausfällt, und plane die nächste ein.
+3. **Verschlüssele in Transit — und verifiziere.** TLS überall, aber auch Zertifikate und Hostnamen prüfen; Verschlüsselung, die du nicht verifizierst, ist Theater.
+4. **Segmentiere, um den Blast Radius zu begrenzen.** Nutzer, Workloads, Datenbanken und Admin-Oberflächen leben in verschiedenen Zonen mit expliziten, geloggten Übergängen.
+5. **Überwache und verifiziere.** Flow-Logs, DNS-Logs und IDS-Alarme machen stillen Kompromiss zu erkennbaren Ereignissen; teste Regeln, gehe nicht davon aus.
+{% /key-takeaway %}
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | Wie sie wirkt | Auswirkung | Wichtigste Abwehr |
+| --- | --- | --- | --- |
+| MITM / ARP-/DNS-Spoofing | Angreifer platziert sich zwischen Client und Server | Diebstahl von Zugangsdaten und Sessions | TLS + HSTS, DNSSEC, Network Access Control |
+| Eavesdropping | Klartext-Protokolle oder schwache WLAN-Verschlüsselung | Abfangen von Zugangsdaten und Daten | TLS überall, WPA3, kein Telnet/FTP |
+| DDoS | Volumen- oder Protokollmissbrauch erschöpft Ressourcen | Ausfall | Upstream-Filterung, Rate-Limiting, Kapazität |
+| Laterale Bewegung | Kompromittierter Host erreicht alles in einem flachen Netzwerk | Vollständiger Umgebungs-Breach | Segmentierung, Default-deny Ost-West, Egress-Filterung |
+| Rogue Access Point | Evil Twin bringt Geräte dazu, sich zu verbinden | Abfangen von Zugangsdaten, MITM | WPA3-Enterprise, Rogue-AP-Erkennung, Aufklärung der Nutzer |
+| DNS-Missbrauch | Poisoning, Hijacking, verwaiste Records | Traffic-Umleitung, Takeover | DNSSEC, Monitoring, Domain-Lifecycle-Hygiene |
+
+## Typische Fehlkonfigurationen und ihre Behebung
+
+- **`ANY/ANY`-Firewall-Regeln** („damit nichts kaputtgeht“) → durch explizite Allow-Regeln ersetzen; quartalsweise auditieren. Siehe [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/).
+- **Datenbanken, Caches und Admin-Panels aus dem Internet erreichbar** → private Subnetze, Security Groups, Bastion/ZTNA für Wartung. Siehe [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/).
+- **Keine Egress-Filterung** → ausgehend default-deny; nur die Ziele erlauben, die deine Dienste wirklich brauchen.
+- **WLAN mit WEP/WPA oder kurzem Pre-Shared-Key** → WPA3 (oder WPA2-Enterprise mit starken Keys); WPS deaktivieren. Siehe [Wireless-Sicherheit](/cybersecurity/de/network/wireless-security/).
+- **DNS ohne Validierung oder Monitoring** → DNSSEC wo unterstützt, Alarmierung bei Record-Änderungen, Aufräumen verwaister Records. Siehe [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/).
+- **TLS mit abgelaufenen Zertifikaten, schwachen Ciphers oder ohne HSTS** → automatisiertes Zertifikatsmanagement, TLS 1.2+ mit modernen Suiten, HSTS auf öffentlichen Sites.
+
+{% warning-box title="Häufige Fehler" %}
+- Das interne Netzwerk als vertrauenswürdig behandeln — flache Netzwerke sind, wie ein einziger Breach zehn wird.
+- Egress vergessen: Exfiltration und SSRF verlassen das Haus durch die Fronttür, wenn ausgehend nichts beschränkt ist.
+- Annehmen, dass „wir eine Firewall haben“ Segmentierung bedeutet — eine Firewall zwischen zwei Hosts ist kein segmentiertes Netzwerk.
+- WLAN mit Standardpasswörtern und ohne Rogue-AP-Erkennung verwalten.
+- DNS-Records länger leben als die Dienste, auf die sie zeigen (Subdomain Takeover).
+- TLS einmal konfigurieren und nie wieder auf Ablauf, Ciphers oder Hostname-Abdeckung prüfen.
+{% /warning-box %}
+
+## Wohin als Nächstes
+
+- [Cheat Sheet](/cybersecurity/de/network/cheat-sheet/) — Firewall-Regeln, Ports, TLS-/DNS-/WLAN-Kurzreferenz.
+- [Security Checklist](/cybersecurity/de/network/checklist/) — verifiziere eine reale Umgebung Stufe für Stufe.
+- [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/) — der Stack hinter allem oben.
+- [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/) — der vollständige mehrschichtige Kontrollsatz.

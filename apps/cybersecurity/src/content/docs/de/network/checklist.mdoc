@@ -1,0 +1,54 @@
+---
+slug: de/network/checklist
+title: Netzwerksicherheit – Security Checklist
+description: Verifizierbare Prüfpunkte für Netzwerksicherheit in Design, Konfiguration, Deployment, Betrieb, Monitoring, Testing und Incident Response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Diese Checklist hilft beim Designen, Betreiben oder Reviewen einer Netzwerkumgebung. Jeder Punkt ist als überprüfbare Aussage formuliert; Links führen zur Erklärung des zugrundeliegenden Risikos. Nicht jeder Punkt gilt für jede Umgebung – überspringe bewusst, nicht stillschweigend.
+
+## Design
+
+- [ ] Verifiziere, dass Vertrauenszonen nach Sensibilität definiert sind, nicht nach Team oder Standort: Nutzer, Anwendungen, Daten und Management sind getrennte Zonen mit expliziten Übergängen. Siehe [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/).
+- [ ] Verifiziere, dass jeder benötigte Dienst einen dokumentierten Pfad hat: Quelle, Ziel, Port, Protokoll und Owner — das wird die Firewall-Allowlist.
+- [ ] Verifiziere, dass Remote-Zugriff definiert ist (VPN/ZTNA mit MFA) und dass Management-Oberflächen keinen Internetpfad haben.
+- [ ] Verifiziere, dass Wireless-Anforderungen definiert sind: Mitarbeiter-, Gast- und IoT-Netze mit unterschiedlichen Richtlinien und Isolation. Siehe [Wireless-Sicherheit](/cybersecurity/de/network/wireless-security/).
+- [ ] Verifiziere, dass die Ownership von DNS- und Zertifikats-Lifecycle geklärt ist: wer legt Records an, wer erneuert Zertifikate, wer deaktiviert Dienste. Siehe [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/).
+
+## Konfiguration & Deployment
+
+- [ ] Verifiziere, dass Firewalls in beide Richtungen default deny sind, Verweigerungen geloggt werden und keine `ANY/ANY`-Regeln existieren. Siehe [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/).
+- [ ] Verifiziere, dass Egress auf eine Allowlist beschränkt ist: Server erreichen nur die Ziele, die sie brauchen (begrenzt Exfiltration und SSRF-Reichweite).
+- [ ] Verifiziere, dass Datenbanken, Caches, Suchmaschinen, Broker und Admin-Oberflächen in privaten Subnetzen mit Security Groups liegen, die nur die Anwendung erlauben.
+- [ ] Verifiziere, dass TLS 1.2+ mit modernen Ciphers erzwungen wird, Zertifikate automatisch erneuert werden und HSTS auf öffentlichen Sites gesetzt ist. Siehe [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/).
+- [ ] Verifiziere, dass DNSSEC-Validierung auf Resolvern aktiv ist, wo unterstützt, CAA-Records die ausstellenden CAs einschränken und keine offenen Resolvers existieren.
+- [ ] Verifiziere, dass WLAN WPA3 oder WPA2/WPA3-Enterprise mit PMF nutzt, WPS deaktiviert ist und Gast- und IoT-Netze isoliert sind. Siehe [Wireless-Sicherheit](/cybersecurity/de/network/wireless-security/).
+
+## Betrieb
+
+- [ ] Verifiziere, dass Firewall-Regeln nach Zeitplan reviewed werden: veraltete, überlagerte und undokumentierte Regeln werden entfernt.
+- [ ] Verifiziere, dass DNS-Records inventarisiert sind und verwaiste Records bei der Deaktivierung von Diensten entfernt werden. Siehe [Subdomain Takeover](/cybersecurity/de/network/subdomain-takeover/).
+- [ ] Verifiziere, dass Zertifikatsablauf überwacht wird und Alarmierung vor Ablauf funktioniert, nicht nach dem Ausfall.
+- [ ] Verifiziere, dass Firmware von Firewalls, Access Points und Switches nach Zeitplan aktualisiert wird und Reboots geplant sind.
+
+## Monitoring & Erkennung
+
+- [ ] Verifiziere, dass Flow-Logs, DNS-Logs und IDS/IPS-Alarme zentral gesammelt und lange genug aufbewahrt werden, um untersuchen zu können.
+- [ ] Verifiziere, dass Alarme existieren für: neue offene Ports, unerwarteten Ost-West-Traffic, Auth-Fehler-Spitzen auf VPN/RDP/SSH, DNS-Anomalien (NXDOMAIN-Spitzen, neu gesehene Domains).
+- [ ] Verifiziere, dass Alarme mit Asset-Kritikalität korreliert werden und benannte Responders haben — Rohvolumen allein ist Rauschen.
+- [ ] Verifiziere, dass Rogue-Access-Point-Erkennung Büros mit sensiblen Daten abdeckt.
+
+## Testing
+
+- [ ] Verifiziere, dass die externe Exposition regelmäßig von außen gescannt wird: erwarte nur beabsichtigte öffentliche Dienste (80/443, Mail falls zutreffend).
+- [ ] Verifiziere, dass Segmentierung getestet wird: Zone-zu-Zone-Verbindungen von einem Test-Host schlagen fehl und werden geloggt.
+- [ ] Verifiziere, dass TLS-Konfigurationen (SSL Labs / testssl.sh) nach jeder Änderung und nach Zeitplan geprüft werden.
+- [ ] Verifiziere, dass ein Wireless-Site-Survey auf Rogue APs periodisch durchgeführt wird.
+
+## Incident Response
+
+- [ ] Verifiziere, dass ein Netzwerk-Incident-Plan existiert: eindämmen (Segment isolieren, IP/Bereich blockieren, AP deaktivieren), bewerten (Flow-/DNS-/Auth-Logs), beseitigen, wiederherstellen. Siehe [Incident Response](/cybersecurity/de/devsecops/incident-response/).
+- [ ] Verifiziere, dass laterale Bewegungsszenarien durchgespielt werden: von einer kompromittierten Workstation aus, was ist erreichbar, und wie schnell wird eingedämmt?
+- [ ] Verifiziere, dass Reaktionschritte bei DNS-Hijack und Subdomain Takeover definiert sind: Record-Entfernung, Koordination mit dem Provider, Kommunikation mit Nutzern.

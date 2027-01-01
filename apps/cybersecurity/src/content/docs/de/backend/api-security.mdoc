@@ -1,0 +1,81 @@
+---
+slug: de/backend/api-security
+title: API-Sicherheit
+description: "Grundlagen der API-Sicherheit für Backend-Entwickler: REST- und GraphQL-Risiken, Authentifizierung, objekt- und funktionsebene Autorisierung, Rate-Limiting, Versionierung und das OWASP API Security Top 10."
+sidebar:
+  order: 5
+  label: API-Sicherheit
+---
+
+Die meisten modernen Anwendungen sind APIs first: der Browser ist nur ein Client unter vielen — Mobile-Apps, Partner, Integrationen, interne Dienste. Eine API stellt dein Datenmodell direkt dem Internet offen, deshalb sind die relevanten Bugs die, die die UI überspringen: objektbezogener Zugriff, funktionsebene Zugriff, Ressourcenlimits und Missbrauch legitimer Abläufe.
+
+Diese Seite behandelt die Grundlagen. Der vollständige Risikokatalog ist das [OWASP API Security Top 10:2023](/portal/de/risks/owasp-api-top-10/), den diese Seite auf konkrete Backend-Praktiken abbildet.
+
+{% related-concepts title="Learning connections" %}
+- **Voraussetzung:** [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) erklärt die Autorisierungsmuster (BOLA, BFLA), die APIs erben.
+- **Angriffsfläche:** das [OWASP API Security Top 10](/portal/de/risks/owasp-api-top-10/) ist die kanonische Risikoliste für APIs.
+- **Praxis:** verifiziere den Objektzugriff mit synthetischen Konten in der [isolierten Backend-Übung](/portal/de/practice/backend/).
+{% /related-concepts %}
+
+## Warum APIs anders brechen
+
+Eine Web-UI erzwingt versehentlich etwas Zugriffskontrolle: Nutzer sehen nur die Buttons und Links, die sie nutzen sollen. Eine API hat keine solchen Zufälle — jeder Endpoint ist von jedem erreichbar, der ihn erreichen kann, mit beliebigen Parametern, in beliebiger Reihenfolge. Drei Konsequenzen:
+
+- **Das Datenmodell ist die Angriffsfläche.** Jedes Feld, das du zurückgibst, ist ein Feld, das ein Angreifer lesen kann; jedes Feld, das du akzeptierst, ist eines, das er schreiben kann.
+- **Maschinen-Clients werden nie müde.** Skripte wiederholen, enumerieren und parallelisieren deine Endpoints weit über menschliche Geschwindigkeit hinaus.
+- **Versionen leben für immer.** Alte API-Versionen laufen weiter, nachdem die UI weitergezogen ist — oft ohne die Prüfungen, die die neue Version hat (API9).
+
+## Authentifizierung für APIs
+
+- **Nutze Standardprotokolle:** OAuth 2.0 / OpenID Connect für delegierten und Drittanbieter-Zugriff; mTLS oder kurzlebige signierte Tokens für Dienste untereinander. Vermeide maßgeschneiderte „Login“-Endpunkte, die Benutzername und Passwort akzeptieren.
+- **API-Keys sind Zugangsdaten, keine Identitäten.** Sie identifizieren eine Integration, keinen Nutzer — scope sie eng ein, rotiere sie und nutze sie nie als einzigen Faktor für Nutzerdaten.
+- **Tokens tragen Claims; verifiziere sie alle.** Signatur, Algorithmus, `exp`, `iss`, `aud` — und vertraue niemals einem Claim, den der Client bearbeiten kann. Siehe [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/).
+- **Entwirf Scopes als Allowlist.** `orders:read` schlägt `full-access`; je enger der Scope, desto kleiner der Blast Radius bei geleaktem Token (API2).
+
+## Autorisierung: Objekt, Funktion, Eigenschaft
+
+Die drei Autorisierungsfehler, die reale API-Breachs dominieren (API1, API3, API5):
+
+| Fehler | Beispiel | Behebung |
+| --- | --- | --- |
+| **BOLA** (Objektebene) | `GET /api/orders/10042` gibt die Bestellung eines anderen Nutzers zurück | Jede Query auf die authentifizierte Identität einschränken: `WHERE owner_id = :user` |
+| **BFLA** (Funktionsebene) | Ein normaler Nutzer kann `POST /api/admin/refunds` aufrufen | Rollen-/Funktionsprüfung auf jedem privilegierten Endpoint, serverseitig |
+| **BOPLA** (Property-Ebene) | Antwort enthält `internalNotes`; oder `PATCH` akzeptiert `role` | Nur erlaubte Felder zurückgeben; beim Schreiben nur erlaubte Felder binden |
+
+Deny by default: eine Route ist nur öffentlich, wenn sie explizit als solche markiert ist, und jeder neue Endpoint erbt die Prüfungen seiner Gruppe. Siehe [Zugriffskontrolle](/cybersecurity/de/backend/access-control/).
+
+## Ressourcenlimits und Missbrauch (API4, API6)
+
+- **Rate-Limit pro Identität und pro Quelle** — Login, Suche, Export und jeder teure Endpoint; antworte mit `429` und `Retry-After`.
+- **Begrenze Payloads, Seiten und Timeouts.** `?limit=1000000` und unbounded Pagination sind gleichzeitig Verfügbarkeits- und Exfiltrations-Bugs.
+- **Beobachte Geschäftsabläufe, nicht nur Endpoints.** API6 ist legitime Funktionalität, die im großen Maßstab missbraucht wird: Scalping, Signup-Spam, Referral-Betrug, Credential Stuffing durch deinen eigenen Login. Rate-Limits plus Anomalie-Erkennung (Velocity, Geografie, Gerätevielfalt) sind die Abwehr.
+- **Ausgehende Aufrufe gehen auch auf deine Rechnung.** Webhooks und Integrationen, die durch Nutzerinput ausgelöst werden, brauchen Allowlists und Quotas — siehe [SSRF](/cybersecurity/de/backend/ssrf/).
+
+## GraphQL-Spezifika
+
+GraphQL konzentriert Risiko: ein Endpoint, beliebige Queries, tiefe Joins.
+
+- **Autorisiere in Resolvern, nicht in der Query.** Schema-Hinweise sind keine Durchsetzung; jeder Resolver prüft den Objektzugriff erneut.
+- **Begrenze Tiefe und Komplexität.** Lehne Queries ab, die ein Tiefe-/Komplexitätsbudget überschreiten; deaktiviere oder beschränke Introspection und Batching in der Produktion, wenn du sie nicht brauchst.
+- **Persisted Queries** reduzieren injektionsartigen Missbrauch, ersetzen aber keine Resolver-Autorisierung.
+- **Rate-Limit nach Query-Kosten**, nicht nur nach Anfragezahl — eine teure Query kann mehr kosten als tausend einfache.
+
+## Versionierung, Inventar und Konsum
+
+- **Inventarisiere jeden Endpoint** (API9): undokumentierte und Shadow-Endpoints sind unüberwachte Endpoints. Stelle alte Versionen aktiv ab; lass sie nicht vermodern.
+- **Konsumiere Drittanbieter-APIs sicher** (API10): validiere und saniere ihre Antworten als nicht vertrauenswürdigen Input — eine kompromittierte oder bösartige Upstream-Quelle ist ein Injektionsvektor in dein System.
+- **Webhooks:** verifiziere Signaturen, weise Replays ab (Zeitstempel + Nonce) und behandle die Payload als nicht vertrauenswürdig.
+- **CORS für APIs:** Allowlist exakter Origins; kombiniere niemals `Access-Control-Allow-Origin: *` mit Credentials. Siehe [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/).
+
+## APIs testen
+
+- Zwei-Konto-Tests für jeden sensiblen Endpoint (Eigentümer vs. Nicht-Eigentümer, Lesen vs. Schreiben, Liste vs. Direktzugriff). Siehe [Testing](/cybersecurity/de/backend/testing/).
+- Schema-bewusstes Fuzzing auf Crashes und Typverwechslungen; Autorisierungstests für Semantik.
+- Verifiziere Rate-Limits und Pagination-Caps aus einem Skript, nicht nach Gefühl.
+
+## Referenzen
+
+- [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0xa0-frontispiece/) — API1–API10 mit Gegenmaßnahmen.
+- [OWASP Top 10:2025](https://owasp.org/www-project-top-ten/) — A01 Broken Access Control, A04 Cryptographic Failures.
+- [RFC 6749 (OAuth 2.0)](https://datatracker.ietf.org/doc/html/rfc6749) und [RFC 9700 (OAuth 2.0 Security Best Current Practice)](https://datatracker.ietf.org/doc/html/rfc9700).
+- [CWE-639](https://cwe.mitre.org/data/definitions/639.html) (Autorisierungsumgehung über nutzerkontrollierten Schlüssel), [CWE-770](https://cwe.mitre.org/data/definitions/770.html) (uneingeschränkter Ressourcenverbrauch).

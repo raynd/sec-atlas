@@ -1,0 +1,72 @@
+---
+slug: en/backend/testing
+title: Backend Security Testing
+description: "How to verify backend security: authorization testing, injection probes, automated analysis, what each method can and cannot prove, and verification criteria for CI."
+sidebar:
+  order: 12
+  label: Testing
+---
+
+Backend security testing answers one question: *do the controls we believe are in place actually hold?* Authorization bugs need two accounts and human reasoning; injection bugs need understanding of the query context; scanners find only what they know how to look for. This guide covers manual techniques, automated analysis, and what each method can and cannot prove.
+
+Test only systems you are authorized to test. Probes below are for local or staging environments you control.
+
+## Manual techniques
+
+### Authorization (the highest-value test)
+
+- Create two synthetic accounts (user A and user B) plus, where relevant, an admin account.
+- For every sensitive endpoint: request A's objects as B — substitute the identifier in path, body and query — and call admin functions as a normal user.
+- Test read **and** write paths, and list endpoints: does a list leak objects that direct access blocks?
+- Check property-level exposure (BOPLA): does the response contain fields B should not see? Does `PATCH` accept fields it should not bind?
+- Verify tenant isolation in multi-tenant systems: A's tenant ID must never appear in B's session or queries. See [Access control](/cybersecurity/en/backend/access-control/) and the [isolated backend exercise](/portal/en/practice/backend/).
+
+### Injection
+
+- In an authorized environment, probe inputs with benign canaries (unique marker strings) and observe where they land: query logs, error pages, command output.
+- Verify parameterization by code review of every query builder and command invocation — this is more reliable than black-box probing. See [Injection](/cybersecurity/en/backend/injection/).
+- Template injection: confirm user input is never rendered as template code (SSTI).
+
+### Authentication & sessions
+
+- Verify rate limiting and lockout behavior on login and reset endpoints, and that errors are generic ("invalid credentials", not "user not found").
+- Verify session ID rotation on login, cookie flags (`HttpOnly`, `Secure`, `SameSite`), idle and absolute expiry, and revocation on logout and password change. See [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+
+### Resource limits
+
+- Verify rate limits on login, reset, search and expensive endpoints; verify payload and pagination caps; verify timeouts on outbound fetches. See [API security](/cybersecurity/en/backend/api-security/).
+
+## Automated analysis
+
+| Method | What it covers | What it cannot prove |
+| --- | --- | --- |
+| **SAST** (code analysis, e.g. Semgrep) | Injection patterns, dangerous APIs, hardcoded secrets | Business-logic flaws; runtime configuration |
+| **DAST** (OWASP ZAP, Burp Suite) | Known CVEs, misconfigurations, some injection, header issues | Authorization (needs identity context), logic flaws |
+| **API fuzzing** (schema-aware) | Crashes, type confusion, schema violations | Semantically correct but unauthorized behavior |
+| **Secret scanning** (gitleaks, trufflehog) | Leaked keys in repos, history and CI output | Secrets in runtime memory or third-party systems |
+| **Dependency audit** (SCA) | Known-vulnerable packages | Novel attacks; malicious packages without CVEs |
+
+{% warning-box title="Tools are not assurance" %}
+A clean scan means "no known issue matched the rules", not "no vulnerability". Authorization bugs — the #1 risk class — routinely pass automated scans because no scanner logs in as two users and compares. Combine at least one manual authorization review per release with automated gates.
+{% /warning-box %}
+
+## Verification criteria for CI
+
+Concrete, automatable gates for a backend pipeline:
+
+1. **Authorization tests:** every sensitive endpoint has an owner/non-owner test pair (read and write); the suite fails the build on regressions.
+2. **SAST + secret scanning:** run on every pull request; new high-severity findings block the merge.
+3. **Dependency audit:** fails on high/critical; lockfile changes reviewed; new dependencies reviewed for install scripts.
+4. **DAST:** authenticated baseline scan of critical flows in staging passes with no high findings.
+5. **Injection review:** every new query builder or command invocation is reviewed; parameterization is asserted in tests where feasible.
+6. **Logging assertions:** security-relevant events (login failure, access denial) are asserted in tests — see [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+
+## Practice
+
+The portal has an isolated exercise for object-level access control: the [backend practice environment](/portal/en/practice/backend/) compares an unchecked lookup with an ownership check using synthetic accounts.
+
+## Related
+
+- [Security Checklist](/cybersecurity/en/backend/checklist/) — what to verify, stage by stage.
+- [Cheat Sheet](/cybersecurity/en/backend/cheat-sheet/) — the controls being verified.
+- [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) — triaging what testing finds.

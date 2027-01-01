@@ -1,0 +1,109 @@
+---
+slug: en/backend/cheat-sheet
+title: Backend Security — Cheat Sheet
+description: "Practical quick reference: input handling, access control, authentication, secrets and crypto rules, error handling, secure patterns and common mistakes."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is an operational reference for backend security: the rules for handling input, enforcing access control, managing secrets and using cryptography correctly. Each item links to the guide that explains it. For a walkthrough of *why* these controls matter, start with the [Quick Dive](/cybersecurity/en/backend/quick-dive/).
+
+## Core principles
+
+- Treat every input — body, query, headers, files, queue messages, third-party responses — as **untrusted**.
+- **Deny by default:** authorization is a check on every request, not a UI convention.
+- **Least privilege** for database accounts, service roles and API scopes.
+- **Fail closed:** errors deny; they never bypass.
+- Use **high-level, well-reviewed** crypto and authentication building blocks; never roll your own.
+
+## Input handling
+
+- Parameterized queries / bound parameters for every database call — no string concatenation, ever.
+- Allowlist over blocklist: accept known-good values (enum, format, length, range).
+- Validate on the server regardless of client-side checks; re-validate at every trust boundary.
+- OS commands: avoid shells; pass argument arrays; allowlist executables. See [Injection](/cybersecurity/en/backend/injection/).
+- Templates: autoescape on; never render user input as template code (SSTI).
+- Files: validate type by content, store outside the web root with generated names, serve with `Content-Disposition`. See [Files & deserialization](/cybersecurity/en/backend/files-and-deserialization/).
+
+## Access control
+
+- Check authorization **on every request**, server-side, at object level and function level.
+- Deny by default: no route is public unless explicitly marked.
+- Query objects through the authenticated user's scope (`WHERE owner_id = :user`), never by ID alone.
+- Bind only the fields an endpoint owns — never whole-model binding from request bodies (mass assignment).
+- Multi-tenant: take the tenant ID from the session/token, never from the request. See [Access control](/cybersecurity/en/backend/access-control/).
+
+## Authentication & sessions
+
+- Password hashing: Argon2id (min. 19 MiB, 2 iterations, parallelism 1) or scrypt. Never MD5/SHA-x alone.
+- MFA for admin and customer-facing logins; passkeys where possible.
+- Sessions: rotate the ID on login and privilege change; `HttpOnly` + `Secure` + `SameSite` cookies; idle and absolute timeouts.
+- JWT: verify signature, `alg`, `exp`, `iss`, `aud` against configured keys; never trust client-provided claims; short expiry with refresh. See [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+- Rate-limit login and reset endpoints; return generic errors ("invalid credentials", not "user not found").
+
+## Secrets & cryptography
+
+- Secrets live in a secrets manager (or at minimum injected environment), never in code, repos, images or logs.
+- Rotate on schedule and on suspicion; scan repos and history for leaks.
+- TLS 1.2+ (1.3 preferred) with modern cipher suites; validate certificates; HSTS on public sites.
+- Passwords: hash, never encrypt. Data at rest: AES-256-GCM or equivalent AEAD; never ECB, never reused IV/nonce.
+- Randomness: CSPRNG only (`secrets`, `crypto.randomBytes`, `/dev/urandom`). See [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+
+## Errors & logging
+
+- Generic errors to clients; details to logs with correlation IDs.
+- Log authentication events, access-control denials, input-validation failures and admin actions — without secrets or sensitive payloads.
+- Alert on patterns: repeated 401/403, validation-failure spikes, unusual egress. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+
+## Secure patterns
+
+```js
+// Parameterized query — data never becomes code
+const rows = await db.query(
+  'SELECT id, email FROM users WHERE id = $1 AND tenant_id = $2',
+  [userId, session.tenantId],
+);
+
+// Ownership check on every object access
+const order = await db.orders.findOne({ id: orderId, ownerId: session.userId });
+if (!order) throw new ForbiddenError();
+
+// Allowlist binding — only fields this endpoint owns
+const { title, body } = pick(req.body, ['title', 'body']);
+
+// Constant-time comparison for secrets and tokens
+timingSafeEqual(provided, expected);
+```
+
+## Avoid these mistakes
+
+- Filtering quotes and dashes instead of parameterizing.
+- Authorization in the frontend (hidden buttons) instead of the server.
+- Whole-object binding from request bodies (`role`, `isVerified`, `balance`).
+- Secrets in `.env` files committed to Git, or printed into CI logs.
+- `alg: none` or symmetric keys accepted where asymmetric verification is intended.
+- Verbose stack traces, SQL errors or internal hostnames in responses.
+- Deserializing untrusted Java/Python/PHP/YAML payloads.
+
+## Verify
+
+- Authorization: test every sensitive endpoint with two accounts (owner and non-owner) — see the [isolated backend exercise](/portal/en/practice/backend/).
+- Injection: automated DAST plus code review of every query builder; see [Testing](/cybersecurity/en/backend/testing/).
+- Secrets: repository scanning (gitleaks, trufflehog), CI secret detection, rotation runbook.
+- Systematic process: [Security Checklist](/cybersecurity/en/backend/checklist/).
+
+## Related deep dives
+
+[Injection](/cybersecurity/en/backend/injection/) · [Access control](/cybersecurity/en/backend/access-control/) · [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) · [SSRF](/cybersecurity/en/backend/ssrf/) · [Files & deserialization](/cybersecurity/en/backend/files-and-deserialization/) · [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/) · [API security](/cybersecurity/en/backend/api-security/)
+
+## References
+
+- [OWASP Top 10:2025](https://owasp.org/www-project-top-ten/) — A01 Broken Access Control, A05 Injection, A04 Cryptographic Failures.
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) — Input Validation, Authentication, Password Storage, Secrets Management.
+- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) — verification requirements V1–V14.
+- [NIST SP 800-63B](https://pages.nist.gov/800-63-3/sp800-63b.html) — digital identity guidelines for passwords and authentication.
+- [CWE-89](https://cwe.mitre.org/data/definitions/89.html) (SQL injection), [CWE-284](https://cwe.mitre.org/data/definitions/284.html) / [CWE-639](https://cwe.mitre.org/data/definitions/639.html) (access control), [CWE-798](https://cwe.mitre.org/data/definitions/798.html) (hardcoded credentials).

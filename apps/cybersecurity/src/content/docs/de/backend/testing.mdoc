@@ -1,0 +1,72 @@
+---
+slug: de/backend/testing
+title: Backend-Sicherheitstesting
+description: "Wie du Backend-Sicherheit verifizierst: Autorisierungs-Tests, Injection-Probes, automatisierte Analyse, was jede Methode beweisen kann und was nicht, und Verifikationskriterien für die CI."
+sidebar:
+  order: 12
+  label: Testing
+---
+
+Backend-Sicherheitstesting beantwortet eine Frage: *Halten die Kontrollen, von denen wir glauben, dass sie bestehen, tatsächlich?* Autorisierungs-Bugs brauchen zwei Konten und menschliche Denkarbeit; Injection-Bugs brauchen Verständnis des Query-Kontexts; Scanner finden nur, was sie kennen. Dieser Guide behandelt manuelle Techniken, automatisierte Analyse und was jede Methode beweisen kann und was nicht.
+
+Teste nur Systeme, für die du autorisiert bist. Die folgenden Probes sind für lokale oder Staging-Umgebungen, die du kontrollierst.
+
+## Manuelle Techniken
+
+### Autorisierung (der wertvollste Test)
+
+- Erstelle zwei synthetische Konten (Nutzer A und Nutzer B) plus, wo relevant, ein Admin-Konto.
+- Für jeden sensiblen Endpoint: fordere A-Objekte als B an — ersetze die Kennung in Pfad, Body und Query — und rufe Admin-Funktionen als normaler Nutzer auf.
+- Teste Lese- **und** Schreibpfade und Listen-Endpoints: Leckt eine Liste Objekte, die der Direktzugriff blockiert?
+- Prüfe die Property-Ebene (BOPLA): Enthält die Antwort Felder, die B nicht sehen soll? Akzeptiert `PATCH` Felder, die es nicht binden soll?
+- Verifiziere Tenant-Isolation in Multi-Tenant-Systemen: A-Tenant-ID darf nie in B-Session oder B-Queries auftauchen. Siehe [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) und die [isolierte Backend-Übung](/portal/de/practice/backend/).
+
+### Injection
+
+- Probe in einer autorisierten Umgebung Inputs mit harmlosen Canaries (eindeutige Marker-Strings) und beobachte, wo sie landen: Query-Logs, Fehlerseiten, Befehlsausgabe.
+- Verifiziere Parametrisierung durch Code-Review jedes Query-Builders und jeder Befehls-Ausführung — das ist zuverlässiger als Black-Box-Probing. Siehe [Injection](/cybersecurity/de/backend/injection/).
+- Template-Injection: bestätige, dass Nutzerinput nie als Template-Code gerendert wird (SSTI).
+
+### Authentifizierung & Sessions
+
+- Verifiziere Rate-Limiting und Sperrverhalten auf Login- und Reset-Endpoints und dass Fehler generisch sind („ungültige Zugangsdaten“, nicht „Nutzer nicht gefunden“).
+- Verifiziere Session-ID-Rotation beim Login, Cookie-Flags (`HttpOnly`, `Secure`, `SameSite`), Idle- und absolute Ablaufzeiten sowie Revocation bei Logout und Passwortänderung. Siehe [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/).
+
+### Ressourcenlimits
+
+- Verifiziere Rate-Limits auf Login, Reset, Suche und teuren Endpoints; verifiziere Payload- und Pagination-Caps; verifiziere Timeouts auf ausgehenden Abrufen. Siehe [API-Sicherheit](/cybersecurity/de/backend/api-security/).
+
+## Automatisierte Analyse
+
+| Methode | Was sie abdeckt | Was sie nicht beweisen kann |
+| --- | --- | --- |
+| **SAST** (Code-Analyse, z. B. Semgrep) | Injection-Muster, gefährliche APIs, hardcodete Secrets | Geschäftslogik-Fehler; Laufzeitkonfiguration |
+| **DAST** (OWASP ZAP, Burp Suite) | Bekannte CVEs, Fehlkonfigurationen, etwas Injection, Header-Probleme | Autorisierung (braucht Identitätskontext), Logik-Fehler |
+| **API-Fuzzing** (schema-bewusst) | Crashes, Typverwechslungen, Schema-Verstöße | Semantisch korrektes, aber unautorisiertes Verhalten |
+| **Secret-Scanning** (gitleaks, trufflehog) | Geleakte Schlüssel in Repos, Historie und CI-Ausgabe | Secrets im Laufzeitspeicher oder in Drittsystemen |
+| **Abhängigkeits-Audit** (SCA) | Bekannt verwundbare Pakete | Neuartige Angriffe; bösartige Pakete ohne CVEs |
+
+{% warning-box title="Werkzeuge sind keine Garantie" %}
+Ein sauberer Scan bedeutet „kein bekanntes Problem passte auf die Regeln“, nicht „keine Schwachstelle“. Autorisierungs-Bugs — die Risiko-Klasse Nr. 1 — passieren automatisierte Scans regelmäßig, weil kein Scanner sich als zwei Nutzer einloggt und vergleicht. Kombiniere pro Release mindestens ein manuelles Autorisierungs-Review mit automatisierten Gates.
+{% /warning-box %}
+
+## Verifikationskriterien für die CI
+
+Konkrete, automatisierbare Gates für eine Backend-Pipeline:
+
+1. **Autorisierungs-Tests:** jeder sensible Endpoint hat ein Eigentümer-/Nicht-Eigentümer-Testpaar (Lesen und Schreiben); die Suite lässt den Build bei Regressionen fehlschlagen.
+2. **SAST + Secret-Scanning:** läuft bei jedem Pull Request; neue Funde mit hoher Schwere blockieren den Merge.
+3. **Abhängigkeits-Audit:** schlägt bei hoch/kritisch fehl; Lockfile-Änderungen werden reviewed; neue Abhängigkeiten werden auf Install-Skripte geprüft.
+4. **DAST:** authentifizierter Baseline-Scan kritischer Abläufe in Staging besteht ohne Funde mit hoher Schwere.
+5. **Injection-Review:** jeder neue Query-Builder oder jede neue Befehls-Ausführung wird reviewed; Parametrisierung wird, wo praktikabel, durch Tests abgesichert.
+6. **Logging-Assertionen:** sicherheitsrelevante Ereignisse (Login-Fehler, Zugriffsverweigerung) werden in Tests geprüft — siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+
+## Praxis
+
+Das Portal hat eine isolierte Übung zum objektbezogenen Zugriffskontroll-Test: die [Backend-Übungsumgebung](/portal/de/practice/backend/) vergleicht eine ungeprüfte Abfrage mit einer Eigentümerschafts-Prüfung unter Verwendung synthetischer Konten.
+
+## Verwandtes
+
+- [Security Checklist](/cybersecurity/de/backend/checklist/) — was zu verifizieren ist, Stufe für Stufe.
+- [Cheat Sheet](/cybersecurity/de/backend/cheat-sheet/) — die Kontrollen, die verifiziert werden.
+- [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) — wie getestete Funde triagiert werden.

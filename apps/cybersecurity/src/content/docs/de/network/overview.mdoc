@@ -1,0 +1,56 @@
+---
+slug: de/network/overview
+title: Netzwerksicherheit
+description: "Orientierung zur Netzwerksicherheit: Was die Disziplin abdeckt, warum sie wichtig ist, die wichtigsten Bedrohungen und Abwehrmaßnahmen sowie der Einstieg."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+**Netzwerksicherheit** schützt übertragene Daten und die Infrastruktur, die sie bewegt: die Protokolle zwischen Client und Server, die Netzwerke, auf denen Anwendungen laufen, sowie die DNS- und Wireless-Schichten, auf die alle angewiesen sind. Wo Application Security Code verteidigt, verteidigt die Netzwerksicherheit den Pfad — und geht davon aus, dass der Pfad observierbar, abfangbar und manchmal feindlich ist.
+
+Das Risiko ist konkret: ein flaches Netzwerk macht aus einem kompromittierten Server durch laterale Bewegung einen vollständigen Breach, eine ungeprüfte DNS-Antwort leitet Nutzer zu Angreifer-Infrastruktur um, und ein unverschlüsseltes WLAN macht die Zugangsdaten aller verbundenen Geräte für jeden in Reichweite lesbar.
+
+{% cardgrid %}
+{% linkcard title="Quick Dive" href="/cybersecurity/de/network/quick-dive/" description="Verstehe die Grundlagen in 10–15 Minuten." /%}
+{% linkcard title="Cheat Sheet" href="/cybersecurity/de/network/cheat-sheet/" description="Finde schnell Antworten: Firewalls, TLS, DNS, Wireless, Segmentierung." /%}
+{% linkcard title="Security Checklist" href="/cybersecurity/de/network/checklist/" description="Verifiziere Design, Konfiguration und Betrieb." /%}
+{% /cardgrid %}
+
+## Was die Netzwerksicherheit schützt
+
+- **Übertragene Daten** — Zugangsdaten, Sessions und Kundendaten, die Netzwerke durchqueren.
+- **Integrität der Infrastruktur** — Server, DNS, Wireless und Cloud-Netzwerk, von denen Anwendungen abhängen.
+- **Verfügbarkeit** — Widerstandsfähigkeit gegen Störung (DDoS) und Degradation.
+- **Blast Radius** — Segmentierung entscheidet, wie weit ein Angreifer nach dem ersten Kompromiss kommt.
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | In einem Satz | Deep Dive |
+| --- | --- | --- |
+| MITM, ARP- und DNS-Spoofing | Der Angreifer platziert sich zwischen den Kommunikationspartnern | [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/) |
+| DDoS | Volumen- oder Protokollmissbrauch legt Dienste lahm | [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/) |
+| Flache Netzwerke, schwache Segmentierung | Ein Kompromiss erreicht alles | [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/) |
+| DNS-Missbrauch | Poisoning, Hijacking, verwaiste Records | [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/) · [Subdomain Takeover](/cybersecurity/de/network/subdomain-takeover/) |
+| Schwaches oder fehlkonfiguriertes TLS | Verschlüsselte Daten, die abgefangen oder downgegradet werden können | [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/) |
+| Rogue oder schwaches WLAN | Evil Twins und schwache Verschlüsselung geben Zugangsdaten preis | [Wireless-Sicherheit](/cybersecurity/de/network/wireless-security/) |
+
+## Umfang
+
+**Im Umfang:** Netzwerkprotokolle und ihre Sicherheit (IP, TCP, DNS, TLS, WLAN), Firewall- und Segmentierungs-Design, IDS/IPS und Netzwerk-Monitoring, VPN/ZTNA-Zugriff und Wireless-Infrastruktur.
+
+**Nicht im Umfang:** Anwendungscode ([Backend-Sicherheit](/cybersecurity/de/backend/overview/)), Browser-Verhalten ([Frontend-Sicherheit](/cybersecurity/de/frontend/overview/)) und Cloud-Plattform-Konfiguration ([Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/)). Netzwerk-Kontrollen und Anwendungs-Kontrollen überschneiden sich — Egress-Filterung begrenzt SSRF, TLS schützt API-Traffic — aber jede Disziplin besitzt ihre Schicht.
+
+## Verhältnis zu anderen Disziplinen
+
+- **Backend-Sicherheit:** SSRF macht aus Anwendungs-Bugs Netzwerk-Pivoting; Egress-Kontrollen und Segmentierung begrenzen den Schaden. Siehe [SSRF](/cybersecurity/de/backend/ssrf/).
+- **Betrieb:** Netzwerk-Telemetrie — Flow-Logs, DNS-Logs, IDS-Alarme — ist eine primäre Erkennungsquelle.
+- **IoT und OT:** operative Umgebungen brauchen angepasste Kontrollen für Sicherheit und Kontinuität; siehe die OT/IoT-Supply-Chain-App.
+
+## Womit du anfangen solltest
+
+1. [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/) — der Stack und wo Bedrohungen auf jeder Schicht liegen.
+2. [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/) — was Verteidiger erkennen müssen.
+3. [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/) — der mehrschichtige Kontrollsatz.
+4. [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/) — Blast-Radius-Kontrolle.
+5. [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/) — die zwei Protokolle, von denen alles abhängt.

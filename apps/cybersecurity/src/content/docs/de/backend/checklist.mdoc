@@ -1,0 +1,54 @@
+---
+slug: de/backend/checklist
+title: Backend-Sicherheit – Security Checklist
+description: Verifizierbare Prüfpunkte für Backend-Sicherheit in Design, Entwicklung, Konfiguration, Deployment, Betrieb, Testing und Incident Response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Diese Checklist hilft beim Designen, Implementieren, Betreiben oder Reviewen einer serverseitigen Anwendung oder API. Jeder Punkt ist als überprüfbare Aussage formuliert; Links führen zur Erklärung des zugrundeliegenden Risikos. Nicht jeder Punkt gilt für jedes Projekt – überspringe bewusst, nicht stillschweigend.
+
+## Design
+
+- [ ] Verifiziere, dass jede Vertrauensgrenze identifiziert ist: öffentliche Endpoints, authentifizierte Endpoints, Admin-Oberflächen, Webhooks, Drittanbieter-Integrationen und die Daten, die sie tragen.
+- [ ] Verifiziere, dass Authentifizierung und Autorisierung **serverseitig** mit Deny-by-default-Routing definiert sind; öffentliche Endpoints sind eine explizite Entscheidung, kein Zufall. Siehe [Zugriffskontrolle](/cybersecurity/de/backend/access-control/).
+- [ ] Verifiziere, dass sensible Datenflüsse kartiert sind: was wird in welchen Feldern gespeichert, verschlüsselt oder gehasht, und ob es überhaupt benötigt wird.
+- [ ] Verifiziere, dass Missbrauchsfälle der Geschäftslogik berücksichtigt werden (Quota-Limits, Race Conditions, Überspringen von Workflows) — Scanner finden diese nicht. Siehe [OWASP Top 10 A06 Insecure Design](https://owasp.org/Top10/2025/A06_2025-Insecure_Design/).
+- [ ] Verifiziere, dass die Session- und Token-Strategie vor der Implementierung feststeht: Lebensdauern, Rotation, Revocation, Speicherung. Siehe [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/).
+
+## Entwicklung
+
+- [ ] Verifiziere, dass jeder Datenbankaufruf parametrisiert ist oder über ein ORM mit gebundenen Parametern gebaut wird; keine String-Konkatenation von Input in Queries oder Befehle. Siehe [Injection](/cybersecurity/de/backend/injection/).
+- [ ] Verifiziere, dass Objektzugriff auf jeder Anfrage auf den authentifizierten Nutzer eingeschränkt ist (Eigentümerschafts- oder Tenant-Prüfung), nicht nur beim Login.
+- [ ] Verifiziere, dass Request-Bodys nur erlaubte Felder binden; `role`, `isAdmin` und balance-artige Felder sind nie vom Client setzbar.
+- [ ] Verifiziere, dass Datei-Uploads inhaltsbasiert typgeprüft werden, außerhalb des Web-Roots mit generierten Namen gespeichert und sicher ausgeliefert werden. Siehe [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/).
+- [ ] Verifiziere, dass keine Secrets hardcodet, committet oder geloggt werden; Konfiguration kommt aus einem Secrets-Manager oder injizierter Umgebung. Siehe [Secrets & Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+- [ ] Verifiziere, dass ausgehende Anfragen (Webhooks, URL-Vorschauen, Integrationen) ihr Ziel gegen eine Allowlist prüfen. Siehe [SSRF](/cybersecurity/de/backend/ssrf/).
+
+## Konfiguration & Deployment
+
+- [ ] Verifiziere, dass TLS erzwungen wird (nur HTTPS, moderne Protokolle und Ciphers, HSTS auf öffentlichen Sites) und dass interner Dienstverkehr verschlüsselt ist, wo das Bedrohungsmodell es erfordert.
+- [ ] Verifiziere, dass Fehlerantworten generisch sind; Stack-Traces, SQL und interne Hostnamen erreichen nie Clients.
+- [ ] Verifiziere, dass Security-Logging aktiviert ist: Authentifizierungs-Ereignisse, Zugriffsverweigerungen, Validierungs-Fehler, Admin-Aktionen — ohne Secrets oder sensible Payloads. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+- [ ] Verifiziere, dass Rate-Limiting und Ressourcenlimits (Payload-Größe, Pagination-Caps, Timeouts) auf öffentlichen Endpoints konfiguriert sind. Siehe [API-Sicherheit](/cybersecurity/de/backend/api-security/).
+- [ ] Verifiziere, dass Abhängigkeiten aktuell und in der CI auditiert sind und dass Deserialisierung nicht vertrauenswürdiger Daten per Design fehlt.
+
+## Betrieb
+
+- [ ] Verifiziere, dass Secrets nach Zeitplan und bei Verdacht rotiert werden und dass Repository-/Historien-Scanning Lecks erkennt.
+- [ ] Verifiziere, dass Monitoring die A09:2025-Signale abdeckt: Spitzen bei Auth-Fehlern, Autorisierungs-Verweigerungen, ungewöhnlicher Egress, Anomalien bei der Fehlerquote — mit Alarmen, auf die jemand reagiert.
+- [ ] Verifiziere, dass Sessions und Tokens widerrufbar sind (Logout überall, Schlüsselrotation) und dass Revocation getestet wird.
+- [ ] Verifiziere, dass Backups verschlüsselt und zugriffskontrolliert sind und dass Wiederherstellung getestet wird.
+
+## Testing
+
+- [ ] Verifiziere, dass die Kriterien des [Testing-Guides](/cybersecurity/de/backend/testing/) erfüllt sind: Zwei-Konto-Autorisierungstests, Injection-Probes in einer autorisierten Umgebung, Abhängigkeits-Audit.
+- [ ] Verifiziere, dass automatisierte Prüfungen (SAST, DAST, API-Fuzzing, Secret-Scanning) in der CI laufen und bei Regressionen den Build fehlschlagen lassen.
+- [ ] Verifiziere, dass Autorisierungs-Regressionen Tests haben: jeder sensible Endpoint hat ein Eigentümer-/Nicht-Eigentümer-Testpaar.
+
+## Incident Response
+
+- [ ] Verifiziere, dass ein Backend-Incident-Plan existiert: eindämmen (Sessions/Schlüssel widerrufen, Endpoints deaktivieren), bewerten (Logs, Datenumfang), beheben, Regressionstests ergänzen. Siehe [Incident Response](/cybersecurity/de/devsecops/incident-response/).
+- [ ] Verifiziere, dass Prozeduren bei Kompromittierung von Zugangsdaten und Secrets die Rotation aller betroffenen Secrets und erzwungene Session-Invalidierung abdecken.
+- [ ] Verifiziere, dass Schritte zur Bewertung eines Datenlecks (welche Daten, wessen, Meldepflichten) vor einem Incident definiert sind, nicht während eines.
