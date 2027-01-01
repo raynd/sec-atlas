@@ -1,0 +1,95 @@
+---
+slug: en/governance/cheat-sheet
+title: Security Governance — Cheat Sheet
+description: "Practical quick reference for security governance: risk ownership, the risk-management cycle, policy hierarchy, evidence and assurance, third-party risk and reporting."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is a quick reference for security governance: the decisions, roles and evidence that make security accountable. Each point links to the guide that explains it. The [Quick Dive](/governance/en/governance/quick-dive/) introduces the *why* behind these practices.
+
+## Core principles
+
+- **Name the risk owner.** Every significant risk has one accountable person who decides its fate.
+- **Decide, do not just assess.** A risk register without treatment decisions is a list, not governance.
+- **Policy sets direction, standards set detail.** Keep the hierarchy clean and enforceable.
+- **Evidence over assertion.** Show that controls operate — logs, tickets, review records.
+- **Proportionality.** Spend assurance effort where the risk and consequence are highest.
+
+## Risk management
+
+- Define risk appetite at leadership level so owners know what they may accept. See [Security Risk Management](/governance/en/governance/risk-management/).
+- Run the cycle deliberately: identify → assess → treat → monitor, and revisit on change.
+- Record assessments in a risk register with owner, decision and review date.
+- Treat risks explicitly: accept, mitigate, transfer or avoid — silence is not a decision.
+- Escalate risks that exceed an owner's appetite instead of letting them stagnate.
+
+## Roles and accountability
+
+- Separate the roles: business owners decide, security advises and enables, audit verifies independently.
+- Make accountability explicit (for example a RACI) for security-relevant decisions and incidents.
+- Give risk owners the authority and budget to act on their decisions.
+- Report to a body that can steer: leadership, a risk committee or a board — not just a mailing list.
+
+## Policy hierarchy
+
+- Keep one clear chain: framework → policy → standard → guideline → procedure. See [Standards, frameworks & regulations](/portal/en/reference/standards-and-regulations/).
+- Policies state intent and rules; standards state mandatory specifics; procedures state steps.
+- Review policies on a schedule and after significant change; date and version them.
+- Make policies usable: short, searchable, and linked to the tools and processes that implement them.
+
+## Evidence and assurance
+
+- Define what "done" means for each control and what artefact proves it operates.
+- Distinguish design effectiveness (is it built right?) from operating effectiveness (does it run?).
+- Use independent review or audit for high-risk areas; self-assessment alone is weak assurance.
+- Keep evidence retrievable: scattered screenshots are not an assurance case.
+
+## Third-party risk
+
+- Inventory suppliers and services that touch your data, systems or processes. See [Third-Party and Supplier Risk](/governance/en/governance/third-party-risk/).
+- Assess by criticality and exposure, not by a one-size questionnaire for everyone.
+- Put security, breach notification and audit rights into contracts where it matters.
+- Monitor critical suppliers and plan exit; concentration risk is a governance issue.
+
+## Metrics and reporting
+
+- Measure outcomes and risk movement, not activity counts: fewer open critical risks beats more policies written.
+- Report in business terms: exposure, trend, decisions needed — not tool dashboards.
+- Agree indicators with the accountable body so reporting drives decisions.
+- Revisit metrics regularly; stale indicators hide drift.
+
+## Avoid these mistakes
+
+- Governance as a document factory: many policies, no decisions or evidence.
+- "Security owns all the risk", so business owners never decide.
+- Framework adoption as a checkbox exercise, disconnected from actual risk.
+- Assurance by questionnaire only, with no verification of what operates.
+- Reporting activity instead of risk, so leadership cannot steer.
+
+## Verification reminders
+
+- Can you name the owner and current decision for your top five risks?
+- When was the risk register last reviewed, and how many entries are overdue?
+- Can you produce evidence that a critical control operated this quarter?
+- Which suppliers could disrupt you most, and when were they last assessed?
+- Does your latest report show risk trend and decisions needed — or only activity?
+
+## Related deep dives
+
+- [Security Risk Management](/governance/en/governance/risk-management/) — the core governance process in depth.
+- [Third-Party and Supplier Risk](/governance/en/governance/third-party-risk/) — managing external dependencies.
+- [Non-Technical Cybersecurity Domains](/governance/en/cybersecurity-domain/non-technical/overview/) — how governance connects to privacy, people and continuity.
+- [Standards, Frameworks and References](/cybersecurity/en/references/overview/) — the frameworks governance maps to.
+
+## Authoritative references
+
+- [NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework) — the Govern function formalises oversight, roles and risk strategy.
+- [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) — certifiable ISMS: leadership, context, risk and improvement clauses.
+- [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) — control guidance, including supplier relationships (5.19–5.23).
+- [COBIT (ISACA)](https://www.isaca.org/resources/cobit) — enterprise IT governance and management objectives linked to risk.
+- [BSI — IT-Grundschutz](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/it-grundschutz_node.html) — German methodology including management and organisation modules.

@@ -1,0 +1,120 @@
+---
+slug: en/governance/risk-management
+title: Security Risk Management
+description: "The governance process behind security decisions: risk appetite, the identify–assess–treat–monitor cycle, the risk register, treatment options and how risk owners decide."
+sidebar:
+  order: 5
+  label: Risk Management
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Security Governance — Quick Dive](/governance/en/governance/quick-dive/) explains where risk management sits among decision rights, accountability and oversight.
+- **Practice:** the [Security Checklist](/governance/en/governance/checklist/) turns the cycle into verifiable steps you can run against your organisation.
+- **Context:** [Threat modeling](/cybersecurity/en/fundamentals/threat-modeling/) is the technical practice that feeds design-level risks into this process.
+{% /related-concepts %}
+
+Security risk management is the process by which an organisation decides which security risks it can live with, and how it reduces the ones it cannot. It is the engine of governance: policy sets direction, but risk management turns that direction into concrete decisions about named risks, owned by named people. Without it, security is a list of worries; with it, security is a set of accountable choices.
+
+{% aside type="tip" title="TL;DR" %}
+- **Risk is context-bound.** Likelihood and impact depend on *your* assets, exposure and controls — there is no universal risk equation.
+- **Run the cycle deliberately:** identify → assess → treat → monitor, and revisit it on significant change, not just on a calendar.
+- **Every risk needs an owner** with the authority and budget to decide its fate.
+- **Treat explicitly:** accept, mitigate, transfer or avoid — and record the decision, the owner and the review date.
+- **The register is a decision log,** not a spreadsheet graveyard: a score without a decision is not risk management.
+{% /aside %}
+
+## Why risk management is a governance function
+
+Security teams cannot own every risk. A vulnerability in a business application is a decision about budget, downtime and product speed — and that decision belongs to the people who run the business. Risk management gives them a structured way to make it:
+
+- **It connects technical findings to business decisions.** A CVSS score is a severity rating; risk management asks what that severity means for *your* objectives.
+- **It makes trade-offs explicit.** Accepting a risk is a legitimate outcome when it is a conscious, owned decision rather than an oversight.
+- **It directs effort.** Finite security budget goes where risk and consequence are highest, not where the loudest tool screams.
+- **It produces evidence.** A register with decisions, owners and review dates is an assurance artefact; a vague "we manage risk" is not.
+
+See [Non-Technical Cybersecurity Domains](/governance/en/cybersecurity-domain/non-technical/overview/) for how this fits with privacy, people and continuity.
+
+## Risk appetite and tolerance
+
+**Risk appetite** is the amount and type of risk an organisation is willing to accept in pursuit of its objectives. **Risk tolerance** is the acceptable deviation around that appetite for a specific area. Both are leadership decisions:
+
+- Without a defined appetite, risk owners cannot tell whether a risk is acceptable — so everything gets escalated or nothing does.
+- Appetite should be expressed in terms owners understand: "we do not accept unpatched internet-facing systems with known exploitation", "we accept short outages of internal tools, not of the payment path".
+- Tolerance bands turn appetite into thresholds: when a risk crosses a band, it escalates to the body that can decide.
+
+Define appetite once, at a level that can steer, and revisit it when strategy changes. See the [Cheat Sheet](/governance/en/governance/cheat-sheet/) for the condensed version.
+
+## The risk management cycle
+
+{% steps %}
+1. **Identify** — establish what can go wrong: assets and their value, threats that target them, vulnerabilities that expose them, and scenarios that combine them. Use both event-based (what could happen?) and asset-based (what do we have?) starting points.
+2. **Assess** — estimate likelihood and impact *in your context*, accounting for existing controls. Record the method and the criteria so results are comparable and reviewable.
+3. **Treat** — choose an option for each risk that exceeds appetite: mitigate with controls, avoid by removing the cause, transfer or share the impact, or accept with an owner and a review date.
+4. **Monitor** — watch for change: new threats, new exposures, control drift and incidents. Feed lessons back into the next assessment.
+{% /steps %}
+
+The cycle is iterative, not a one-off project. A risk assessed today can change next quarter when a supplier is acquired, a feature ships or a new exploit is published.
+
+## The risk register
+
+The register is the working record of the process. A useful entry carries:
+
+| Field | Why it matters |
+| --- | --- |
+| **Risk description** | A scenario in context, not a bare CVE or a vague worry. |
+| **Owner** | The person who decides the risk's fate — a named individual, not a team. |
+| **Likelihood & impact** | Your assessment, with the method noted so it can be reviewed. |
+| **Treatment decision** | Accept, mitigate, transfer or avoid — an explicit choice. |
+| **Controls & plan** | What reduces the risk, who implements it, by when. |
+| **Review date** | When the decision is revisited, so risks do not stagnate. |
+
+Two failure patterns to avoid: a register that is filled once and never revisited, and a register that records scores but no decisions. Either way, the organisation learns nothing about whether it is actually safer.
+
+## Treatment options
+
+| Strategy | Meaning | Example |
+| --- | --- | --- |
+| **Mitigate** (reduce) | Add or strengthen controls to lower likelihood or impact | Enforce MFA and patch internet-facing services |
+| **Avoid** (eliminate) | Remove the feature, data or flow that creates the risk | Stop storing card data; use a provider's hosted fields |
+| **Transfer** (share) | Shift part of the impact to a third party | Cyber insurance; outsource processing to a certified provider |
+| **Accept** (retain) | Consciously live with the residual risk | Low-risk finding on an internal tool, accepted by the product owner with a review date |
+
+Every decision needs an owner and a record. An accepted risk without an owner is just an ignored risk. Note that transferring a risk to a supplier does not remove it — it moves it, which is why [third-party risk](/governance/en/governance/third-party-risk/) is part of the same discipline.
+
+## Qualitative versus quantitative assessment
+
+- **Qualitative** methods (likelihood/impact matrices, ordinal scales) are fast, cheap and good for prioritisation and communication. Their weakness: multiplying ranked categories produces a prioritisation score, not a probability or a financial estimate.
+- **Quantitative** methods (e.g. FAIR, loss expectancy, Monte Carlo) estimate numbers like annualised loss. Their strength is speaking the language of finance; their weakness is false precision when inputs are guesses.
+- **Neither is "correct".** Calibrate scales and thresholds to your appetite and decision process. What matters is that the method is defined, applied consistently and reviewed — not that the numbers look scientific.
+
+{% aside type="caution" title="Severity is not risk" %}
+A CVSS score rates the severity of a vulnerability in general. Risk depends on your context: a critical CVE in a library function you never call may be low risk, while a "medium" exposure of all customer invoices may be critical. See [Vulnerability Management](/cybersecurity/en/devsecops/vulnerability-management/) for the technical side.
+{% /aside %}
+
+## Escalation and decision rights
+
+Risk management only works if decisions land at the right level:
+
+- **Risk owners** decide within their appetite and budget; they are business leaders, not the security team.
+- **Security advises and enables** — it frames options, surfaces evidence and challenges assumptions, but does not own business risk by default.
+- **A steering body** (leadership, risk committee, board) decides on risks that exceed appetite or cross boundaries, and approves the appetite itself.
+- **Escalation is a feature.** A risk that stalls because no one at the right level can decide it is a governance failure, not a technical one.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Treating the register as bureaucracy: filled once, never revisited, no decisions recorded.
+- Letting "the security team" own every risk, so business decisions never get made.
+- Confusing assessment with outcome — a scored risk that is never treated is not managed.
+- Multiplying ranked categories and calling the result a probability or a financial loss.
+- Ignoring third-party and supply-chain risk, which arrives through suppliers you did not assess.
+- Setting no appetite, so every risk is either over-engineered or silently ignored.
+{% /warning-box %}
+
+## References
+
+- [ISO/IEC 27005:2022 — Guidance on managing information security risks](https://www.iso.org/standard/80585.html) — the ISO risk-management guidance aligned with ISO/IEC 27001 and ISO 31000.
+- [ISO 31000:2018 — Risk management, Guidelines](https://www.iso.org/standard/65694.html) — the generic risk-management framework this discipline adapts.
+- [NIST SP 800-30 Rev. 1 — Guide for Conducting Risk Assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final) — a structured risk-assessment method.
+- [NIST Risk Management Framework (RMF)](https://csrc.nist.gov/projects/risk-management) — the categorise–select–implement–assess–authorize–monitor lifecycle.
+- [BSI-Standard 200-3 — Risikoanalyse auf der Basis von IT-Grundschutz](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/BSI-Standards/BSI-Standard-200-3-Risikomanagement/bsi-standard-200-3-risikomanagement_node.html) — the German risk-analysis methodology.

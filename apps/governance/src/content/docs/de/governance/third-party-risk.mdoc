@@ -1,0 +1,98 @@
+---
+slug: de/governance/third-party-risk
+title: Drittanbieter- und Zulieferer-Risiken
+description: "Warum Verstöße über Zulieferer kommen, wie du Anbieter inventarisierst und priorisierst, Due Diligence vor der Unterschrift, relevante Vertragsklauseln, kontinuierliche Überwachung und Klumpenrisiken."
+sidebar:
+  order: 6
+  label: Drittanbieter-Risiken
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Sicherheits-Risikomanagement](/governance/de/governance/risk-management/) — Drittanbieter-Risiken sind eine der Risikokategorien, die dieser Prozess abdecken muss, keine eigene Disziplin.
+- **Praxis:** Die [Security Checklist](/governance/de/governance/checklist/) enthält die überprüfbaren Schritte für Anbieter-Inventar und -Review.
+- **Kontext:** [Dependency- & Supply-Chain-Sicherheit](/cybersecurity/de/frontend/dependency-supply-chain/) behandelt die technische Seite von Software-Lieferketten; diese Seite behandelt die organisatorische Seite.
+{% /related-concepts %}
+
+Die meisten Organisationen werden nicht durch ihren eigenen Code kompromittiert. Sie werden über einen Zulieferer kompromittiert: einen Managed Service mit schwachen Zugängen, eine Software-Komponente, die niemand inventarisiert hat, einen Auftragnehmer mit Zugriffen, die das Projekt überdauert haben. Drittanbieter-Risiken sind die Governance-Disziplin, die Abhängigkeiten sichtbar zu machen, zu bewerten und zu kontrollieren, auf denen die Organisation läuft, aber die sie nicht besitzt.
+
+{% aside type="tip" title="TL;DR" %}
+- **Du kannst nicht managen, was du nicht siehst.** Das erste Control ist ein Inventar der Zulieferer und Dienste, die deine Daten, Systeme oder Prozesse berühren.
+- **Nach Kritikalität priorisieren.** Ein Payroll-Prozessor und ein Bürobedarfslieferant verdienen keine gleiche Due Diligence.
+- **Bewerte vor der Unterschrift,** nicht nachdem die Integration live ist — die Verhandlungsposition verschwindet mit der Unterschrift.
+- **Verträge tragen Sicherheit:** Anforderungen, Verstoßmeldung, Audit-Rechte, Datenbehandlung und Exit-Pflichten.
+- **Überwachung ist kontinuierlich.** Die Sicherheitslage eines Zulieferers ändert sich nach dem Onboarding; prüfe nach Zeitplan und anlassbezogen neu.
+{% /aside %}
+
+## Warum das ein Governance-Problem ist
+
+Eine Zulieferer-Beziehung ist eine Geschäftsentscheidung — Procurement unterschreibt, das Business konsumiert den Dienst — aber das Risiko landet bei Sicherheit und bei der Organisation als Ganzes. Drei Muster machen Drittanbieter gefährlich:
+
+- **Zugriff.** Zulieferer halten Zugangsdaten, Integrationen und oft Daten. [SolarWinds Orion](/incident-archive/de/incidents/solarwinds-orion-2020/) zeigte, wie ein vertrautes Build-Tool zum Lieferkanal in Tausende Kunden wird.
+- **Undurchsichtigkeit.** Du erbst Risiko, das du nicht vollständig siehst: die Zulieferer deines Zulieferers, deren Patch-Verhalten, deren Insider-Threats.
+- **Klumpenrisiko.** Wenn ein Anbieter alles betreibt — Cloud, Identität, E-Mail — wird ein einzelner Ausfall oder Kompromittierung zum organisationsweiten Ereignis.
+
+Die [tj-actions-Kompromittierung](/incident-archive/de/incidents/tj-actions-supply-chain-2025/) ist die Software-Version: eine weit verbreitete GitHub Action, Tausende betroffene CI-Pipelines. Siehe [OT, IoT und Lieferketten](/ot-iot-supply-chain/de/ot-iot-supply-chain/overview/) für die Hardware- und Industrieversion.
+
+## Inventar und Priorisierung
+
+Beginne mit Sichtbarkeit. Baue und pflege ein Inventar der Drittparteien, die deine Daten, Systeme oder Prozesse berühren, und priorisiere sie dann:
+
+| Stufe | Definition | Typische Behandlung |
+| --- | --- | --- |
+| **Kritisch** | Verarbeitet Daten, für die du die Verantwortung trägst, oder ist Single Point of Failure für den Betrieb | Vollständige Bewertung, Vertragsklauseln, kontinuierliche Überwachung, Exit-Plan |
+| **Wichtig** | Relevanter Zugriff oder Abhängigkeit, aber Workaround existiert | Fragebogen oder Nachweisprüfung beim Onboarding, regelmäßiger Re-Check |
+| **Niedrig** | Minimaler Zugriff, keine sensiblen Daten | Leichte Prüfung, Standard-Vertragsbedingungen |
+
+Das Inventar ist ein lebendes Dokument: Neue Dienste entstehen durch Procurement, durch Shadow IT und durch Entwickler, die einfach ein Paket installieren. Binde Onboarding und [Dependency-Management](/cybersecurity/de/frontend/dependency-supply-chain/) in diesen Prozess ein.
+
+## Due Diligence vor der Unterschrift
+
+Die Bewertung findet statt, solange du noch Verhandlungsmasse hast — vor dem Vertrag, nicht nach der Integration:
+
+- **Fordere Nachweise, nicht Behauptungen.** Zertifizierungen (ISO/IEC 27001, SOC 2), Pen-Test-Zusammenfassungen oder Antworten auf einen standardisierten Fragebogen. Ein Zertifikat ohne Scope sagt dir wenig.
+- **Richte die Fragen nach der Stufe aus.** Kritische Zulieferer bekommen Architektur-, Vorfallhistorien-, Subunternehmer- und Datenfluss-Fragen; Low-Tier-Anbieter bekommen die Basics.
+- **Prüfe die Sub-Zulieferer.** Das Risiko deines Zulieferers umfasst dessen Zulieferer — die BSI-C-SCRM-Beratung deckt diese zweite und dritte Stufe explizit ab.
+- **Dokumentiere die Entscheidung.** Bewertungsergebnis und akzeptierte Lücken gehören ins [Risikoregister](/governance/de/governance/risk-management/) mit Owner.
+
+## Verträge und geteilte Verantwortung
+
+Der Vertrag ist der Ort, an dem Sicherheitsanforderungen durchsetzbar werden. Mindestens sollte er kritische Beziehungen abdecken:
+
+- **Sicherheitsanforderungen** entsprechend der Stufe (Controls, Standards oder ein Referenzframework).
+- **Verstoßmeldung** mit definiertem Zeitplan — du kannst deine eigenen Meldepflichten nicht erfüllen, wenn ein Zulieferer dir Wochen später Bescheid gibt.
+- **Datenbehandlung:** Standort, Verarbeitungsgrenzen, Löschung und Rückgabe beim Exit.
+- **Audit- und Assurance-Rechte** oder das Recht, aktuelle Zertifizierungen zu erhalten.
+- **Sub-Processing-Transparenz** und Änderungsmitteilung.
+- **Exit-Pflichten:** Datenrückgabe, sichere Löschung, Transition-Support.
+
+Erinnere dich daran, was ein Vertrag nicht tut: Er macht den Zulieferer nicht sicher. Er macht ihn verantwortlich — was eine Voraussetzung ist, die Beziehung zu managen, aber kein Ersatz für die Bewertung.
+
+## Kontinuierliche Überwachung
+
+Onboarding ist ein Zeitpunkt; die Beziehung ist nicht. Überwache auf Veränderung:
+
+- **Geplanter Re-Review** für kritische und wichtige Stufen, abgestimmt auf Vertragserneuerung.
+- **Auslöser:** ein Zulieferer-Verstoß, eine große Übernahme, ein Wechsel bei Sub-Prozessoren, eine abgelaufene Zertifizierung.
+- **Operationale Signale:** eigene Vorfälle mit dem Zulieferer, Support-Qualität, unerklärliche Änderungen von Verhalten oder Datenflüssen.
+- **Exit-Bereitschaft:** Für kritische Abhängigkeiten wisse, wie du gehen würdest — Daten exportiert, Alternativen identifiziert, Runbook geschrieben.
+
+NIS2 macht Lieferkettensicherheit für erfasste Einrichtungen zur expliziten Pflicht, und das BSI-NIS2-Leitfadenpaket behandelt Anbieter-Management als zentrale C-SCRM-Praxis. Siehe [Standards und Regularien](/portal/de/reference/standards-and-regulations/) für die regulatorische Landschaft.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Kein Inventar: Die Organisation weiß nicht, welche Zulieferer sensible Daten berühren, bis ein Vorfall danach fragt.
+- Ein-Für-alle-Due-Diligence: derselbe tiefe Fragebogen für jeden Anbieter, sodass kritische Zulieferer nur dieselbe oberflächliche Prüfung bekommen wie der Rest.
+- Zertifikaten ohne Scope trauen oder einen SOC-2-Bericht als Ersatz für die eigene Bewertung behandeln.
+- Erst unterschreiben, dann bewerten — dann existiert die Integration und die Verhandlungsmasse ist weg.
+- Verträge ohne Verstoßmelde-Fristen, Audit-Rechte oder Exit-Pflichten.
+- Sub-Zulieferer und Klumpenrisiko ignorieren: ein Anbieter wird zum Single Point of Failure.
+{% /warning-box %}
+
+## References
+
+- [NIST SP 800-161 Rev. 1 (aktualisiert) — Cybersecurity Supply Chain Risk Management Practices](https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final) — die C-SCRM-Referenz: Strategie, Integration ins Risikomanagement und Anbieter-Bewertung.
+- [ISO/IEC 27036-2:2022 — Supplier relationships, Part 2: Requirements](https://www.iso.org/standard/82060.html) — Anforderungen für Definieren, Betreiben und Verbessern von Zulieferer-Beziehungen.
+- [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) — die Controls 5.19–5.23 behandeln Zulieferer-Beziehungen spezifisch.
+- [NIS2-Richtlinie (EUR-Lex)](https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng) — Art. 21 enthält Lieferkettensicherheit unter die geforderten Risikomanagement-Maßnahmen.
+- [BSI — NIS-2 Infopaket „Sichere Lieferkette"](https://bsi.bund.de/DE/Themen/Regulierte-Wirtschaft/NIS-2-regulierte-Unternehmen/NIS-2-Infopakete/NIS-2-Lieferkette/NIS-2-Lieferkette_node.html) — deutsche Beratung zu Anbieter-Management unter NIS2.

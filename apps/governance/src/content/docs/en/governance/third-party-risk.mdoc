@@ -1,0 +1,98 @@
+---
+slug: en/governance/third-party-risk
+title: Third-Party and Supplier Risk
+description: "Why breaches arrive through suppliers, how to inventory and tier vendors, due diligence before signing, contract clauses that matter, continuous monitoring and concentration risk."
+sidebar:
+  order: 6
+  label: Third-Party Risk
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Security Risk Management](/governance/en/governance/risk-management/) — third-party risk is one of the risk categories this process must cover, not a separate discipline.
+- **Practice:** the [Security Checklist](/governance/en/governance/checklist/) contains the verifiable steps for vendor inventory and review.
+- **Context:** [Dependency & supply-chain security](/cybersecurity/en/frontend/dependency-supply-chain/) covers the technical side of software supply chains; this page covers the organizational side.
+{% /related-concepts %}
+
+Most organisations do not get breached through their own code. They get breached through a supplier: a managed service with weak credentials, a software component nobody inventoried, a contractor with access that outlived the project. Third-party risk is the governance discipline of seeing, assessing and controlling the dependencies your organisation runs on but does not own.
+
+{% aside type="tip" title="TL;DR" %}
+- **You cannot manage what you cannot see.** The first control is an inventory of suppliers and services that touch your data, systems or processes.
+- **Tier by criticality.** A payroll processor and a stationery vendor do not deserve the same due diligence.
+- **Assess before you sign,** not after the integration is live — leverage disappears at signature.
+- **Contracts carry security:** requirements, breach notification, audit rights, data handling and exit obligations.
+- **Monitoring is continuous.** A supplier's security posture changes after onboarding; re-check on a schedule and on trigger events.
+{% /aside %}
+
+## Why this is a governance problem
+
+A supplier relationship is a business decision — procurement signs, the business consumes the service — but the risk lands on security and on the organisation as a whole. Three patterns make third parties dangerous:
+
+- **Access.** Suppliers hold credentials, integrations and often data. [SolarWinds Orion](/incident-archive/en/incidents/solarwinds-orion-2020/) showed how a trusted build tool becomes a delivery channel into thousands of customers.
+- **Opacity.** You inherit risk you cannot fully see: a supplier's own suppliers, their patching habits, their insider threats.
+- **Concentration.** When one provider runs everything — cloud, identity, email — a single failure or compromise becomes an organisation-wide event.
+
+The [tj-actions compromise](/incident-archive/en/incidents/tj-actions-supply-chain-2025/) is the software version: one widely used GitHub Action, thousands of affected CI pipelines. See [OT, IoT and supply chains](/ot-iot-supply-chain/en/ot-iot-supply-chain/overview/) for the hardware and industrial variant.
+
+## Inventory and tiering
+
+Start with visibility. Build and maintain an inventory of third parties that touch your data, systems or processes, then tier them:
+
+| Tier | Definition | Typical treatment |
+| --- | --- | --- |
+| **Critical** | Processes data you are accountable for, or a single point of failure for operations | Full assessment, contract clauses, continuous monitoring, exit plan |
+| **Important** | Meaningful access or dependency, but workaround exists | Questionnaire or evidence review at onboarding, periodic re-check |
+| **Low** | Minimal access, no sensitive data | Lightweight review, standard contract terms |
+
+The inventory is a living document: new services appear through procurement, through shadow IT, and through developers who simply install a package. Feed onboarding and [dependency management](/cybersecurity/en/frontend/dependency-supply-chain/) into it.
+
+## Due diligence before signing
+
+Assessment happens while you still have leverage — before the contract, not after the integration:
+
+- **Ask for evidence, not claims.** Certifications (ISO/IEC 27001, SOC 2), penetration-test summaries, or answers to a standardised questionnaire. A certificate without scope tells you little.
+- **Match the questions to the tier.** Critical suppliers get architecture, incident history, sub-processor lists and data-flow questions; low-tier vendors get the basics.
+- **Check the sub-suppliers.** Your supplier's risk includes their suppliers — the BSI C-SCRM guidance explicitly covers this second and third tier.
+- **Record the decision.** The assessment result and any accepted gaps belong in the [risk register](/governance/en/governance/risk-management/) with an owner.
+
+## Contracts and shared responsibility
+
+The contract is where security requirements become enforceable. At minimum, critical relationships should cover:
+
+- **Security requirements** appropriate to the tier (controls, standards, or a reference framework).
+- **Breach notification** with a defined timeline — you cannot meet your own reporting duties if a supplier tells you weeks later.
+- **Data handling:** location, processing limits, deletion and return at exit.
+- **Audit and assurance rights,** or the right to receive current certifications.
+- **Sub-processing transparency** and change notification.
+- **Exit obligations:** data return, secure deletion, transition support.
+
+Remember what a contract does not do: it does not make the supplier secure. It makes them accountable, which is a precondition for managing the relationship — not a substitute for assessing it.
+
+## Continuous monitoring
+
+Onboarding is a point in time; the relationship is not. Monitor for change:
+
+- **Scheduled re-review** for critical and important tiers, aligned with contract renewal.
+- **Trigger events:** a supplier breach, a major acquisition, a change in sub-processors, a lapsed certification.
+- **Operational signals:** your own incidents involving the supplier, support quality, unexplained changes in behaviour or data flows.
+- **Exit readiness:** for critical dependencies, know how you would leave — data exported, alternatives identified, runbook written.
+
+NIS2 makes supply-chain security an explicit obligation for in-scope entities, and the BSI's NIS2 guidance package treats supplier management as a core C-SCRM practice. See [Standards and regulations](/portal/en/reference/standards-and-regulations/) for the regulatory landscape.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- No inventory: the organisation does not know which suppliers touch sensitive data until an incident asks.
+- One-size-fits-all diligence: deep questionnaires for every vendor, so critical ones get the same shallow treatment as the rest.
+- Trusting certificates without scope, or treating a SOC 2 report as a substitute for your own assessment.
+- Signing first, assessing later — by then the integration exists and the leverage is gone.
+- Contracts without breach-notification timelines, audit rights or exit obligations.
+- Ignoring sub-suppliers and concentration risk: one provider becomes the single point of failure.
+{% /warning-box %}
+
+## References
+
+- [NIST SP 800-161 Rev. 1 (updated) — Cybersecurity Supply Chain Risk Management Practices](https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final) — the C-SCRM reference: strategy, integration into risk management, and supplier assessment.
+- [ISO/IEC 27036-2:2022 — Supplier relationships, Part 2: Requirements](https://www.iso.org/standard/82060.html) — requirements for defining, operating and improving supplier relationships.
+- [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) — controls 5.19–5.23 cover supplier relationships specifically.
+- [NIS2 Directive (EUR-Lex)](https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng) — Art. 21 includes supply-chain security among required risk-management measures.
+- [BSI — NIS2 information package on secure supply chains](https://www.bsi.bund.de/DE/Themen/Regulierte-Wirtschaft/NIS-2-regulierte-Unternehmen/NIS-2-Infopakete/NIS-2-Lieferkette/NIS-2-Lieferkette_node.html) — German guidance on supplier management under NIS2.

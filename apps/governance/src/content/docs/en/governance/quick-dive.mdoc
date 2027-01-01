@@ -1,0 +1,64 @@
+---
+slug: en/governance/quick-dive
+title: Security Governance — Quick Dive
+description: "Understand security governance in 10–15 minutes: who owns risk, how decisions are made, what a policy hierarchy is and why evidence matters more than assertions."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Security governance is the system by which an organisation decides what security means for it, who is accountable, and how it proves the decisions work. This quick dive gives you the vocabulary and the mental model; it is an orientation, not a procedure. Every point links to a deeper explanation.
+
+## Key terms
+
+| Term | Meaning |
+| --- | --- |
+| **Governance** | The system of decision rights, accountability and oversight that decides what security aims to achieve and whether it works. |
+| **Risk owner** | The person accountable for a risk: they decide to accept, mitigate, transfer or escalate it. Usually a business leader, not the security team. |
+| **Risk appetite** | The amount and type of risk an organisation is willing to accept in pursuit of its objectives. |
+| **Policy** | A high-level statement of management intent and rules. Sets direction; does not prescribe every detail. |
+| **Standard** | A mandatory, specific requirement that supports a policy (e.g. a configuration baseline). |
+| **Control** | A safeguard that manages a risk: preventive, detective, corrective or recovery-oriented. |
+| **Evidence** | Artefacts showing a control actually operates — logs, tickets, review records — not just that it is documented. |
+| **Assurance** | The organised confidence that controls work: audits, reviews, testing and metrics. |
+
+## Core principles
+
+{% key-takeaway title="The rules that make governance work" %}
+1. **Security is a leadership responsibility.** Technical teams implement controls; governance decides what matters, funds it and holds owners accountable.
+2. **Every risk needs an owner.** A risk with no named owner is a risk nobody decides on. Ownership is what turns assessment into action.
+3. **Policy without enforcement is aspiration.** A policy that contradicts practice, or has no resources behind it, trains people to ignore policy.
+4. **Evidence beats assertion.** "We have a firewall policy" is not the same as "we can show the firewall is configured and reviewed". See [Ownership and evidence](/governance/en/cybersecurity-domain/non-technical/overview/#establish-ownership-and-evidence).
+5. **Proportionality.** Match controls to the actual risk and consequence, not to fashion or to a checklist copied from elsewhere.
+6. **Governance enables, it does not replace.** It exists so technical and operational work is directed at what matters — not as a substitute for it.
+{% /key-takeaway %}
+
+## Where governance breaks down
+
+| Failure mode | Typical impact | Primary counter |
+| --- | --- | --- |
+| No clear risk ownership | Decisions stall or are avoided; risks drift | Name owners and an escalation route |
+| Paper policies | Rules are ignored because practice differs | Make policies usable, resourced and enforced |
+| Compliance theatre | Certification without real security | Verify control effectiveness, not document count |
+| Ignored third parties | Breach arrives through a supplier or vendor | Manage [third-party risk](/governance/en/governance/third-party-risk/) deliberately |
+| No metrics | No way to tell whether security improves | Measure outcomes and risk, not activity |
+| Security detached from the business | Controls that are unrealistic or bypassed | Align objectives with business goals |
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Treating governance as a document-production exercise rather than a decision and accountability system.
+- Making "the security team" the risk owner for every risk, so business decisions never get made.
+- Adopting a framework wholesale without adapting it to the organisation's context and risk.
+- Confusing activity (policies written, meetings held) with outcome (risk reduced, evidence produced).
+- Failing to review governance as the organisation, tools and threat landscape change.
+{% /warning-box %}
+
+## Where to go next
+
+- The [Cheat Sheet](/governance/en/governance/cheat-sheet/) condenses governance into a quick reference.
+- The [Security Checklist](/governance/en/governance/checklist/) turns governance into verifiable steps.
+- [Security Risk Management](/governance/en/governance/risk-management/) is the core governance process in depth.
+- [Third-Party and Supplier Risk](/governance/en/governance/third-party-risk/) covers the external dependency side.
+- [Non-Technical Cybersecurity Domains](/governance/en/cybersecurity-domain/non-technical/overview/) maps how governance connects to privacy, people, supply chains and continuity.
+- [Standards, frameworks & regulations](/portal/en/reference/standards-and-regulations/) (portal) explains the frameworks and legal context.

@@ -1,0 +1,64 @@
+---
+slug: de/governance/quick-dive
+title: Security Governance – Quick Dive
+description: "Security Governance in 10–15 Minuten verstehen: wer Risiken verantwortet, wie Entscheidungen fallen, was eine Policy-Hierarchie ist und warum Nachweise mehr zählen als Behauptungen."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Security Governance ist das System, mit dem eine Organisation entscheidet, was Sicherheit für sie bedeutet, wer dafür verantwortlich ist und wie sie nachweist, dass die Entscheidungen wirken. Dieser Quick Dive gibt dir das Vokabular und das mentale Modell; er ist eine Orientierung, keine Anleitung. Jeder Punkt verlinkt eine tiefere Erklärung.
+
+## Schlüsselbegriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Governance** | Das System aus Entscheidungsrechten, Verantwortlichkeit und Aufsicht, das bestimmt, was Sicherheit erreichen soll und ob es funktioniert. |
+| **Risikoträger (Risk Owner)** | Die Person, die für ein Risiko verantwortlich ist: Sie entscheidet, ob es akzeptiert, reduziert, übertragen oder eskaliert wird. Meist eine Führungskraft, nicht das Sicherheitsteam. |
+| **Risikobereitschaft (Risk Appetite)** | Die Menge und Art von Risiko, die eine Organisation im Verfolgen ihrer Ziele einzugehen bereit ist. |
+| **Policy** | Eine übergeordnete Erklärung der managementseitigen Absicht und Regeln. Gibt Richtung vor, schreibt nicht jeden Detailgrad vor. |
+| **Standard** | Eine verbindliche, konkrete Anforderung, die eine Policy trägt (z. B. eine Konfigurations-Baseline). |
+| **Kontrolle** | Eine Absicherung, die ein Risiko managt: präventiv, detektierend, korrigierend oder wiederherstellend. |
+| **Nachweis (Evidence)** | Artefakte, die zeigen, dass eine Kontrolle tatsächlich arbeitet — Logs, Tickets, Review-Protokolle — nicht nur, dass sie dokumentiert ist. |
+| **Assurance** | Das organisierte Vertrauen, dass Kontrollen wirken: Audits, Reviews, Tests und Metriken. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die Regeln, die Governance funktionieren lassen" %}
+1. **Sicherheit ist eine Führungsaufgabe.** Technische Teams setzen Kontrollen um; Governance entscheidet, was zählt, finanziert es und hält Verantwortliche zur Rechenschaft.
+2. **Jedes Risiko braucht einen Verantwortlichen.** Ein Risiko ohne benannten Verantwortlichen ist ein Risiko, über das niemand entscheidet. Verantwortlichkeit verwandelt Bewertung in Handlung.
+3. **Policy ohne Durchsetzung ist Absichtserklärung.** Eine Policy, die der Praxis widerspricht oder nicht finanziert ist, trainiert Menschen, Policies zu ignorieren.
+4. **Nachweise schlagen Behauptungen.** „Wir haben eine Firewall-Policy" ist nicht dasselbe wie „wir können zeigen, dass die Firewall konfiguriert und überprüft ist". Siehe [Zuständigkeiten und Nachweise](/governance/de/cybersecurity-domain/non-technical/overview/#zuständigkeiten-und-nachweise).
+5. **Verhältnismäßigkeit.** Richte Kontrollen am tatsächlichen Risiko und an den Konsequenzen aus, nicht an Mode oder an einer von anderswo kopierten Checkliste.
+6. **Governance ermöglicht, sie ersetzt nicht.** Sie existiert, damit technische und operative Arbeit sich auf das Wesentliche richtet — nicht als Ersatz dafür.
+{% /key-takeaway %}
+
+## Wo Governance scheitert
+
+| Fehlermodus | Typische Auswirkung | Primäres Gegenmittel |
+| --- | --- | --- |
+| Keine klare Risikoverantwortung | Entscheidungen stocken oder werden vermieden; Risiken driftet weg | Benenne Verantwortliche und einen Eskalationsweg |
+| Papier-Policies | Regeln werden ignoriert, weil die Praxis abweicht | Mache Policies nutzbar, finanziert und durchsetzbar |
+| Compliance-Theater | Zertifizierung ohne echte Sicherheit | Prüfe die Wirksamkeit von Kontrollen, nicht die Dokumentenzahl |
+| Ignorierte Drittanbieter | Der Verstoß kommt über Zulieferer oder Vendor | Manage [Drittanbieter-Risiken](/governance/de/governance/third-party-risk/) bewusst |
+| Keine Metriken | Keine Möglichkeit zu erkennen, ob Sicherheit besser wird | Miss Ergebnisse und Risiko, nicht Aktivität |
+| Losgelöste Sicherheit | Kontrollen, die unrealistisch sind oder umgangen werden | Richte Ziele an Geschäftszielen aus |
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Governance als Dokumentenproduktions-Übung statt als Entscheidungs- und Verantwortlichkeitssystem zu behandeln.
+- „Das Sicherheitsteam" zum Risikoträger für jedes Risiko zu machen, damit Geschäftsentscheidungen nie getroffen werden.
+- Ein Framework komplett zu übernehmen, ohne es an den Kontext und das Risiko der Organisation anzupassen.
+- Aktivität (Policies geschrieben, Meetings abgehalten) mit Ergebnis (Risiko reduziert, Nachweise erbracht) zu verwechseln.
+- Governance nicht zu überprüfen, wenn sich Organisation, Werkzeuge und Bedrohungslage ändern.
+{% /warning-box %}
+
+## Weiterführend
+
+- Das [Cheat Sheet](/governance/de/governance/cheat-sheet/) verdichtet Governance in eine Kurzreferenz.
+- Die [Security Checklist](/governance/de/governance/checklist/) macht Governance zu überprüfbaren Schritten.
+- [Security-Risk-Management](/governance/de/governance/risk-management/) ist der zentrale Governance-Prozess im Detail.
+- [Drittanbieter- und Zulieferer-Risiken](/governance/de/governance/third-party-risk/) behandeln die externe Abhängigkeits-Seite.
+- [Nicht-technische Cybersicherheitsbereiche](/governance/de/cybersecurity-domain/non-technical/overview/) zeigen, wie Governance mit Datenschutz, Menschen, Lieferketten und Kontinuität verbunden ist.
+- [Standards, Frameworks & Regularien](/portal/de/reference/standards-and-regulations/) (Portal) erklärt die Frameworks und den rechtlichen Kontext.
