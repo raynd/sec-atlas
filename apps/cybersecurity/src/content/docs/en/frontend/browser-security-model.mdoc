@@ -1,0 +1,97 @@
+---
+slug: en/frontend/browser-security-model
+title: Browser security model
+description: "Origins, the Same-Origin Policy, site isolation and sandboxing: the mental model behind XSS, CORS, CSP and every cross-origin frontend bug."
+sidebar:
+  order: 5
+  label: Browser security model
+---
+
+Every frontend vulnerability is a story about a browser boundary: either your code runs inside a boundary it should not (XSS), or you deliberately opened a boundary and forgot to guard it (CORS, `postMessage`, iframes). This guide explains the boundaries themselves — the origin, the Same-Origin Policy, site isolation and sandboxing — so the rest of frontend security makes sense as one coherent model instead of a list of unrelated bugs.
+
+## Origins
+
+An **origin** is the tuple *scheme + host + port*. Two URLs share an origin only if all three match:
+
+| URL A | URL B | Same origin? | Why |
+| --- | --- | --- | --- |
+| `https://app.example.com/dashboard` | `https://app.example.com/api/users` | Yes | Path is irrelevant. |
+| `https://app.example.com` | `http://app.example.com` | No | Different scheme. |
+| `https://app.example.com` | `https://app.example.com:8443` | No | Different port. |
+| `https://app.example.com` | `https://sub.app.example.com` | No | Different host (subdomain is a different origin). |
+| `https://app.example.com` | `https://example.com` | No | Different host. |
+
+The origin is what cookies, storage, and the Same-Origin Policy are scoped to. When a document says "this page is secure", it means: scripts from this origin trust each other completely. That is why **XSS is so severe** — injected script is not "a bug in a widget", it is code running *inside* the trust boundary with full access to cookies (that are not `HttpOnly`, but JavaScript can still *use* the session), storage, and the DOM.
+
+## The Same-Origin Policy (SOP)
+
+The SOP is the browser's core isolation rule: **a document loaded from one origin may not read data from another origin.** Concretely, without SOP a malicious site could read your banking page's DOM, steal its cookies via `document.cookie`, or read authenticated API responses by issuing `fetch()` from its own page.
+
+What SOP **blocks** for a cross-origin script:
+
+- Reading another origin's responses (`fetch`/XHR resolve, but the response body is unreadable unless CORS allows it).
+- Accessing another origin's DOM (frames from other origins are opaque).
+- Reading another origin's cookies, `localStorage`, `sessionStorage`, IndexedDB.
+
+What SOP **does not block** — and this is where several classic vulnerabilities live:
+
+| Allowed by SOP | Consequence |
+| --- | --- |
+| Submitting forms to any origin | The browser attaches the target's cookies → **CSRF** |
+| Loading `<script>`, `<img>`, `<link>` from any origin | Third-party code runs in your page; classic scripts cannot be "read-protected" |
+| Top-level navigation to any origin | Phishing, open redirects, reverse tabnabbing |
+| Sending cookies on cross-site requests (depending on `SameSite`) | State changes ride the session → CSRF |
+
+{% aside type="note" title="SOP protects reads, not writes" %}
+The SOP is a *read* isolation model. An attacker cannot read your page, but can often *make it do things* (forms, script inclusion, navigation). Every control that looks like it "stops CSRF" or "stops clickjacking" is patching this write-side gap — see [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/) and [Clickjacking](/cybersecurity/en/frontend/clickjacking/).
+{% /aside %}
+
+### Origin vs. site
+
+A **site** is the eTLD+1 (`example.com`, including all its subdomains as *same-site* but not *same-origin*). The distinction matters for cookies:
+
+- `SameSite=Strict/Lax/None` compares **sites**, not origins — a subdomain CSRF from `evil.app.example.com` to `app.example.com` is still *same-site* and `SameSite` will not block it.
+- Cookie tossing: any subdomain can set cookies for the parent domain unless the `__Host-` prefix (requires no `Domain` attribute) is used. See [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/).
+
+## Deliberate holes: CORS, postMessage, iframes
+
+The SOP is absolute by default, but web applications legitimately need cross-origin data. Each mechanism is a controlled hole — and each hole is a place where misconfiguration becomes a vulnerability:
+
+| Mechanism | What it opens | Guard it with |
+| --- | --- | --- |
+| **CORS** | Another origin's script may *read* your responses | Exact origin allowlist, never `*` with credentials; verify `Access-Control-Allow-Credentials` semantics. [Deep dive](/cybersecurity/en/frontend/cors-and-cross-origin/) |
+| **`postMessage`** | Scripts in different origins/windows exchange data | Check `event.origin` and `event.source`; never `eval` or inject received data. |
+| **`<iframe>`** | You embed another document (or it embeds you) | `sandbox` attribute with minimal allowances; `frame-ancestors`/`X-Frame-Options` against clickjacking. |
+| **`window.open`** | A new window/tab with a script relationship | `noopener`/`noreferrer`; COOP for browsing-context isolation. [Deep dive](/cybersecurity/en/frontend/reverse-tabnabbing/) |
+
+```mermaid
+flowchart TD
+    A[Script wants data from another origin] --> B{Same origin?}
+    B -- yes --> C[Full access: DOM, fetch, storage]
+    B -- no --> D{CORS allows this origin<br/>for this method?}
+    D -- no --> E[Request may be sent,<br/>response unreadable]
+    D -- yes --> F[Response readable by script]
+    C --> G[XSS: attacker script is<br/>same-origin → full access]
+```
+
+## Site isolation and process model
+
+Modern browsers run each **site** in its own renderer process (site isolation, introduced to mitigate Spectre-class side channels and to contain memory-safety bugs). Practical consequences for security work:
+
+- A bug in one site's JavaScript cannot directly read another site's memory — but it *can* interact with that site through the allowed channels above (CORS, postMessage, forms).
+- `Cross-Origin-Opener-Policy: same-origin` severs the `window.opener` relationship when policies require a browsing-context-group switch, strengthening isolation for your pages — review popup and OAuth integrations first. See [Security headers & CSP](/cybersecurity/en/frontend/security-headers-csp/).
+- `Cross-Origin-Embedder-Policy` + COOP enable cross-origin isolation features (`SharedArrayBuffer`, high-resolution timers) — only enable when a feature actually requires it.
+
+## Sandboxing
+
+The `sandbox` attribute on `<iframe>` (and `sandbox` CSP directive for plugins, largely obsolete) is default-deny: a sandboxed iframe without allowances gets no scripts, no forms, no same-origin status, no top-level navigation. Allow only what the embed needs (`allow-scripts`, `allow-same-origin`, `allow-forms`, …) — and note that `allow-scripts` + `allow-same-origin` together let the embedded document remove its own sandbox if it is same-origin with the parent.
+
+## Why this model matters
+
+When you debug or design frontend security, ask three questions:
+
+1. **Which boundary is involved?** Origin read isolation (SOP/CORS), write-side actions (CSRF/clickjacking), or code execution inside the boundary (XSS/dependencies)?
+2. **Who opened the boundary, and with what guards?** Every CORS header, `postMessage` channel and iframe is a deliberate decision with an owner.
+3. **What runs inside the boundary?** Anything untrusted that executes in your origin — your own bug, a dependency, a third-party script — inherits all of the origin's trust.
+
+The [XSS](/cybersecurity/en/frontend/xss/), [CORS](/cybersecurity/en/frontend/cors-and-cross-origin/) and [CSP](/cybersecurity/en/frontend/security-headers-csp/) guides apply this model to concrete vulnerabilities; the [Cheat Sheet](/cybersecurity/en/frontend/cheat-sheet/) collects the resulting rules.

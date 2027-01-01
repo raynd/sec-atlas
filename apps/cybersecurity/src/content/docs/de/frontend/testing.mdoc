@@ -1,0 +1,71 @@
+---
+slug: de/frontend/testing
+title: Frontend-Sicherheitstesting
+description: "Wie du Frontend-Sicherheit verifizierst: manuelle Techniken, automatisierte Analyse, was jede Methode beweisen kann und was nicht, und Verifikationskriterien für die CI."
+sidebar:
+  order: 17
+  label: Testing
+---
+
+Frontend-Sicherheitstesting beantwortet eine Frage: *Halten die Kontrollen, von denen wir glauben, dass sie bestehen, tatsächlich?* Kein Scanner ersetzt das Verständnis der Schwachstellenklassen – Werkzeuge finden nur bekannte Muster, und DOM-basierte Bugs erfordern oft menschliche Analyse. Dieser Guide behandelt manuelle Techniken, automatisierte Analyse und was jede Methode beweisen kann und was nicht.
+
+Teste nur Systeme, für die du autorisiert bist. Die folgenden Probes sind für lokale oder Staging-Umgebungen, die du kontrollierst.
+
+## Manuelle Techniken
+
+### Header und CSP
+
+- Prüfe Response-Header pro Route in DevTools → Network (oder [Mozilla HTTP Observatory](https://observatory.mozilla.org/)): CSP, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, Framing-Header.
+- Verifiziere, dass die CSP *wirksam* ist, nicht nur vorhanden: füge die Policy in den [CSP Evaluator](https://csp-evaluator.withgoogle.com/) ein; prüfe auf `unsafe-inline`, Wildcard-Sources und ob `frame-ancestors`/`report-to` gesetzt sind.
+- Löse in Staging einen absichtlichen Verstoß aus (injiziere ein `<script>` ohne Nonce) und bestätige, dass es blockiert **und gemeldet** wird.
+
+### XSS-Probes
+
+- Gib harmlose Marker in jedes Eingabefeld, das zurückgerendert wird (`<xss>`, `"><b>`), und inspiziere dann das DOM: ist es Text, oder ist daraus ein Element/Attribut geworden?
+- Such im Codebase nach Sinks: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `setTimeout` mit String-Argumenten, `javascript:`-URLs, Framework-Escape-Hatches.
+- Verfolge bei DOM-basierten Flows Sources (`location.hash`, `location.search`, `postMessage`, Storage) bis zu Sinks – der Datenfluss, nicht der Payload, ist der Bug. Siehe [XSS](/cybersecurity/de/frontend/xss/).
+
+### Cookies und Storage
+
+- DevTools → Application: verifiziere `Secure`, `HttpOnly`, `SameSite`, `__Host-`/`__Secure-`-Präfixe und Ablauf bei jedem Cookie.
+- Prüfe, was in `localStorage`/`sessionStorage`/IndexedDB landet: Tokens und personenbezogene Daten dort sind für jedes XSS lesbar. Siehe [Tokens & Client-Storage](/cybersecurity/de/frontend/tokens-and-client-storage/).
+
+### Cross-Origin-Verhalten
+
+- Teste von einem zweiten Origin (einem anderen localhost-Port oder Staging-Host): Liefert die API dafür `Access-Control-Allow-Origin`? Mit Credentials? Lehnt die `postMessage`-Verarbeitung einen fremden Origin ab?
+- Versuche einen zustandsändernden Request von einer Cross-Site-Seite (Form-POST), um CSRF-Tokens/`SameSite`/Fetch-Metadata-Prüfungen zu verifizieren. Siehe [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/).
+
+## Automatisierte Analyse
+
+| Methode | Was sie abdeckt | Was sie nicht beweisen kann |
+| --- | --- | --- |
+| **DAST** (OWASP ZAP, Burp Suite) | Reflektiertes XSS, fehlende/fehlkonfigurierte Header, Cookie-Flags, bekannte verwundbare Response-Muster | DOM-basiertes XSS hinter Client-Side-Routing, Business-Logik-Fehler, authentifizierte Flows ohne Konfiguration |
+| **SAST / Lint-Regeln** (Semgrep, ESLint-Sicherheitsplugins) | Gefährliche Sinks (`innerHTML` mit Variablen), `eval`, Hardcodierte Secrets im Quellcode | Ob ein Sink tatsächlich mit nicht vertrauenswürdigen Daten erreichbar ist; Laufzeitverhalten |
+| **Dependency-Scanning** (`pnpm audit`, Dependabot, Renovate, Snyk) | Bekannte CVEs im Dependency-Baum | Neuartige oder ungepatchte Supply-Chain-Angriffe; bösartige Pakete ohne CVEs |
+| **CSP-/Header-Regressionstests** (Observatory, eigene CI-Checks) | Header-Drift zwischen Umgebungen und Releases | Ob die Policy semantisch stark ist (dafür den CSP Evaluator nutzen) |
+| **Interaktives Testing** (authentifiziertes DAST, manuelle Probes) | Authentifizierte Flows, stored XSS, CSRF in echten Sessions | Alles außerhalb der getesteten Pfade |
+
+{% warning-box title="Werkzeuge sind keine Garantie" %}
+Ein sauberer Scan bedeutet „kein bekanntes Problem entspricht den Regeln”, nicht „keine Schwachstelle”. DOM-basiertes XSS, XS-Leaks, Clickjacking-Nuancen und Logik-Fehler umgehen automatisierte Scans routinemäßig. Kombiniere pro Release mindestens ein manuelles Review mit automatisierten Gates.
+{% /warning-box %}
+
+## Verifikationskriterien für die CI
+
+Konkrete, automatisierbare Gates für eine Frontend-Pipeline:
+
+1. **Header:** Jede Route liefert die erwartete CSP (kein `unsafe-inline` in Produktion), HSTS, `nosniff`, `Referrer-Policy`; veraltete Header fehlen.
+2. **Cookies:** Session-Cookies tragen `Secure; HttpOnly; SameSite` (per Integrationstests gegen Staging prüfen).
+3. **Dependencies:** `pnpm audit --prod` schlägt bei high/critical fehl; Lockfile-Änderungen werden überprüft; keine neuen Install-Skripte ohne Review.
+4. **Sinks:** Lint-Regeln verbieten `innerHTML`/`eval`/String-`setTimeout` außerhalb freigegebener Module; Escape-Hatches erfordern ein Review-Label.
+5. **DAST:** Authentifizierter Scan kritischer Flows in Staging ohne high-Findings.
+6. **CSP-Reporting:** Der Verstoß-Endpoint empfängt Meldungen und alertet bei Spitzen (ein plötzlicher Spike bedeutet oft einen Ausnutzungsversuch oder ein kaputtes Deploy).
+
+## Praxis
+
+Das Portal hat isolierte Übungen für mehrere Frontend-Klassen: [Frontend-Rendering](/portal/de/practice/frontend/), [Clickjacking](/portal/de/practice/clickjacking/), [Prototype Pollution](/portal/de/practice/prototype-pollution/), [Reverse Tabnabbing](/portal/de/practice/reverse-tabnabbing/), [SVG-Sicherheit](/portal/de/practice/svg-security/) und [XS-Leaks](/portal/de/practice/xs-leaks/).
+
+## Verwandt
+
+- [Security Checklist](/cybersecurity/de/frontend/checklist/) – was zu verifizieren ist, Stufe für Stufe.
+- [Cheat Sheet](/cybersecurity/de/frontend/cheat-sheet/) – die Kontrollen, die verifiziert werden.
+- [Vulnerability Management](/cybersecurity/de/devsecops/vulnerability-management/) – wie Findings aus dem Testing triagiert werden.

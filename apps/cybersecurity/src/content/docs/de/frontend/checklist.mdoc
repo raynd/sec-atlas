@@ -1,0 +1,56 @@
+---
+slug: de/frontend/checklist
+title: Frontend-Sicherheit – Security Checklist
+description: Verifizierbare Prüfpunkte für Frontend-Sicherheit in Design, Entwicklung, Konfiguration, Deployment, Betrieb, Testing und Incident Response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Diese Checklist hilft beim Designen, Implementieren, Betreiben oder Reviewen eines Web-Frontends. Jeder Punkt ist als überprüfbare Aussage formuliert; Links führen zur Erklärung des zugrundeliegenden Risikos. Nicht jeder Punkt gilt für jedes Projekt – überspringe bewusst, nicht stillschweigend.
+
+## Design
+
+- [ ] Verifiziere, dass jede Vertrauensgrenze identifiziert ist: Nutzereingaben, Third-Party-Inhalte, Cross-Origin-Nachrichten (`postMessage`), URLs, Datei-Uploads – und welche Daten jede Grenze trägt. Siehe [Browser-Sicherheitsmodell](/cybersecurity/de/frontend/browser-security-model/).
+- [ ] Verifiziere, dass Authentifizierung und Autorisierung **serverseitig** definiert und erzwungen werden; das Frontend spiegelt Entscheidungen nur. Siehe [Zugriffskontrolle](/cybersecurity/de/backend/access-control/).
+- [ ] Verifiziere, dass sensible Datenflüsse kartiert sind: was der Browser empfängt, speichert, cacht oder beobachten kann – und ob davon überhaupt etwas benötigt wird.
+- [ ] Verifiziere, dass jedes Third-Party-Skript begründet und eingegrenzt ist: jedes externe Skript läuft mit vollem Zugriff auf deinen Origin und dein DOM. Siehe [Dependencies & Supply Chain](/cybersecurity/de/frontend/dependency-supply-chain/).
+- [ ] Verifiziere, dass die Token-Strategie vor der Implementierung feststeht: `HttpOnly`-Session-Cookies oder Backend-for-Frontend statt Tokens in für JavaScript zugänglichem Storage. Siehe [Tokens & Client-Storage](/cybersecurity/de/frontend/tokens-and-client-storage/).
+
+## Entwicklung
+
+- [ ] Verifiziere, dass nicht vertrauenswürdige Strings niemals ohne Encoding oder Sanitizing in HTML-, URL- oder Skript-Kontexte eingefügt werden (`textContent` statt `innerHTML`). Siehe [XSS](/cybersecurity/de/frontend/xss/).
+- [ ] Verifiziere, dass Framework-Escape-Hatches (`dangerouslySetInnerHTML`, `v-html`, `bypassSecurityTrust*`) fehlen oder in einem freigegebenen Sanitizer mit dokumentiertem Grund gekapselt sind.
+- [ ] Verifiziere, dass clientseitige Validierung nur als User Experience behandelt wird; der Server validiert jeden Request erneut.
+- [ ] Verifiziere, dass keine Secrets (API-Keys, Tokens, interne URLs) in Bundles, Source Maps oder Client-Konfiguration eingebettet sind.
+- [ ] Verifiziere, dass `postMessage`-Handler vor der Datenverarbeitung `event.origin` **und** `event.source` prüfen. Siehe [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/).
+- [ ] Verifiziere, dass aus Nutzereingaben gebaute URLs geparst (`new URL`) und ihr Schema geprüft wird; `javascript:` und `data:` werden nie akzeptiert, wo Navigation beabsichtigt ist.
+- [ ] Verifiziere, dass externe Links mit `target="_blank"` `rel="noopener noreferrer"` setzen. Siehe [Reverse Tabnabbing](/cybersecurity/de/frontend/reverse-tabnabbing/).
+
+## Konfiguration & Deployment
+
+- [ ] Verifiziere, dass eine strikte CSP (Nonce oder Hash pro Response + `'strict-dynamic'`, `object-src 'none'`, `base-uri 'none'`) deployed ist, zuerst über Report-Only ausgerollt wurde und Verstoßmeldungen aktiv sind. Siehe [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/).
+- [ ] Verifiziere, dass Session-Cookies `Secure`, `HttpOnly`, `SameSite` (Lax oder strenger) und – wo zutreffend – das `__Host-`-Präfix setzen. Siehe [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/).
+- [ ] Verifiziere, dass `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` und `Permissions-Policy` pro Route und Ressourcentyp gesetzt sind.
+- [ ] Verifiziere, dass HTTPS überall erzwungen wird und Mixed Content blockiert ist.
+- [ ] Verifiziere, dass Produktions-Source Maps gemäß Policy geschützt oder deaktiviert sind und veraltete Header (`X-XSS-Protection`, `Expect-CT`, HPKP) nicht gesendet werden.
+
+## Betrieb
+
+- [ ] Verifiziere, dass CSP-Verstoßmeldungen gesammelt, gesichtet und bearbeitet werden – Reporting ohne Sichtung ist Rauschen.
+- [ ] Verifiziere, dass Dependencies automatisch aktualisiert werden (Dependabot/Renovate) und Audits die CI blockieren können; Install-Skripte neuer Dependencies prüfen.
+- [ ] Verifiziere, dass Third-Party-Assets, die du nicht kontrollierst, mit Subresource Integrity gepinnt sind (`integrity` + `crossorigin`).
+- [ ] Verifiziere, dass Logout Cookies und Client-State löscht (`Clear-Site-Data`, Storage-Cleanup).
+- [ ] Verifiziere, dass clientseitiges Error-Monitoring Manipulation offenbaren kann: unerwartete DOM-Änderungen, unerwartete ausgehende Requests, CSP-Verstoß-Spitzen.
+
+## Testing
+
+- [ ] Verifiziere, dass die Kriterien des [Testing-Guides](/cybersecurity/de/frontend/testing/) erfüllt sind: Header-Prüfung, Cookie-Attribut-Review, XSS-Probes in einer autorisierten Testumgebung, Dependency-Audit.
+- [ ] Verifiziere, dass automatisierte Frontend-Sicherheitsprüfungen (DAST, Dependency-Scanning, Lint-Regeln für gefährliche Sinks) in der CI laufen und bei Regressionen den Build abbrechen lassen.
+- [ ] Verifiziere, dass die CORS-Konfiguration von einem zweiten Origin getestet wird, inklusive Credentialed Requests.
+
+## Incident Response
+
+- [ ] Verifiziere, dass ein XSS-Incident-Plan existiert: eindämmen (CSP Report-Only → erzwingen, Feature-Flags), betroffene Sessions invalidieren, fixen, Regressionstest ergänzen, CSP-Meldungen auf Ausnutzungsversuche prüfen. Siehe [Incident Response](/cybersecurity/de/devsecops/incident-response/).
+- [ ] Verifiziere, dass Prozeduren bei Cookie-/Session-Kompromittierung erzwungenen Logout und Token-Rotation abdecken.
+- [ ] Verifiziere, dass Supply-Chain-Incident (kompromittierte Dependency) einen definierten Pfad hat: pinnen, auditieren, entfernen, offengelegte Secrets rotieren.

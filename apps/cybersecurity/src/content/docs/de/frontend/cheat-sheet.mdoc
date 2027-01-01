@@ -1,0 +1,127 @@
+---
+slug: de/frontend/cheat-sheet
+title: Frontend-Sicherheit – Cheat Sheet
+description: "Praktische Kurzreferenz: Security-Header, Cookie-Attribute, CSP-Grundlagen, XSS- und CSRF-Präventionsregeln, sichere Muster und häufige Fehler."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Dieses Cheat Sheet ist die operative Referenz für die Frontend-Sicherheit: die zu sendenden Header, die zu setzenden Cookie-Attribute, die auszurollende CSP und die Muster, die die häufigsten Bugs verhindern. Jeder Punkt verlinkt auf die Erklärung, die ihn im Detail behandelt. Für eine Einordnung, *warum* diese Kontrollen wichtig sind, beginne mit dem [Quick Dive](/cybersecurity/de/frontend/quick-dive/).
+
+## Kernprinzipien
+
+- Behandle jeden String aus Nutzereingaben, URLs, Storage, `postMessage` und APIs als **Daten**, nie als Markup.
+- **Defense in Depth:** sicheres Rendering + strikte CSP + Trusted Types + sorgfältiger Umgang mit Tokens.
+- Der Server vertraut dem Client **niemals**; Frontend-Validierung ist nur User Experience.
+- Der Browser ist ein **feindlicher Ort für langlebige Secrets**.
+
+## Security-Header
+
+| Header | Wert | Hinweise |
+| --- | --- | --- |
+| `Content-Security-Policy` | `script-src 'nonce-…' 'strict-dynamic'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; report-to csp` | Nonce pro Response (≥128 Bit); zuerst über `Report-Only` ausrollen. [Deep Dive](/cybersecurity/de/frontend/security-headers-csp/) |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | `preload` erst nach Prüfung aller Subdomains hinzufügen. Nur über HTTPS wirksam. |
+| `X-Content-Type-Options` | `nosniff` | Verhindert MIME-Sniffing. |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` (oder `no-referrer`) | Verhindert URL-/Token-Lecks an andere Sites. |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` | Deaktiviert Funktionen, die du nicht nutzt. |
+| `X-Frame-Options` | `DENY` (oder `SAMEORIGIN`) | Legacy-Clickjacking-Schutz; mit CSP `frame-ancestors` kombinieren. [Deep Dive](/cybersecurity/de/frontend/clickjacking/) |
+| `Cross-Origin-Opener-Policy` | `same-origin` erst nach Prüfung der Popup-Integrationen | Kann OAuth-/Payment-Popups brechen. |
+| `Clear-Site-Data` | `"cookies", "storage", "cache"` | Auf der **Logout**-Response senden. |
+
+**Entfernen:** `X-XSS-Protection` (oder `0` setzen), `Expect-CT`, `Public-Key-Pins`, `Feature-Policy`.
+
+## Cookie-Attribute
+
+```http
+Set-Cookie: __Host-session=<wert>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800
+```
+
+| Attribut | Wirkung | Regel |
+| --- | --- | --- |
+| `Secure` | Wird nur über HTTPS gesendet | Immer, für Session-Cookies. |
+| `HttpOnly` | Für JavaScript unsichtbar | Immer, für Session-Cookies. Verhindert XSS **nicht** – die Session ist *aus der Seite heraus* weiterhin nutzbar. |
+| `SameSite=Lax` | Wird nicht bei Cross-Site-POSTs/Subrequests gesendet | Basisschutz gegen CSRF; `Strict` für besonders sensible Bereiche; `None` erfordert `Secure`. |
+| `__Host-`-Präfix | Erfordert `Secure`, `Path=/`, kein `Domain` | Bindet das Cookie an den exakten Origin; blockiert Cookie-Tossing durch Subdomains. |
+| `Path=/` | Cookie-Gültigkeitsbereich | Standard `/`, außer es gibt einen Grund dagegen. |
+
+## CSP-Grundlagen
+
+- Nonce oder Hash pro Response + `'strict-dynamic'` – **keine** Domain-Allowlist.
+- `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'` (nur als Header wirksam).
+- `require-trusted-types-for 'script'` erzwingt sanitizte DOM-Schreibvorgänge.
+- `report-to` + `Reporting-Endpoints` – Verstoßmeldungen auch nach dem Rollout aktiv halten.
+- `frame-ancestors` wird in `<meta>` ignoriert; CSP als Header senden.
+
+## XSS-Präventionsregeln
+
+- Text mit `textContent` / Framework-Interpolation rendern; niemals `innerHTML` mit nicht vertrauenswürdigen Daten.
+- Jede Escape Hatch (`dangerouslySetInnerHTML`, `v-html`, `bypassSecurityTrust*`) braucht einen freigegebenen Sanitizer: `element.setHTML()` (Sanitizer API), DOMPurify als Fallback.
+- URLs mit `new URL(...)` bauen und das Schema prüfen; Nutzereingaben niemals in `href`/`src` konkatenieren.
+- `postMessage`: `event.origin` **und** `event.source` prüfen, bevor Daten verarbeitet werden.
+- CSP + Trusted Types als Defense in Depth für die Bugs, die trotzdem in Produktion gehen.
+
+## CSRF-Präventionsregeln
+
+- `SameSite=Lax` (oder strenger) auf Session-Cookies.
+- Zustandsändernde Requests: `POST` + Session-Token (Synchronizer- oder Double-Submit-Muster) oder verifizierte `Origin`-/Fetch-Metadata-Header.
+- Zustandsänderungen niemals per `GET`.
+- Der Server verifiziert Token/Origin – das Frontend allein kann es nicht.
+
+## Sichere Muster
+
+```js
+// Text ist Daten
+el.textContent = userInput;            // sicher
+el.innerHTML = userInput;              // XSS-Sink – nie mit nicht vertrauenswürdigen Daten
+
+// URLs: parsen, dann Schema prüfen
+const url = new URL(userInput, location.origin);
+if (url.protocol !== 'https:') throw new Error('Blocked scheme');
+
+// postMessage: Gegenstelle authentifizieren
+addEventListener('message', (event) => {
+  if (event.origin !== 'https://app.example.com') return;
+  if (event.source !== popup.contentWindow) return;
+  handle(event.data);
+});
+```
+
+```html
+<!-- Externe Links: Opener-Referenz kappen -->
+<a href="https://example.com" target="_blank" rel="noopener noreferrer">…</a>
+
+<!-- Third-Party-Assets, die du nicht kontrollierst: Integrität festschreiben -->
+<script src="https://cdn.example.com/lib.js"
+        integrity="sha384-…" crossorigin="anonymous"></script>
+```
+
+## Diese Fehler vermeiden
+
+- CSP mit `unsafe-inline`/`unsafe-eval` in Produktion.
+- `Access-Control-Allow-Origin: *` in Kombination mit Credentialed Requests.
+- Tokens in `localStorage`/`sessionStorage` – jedes XSS kann sie lesen.
+- Third-Party-Skripte als „nur ein Widget” behandeln: sie laufen mit vollem DOM-Zugriff in deinem Origin.
+- Sanitisieren, ohne Mutation-XSS zu berücksichtigen (Unterschiede beim erneuten Parsen).
+- `target="_blank"` ohne `rel="noopener"`.
+
+## Verifizieren
+
+- Header: Mozilla [HTTP Observatory](https://observatory.mozilla.org/) oder securityheaders.com; CSP-Verstöße über den [CSP Evaluator](https://csp-evaluator.withgoogle.com/).
+- Cookies: DevTools → Application → Cookies (Attribute pro Cookie).
+- Dependencies: `pnpm audit`, Dependabot/Renovate, Lockfile-Review. Siehe [Dependencies & Supply Chain](/cybersecurity/de/frontend/dependency-supply-chain/).
+- Systematischer Prozess: [Testing-Guide](/cybersecurity/de/frontend/testing/) und [Security Checklist](/cybersecurity/de/frontend/checklist/).
+
+## Verwandte Deep Dives
+
+[XSS](/cybersecurity/de/frontend/xss/) · [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/) · [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/) · [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/) · [Tokens & Client-Storage](/cybersecurity/de/frontend/tokens-and-client-storage/) · [Browser-Sicherheitsmodell](/cybersecurity/de/frontend/browser-security-model/)
+
+## Referenzen
+
+- [OWASP Top 10:2025](https://owasp.org/www-project-top-ten/) – A05 Injection, A02 Security Misconfiguration.
+- [OWASP XSS Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/XSS_Prevention_Cheat_Sheet.html) und [CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+- [MDN: Same-Origin Policy](https://developer.mozilla.org/de/docs/Web/Security/Same-origin_policy), [Content-Security-Policy](https://developer.mozilla.org/de/docs/Web/HTTP/Headers/Content-Security-Policy), [HTTP-Cookies](https://developer.mozilla.org/de/docs/Web/HTTP/Cookies).
+- [CWE-79](https://cwe.mitre.org/data/definitions/79.html) (XSS), [CWE-352](https://cwe.mitre.org/data/definitions/352.html) (CSRF).

@@ -1,0 +1,71 @@
+---
+slug: en/frontend/testing
+title: Frontend Security Testing
+description: "How to verify frontend security: manual techniques, automated analysis, what each method can and cannot prove, and verification criteria for CI."
+sidebar:
+  order: 17
+  label: Testing
+---
+
+Frontend security testing answers one question: *do the controls we believe are in place actually hold?* No scanner replaces understanding the vulnerability classes — tools find what they know how to look for, and DOM-based bugs often need human reasoning. This guide covers manual techniques, automated analysis, and what each method can and cannot prove.
+
+Test only systems you are authorized to test. Probes below are for local or staging environments you control.
+
+## Manual techniques
+
+### Headers and CSP
+
+- Review response headers per route in DevTools → Network (or [Mozilla HTTP Observatory](https://observatory.mozilla.org/)): CSP, HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, framing headers.
+- Verify CSP is *effective*, not just present: paste the policy into the [CSP Evaluator](https://csp-evaluator.withgoogle.com/); check for `unsafe-inline`, wildcard sources, and whether `frame-ancestors`/`report-to` are set.
+- Trigger a deliberate violation in staging (inject a `<script>` without the nonce) and confirm it is blocked **and reported**.
+
+### XSS probes
+
+- Enter benign markers in every input that renders back (`<xss>`, `"><b>`), then inspect the DOM: is it text, or did it become an element/attribute?
+- Search the codebase for sinks: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `setTimeout` with string arguments, `javascript:` URLs, framework escape hatches.
+- For DOM-based flows, trace sources (`location.hash`, `location.search`, `postMessage`, storage) to sinks — the data flow, not the payload, is the bug. See [XSS](/cybersecurity/en/frontend/xss/).
+
+### Cookies and storage
+
+- DevTools → Application: verify `Secure`, `HttpOnly`, `SameSite`, `__Host-`/`__Secure-` prefixes and expiry on every cookie.
+- Check what lands in `localStorage`/`sessionStorage`/IndexedDB: tokens and personal data there are readable by any XSS. See [Tokens & client storage](/cybersecurity/en/frontend/tokens-and-client-storage/).
+
+### Cross-origin behavior
+
+- From a second origin (another localhost port or staging host), test: does the API return `Access-Control-Allow-Origin` for it? With credentials? Does `postMessage` handling reject the wrong origin?
+- Attempt a state-changing request from a cross-site page (form POST) to verify CSRF tokens/`SameSite`/Fetch Metadata checks. See [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/).
+
+## Automated analysis
+
+| Method | What it covers | What it cannot prove |
+| --- | --- | --- |
+| **DAST** (OWASP ZAP, Burp Suite) | Reflected XSS, missing/misconfigured headers, cookie flags, known-vulnerable response patterns | DOM-based XSS behind client-side routing, business-logic flaws, authenticated flows without configuration |
+| **SAST / lint rules** (Semgrep, ESLint security plugins) | Dangerous sinks (`innerHTML` with variables), `eval`, hardcoded secrets in source | Whether a sink is actually reachable with untrusted data; runtime behavior |
+| **Dependency scanning** (`pnpm audit`, Dependabot, Renovate, Snyk) | Known CVEs in the dependency tree | Novel or unpatched supply-chain attacks; malicious packages without CVEs |
+| **CSP/headers regression checks** (Observatory, custom CI checks) | Header drift between environments and releases | Whether the policy is semantically strong (use the CSP Evaluator) |
+| **Interactive testing** (authenticated DAST, manual probing) | Authenticated flows, stored XSS, CSRF in real sessions | Everything outside the tested paths |
+
+{% warning-box title="Tools are not assurance" %}
+A clean scan means "no known issue matched the rules", not "no vulnerability". DOM-based XSS, XS-Leaks, clickjacking nuances and logic flaws routinely pass automated scans. Combine at least one manual review per release with automated gates.
+{% /warning-box %}
+
+## Verification criteria for CI
+
+Concrete, automatable gates for a frontend pipeline:
+
+1. **Headers:** every route returns the expected CSP (no `unsafe-inline` in production), HSTS, `nosniff`, `Referrer-Policy`; deprecated headers absent.
+2. **Cookies:** session cookies carry `Secure; HttpOnly; SameSite` (assert via integration tests against staging).
+3. **Dependencies:** `pnpm audit --prod` fails on high/critical; lockfile changes reviewed; no new install scripts without review.
+4. **Sinks:** lint rule set forbids `innerHTML`/`eval`/string-`setTimeout` outside approved modules; escape hatches require a review label.
+5. **DAST:** authenticated scan of critical flows in staging passes with no high findings.
+6. **CSP reporting:** violation endpoint receives and alerts on spikes (a sudden spike often means an exploitation attempt or a broken deploy).
+
+## Practice
+
+The portal has isolated exercises for several frontend classes: [frontend rendering](/portal/en/practice/frontend/), [clickjacking](/portal/en/practice/clickjacking/), [prototype pollution](/portal/en/practice/prototype-pollution/), [reverse tabnabbing](/portal/en/practice/reverse-tabnabbing/), [SVG security](/portal/en/practice/svg-security/) and [XS-Leaks](/portal/en/practice/xs-leaks/).
+
+## Related
+
+- [Security Checklist](/cybersecurity/en/frontend/checklist/) — what to verify, stage by stage.
+- [Cheat Sheet](/cybersecurity/en/frontend/cheat-sheet/) — the controls being verified.
+- [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) — triaging what testing finds.

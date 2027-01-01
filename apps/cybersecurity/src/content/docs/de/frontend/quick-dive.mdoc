@@ -1,0 +1,70 @@
+---
+slug: de/frontend/quick-dive
+title: Frontend-Sicherheit – Quick Dive
+description: "Verstehe die Grundlagen der Frontend-Sicherheit in 10–15 Minuten: Begriffe, Kernprinzipien, wichtigste Bedrohungen, typische Schwachstellen, Abwehr und häufige Fehler."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive vermittelt ein arbeitsfähiges Verständnis der Frontend-Sicherheit: das Vokabular, das mentale Modell, die Bedrohungen, die am wichtigsten sind, und die Abwehrmaßnahmen, die sie stoppen. Er ist eine Orientierung, kein Referenzwerk – jedes Thema verlinkt auf eine ausführlichere Erklärung.
+
+## Wichtige Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Origin** | Schema + Host + Port (`https://app.example.com:443`). Die Einheit der Browser-Isolation. |
+| **Same-Origin Policy (SOP)** | Die Browser-Regel, dass eine Seite aus einem Origin keine *lesen* darf, was von einem anderen Origin stammt. |
+| **XSS** | Cross-Site Scripting: Vom Angreifer kontrollierte Daten werden in deinem Origin als Code interpretiert. |
+| **CSRF** | Cross-Site Request Forgery: Der authentifizierte Browser eines Nutzers führt eine Aktion aus, die er nicht beabsichtigt hat. |
+| **CSP** | Content Security Policy: Ein HTTP-Header, der einschränkt, welche Ressourcen der Browser laden und ausführen darf. |
+| **Sink / Source** | Vokabular für DOM-basiertes XSS: Eine *Source* sind nicht vertrauenswürdige Daten (`location.hash`, `postMessage`), ein *Sink* ist eine gefährliche Schreiboperation (`innerHTML`). |
+| **Cookie-Attribute** | `Secure`, `HttpOnly`, `SameSite`, Präfixe `__Host-`/`__Secure-`: steuern, wann Cookies gesendet werden und ob JavaScript sie lesen kann. |
+| **Token** | Eine Bearer-Credential (Session-Token, OAuth-Access-Token). Wo sie gespeichert ist, entscheidet über das, was leaken kann. |
+| **Trusted Types** | Eine Browser-API, die alle DOM-Schreibvorgänge mit HTML-ähnlichen Strings erzwingend über freigegebene Sanitizer-Funktionen leitet. |
+| **Supply Chain** | Die Dependencies, CDNs und Build-Tooling deines Frontends – Code, den du nicht geschrieben hast, der aber als deiner ausgeliefert wird. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Behandle jeden String aus Nutzereingaben, URLs, Storage, `postMessage` und APIs als Daten, nie als Markup.** Bevorzuge `textContent` und die Interpolation deines Frameworks.
+2. **Die Grenzen des Browsers sind deine Grenzen.** Umgehe die Same-Origin Policy nicht, schwäche die CSP nicht, deaktiviere Schutzmechanismen nicht aus Bequemlichkeit.
+3. **Defense in Depth:** sicheres Rendering + strikte CSP + Trusted Types + sorgfältiger Umgang mit Tokens. Jede einzelne Kontrolle hat Bypasses.
+4. **Der Browser ist ein feindlicher Ort für langlebige Secrets.** Halte Tokens dort, wo möglich, serverseitig (Backend-for-Frontend, `HttpOnly`-Cookies).
+5. **Der Server vertraut dem Client niemals.** Frontend-Validierung ist User Experience; Autorisierung und Validierung geschehen auf dem Server.
+{% /key-takeaway %}
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | Wie sie funktioniert | Auswirkung | Primäre Abwehr |
+| --- | --- | --- | --- |
+| XSS | Eingeschleustes Skript läuft in deinem Origin | Session-Diebstahl, Datenexfiltration, UI-Manipulation | Sicheres Rendering, CSP, Trusted Types |
+| CSRF | Cross-Site-Request nutzt das Session-Cookie des Nutzers | Unbeabsichtigte Zustandsänderungen | `SameSite`, Request-Tokens, Fetch Metadata |
+| Clickjacking | Unsichtbarer Frame überlagert echte UI mit einem Köder | Erzwungene Klicks auf sensible Aktionen | `frame-ancestors`, `X-Frame-Options` |
+| Token-Diebstahl | XSS oder bösartiges Dependency liest gespeicherte Tokens | Account-Takeover | `HttpOnly`-Cookies, BFF, kurze Lebenszeiten |
+| Dependency-Kompromittierung | Bösartiges Paket führt Install-Skripte oder App-Code aus | Alles, was deine App kann | Lockfiles, Audits, SRI, minimale Dependencies |
+| XS-Leaks | Observable Side Channels offenbaren zustandsbezogene Informationen | Offenlegung von Informationen | Einheitliche Responses, vorsichtiges Caching, COOP |
+
+## Typische Schwachstellen und ihre Behebung
+
+- **`innerHTML = userInput`** → als Text rendern (`textContent`) oder mit einem freigegebenen Sanitizer bereinigen (Sanitizer-API `setHTML()`, DOMPurify als Fallback). Siehe [XSS](/cybersecurity/de/frontend/xss/).
+- **`Access-Control-Allow-Origin: *` mit Credentials** → Wildcard-Origin und Credentialed Requests niemals kombinieren; serverseitig exakte Origins auf eine Allowlist setzen. Siehe [CORS & Cross-Origin](/cybersecurity/de/frontend/cors-and-cross-origin/).
+- **CSP mit `unsafe-inline`** → auf Nonces oder Hashes pro Response mit `'strict-dynamic'` umstellen. Siehe [Security-Header & CSP](/cybersecurity/de/frontend/security-headers-csp/).
+- **Tokens in `localStorage`** → jedes XSS kann sie lesen; bevorzuge `HttpOnly`-Session-Cookies oder das Backend-for-Frontend-Muster. Siehe [Tokens & Client-Storage](/cybersecurity/de/frontend/tokens-and-client-storage/).
+- **`target="_blank"` ohne `rel="noopener"`** → die geöffnete Seite kann deinen Tab navigieren (Reverse Tabnabbing). Siehe [Reverse Tabnabbing](/cybersecurity/de/frontend/reverse-tabnabbing/).
+- **Nicht vertrautes SVG von deinem Origin ausgeliefert** → von einem separaten Origin oder mit `Content-Disposition: attachment` ausliefern; Parsen ist nicht Sanitisieren. Siehe [SVG-Sicherheit](/cybersecurity/de/frontend/svg-security/).
+
+{% warning-box title="Häufige Fehler" %}
+- CSP als optional betrachten „weil die App intern ist”.
+- Annehmen, `HttpOnly` verhindere XSS – es verbirgt das Cookie nur vor JavaScript; die Session ist *aus der Seite heraus* weiterhin nutzbar.
+- Einmal bereinigen und das Ergebnis für immer vertrauen (Mutation XSS kann beim erneuten Parsen anders interpretiert werden).
+- CDN-Domains in der CSP listen, statt Nonces/`'strict-dynamic'` zu verwenden.
+- Vergessen, dass Third-Party-Skripte mit vollem Zugriff auf deinen Origin und dein DOM laufen.
+{% /warning-box %}
+
+## Weiterführend
+
+- [Cheat Sheet](/cybersecurity/de/frontend/cheat-sheet/) – Header, Cookie-Attribute, CSP-Rezept, sichere Muster.
+- [Security Checklist](/cybersecurity/de/frontend/checklist/) – prüfe eine reale Anwendung Stufe für Stufe.
+- [Browser-Sicherheitsmodell](/cybersecurity/de/frontend/browser-security-model/) – das mentale Modell hinter allem oben.
+- [Testing](/cybersecurity/de/frontend/testing/) – wie du deine Abwehrmaßnahmen verifizierst.

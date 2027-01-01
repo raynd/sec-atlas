@@ -1,0 +1,70 @@
+---
+slug: en/frontend/quick-dive
+title: Frontend Security — Quick Dive
+description: "Understand frontend security essentials in 10–15 minutes: terminology, core principles, main threats, typical vulnerabilities, defenses and common mistakes."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of frontend security: the vocabulary, the mental model, the threats that matter most and the defenses that stop them. It is an orientation, not a reference — every topic links to a deeper guide.
+
+## Essential terminology
+
+| Term | Meaning |
+| --- | --- |
+| **Origin** | Scheme + host + port (`https://app.example.com:443`). The unit of browser isolation. |
+| **Same-Origin Policy (SOP)** | The browser rule that a page from one origin cannot *read* data from another origin. |
+| **XSS** | Cross-Site Scripting: attacker-controlled data is interpreted as code in your origin. |
+| **CSRF** | Cross-Site Request Forgery: an authenticated user's browser performs an action they did not intend. |
+| **CSP** | Content Security Policy: an HTTP header that restricts which resources the browser may load and run. |
+| **Sink / source** | DOM-based XSS vocabulary: a *source* is untrusted data (`location.hash`, `postMessage`), a *sink* is a dangerous write (`innerHTML`). |
+| **Cookie attributes** | `Secure`, `HttpOnly`, `SameSite`, `__Host-`/`__Secure-` prefixes: control when cookies are sent and whether JavaScript can read them. |
+| **Token** | A bearer credential (session token, OAuth access token). Where it is stored decides what leaks. |
+| **Trusted Types** | A browser API that forces all DOM writes of HTML-like strings through approved sanitizer functions. |
+| **Supply chain** | The dependencies, CDNs and build tooling your frontend runs — code you did not write but ships as yours. |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **Treat every string from users, URLs, storage, `postMessage` and APIs as data, never as markup.** Prefer `textContent` and framework interpolation.
+2. **The browser's boundaries are your boundaries.** Do not bypass the Same-Origin Policy, do not weaken CSP, do not disable protections for convenience.
+3. **Defense in depth:** safe rendering + strict CSP + Trusted Types + careful token handling. Any single control has bypasses.
+4. **The browser is a hostile place for long-lived secrets.** Keep tokens server-side where possible (Backend-for-Frontend, `HttpOnly` cookies).
+5. **The server never trusts the client.** Frontend validation is user experience; authorization and validation happen on the server.
+{% /key-takeaway %}
+
+## Main threats
+
+| Threat | How it works | Impact | Primary defense |
+| --- | --- | --- | --- |
+| XSS | Injected script runs in your origin | Session theft, data exfiltration, UI defacement | Safe rendering, CSP, Trusted Types |
+| CSRF | Cross-site request rides the user's session cookie | Unintended state changes | `SameSite`, request tokens, Fetch Metadata |
+| Clickjacking | Invisible frame overlays a decoy over real UI | Forced clicks on sensitive actions | `frame-ancestors`, `X-Frame-Options` |
+| Token theft | XSS or malicious dependency reads stored tokens | Account takeover | `HttpOnly` cookies, BFF, short lifetimes |
+| Dependency compromise | Malicious package runs install scripts or app code | Everything your app can do | Lockfiles, audits, SRI, minimal dependencies |
+| XS-Leaks | Observable side channels reveal cross-site state | Information disclosure | Uniform responses, careful caching, COOP |
+
+## Typical vulnerabilities and their fixes
+
+- **`innerHTML = userInput`** → render as text (`textContent`) or sanitize with an approved sanitizer (Sanitizer API `setHTML()`, DOMPurify as fallback). See [XSS](/cybersecurity/en/frontend/xss/).
+- **`Access-Control-Allow-Origin: *` with credentials** → never combine wildcard origins with credentialed requests; allowlist exact origins server-side. See [CORS & cross-origin](/cybersecurity/en/frontend/cors-and-cross-origin/).
+- **CSP with `unsafe-inline`** → move to per-response nonces or hashes with `'strict-dynamic'`. See [Security headers & CSP](/cybersecurity/en/frontend/security-headers-csp/).
+- **Tokens in `localStorage`** → any XSS reads them; prefer `HttpOnly` session cookies or the Backend-for-Frontend pattern. See [Tokens & client storage](/cybersecurity/en/frontend/tokens-and-client-storage/).
+- **`target="_blank"` without `rel="noopener"`** → the opened page can navigate your tab (reverse tabnabbing). See [Reverse tabnabbing](/cybersecurity/en/frontend/reverse-tabnabbing/).
+- **Untrusted SVG served from your origin** → serve from a separate origin or with `Content-Disposition: attachment`; parsing is not sanitizing. See [SVG security](/cybersecurity/en/frontend/svg-security/).
+
+{% warning-box title="Common mistakes" %}
+- Treating CSP as optional "because the app is internal".
+- Assuming `HttpOnly` prevents XSS — it only hides the cookie from JavaScript; the session is still usable *from* the page.
+- Sanitizing once and trusting the result forever (mutation XSS re-parses differently).
+- Listing CDN domains in CSP instead of using nonces/`'strict-dynamic'`.
+- Forgetting that third-party scripts run with full access to your origin and DOM.
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/frontend/cheat-sheet/) — headers, cookie attributes, CSP recipe, secure patterns.
+- [Security Checklist](/cybersecurity/en/frontend/checklist/) — verify a real application stage by stage.
+- [Browser security model](/cybersecurity/en/frontend/browser-security-model/) — the mental model behind everything above.
+- [Testing](/cybersecurity/en/frontend/testing/) — how to verify your defenses.

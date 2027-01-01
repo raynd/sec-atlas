@@ -1,0 +1,56 @@
+---
+slug: en/frontend/overview
+title: Frontend Security
+description: "Orientation for frontend security: what the discipline covers, why it matters, its main threats and defenses, and where to start."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+**Frontend security** covers the code that runs in the user's browser and the web platform boundaries that constrain it. Your JavaScript executes with full access to the page's origin: it can read cookies that are not `HttpOnly`, call APIs as the user, and rewrite everything the user sees. At the same time, the browser is the only layer that can be trusted to isolate one site from another — when your code bypasses those boundaries, or fails to use them, user data and sessions are at risk.
+
+The stakes are concrete: XSS has ranked **#1 in the CWE Top 25** for years (CWE-79), and injection remains **A05:2025** in the OWASP Top 10. Most frontend security work is about *not* defeating the browser's protections — safe rendering, strict CSP, careful token handling — and about the few places where the browser's model leaves gaps you must close yourself (CSRF, clickjacking, XS-Leaks).
+
+{% cardgrid %}
+{% linkcard title="Quick Dive" href="/cybersecurity/en/frontend/quick-dive/" description="Understand the essentials in 10–15 minutes." /%}
+{% linkcard title="Cheat Sheet" href="/cybersecurity/en/frontend/cheat-sheet/" description="Find answers quickly: headers, cookies, CSP, secure patterns." /%}
+{% linkcard title="Security Checklist" href="/cybersecurity/en/frontend/checklist/" description="Verify design, implementation and operation." /%}
+{% /cardgrid %}
+
+## What frontend security protects
+
+- **User sessions and data in the browser** — cookies, tokens, cached data, form input.
+- **The integrity of what users see** — an attacker running script in your origin can rewrite the UI, capture input or phish your users.
+- **Trust in your application** — frontend flaws are user-visible: defacement, forced actions, leaked data.
+
+## Main threats
+
+| Threat | In one line | Deep dive |
+| --- | --- | --- |
+| Cross-Site Scripting (XSS) | Attacker-controlled data runs as code in your origin | [XSS](/cybersecurity/en/frontend/xss/) |
+| CSRF | An authenticated user's browser performs an unintended action | [CSRF & cookies](/cybersecurity/en/frontend/csrf-and-cookies/) |
+| Clickjacking | Deceptive framing hijacks a user's clicks | [Clickjacking](/cybersecurity/en/frontend/clickjacking/) |
+| XS-Leaks | Side channels reveal cross-site state | [XS-Leaks](/cybersecurity/en/frontend/xs-leaks/) |
+| Token theft | Long-lived secrets in the browser are stolen via XSS or malicious dependencies | [Tokens & client storage](/cybersecurity/en/frontend/tokens-and-client-storage/) |
+| Supply-chain compromise | Malicious or vulnerable dependencies run as first-party code | [Dependencies & supply chain](/cybersecurity/en/frontend/dependency-supply-chain/) |
+
+## Scope
+
+**In scope:** browser-executed code (JavaScript, WebAssembly, HTML/CSS injection contexts), web platform boundaries (origin, Same-Origin Policy, CORS, CSP), client state (cookies, storage, tokens), user-facing behavior (framing, navigation, popups) and frontend dependencies.
+
+**Out of scope:** server-side logic and APIs ([Backend Security](/cybersecurity/en/backend/injection/)), network infrastructure ([Network Security](/cybersecurity/en/network/network-fundamentals/)) and identity protocols ([Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/)). Frontend and backend belong to the same application; the difference is the trust boundary.
+
+## Relationship to other disciplines
+
+- **Backend and API security:** the server must never trust the client. Frontend controls (CSP, validation) reduce risk but never replace server-side checks.
+- **DevSecOps:** dependencies, build pipelines and CI are part of the frontend attack surface.
+- **Identity:** where tokens live decides what a single XSS bug can steal.
+- **Security operations:** CSP violation reports and client-side errors are detection signals.
+
+## What to learn first
+
+1. [Browser security model](/cybersecurity/en/frontend/browser-security-model/) — origins and the Same-Origin Policy; everything else builds on this.
+2. [XSS](/cybersecurity/en/frontend/xss/) — the most important frontend vulnerability class.
+3. [Security headers & CSP](/cybersecurity/en/frontend/security-headers-csp/) — the highest-leverage defense.
+4. [CSRF & cookie security](/cybersecurity/en/frontend/csrf-and-cookies/) — the boundary the Same-Origin Policy does not cover.
+5. [Tokens & client-side storage](/cybersecurity/en/frontend/tokens-and-client-storage/) — where secrets must not live.
