@@ -13,7 +13,7 @@
     "@skis/config": "workspace:*",
     "@skis/content-tools": "workspace:*",
     "@skis/ui": "workspace:*",
-    "astro": "^7.5.2",
+    "astro": "^7.5.4",
     "sharp": "^0.35.3"
   }
 }
