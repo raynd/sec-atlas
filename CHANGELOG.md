@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.2](https://github.com/raynd/skis/compare/skis-v0.1.1...skis-v0.1.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **portal:** move security heads-up into cybersecurity, drop explore section ([04e89ab](https://github.com/raynd/skis/commit/04e89abf8918380bbba95fc0b0420a014de5ff59))
+* **portal:** promote intro tagline to a half-width title, expand intro text ([bcbccf7](https://github.com/raynd/skis/commit/bcbccf70cd8a793ed8d300aac64a415c2c9ed80c))
+* **ui:** ghost hero button, label-only link underlines and brand-derived hero title ([82c503e](https://github.com/raynd/skis/commit/82c503e9a1b99cbe9a7513d7468a2be910519929))
+* **ui:** underline link labels only, never icons ([937e11f](https://github.com/raynd/skis/commit/937e11f35bd36f4ae2cbd1cc9a9684a7b005e3d5))
+
 ## [0.1.1](https://github.com/raynd/skis/compare/skis-v0.10.0...skis-v0.1.1) (2027-01-01)
 
 
