@@ -1,0 +1,97 @@
+---
+slug: de/threats/supply-chain-attacks
+title: Supply-Chain-Angriffe
+description: Wie Angreifer einen vertrauenswürdigen Anbieter, ein Paket oder eine Build-Pipeline kompromittieren, um viele Opfer auf einmal zu erreichen — die Vektoren, die berühmten Fälle und die Verifizierungs-Kontrollen, die sie begrenzen.
+sidebar:
+  order: 6
+  label: Supply-Chain-Angriffe
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Angriffsfläche](/cybersecurity/de/fundamentals/attack-surface/) — jede Abhängigkeit und jeder Anbieter ist geerbte Fläche.
+- **Praxis:** [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/) und [CI/CD- und Build-Pipeline-Sicherheit](/cybersecurity/de/devsecops/cicd-security/) sind die Kontrollen, die den Build verteidigen.
+- **Kontext:** [Dependency- & Supply-Chain-Sicherheit](/cybersecurity/de/frontend/dependency-supply-chain/) behandelt das frontend-spezifische Paketrisiko.
+{% /related-concepts %}
+
+Ein **Supply-Chain-Angriff** kompromittiert einen **vertrauenswürdigen Vermittler** — einen Software-Anbieter, ein Open-Source-Paket, eine Build-Pipeline, einen Update-Mechanismus — damit ein einzelner Kompromiss viele downstream Opfer auf einmal erreicht. Statt tausend Ziele anzugreifen, greift der Angreifer eines an, dem tausend Ziele vertrauen. Es ist die hebelstärkste Kategorie in der modernen Sicherheit: Der Payload kommt **signiert, erwartet und schon innerhalb des Perimeters** an.
+
+{% aside type="tip" title="TL;DR" %}
+- **Vertrauen ist die Angriffsfläche.** Du erbst jede Sicherheitsentscheidung jeder Abhängigkeit und jedes Anbieters.
+- **Die Build-Pipeline ist ein Ziel.** Das Vergiften von CI/CD oder eines Update-Servers verteilt die Malware selbst.
+- **Verifiziere, nicht annehmen.** Pinne Abhängigkeiten, verifiziere Signaturen und Provenance (SLSA, Sigstore), auditiere, was du auslieferst.
+- **Eine SBOM sagt dir, wovon du abhängig bist** — du kannst eine Lieferkette nicht verteidigen, die du nicht sehen kannst. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- **OT und IoT multiplizieren das Risiko**, weil operative Systeme Firmware und Anbieter vertrauen, die du nicht inspizieren kannst; siehe die OT/IoT-App.
+{% /aside %}
+
+## Die Vektoren
+
+| Vektor | Wie er funktioniert | Beispiel-Form |
+| --- | --- | --- |
+| **Package poisoning** | Ein bösartiges (oder typosquattetes) Paket veröffentlichen, den Leute installieren | npm/PyPI-Pakete mit Install-Skripten |
+| **Dependency confusion / hijack** | Ein privater Paketname wird öffentlich beansprucht oder ein aufgegebener Name neu registriert | Internes Paket löst auf zum Angreifer |
+| **Maintainer takeover** | Account eines populären Maintainers kompromittieren, bösartiges Release pushen | Eine vertraute Library shippt einen Backdoor-Update |
+| **Build pipeline compromise** | CI/CD vergiften, um Code in legitime Builds einzuschleusen | Kompromittierter Build-Agent oder Workflow |
+| **Update mechanism abuse** | Malware über den Auto-Updater signieren und ausliefern | Ein signiertes „Security-Update“, das Malware ist |
+| **Vendor / SaaS breach** | Einen Anbieter angreifen, um dessen Kunden zu erreichen | Ein Helpdesk- oder IT-Tool kompromittiert, Kunden betroffen |
+| **Hardware / firmware** | Pre-Shipment-Implant oder kompromittierte Firmware | Router- oder Appliance-Firmware-Backdoor |
+
+{% aside type="note" title="Reale Fälle zum Studieren" %}
+- **SolarWinds (2020):** Angreifer schleusten einen Backdoor in das Orion-Plattform-Update ein; ~18.000 Organisationen luden das trojanisierte Update. Der kanonische nation-state Supply-Chain-Breach.
+- **xz / liblzma backdoor (2024):** Ein über Jahre eingebauter Backdoor in einer allgegenwärtigen Kompressions-Library, erreicht via social-engineered Maintainer und typosquatted Repo — ein Near-Miss für einen kritischen SSH-Credential-Backdoor.
+- **tj-actions/changed-files (2025):** Die Tags einer beliebten GitHub Action wurden verschoben, um CI-Secrets zu stehlen — siehe die [Incident-Case-Study](/incident-archive/de/incidents/tj-actions-supply-chain-2025/).
+{% /aside %}
+
+## Warum es funktioniert
+
+- **Vertrauen ist transitiv.** Dein Security-Review deckt deinen Code ab, nicht die 800 Pakete, die er nachzieht.
+- **Updates sind automatisch.** Auto-Update bedeutet, dass die bösartige Version sich selbst ausrollt.
+- **Signaturen beweisen Herkunft, nicht Sicherheit.** Eine gültige Signatur bedeutet „das kam vom Schlüssel-Inhaber“ — wenn der Schlüssel oder der Account gestohlen ist, bleibt die Signatur gültig.
+- **Blast radius ist enorm.** Ein vergiftetes populäres Paket landet in Hunderttausenden Builds.
+- **Detektion ist spät.** Der Kompromiss passiert upstream, oft bevor er dich erreicht.
+
+## Verteidigung
+
+**Wisse, wovon du abhängig bist:**
+- **SBOM** — eine Software Bill of Materials macht den Abhängigkeitsgraphen sichtbar; siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- **Inventarisiere und überwache** auf neue/geänderte Abhängigkeiten; achte auf Typosquats und Neu-Registrierung aufgegebener Pakete.
+
+**Verifiziere, was du baust und auslieferst:**
+- **Pinne Abhängigkeiten** (Lockfiles, Hashes), damit eine Überraschungsversion nicht einschleichen kann.
+- **Provenance und Signaturen** — SLSA, Sigstore/cosign, in-toto-Attestations; verifiziere vor Deploy. Siehe [CI/CD- und Build-Pipeline-Sicherheit](/cybersecurity/de/devsecops/cicd-security/).
+- **Härte die Pipeline ab** — Least-Privilege-Build-Agenten, ephemere Runner, geschützte Branches, reviewte Workflow-Änderungen.
+- **Auditiere Artefakte** — scanne Binaries und Pakete, nicht nur Source; prüfe Install-Skripte.
+
+**Begrenze den Schaden:**
+- **Least privilege für Build- und Deploy-Identitäten**, damit ein vergifteter Build nicht an Produktion-Secrets kommt.
+- **Segmentiere und überwache**, damit eine kompromittierte Komponente nicht pivoten kann; siehe [Zero Trust](/cybersecurity/de/fundamentals/zero-trust/).
+- **Vendor risk management** — bewerte und überwache die Sicherheit der Anbieter, von denen du abhängst.
+
+{% warning-box title="Häufige Fehler" %}
+- Open Source als „gratis und daher sicher“ behandeln — Popularität ist keine Sicherheit; sie ist nur ein größeres Ziel.
+- Abhängigkeiten (und Produktion) ohne Review auto-aktualisieren, damit ein bösartiges Release sich selbst ausrollt.
+- Einer Signatur als Beweis für Sicherheit statt für Herkunft vertrauen.
+- Keine SBOM haben und dann nicht antworten können „sind wir betroffen?“, wenn das nächste log4j-ähnliche Issue fällt.
+- CI/CD breite Cloud-Credentials „damit es funktioniert“ geben und damit die Pipeline zu einem Secret-Tresor machen.
+- Hardware/Firmware und OT-Anbieter ignorieren, weil „wir das nicht schreiben“ — ihr führt es trotzdem aus.
+{% /warning-box %}
+
+## OT, IoT und operative Systeme
+
+Operational Technology multipliziert Supply-Chain-Risiko: Industrielle Controller, Sensoren und Gateways liefern Firmware und Vendor-Cloud-Dienste, die du nicht inspizieren kannst, und sie lassen sich oft nicht schnell patchen. Eine kompromittierte OT-Komponente kann physische Prozesse beeinflussen, nicht nur Daten. Die OT/IoT-Supply-Chain-App behandelt diese Domäne tiefgehend — siehe [OT, IoT und Lieferketten](/ot-iot-supply-chain/de/ot-iot-supply-chain/overview/) und [IoT, vernetzte Geräte und Operational Technology](/ot-iot-supply-chain/de/network/iot-security/).
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| Software supply chain integrity | NIST SP 800-218 (SSDF), SLSA, EO 14028 | A03 Software Supply Chain Failures, A08 Software or Data Integrity Failures | Integrität |
+| SBOM & provenance | NTIA SBOM minimum elements, in-toto, Sigstore | A03 Software Supply Chain Failures | Integrität, Transparenz |
+| Dependency- & Paketrisiko | OWASP Dependency-Check, OSV | A03 Software Supply Chain Failures | Integrität |
+| Vendor / third-party risk | NIST SP 800-161 (C-SCRM) | A03 Software Supply Chain Failures | Alle |
+
+## References
+
+- [NIST SP 800-218 — Secure Software Development Framework (SSDF)](https://csrc.nist.gov/pubs/sp/800/218/final)
+- [NIST SP 800-161 — Cybersecurity Supply Chain Risk Management](https://csrc.nist.gov/pubs/sp/800/161/r1/final)
+- [SLSA — Supply-chain Levels for Software Artifacts](https://slsa.dev/)
+- [OWASP Top 10:2025 — A03 Software Supply Chain Failures](https://owasp.org/Top10/2025/)
+- [CISA — Secure Software Development Attestation](https://www.cisa.gov/secure-software-development-attestation-form)

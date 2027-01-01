@@ -1,0 +1,69 @@
+---
+slug: en/threats/overview
+title: Threats
+description: "Orientation for threats and attack techniques: how attacks unfold from initial access to evasion, the main threat categories, and where each one is covered."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+**Threats** are the adversarial side of security: the techniques, actors and patterns attackers actually use. Understanding them is not academic — every control you build is a response to something on this page. A firewall rule answers a network intrusion; [access control](/cybersecurity/en/fundamentals/authentication-authorization/) answers credential theft; [backup and recovery](/cybersecurity/en/devsecops/incident-response/) answers ransomware. This section maps the attack side so the defense side has something to push against.
+
+The organizing idea is the **attack lifecycle**: attacks are not single events but sequences of stages, and defenders who understand the sequence can break it at any point, not just at the front door.
+
+{% cardgrid %}
+{% linkcard title="Phishing" href="/cybersecurity/en/fundamentals/phishing/" description="Deception to steal credentials and payments — the most common first step." /%}
+{% linkcard title="Social engineering" href="/cybersecurity/en/threats/social-engineering/" description="Manipulating people instead of systems: pretexting, authority, urgency." /%}
+{% linkcard title="Malware & ransomware" href="/cybersecurity/en/threats/malware-ransomware/" description="Malicious software families and the ransomware business model." /%}
+{% linkcard title="Threat actors" href="/cybersecurity/en/fundamentals/threat-actors/" description="Who attacks: hats, actor types, motivations and the legal line." /%}
+{% linkcard title="Supply chain attacks" href="/cybersecurity/en/threats/supply-chain-attacks/" description="Compromising a trusted vendor, package or build to reach many victims." /%}
+{% linkcard title="Insider threats" href="/cybersecurity/en/threats/insider-threats/" description="Rogue, negligent and compromised insiders — and how to limit them." /%}
+{% linkcard title="Attack frameworks" href="/cybersecurity/en/threats/attack-frameworks/" description="ATT&CK, Kill Chain, Diamond Model, Pyramid of Pain — shared vocabulary." /%}
+{% /cardgrid %}
+
+## The attack lifecycle
+
+Most intrusions follow a recognizable sequence. [MITRE ATT&CK](https://attack.mitre.org/) catalogs the techniques per stage; the stages themselves are stable:
+
+| Stage | What the attacker does | Typical techniques | Where it is covered |
+| --- | --- | --- | --- |
+| **Reconnaissance** | Gather information about the target | OSINT, scanning, social probing | [Attack surface](/cybersecurity/en/fundamentals/attack-surface/) |
+| **Initial access** | Get a first foothold | [Phishing](/cybersecurity/en/fundamentals/phishing/), exploited public app, stolen credentials, [supply chain](/cybersecurity/en/threats/supply-chain-attacks/) | [Phishing](/cybersecurity/en/fundamentals/phishing/) · [Supply chain](/cybersecurity/en/threats/supply-chain-attacks/) |
+| **Execution** | Run code on a victim system | Malicious macros, exploits, living-off-the-land | [Malware & ransomware](/cybersecurity/en/threats/malware-ransomware/) |
+| **Persistence** | Keep access across restarts and password changes | Backdoor accounts, scheduled tasks, implants | [Malware & ransomware](/cybersecurity/en/threats/malware-ransomware/) |
+| **Privilege escalation** | Gain higher rights than granted | Exploits, misconfigured roles, token theft | [Authentication & authorization](/cybersecurity/en/fundamentals/authentication-authorization/) |
+| **Lateral movement** | Reach other systems from the foothold | Pass-the-hash, RDP, credential reuse | [Segmentation & firewalls](/cybersecurity/en/network/segmentation-and-firewalls/) · [Zero Trust](/cybersecurity/en/fundamentals/zero-trust/) |
+| **Collection & exfiltration** | Gather and steal the data | Staging, encrypted channels, DNS/HTTPS tunneling | [Data protection](/cybersecurity/en/identity/data-protection/) |
+| **Evasion / defense evasion** | Avoid detection throughout | Obfuscation, disabling logging, masquerading | [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) |
+
+The defensive insight: **you do not have to stop every stage.** Break the chain once — block initial access, or contain lateral movement, or make exfiltration visible — and the attack fails or becomes loud enough to catch.
+
+## The main threat categories
+
+| Category | One line | Deep dive |
+| --- | --- | --- |
+| Social engineering | Attack the human, not the machine | [Social engineering](/cybersecurity/en/threats/social-engineering/) |
+| Malware & ransomware | Malicious software, from spyware to encryption-for-extortion | [Malware & ransomware](/cybersecurity/en/threats/malware-ransomware/) |
+| Supply chain | Trust a vendor once, compromised everywhere | [Supply chain attacks](/cybersecurity/en/threats/supply-chain-attacks/) |
+| Insider | Access you already granted, abused | [Insider threats](/cybersecurity/en/threats/insider-threats/) |
+| Network & infrastructure | Intercept, disrupt, pivot on the path | [Network attacks](/cybersecurity/en/network/network-attacks/) |
+| Application | Exploit code you wrote | [Application Security](/cybersecurity/en/application-security/overview/) |
+
+## Scope
+
+**In scope:** adversarial techniques and the actors behind them — how attacks are initiated, carried out and hidden — plus the frameworks defenders use to name and share them.
+
+**Out of scope:** the defensive control set (that is [Defense and prevention](/cybersecurity/en/defense/overview/) and each discipline's own pages), and turning intelligence into decisions (that is [Threat intelligence](/cybersecurity/en/threat-intelligence/overview/)). This section describes the attack; the rest of the platform describes the response.
+
+## Relationship to other disciplines
+
+- **Threat modeling:** the lifecycle is a checklist for [threat modeling](/cybersecurity/en/fundamentals/threat-modeling/) — ask which stages a design enables.
+- **Operations:** detection and [incident response](/cybersecurity/en/devsecops/incident-response/) exist to catch attacks at the stages they cannot avoid.
+- **Personnel:** awareness and the insider-threat program live in the [Personnel Security](/personnel-security/en/security-subdomains/personnel-security/) app; this section covers the technical detection side.
+
+## What to learn first
+
+1. [Attack frameworks](/cybersecurity/en/threats/attack-frameworks/) — the shared vocabulary (ATT&CK, Kill Chain) everything else references.
+2. [Phishing](/cybersecurity/en/fundamentals/phishing/) — the most common initial access, and the cheapest to defend.
+3. [Malware & ransomware](/cybersecurity/en/threats/malware-ransomware/) — the highest-impact category for most organizations.
+4. [Supply chain attacks](/cybersecurity/en/threats/supply-chain-attacks/) — the category that grows fastest.

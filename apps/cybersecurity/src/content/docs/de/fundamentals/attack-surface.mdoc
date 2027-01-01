@@ -1,0 +1,97 @@
+---
+slug: de/fundamentals/attack-surface
+title: Angriffsfläche und risikobasierte Sicherheit
+description: Was eine Angriffsfläche ist, welche Oberflächen tatsächlich angegriffen werden, und wie man Risiko reduziert, indem man Exposition verkleinert und nach realer Auswirkung priorisiert.
+sidebar:
+  order: 6
+  label: Angriffsfläche
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/) — Least Privilege und Defense in Depth sind der Weg, wie eine kleinere Fläche geschützt wird.
+- **Praxis:** [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) macht aus einer abstrakten Fläche konkrete, gerankte Bedrohungen.
+- **Kontext:** [Verteidigung und Prävention](/cybersecurity/de/defense/overview/) — Hardening und Baselines sind die operative Seite der Flächen-Reduktion.
+{% /related-concepts %}
+
+Die **Angriffsfläche** (Attack Surface) ist die Summe aller Wege, auf denen ein Angreifer in ein System eindringen oder es beeinflussen kann: jede erreichbare Schnittstelle, jedes Konto, jeder Endpoint, jede Abhängigkeit und jedes Stück Daten. Sie ist das nützlichste mentale Modell für Sicherheitsarbeit, weil sie die Frage umformuliert von *„Wie sichern wir alles?“* (unmöglich) zu *„Was ist tatsächlich exponiert, und was kann Schlimmstes durch sie passieren?“* (beantwortbar). Sicherheit, die die Fläche ignoriert, verschwendet entweder Aufwand an Dinge, die niemand erreicht, oder lässt die echten Türen offen.
+
+{% aside type="tip" title="TL;DR" %}
+- **Du kannst nicht alles sichern; sichere, was exponiert ist.** Inventarisiere die Fläche zuerst, dann priorisieren.
+- **Jede Funktion, Integration und Abhängigkeit vergrößert die Fläche.** Jede ist eine Tür, die gerechtfertigt werden muss, keine kostenlose Addition.
+- **Die Fläche verkleinern ist die billigste Kontrolle.** Deaktiviere, was ungenutzt ist, schließe, was offen ist, entferne, was nicht gebraucht wird.
+- **Risikobasiert heißt, nach Auswirkung und Exposition zu priorisieren**, nicht nach einheitlichem Hardening oder nach dem CVE, die diese Woche am lautesten sind.
+- **Die Fläche wächst still.** Neue Endpunkte, Shadow IT, vergessene Admin-Panels und veraltete Abhängigkeiten vergrößern sie ohne Entscheidung.
+{% /aside %}
+
+## Die Oberflächen, die tatsächlich angegriffen werden
+
+| Oberfläche | Was sie enthält | Typische Exposition |
+| --- | --- | --- |
+| **Netzwerk** | Offene Ports, Dienste, APIs, VPN, exponierte Admin-Panels | Scanning, Ausnutzung internet-gerichteter Dienste |
+| **Anwendung** | Web-Apps, Eingabefelder, Datei-Uploads, Redirects, Deserialisierung | Injection, XSS, SSRF, Business-Logic-Missbrauch |
+| **Identität & Zugriff** | Konten, Tokens, Sessions, Federation, Service-Zugangsdaten | Credential Stuffing, Token-Diebstahl, Privilegien-Eskalation |
+| **Cloud & Konfiguration** | Storage-Buckets, IAM-Policies, Metadata-Services, fehlkonfigurierte Infrastruktur | Öffentliche Buckets, überberechtigte Rollen, SSRF zu Metadata |
+| **Lieferkette** | Abhängigkeiten, Build-Pipelines, Updates, Third-Party-SaaS | Kompromittierte Pakete, vergiftete Builds, Vendor-Breach |
+| **Menschlich / sozial** | Mitarbeitende, Helpdesk, Phishing-Ziele | Phishing, Social Engineering, Insider-Missbrauch |
+| **Physisch & Gerät** | Laptops, Wechseldatenträger, verlorene Geräte, IoT | Diebstahl, Evil Maid, ungepatchte Endpoints |
+
+Das Muster: Die meisten Breaches starten durch eine Oberfläche, die **exponiert, fehlkonfiguriert oder ohne Verifizierung vertrauenswürdig** war — nicht durch einen kaputten Zero-Day in einem gehärteten Kern.
+
+## Die Angriffsfläche reduzieren
+
+Flächen-Reduktion ist die hebelstärkste, billigste Sicherheitsarbeit. Die Schritte, grob nach Wirkung sortiert:
+
+- **Erst Inventarisieren.** Du kannst nicht reduzieren, was du nicht weißt, dass es existiert. Enumeriere Hosts, Ports, Dienste, Konten, Endpunkte, Abhängigkeiten und Datenspeicher. Shadow IT und vergessene Assets sind die Gefahr.
+- **Deaktivieren und entfernen.** Schalte ungenutzte Dienste, Funktionen, Protokolle und Konten ab. Ein Endpoint, der nicht existiert, kann nicht ausgenutzt werden.
+- **Schließen, was offen ist.** Firewalls, Security Groups und Netzwerk-Policies sollten known-good Traffic über eine Allowlist erlauben, statt known-bad zu blocklisten.
+- **Abhängigkeiten minimieren.** Jede Library, jeder Plugin und jede Integration ist Fläche, die du erbst. Weniger, gut gepflegte Abhängigkeiten sind sicherer als viele. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- **Least Privilege überall.** Kleinere Berechtigungen bedeuten eine kleinere *effektive* Fläche, selbst wenn die technische Fläche unverändert ist. Siehe [Authentifizierung & Autorisierung](/cybersecurity/de/fundamentals/authentication-authorization/).
+- **Baselines härten.** Standard, gehärtete Konfigurationen (siehe [Verteidigung und Prävention](/cybersecurity/de/defense/overview/)) entfernen die „default aber unsichere“ Fläche.
+- **Segmentieren.** Mikro-Segmentierung begrenzt, wie weit ein Angreifer sich in einem Teil der Fläche bewegt, sobald er in einem ist. Siehe [Zero Trust](/cybersecurity/de/fundamentals/zero-trust/).
+
+{% aside type="note" title="Flächen-Reduktion vs. Flächen-Monitoring" %}
+Reduktion und Monitoring sind Komplemente. Verkleinere, was du kannst, dann **beobachte den Rest**: Entdeckung exponierter Dienste, Attack-Surface-Scanning und Drift-Erkennung fangen die Fläche, die wieder wächst. Reduktion ist Prävention; Monitoring ist Detektion.
+{% /aside %}
+
+## Risikobasierte Sicherheit
+
+Nicht alle Fläche ist gleich, und nicht alle Bedrohungen sind gleich wahrscheinlich. **Risikobasierte Sicherheit** setzt Aufwand dort ein, wo sie das meiste Risiko reduziert:
+
+- **Exposition** — ist das Asset internet-gerichtet, nur intern oder air-gapped? Ein exponierter Dienst ist wichtiger als derselbe Dienst hinter einem VPN.
+- **Likelihood** — wird diese Technik aktiv ausnutzt? Known-exploited Vulnerabilities (CISA KEV, EPSS) schlagen theoretische.
+- **Auswirkung** — was steckt hinter der Tür? Ein „medium“-Fehler vor allen Kundendaten kann kritisch sein; ein „critical“-CVE in einer Funktion, die du nie aufrufst, kann vernachlässigbar sein.
+- **Vorhandene Kontrollen** — was reduziert diesen Pfad schon? Bezahle nicht doppelt für eine Kontrolle, die schon da ist.
+
+Deshalb ist eine flache „patch alles auf die neueste Version“-Policy keine Strategie: Sie ignoriert, dass Risiko eine Funktion von Exposition, Likelihood und Auswirkung ist. [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) liefert den strukturierten Weg zu ranken; die Risikomatrix dort ist das Priorisierungswerkzeug.
+
+{% aside type="caution" title="Severity ist nicht Risiko" %}
+Ein CVSS-Score bewertet die **Severity** einer Schwachstelle abstrakt. **Risiko** ist Severity × deine Exposition × Likelihood × Auswirkung. Dasselbe CVE ist auf einem internet-gerichteten Server dringend und auf einem isolierten irrelevant. Priorisiere nach Risiko, nicht nur nach Score.
+{% /aside %}
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Alles einheitlich härten, statt die exponierte, auswirkungsstarke Fläche zu priorisieren.
+- Die Fläche durch Akkretion wachsen lassen — jeder „temporäre“ Endpoint, Test-Account und jede Integration wird permanent.
+- Nicht inventarisieren: eine Fläche verteidigen, die nie gemappt wurde, während Shadow IT anderswo läuft.
+- „Intern“ als „sicher“ behandeln — Lateral Movement macht interne Fläche von jedem Foothold aus erreichbar.
+- Dem lautesten CVE der Woche hinterherjagen, während ein exponiertes Admin-Panel mit Default-Credentials unbemerkt bleibt.
+- Flächen-Reduktion mit Obscurity verwechseln: Sicherheit über „niemand kennt die URL“ ist keine Kontrolle.
+{% /warning-box %}
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| Angriffsflächen-Inventar & -Reduktion | NIST SP 800-53 (CM-8, CM-7), CIS Controls | A03 Software Supply Chain Failures, A05 Injection | Vertraulichkeit, Integrität, Verfügbarkeit |
+| Risikobasierte Priorisierung | NIST SP 800-30 (Risk Assessment), OWASP Risk Rating | A06 Insecure Design | Alle |
+| Exposition & Konfiguration | CIS Benchmarks, OWASP ASVS 5.0 V14 | A02 Security Misconfiguration | Vertraulichkeit, Verfügbarkeit |
+| Abhängigkeits-/Lieferketten-Fläche | SLSA, SSDF (NIST SP 800-218) | A03 Software Supply Chain Failures | Integrität |
+
+## References
+
+- [NIST SP 800-30 Rev. 1 — Guide for Conducting Risk Assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+- [OWASP ASVS 5.0 — V14 (Configuration), V1 (Architecture)](https://owasp.org/www-project-application-security-verification-standard/)
+- [CIS Critical Security Controls](https://www.cisecurity.org/controls)
+- [CISA Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- [FIRST — EPSS (Exploit Prediction Scoring System)](https://www.first.org/epss/)

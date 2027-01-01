@@ -210,12 +210,12 @@ test('sidebar pages follow the hand-curated order', () => {
 	]);
 	const domains = findGroup(security.items, 'Domains');
 	assert.ok(domains, 'missing Domains sidebar group');
-	assert.deepEqual(findGroup(cybersecurity, 'Cybersecurity').items.slice(0, 4), [
-		'cybersecurity-domain/overview',
-		'cybersecurity-domain/fundamentals/overview',
-		'fundamentals/cia-triad',
-		'fundamentals/security-principles',
-	]);
+	assert.deepEqual(
+		findGroup(cybersecurity, 'Cybersecurity')
+			.items.slice(0, 4)
+			.map((item) => (typeof item === 'string' ? item : item.label)),
+		['cybersecurity-domain/overview', 'Fundamentals', 'Threats', 'Threat Intelligence'],
+	);
 	assert.deepEqual(domains.items, ['security-subdomains/overview']);
 	const learning = findGroup(sidebar, 'Learning');
 	assert.deepEqual(

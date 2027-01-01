@@ -1,0 +1,103 @@
+---
+slug: en/threats/social-engineering
+title: Social Engineering
+description: How attackers manipulate people instead of systems — pretexting, authority, urgency and familiarity — and the verification habits and processes that resist them.
+sidebar:
+  order: 3
+  label: Social engineering
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Phishing](/cybersecurity/en/fundamentals/phishing/) is the most common social-engineering delivery channel; this page covers the manipulation patterns behind it.
+- **Context:** [Threat actors](/cybersecurity/en/fundamentals/threat-actors/) — who runs these campaigns and why.
+- **Practice:** [Incident response](/cybersecurity/en/devsecops/incident-response/) — what to do when a human has already been manipulated.
+{% /related-concepts %}
+
+Social engineering attacks the one layer that cannot be patched: **people**. Instead of finding a technical weakness, the attacker finds a human one — trust, helpfulness, fear of authority, or the desire to be in the know — and walks through the front door with a convincing story. It is the cheapest initial access available: no exploit development, no zero-day, just a well-rehearsed pretext and a target who wants to help.
+
+{% aside type="tip" title="TL;DR" %}
+- **The vulnerability is context, not code.** Attackers research you (OSINT) to craft a pretext that fits your role, your vendors and your current projects.
+- **Urgency and authority are the two levers.** "Act now" and "I'm from leadership/the bank/the police" bypass deliberate thinking.
+- **Verify through a second channel.** Hang up and call back; message the person through a known tool; confirm out of band.
+- **No single person should be able to move money, reset MFA or bypass process** on the strength of one conversation.
+- **Report without shame.** Punished reports stay hidden; hidden reports become breaches. Culture is a control.
+{% /aside %}
+
+## The manipulation patterns
+
+Social engineering is broad, but the plays recur. Knowing the pattern is most of the defense:
+
+| Pattern | How it works | Example |
+| --- | --- | --- |
+| **Pretexting** | A fabricated scenario and identity to justify the request | "I'm from the new HR vendor, I need your login to migrate you." |
+| **Phishing / spear phishing** | Deceptive message, often email, with a link or attachment | [Phishing](/cybersecurity/en/fundamentals/phishing/) |
+| **Quid pro quo** | A benefit offered in exchange for access or action | "I'll approve your request fast if you just confirm your credentials." |
+| **Authority** | Impersonating rank or institution to compel compliance | Fake executive email demanding gift cards ("CEO fraud"). |
+| **Urgency / scarcity** | A deadline or crisis that forbids verification | "The migration closes in 10 minutes, log in now." |
+| **Familiarity / likeability** | Building rapport first, then asking | The "colleague" who chats for a week before requesting a favor. |
+| **Reciprocity** | Doing a small favor to obligate a bigger one | Sending a "corrected" document that is actually a payload. |
+| **Social proof** | Claiming everyone else already complied | "Everyone in your team already verified." |
+
+## The channels
+
+| Channel | Name | Notes |
+| --- | --- | --- |
+| Email | Phishing, spear phishing, [BEC](https://en.wikipedia.org/wiki/Business_email_compromise) | The dominant channel; BEC targets finance and executives. |
+| SMS | Smishing | Short, urgent, links to credential-harvesting pages. |
+| Voice | Vishing | Caller-ID spoofing, deepfake audio growing; help-desk impersonation. |
+| In person | Pretexting, tailgating | Walking in as a "courier" or "auditor"; following someone through a door. |
+| Physical | Badges, leftover media | Fake badges, dumped USB drives ("baiting"). |
+
+{% aside type="note" title="Deepfakes raise the stakes" %}
+Voice cloning and video deepfakes are now used in real fraud (a finance employee talked into a transfer by a "video call" with fake colleagues). The defense is the same as always: **verify through a channel the attacker does not control**, and treat any unusual financial or access request as guilty until proven innocent.
+{% /aside %}
+
+## Why it works
+
+- **Helpfulness is a virtue.** Employees are hired to be cooperative; attackers weaponize that.
+- **Context beats suspicion.** A message that knows the right project name, the right vendor, or the right recent event feels true.
+- **Process friction feels rude.** "Just log in for me" exploits the social cost of saying no.
+- **Authority is ingrained.** People comply with perceived rank, especially under time pressure.
+
+## Defenses
+
+**Individual habits:**
+- **Verify out of band.** Call back on a known number; confirm via a channel the request did not use.
+- **Slow down urgency.** "Act now" is the attack, not the context. Legitimate requests survive a callback.
+- **Check the sender, not the display name.** Hover addresses, inspect domains, look for look-alike characters.
+- **Never share credentials, MFA codes or install "support" software** on request — no legitimate team needs these.
+- **Report suspicious messages.** A quick report protects the whole organization.
+
+**Organizational controls:**
+- **Least privilege and separation of duties** so one manipulated person cannot complete a high-impact action alone. See [Authentication & authorization](/cybersecurity/en/fundamentals/authentication-authorization/).
+- **Out-of-band verification for money and access changes** — callback procedures for payment and credential resets.
+- **MFA that resists relay** (FIDO2/passkeys) so a harvested code is not enough. See [Identity overview](/cybersecurity/en/identity/overview/).
+- **Email authentication and filtering** (SPF, DKIM, DMARC) to reduce spoofing. See [DNS & TLS security](/cybersecurity/en/network/dns-and-tls/).
+- **A blame-free reporting culture** — see the warning below.
+- **Awareness training** is necessary but not sufficient; the canonical program lives in the [Personnel Security](/personnel-security/en/security-subdomains/personnel-security/) app.
+
+{% warning-box title="Common mistakes" %}
+- Relying on training alone and assuming awareness equals resistance — manipulated people are often the most confident reporters of "never falling for it."
+- Punishing or mocking people who report a successful manipulation, which guarantees the next one goes unreported.
+- Letting help desks reset MFA or credentials on the strength of a single voice call.
+- Treating "they knew the project name" as proof of legitimacy — OSINT makes stolen context cheap.
+- Allowing one person to approve and execute a payment or access change.
+- Ignoring physical social engineering (tailgating, fake badges) because "our people are careful."
+{% /warning-box %}
+
+## Mapping
+
+| Concept | Related standard | OWASP Top 10:2025 | CIA pillar(s) |
+| --- | --- | --- | --- |
+| Social engineering, BEC | NIST SP 800-53 (AT-2 awareness), CIS Control 9 | A07 Authentication Failures (credential theft) | Confidentiality, Integrity |
+| Out-of-band verification, callback | NIST SP 800-63B (authenticator assurance) | A07 Authentication Failures | Integrity |
+| Least privilege, separation of duties | NIST SP 800-53 (AC-5), CIS Control 6 | A01 Broken Access Control | Integrity |
+| MFA resistant to relay | FIDO2 / WebAuthn, NIST SP 800-63B AAL2+ | A07 Authentication Failures | Confidentiality |
+
+## References
+
+- [NIST SP 800-53 — AT (Awareness and Training) family](https://csrc.nist.gov/pubs/sp/800/53/r5/final)
+- [CIS Critical Security Controls — Control 9: Email and Browser Protections](https://www.cisecurity.org/controls)
+- [FTC — Business Email Compromise](https://consumer.ftc.gov/features/business-email-compromise)
+- [ENISA — Social engineering threats landscape](https://www.enisa.europa.eu/topics/threat-risk-management/threats-and-trends)
+- [OWASP Top 10:2025 — A07 Authentication Failures](https://owasp.org/Top10/2025/)

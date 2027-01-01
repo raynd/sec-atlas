@@ -1,0 +1,93 @@
+---
+slug: en/threats/insider-threats
+title: Insider Threats
+description: The risk from people who already have access — rogue, negligent and compromised insiders — the warning signs, and the technical and organizational controls that limit them.
+sidebar:
+  order: 7
+  label: Insider threats
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Authentication & authorization](/cybersecurity/en/fundamentals/authentication-authorization/) — least privilege and access reviews are the primary insider controls.
+- **Practice:** [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) — insider activity is only visible if you log and watch the right things.
+- **Program owner:** the insider-threat **program** (policy, HR process, awareness) lives in the [Personnel Security](/personnel-security/en/security-subdomains/personnel-security/) app; this page covers the technical detection and containment side.
+{% /related-concepts %}
+
+An **insider threat** is the risk posed by someone who **already has legitimate access**: a current or former employee, contractor or partner. Unlike an external attacker, the insider does not need to break in — they are already inside, with credentials, knowledge and physical presence. That makes insider risk hard to see with perimeter controls and impossible to ignore: the most damaging breaches are sometimes the ones where "the attacker" had a badge and a login.
+
+{% aside type="tip" title="TL;DR" %}
+- **Access you granted is attack surface.** The insider question is what an existing identity can do, and whether it should.
+- **Three flavors:** malicious (rogue), careless (negligent), and unwitting (compromised/dupe). The controls differ.
+- **Least privilege is the master control.** Limit what any one person can reach, and review access on join/move/leave.
+- **Monitor behavior, not just logs.** Anomalous access patterns (bulk downloads, odd hours, new destinations) are the signal.
+- **Handle people carefully.** Insider investigations touch labor law, privacy and dignity; run them with HR and legal, never as a witch hunt.
+{% /aside %}
+
+## The three insider types
+
+| Type | Motive | What it looks like | Share of incidents |
+| --- | --- | --- | --- |
+| **Rogue / malicious** | Intent to harm or profit | Data theft, sabotage, revenge, espionage | Rare, high impact |
+| **Negligent / careless** | No intent; shortcut or inattention | Mis-sent email, shadow IT, reused password, lost device | Most common |
+| **Compromised / unwitting** | Deceived by an outsider | Credentials phished, used as a [social engineering](/cybersecurity/en/threats/social-engineering/) pawn | Growing |
+
+The practical implication: **most "insider" incidents are not treachery.** A negligent employee who emails a spreadsheet to a personal address, or a staff member whose account is phished, causes more damage than the rare deliberate thief. Controls must address carelessness (process, training, frictionless secure alternatives) and compromise (MFA, detection) as much as malice.
+
+## Warning signs (behavioral indicators)
+
+No single sign proves intent; the pattern matters, and context (grievance, departure, financial pressure) raises concern:
+
+- **Bulk or unusual data access** — downloading far more than the role needs, especially before departure.
+- **Access outside normal hours or from unusual locations/devices.**
+- **New or unusual data destinations** — personal cloud, external drives, unknown SaaS.
+- **Permission probing** — testing access to resources outside the job's scope.
+- **Policy violations after warnings**, or circumventing DLP/monitoring.
+- **Concealment** — clearing logs, using private tools, deleting activity.
+- **Disgruntlement signals** — a grievance, a denied promotion, a public conflict (context, not proof).
+
+{% aside type="caution" title="Indicators are not evidence" %}
+Behavioral indicators justify **careful review and conversation**, not accusation. Bulk downloads can be a backup, odd hours can be a deadline, and a grievance is a human reaction. Treat signals as hypotheses, involve HR and legal, and protect the accused's rights and reputation until facts are established.
+{% /aside %}
+
+## Controls
+
+**Organizational (the program — see Personnel Security):**
+- **Joiner–mover–leaver process:** provision, adjust and **revoke** access promptly; orphaned accounts are insider bait.
+- **Need-to-know and least privilege** by default; access reviews on change.
+- **Separation of duties** so no single person can both commit and conceal.
+- **Awareness and a clear reporting path**, including how to report a colleague concern safely.
+- **Offboarding discipline** — collect devices, revoke credentials, recover tokens the same day.
+
+**Technical (this platform's side):**
+- **Least privilege and access control** enforced technically; see [Authentication & authorization](/cybersecurity/en/fundamentals/authentication-authorization/).
+- **Logging and monitoring of sensitive access** — who touched what data, when, from where; see [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- **Data loss prevention (DLP)** and egress monitoring for unusual transfers; see [Data protection](/cybersecurity/en/identity/data-protection/).
+- **MFA and device management** so a compromised credential is not a free pass; see [Identity overview](/cybersecurity/en/identity/overview/).
+- **Audit trails that insiders cannot easily clear** — append-only or off-host logging; see [Forensics](/cybersecurity/en/security-operations/forensics/).
+- **User and entity behavior analytics (UEBA)** to flag anomalies against a baseline, used with the care above.
+
+{% warning-box title="Common mistakes" %}
+- Letting access accumulate — leavers who keep logins, movers who keep old permissions, contractors who never expire.
+- Monitoring everything "just in case," which destroys trust and runs into privacy law; monitor what matters, with a stated purpose.
+- Treating every indicator as guilt and launching a public investigation instead of a private, lawful review.
+- Relying on DLP alone without the process and conversation behind it.
+- Ignoring the negligent insider because "they didn't mean it" — carelessness is still the biggest source of loss.
+- Forgetting the unwitting insider: without MFA and detection, a phished employee is an insider in all but name.
+{% /warning-box %}
+
+## Mapping
+
+| Concept | Related standard | OWASP Top 10:2025 | CIA pillar(s) |
+| --- | --- | --- | --- |
+| Least privilege, access reviews | NIST SP 800-53 (AC-2, AC-6), CIS Control 5/6 | A01 Broken Access Control | Confidentiality, Integrity |
+| Insider-threat program | NIST SP 800-53 (PS-4, PS-5, PS-7), NIST IR 8397 | A07 Authentication Failures | Confidentiality, Integrity |
+| Monitoring & DLP | NIST SP 800-53 (AU-6, SI-4), CIS Control 13 | A09 Security Logging and Alerting Failures | Confidentiality |
+| Joiner–mover–leaver | NIST SP 800-53 (AC-2), ISO 27001 A.6 | A07 Authentication Failures | Integrity |
+
+## References
+
+- [NIST SP 800-53 — PS (Personnel Security) family](https://csrc.nist.gov/pubs/sp/800/53/r5/final)
+- [NIST IR 8397 — Insider Threat Risk Management](https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8397.pdf)
+- [CIS Critical Security Controls — Control 5 & 6 (Access Control)](https://www.cisecurity.org/controls)
+- [ENISA — Insider threat](https://www.enisa.europa.eu/topics/threat-risk-management/threats-and-trends)
+- [BSI — IT-Grundschutz: PERSONAL.Sicherheitskonzept](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/IT-Grundschutz-Kompendium/it-grundschutz-kompendium_node.html)

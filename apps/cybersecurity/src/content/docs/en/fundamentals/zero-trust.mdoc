@@ -1,0 +1,101 @@
+---
+slug: en/fundamentals/zero-trust
+title: Zero Trust and Security Boundaries
+description: Why network perimeter no longer equals trust, the core zero-trust principles, and how security boundaries shape where controls belong.
+sidebar:
+  order: 5
+  label: Zero Trust
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Cybersecurity principles](/cybersecurity/en/fundamentals/security-principles/) — defense in depth and least privilege are the foundation zero trust builds on.
+- **Practice:** [Segmentation and firewalls](/cybersecurity/en/network/segmentation-and-firewalls/) and [Identity overview](/cybersecurity/en/identity/overview/) implement the boundaries and the identity-centric verification.
+- **Context:** [Threat modeling](/cybersecurity/en/fundamentals/threat-modeling/) — trust boundaries in a data flow diagram are exactly where zero trust asks its questions.
+{% /related-concepts %}
+
+Traditional security drew a hard line: everything inside the corporate network was **trusted**, everything outside was **not**. That model assumed a perimeter. Cloud services, remote work, SaaS and mobile devices dissolved the perimeter, and attackers who steal a valid credential walk straight through the front door because the network *trusts* it. **Zero trust** replaces that assumption with a rule: **never trust, always verify** — every request is authenticated, authorized and encrypted regardless of where it originates.
+
+{% aside type="tip" title="TL;DR" %}
+- **Zero trust is not a product.** It is an architecture: no implicit trust from network location, every session verified, access granted per request.
+- **The perimeter moved to identity and the device.** Verification happens at the application and workload level, not at the firewall.
+- **Least privilege per session**, not per network zone. Being "inside" grants nothing by itself.
+- **Security boundaries** (trust boundaries) are where you decide what must be verified — draw them explicitly, then enforce at each crossing.
+- **Continuous verification beats one-time login.** Risk signals (device posture, location, behavior) can step up or revoke access mid-session.
+{% /aside %}
+
+## From perimeter to zero trust
+
+| | Perimeter model | Zero-trust model |
+| --- | --- | --- |
+| Core assumption | Inside = trusted | No implicit trust, anywhere |
+| Verification point | Network edge (firewall, VPN) | Every request (identity + device + app) |
+| Access grant | Broad, location-based | Narrow, per-session, least privilege |
+| Lateral movement | Free inside the network | Blocked by micro-segmentation and identity scope |
+| Breach blast radius | Whole network | One identity / workload / segment |
+| Remote work | VPN into the perimeter | Direct, verified access to specific apps |
+
+The shift is not "firewalls are useless" — they still matter as one layer. It is that **network location is no longer evidence of trust**. A request from a managed laptop inside the office and a request from an unknown device outside should both be verified against identity, device health and policy.
+
+## Core principles
+
+The [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final) definition boils down to a few tenets:
+
+- **No trusted source, regardless of network location.** Every connection is untrusted until proven otherwise.
+- **Every access is authenticated and authorized.** Single login is not enough; each resource and action is checked.
+- **Least privilege per session.** Permissions are scoped to the task and expire; standing broad access is the anti-pattern.
+- **Policy is evaluated from machine telemetry.** Access decisions use identity, device state, data sensitivity and behavior — not just who is asking.
+- **Continuous, dynamic verification.** Monitoring and analytics can constrain or renegotiate access while a session is live.
+
+## Security boundaries: where trust changes
+
+A **security boundary** (trust boundary) is a place where the level of trust changes and something must be enforced. Zero trust is really the discipline of drawing these boundaries honestly and verifying every crossing:
+
+| Boundary | Crossing | Typical enforcement |
+| --- | --- | --- |
+| User ↔ application | Login, API call | MFA/passkey, session token, rate limiting |
+| Application ↔ database | Query | Parameterized access, row-level security, service identity |
+| Service ↔ service | Internal call | mTLS, workload identity, scoped tokens |
+| Network segment ↔ segment | East-west traffic | Micro-segmentation, firewall rules, service mesh policy |
+| Your cloud ↔ third party | Integration | Scoped API keys, signed requests, data minimization |
+| Corporate ↔ personal device | BYOD access | Device posture check, containerization, conditional access |
+
+In a [threat model](/cybersecurity/en/fundamentals/threat-modeling/) these are the trust boundaries on the data flow diagram — the places STRIDE questions are asked first. Zero trust and threat modeling are the same map read from two directions: one draws where trust changes, the other refuses to grant trust there for free.
+
+## Zero trust in practice
+
+- **Identity is the new perimeter.** Strong identity (MFA/passkeys, federation) and a clean identity lifecycle are prerequisites; see [Identity overview](/cybersecurity/en/identity/overview/).
+- **Micro-segmentation.** Split networks and workloads so a compromise in one segment cannot reach the next; see [Segmentation and firewalls](/cybersecurity/en/network/segmentation-and-firewalls/).
+- **Device and workload posture.** Verify the device is managed/healthy and the workload is legitimate before granting access.
+- **Encrypt everything.** If location proves nothing, transport encryption between every pair of services is non-negotiable.
+- **Assume breach, limit blast radius.** Design so that any single stolen credential or compromised workload exposes as little as possible.
+
+{% aside type="caution" title="Zero trust is a journey, not a switch" %}
+Nobody re-architects overnight. The [CISA Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity) describes progressive pillars — identity, devices, networks, applications, data — and levels. Start with the highest-value assets and the identity layer; "we bought a zero-trust product" is not zero trust.
+{% /aside %}
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Buying a "zero trust" product and calling the architecture done — it is a design principle, not a box.
+- Keeping broad VPN access "for now" while claiming no implicit trust; the VPN tunnel *is* the old perimeter.
+- Authenticating once at login and then trusting the session for everything, with no per-resource checks.
+- Micro-segmenting the network but leaving identity flat — one stolen admin token still reaches everything.
+- Treating device trust as permanent instead of continuously re-evaluated.
+- Forgetting the data layer: boundaries around apps mean little if the database answers any valid query.
+{% /warning-box %}
+
+## Mapping
+
+| Concept | Related standard | OWASP Top 10:2025 | CIA pillar(s) |
+| --- | --- | --- | --- |
+| Zero-trust architecture | NIST SP 800-207, CISA Zero Trust Maturity Model | A01 Broken Access Control, A05 Injection (segmentation limits) | Confidentiality, Integrity, Availability |
+| Trust / security boundaries | Threat modeling (DFD trust boundaries), STRIDE | A06 Insecure Design | All |
+| Least privilege per session | NIST SP 800-53 (AC-6), CIS Control 6 | A01 Broken Access Control | Confidentiality, Integrity |
+| Continuous verification | NIST SP 800-207, Zero Trust guidance | A09 Security Logging and Alerting Failures | Accountability |
+
+## References
+
+- [NIST SP 800-207 — Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [CISA — Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity)
+- [BSI — Zero Trust](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Zero-Trust/zero-trust_node.html)
+- [OWASP ASVS 5.0 — V2 (Authentication), V14 (Configuration)](https://owasp.org/www-project-application-security-verification-standard/)

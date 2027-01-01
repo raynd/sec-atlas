@@ -1,0 +1,117 @@
+---
+slug: de/threat-intelligence/overview
+title: Threat Intelligence
+description: "Orientierung für Threat Intelligence: was sie ist, der Lebenszyklus von der Richtung bis zur Verbreitung, der Unterschied zwischen IOCs und TTPs, woher sie kommt und wie man darauf reagiert."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+**Threat Intelligence (TI)** ist Information über Bedrohungen, die **verarbeitet, analysiert und kontextualisiert** wurde, damit sie Entscheidungen tragen kann. Rohdaten — eine Log-Zeile, eine IP, eine Malware-Stichprobe — sind keine Intelligence. Intelligence ist das, was du bekommst, wenn du diese Daten sammelst, gegen deine Umgebung analysierst und in eine Antwort auf eine Frage überführst, die du tatsächlich hast: *Gibt dieser Actor uns ins Visier, und was sollten deshalb ändern?*
+
+Der Wert von TI ist **Priorisierung**. Ohne sie reagieren Sicherheitsteams auf jeden Alert und jedes CVE mit gleicher Dringlichkeit. Mit ihr weißt du, welche Techniken ein glaubwürdiger Actor gegen deinen Sektor nutzt, welche Indicators das Blocken wert sind und welche Lücken dieses Quartal am wichtigsten sind.
+
+{% cardgrid %}
+{% linkcard title="Bedrohungsakteure" href="/cybersecurity/de/fundamentals/threat-actors/" description="Wer die Akteure sind — das Untersuchungsobjekt, das TI analysiert." /%}
+{% linkcard title="Angriffs-Frameworks" href="/cybersecurity/de/threats/attack-frameworks/" description="ATT&CK und Verwandte — das Vokabular, in dem TI meldet." /%}
+{% linkcard title="Malware und Ransomware" href="/cybersecurity/de/threats/malware-ransomware/" description="Ein häufiges TI-Objekt: Familien, Kampagnen und Infrastruktur." /%}
+{% /cardgrid %}
+
+## Was Intelligence ist (und was nicht)
+
+| | Daten | Information | Intelligence |
+| --- | --- | --- | --- |
+| Form | Rohe Events, Logs, Stichproben | Verarbeitet, strukturiert | Analysiert, kontextualisiert, handlungsleitend |
+| Frage | „Was ist passiert?“ | „Was bedeutet es?“ | „Was sollten wir tun, und warum?“ |
+| Beispiel | „IP 203.0.113.5 hat C2 kontaktiert“ | „Diese IP ist ein bekanntes C2 von Gruppe X“ | „Gruppe X zielt auf unseren Sektor mit TTP Y; härte Egress ab und jage Z“ |
+
+Intelligence ist **zweckgerichtet**: Sie beantwortet die Frage eines Entscheiders, sie ist an **deine** Umgebung und dein Risiko gebunden und sie trägt ein Konfidenzlevel. Ein Feed mit einer Million Indicators, auf die du nicht reagieren kannst, ist Daten, keine Intelligence.
+
+## Der Intelligence-Lebenszyklus
+
+TI folgt einem wiederholbaren Zyklus (das klassische Modell, z. B. NIST SP 800-150 / der Intelligence-Zyklus):
+
+| Stufe | Was passiert | Falle, die man vermeiden muss |
+| --- | --- | --- |
+| **1. Richtung / Planung** | Entscheiden, welche Fragen zählen; Anforderungen priorisieren | Alles „zur Sicherheit“ sammeln — ungerichtet, erdrückend |
+| **2. Sammlung** | Aus Quellen sammeln (Logs, Feeds, OSINT, ISACs, Stichproben) | Ohne Plan sammeln; Legalität/Datenschutz ignorieren |
+| **3. Verarbeitung** | Formatieren, normalisieren, organisieren (STIX, TAXII, Dedupe) | Tooling das Urteil ersetzen lassen |
+| **4. Analyse** | Korrelieren, Konfidenz bewerten, Findings erzeugen | Meinung als Fakt darstellen; keine Konfidenzlevel |
+| **5. Verbreitung** | Das richtige Produkt an das richtige Publikum liefern | Ein-für-alles-Reports, die niemand liest |
+| **6. Feedback** | Anforderungen aus dem brauchen der Konsumenten nachschärfen | Ein Zyklus, der nie zurückläuft |
+
+Der Zyklus ist **iterativ**, nicht linear: Feedback von Analysten und Konsumenten prägt, was als Nächstes gesammelt wird.
+
+## IOCs vs. TTPs: die beiden Währungen von TI
+
+Das ist die wichtigste Unterscheidung in der praktischen TI, und sie mappt auf die [Pyramid of Pain](/cybersecurity/de/threats/attack-frameworks/#die-pyramid-of-pain):
+
+| | **IOC** (Indicator of Compromise) | **TTP** (Tactic, Technique, Procedure) |
+| --- | --- | --- |
+| Was es ist | Ein forensisches Artefakt: IP, Domain, Hash, URL | Ein Verhalten: wie der Angreifer operiert |
+| Beispiel | `203.0.113.5`, eine Malware-SHA-256 | „Nutzt gültige Konten + geplante Tasks für Persistence“ |
+| Lebensdauer | Kurz — für Angreifer billig zu rotieren | Lang — für Angreifer teuer zu ändern |
+| Defensive Nutzung | Blocken, alerten, jetzt jagen | Das Verhalten detektieren, gegen die Technik härten |
+| Schmerz der Verweigerung | Niedrig (Pyramiden-Basis) | Hoch (Pyramiden-Spitze) |
+
+**Beides zählt, aber sie beantworten verschiedene Fragen.** IOCs sagen dir, *was du heute blocken sollst*; TTPs sagen dir, *wogegen du immer verteidigen musst*. Reife Programme gewichten TTPs höher, weil IOC-Blocken reaktives Whack-a-Mole ist, während TTP-Störung echte Anpassung erzwingt. Siehe [Angriffs-Frameworks](/cybersecurity/de/threats/attack-frameworks/).
+
+## Die Level von Intelligence
+
+| Level | Publikum | Frage | Zeitskala |
+| --- | --- | --- | --- |
+| **Strategisch** | Führung, Vorstand | „Wie ist die Bedrohungslage und wo investieren wir?“ | Monate–Jahre |
+| **Operativ** | SOC, IR, Incident-Commander | „Welche Kampagnen sind aktiv, und wer wird angegriffen?“ | Tage–Wochen |
+| **Taktisch** | Verteidiger, Detektions-Engineers | „Welche Techniken/IOCs detektiere und blockiere ich?“ | Stunden–Tage |
+
+Eine gute TI-Funktion erzeugt alle drei aus derselben Sammelanstrengung, zugeschnitten auf jedes Publikum.
+
+## Quellen
+
+| Quelltyp | Was es gibt | Notizen |
+| --- | --- | --- |
+| **Open Source (OSINT)** | Öffentliche Reports, Advisories, Paste-Sites, Research-Blogs | Gratis, laut; verifiziere vor dem Handeln |
+| **Kommerzielle Feeds** | Kuratierte IOC/TTP-Feeds, Vendor-Research | Bezahlt; Qualität variiert; prüfe Überlappung und Frische |
+| **Information Sharing (ISACs/ISAOs)** | Sektor-spezifisch, vertrauenswürdiger Peer-Sharing | z. B. Finanz-, Gesundheits-ISACs; erfordert Teilnahme |
+| **Interne Telemetrie** | Deine eigenen Logs, EDR, [Incident Response](/cybersecurity/de/devsecops/incident-response/) | Die relevanteste Quelle; oft unternutzt |
+| **Malware-Analyse / Sandboxes** | Stichproben, Verhaltensweisen, Infrastruktur | nährt TTP-Verständnis |
+| **Regierung / CERT-Advisories** | Autoritative Warnungen, KEV-artige Listen | CISA, ENISA, nationale CERTs, BSI |
+
+{% aside type="note" title="Standards für Sharing" %}
+**STIX** (Structured Threat Information Expression) ist ein JSON-Format, um Indicators, Kampagnen und TTPs zu beschreiben; **TAXII** ist das Protokoll, um STIX zwischen Systemen auszutauschen; **MISP** ist eine beliebte Plattform zum Verwalten und Teilen von TI. Diese lassen Intelligence maschinenlesbar zwischen Tools und Organisationen wandern.
+{% /aside %}
+
+## Intelligence gut nutzen
+
+- **Binde sie an deine Umgebung.** „Gruppe X nutzt TTP Y“ zählt nur, wenn TTP Y hier möglich ist. Filtere jeden Feed durch deine [Angriffsfläche](/cybersecurity/de/fundamentals/attack-surface/).
+- **Reagiere darauf, oder wirf es weg.** Intelligence, die keine Entscheidung ändert, ist Rauschen. Verbinde TI mit Detektions-Engineering, Blocken und [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- **Trage Konfidenz.** Sage, wie sicher du bist und warum; formuliere angemessene Vorbehalte; stelle nie eine Hypothese als Faktum dar.
+- **Verbinde top-down und bottom-up.** Strategische Reports leiten die Investition; interne Telemetrie und [Incident Response](/cybersecurity/de/devsecops/incident-response/) erden sie in deiner Realität.
+- **Achte auf Legalität und Datenschutz.** Sammlung und Sharing haben rechtliche Grenzen (DSGVO, Sektor-Regeln); gehe mit personenbezogenen Daten und Attribution sorgfältig um.
+
+{% warning-box title="Häufige Fehler" %}
+- Viele Feeds abonnieren und auf keinen reagieren — Sammlung ohne Analyse oder Richtung.
+- IOCs religiös blocken und die TTPs ignorieren, die dem Angreifer wirklich wehtun.
+- Attribution als Gewissheit behandeln; Attribution ist eine Hypothese mit Konfidenz, kein Urteil.
+- Das Narrativ eines Vendor deine eigene Telemetrie und Risikolage ersetzen lassen.
+- Sensible Intelligence teilen, ohne rechtliche und Datenschutz-Grenzen zu bedenken.
+- TI als Reporting-Funktion bauen, die Feedback nie in das zurückführt, was gesammelt wird.
+{% /warning-box %}
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| Intelligence-Lebenszyklus | NIST SP 800-150 (Guide for Cyber Threat Intelligence) | A09 Security Logging and Alerting Failures | Alle |
+| IOC/TTP-Sharing | STIX/TAXII, MISP, CIS Control 13 | A09 Security Logging and Alerting Failures | — |
+| Threat-informed Priorisierung | NIST SP 800-30 (Risk Assessment) | A06 Insecure Design | Alle |
+| ISAC-Teilnahme | Sektor-CSFs, NIST SP 800-150 | — | — |
+
+## References
+
+- [NIST SP 800-150 — Guide for Cyber Threat Intelligence and Threat Sharing](https://csrc.nist.gov/pubs/sp/800/150/final)
+- [MITRE ATT&CK](https://attack.mitre.org/) — das Technik-Vokabular, in dem TI meldet
+- [FIRST — TF (Threat Framework)](https://www.first.org/tcf/)
+- [MISP — Open Source Threat Intelligence Platform](https://www.misp-project.org/)
+- [CISA — Cybersecurity Information Sharing](https://www.cisa.gov/topics/cyber-threats-and-advisories)
+- [ENISA — Threat landscape](https://www.enisa.europa.eu/topics/threat-risk-management/threats-and-trends)

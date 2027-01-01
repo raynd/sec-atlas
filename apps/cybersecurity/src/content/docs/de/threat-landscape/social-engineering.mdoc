@@ -1,0 +1,103 @@
+---
+slug: de/threats/social-engineering
+title: Social Engineering
+description: Wie Angreifer Menschen statt Systeme manipulieren – Pretexting, Autorität, Dringlichkeit und Vertrautheit – und welche Verifizierungsgewohnheiten und Prozesse dagegen helfen.
+sidebar:
+  order: 3
+  label: Social Engineering
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Phishing](/cybersecurity/de/fundamentals/phishing/) ist der häufigste Zustellkanal für Social Engineering; diese Seite behandelt die Manipulationsmuster dahinter.
+- **Kontext:** [Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/) — wer diese Kampagnen fährt und warum.
+- **Praxis:** [Incident Response](/cybersecurity/de/devsecops/incident-response/) — was zu tun ist, wenn ein Mensch bereits manipuliert wurde.
+{% /related-concepts %}
+
+Social Engineering greift die eine Schicht an, die man nicht patchen kann: **Menschen**. Statt eine technische Schwäche zu finden, findet der Angreifer eine menschliche — Vertrauen, Hilfsbereitschaft, Angst vor Autorität oder den Wunsch, informiert zu sein — und geht mit einer überzeugenden Geschichte durch die Haustür. Es ist der billigste initiale Zugang überhaupt: keine Exploit-Entwicklung, kein Zero-Day, nur ein einstudiertes Pretext und ein Ziel, das helfen will.
+
+{% aside type="tip" title="TL;DR" %}
+- **Die Schwachstelle ist Kontext, nicht Code.** Angreifer recherchieren dich (OSINT), um ein Pretext zu bauen, das zu deiner Rolle, deinen Anbietern und deinen aktuellen Projekten passt.
+- **Dringlichkeit und Autorität sind die zwei Hebel.** „Jetzt handeln“ und „Ich bin von der Führung/Einer Bank/Der Polizei“ umgehen das überlegte Denken.
+- **Verifiziere über einen zweiten Kanal.** Auflegen und zurückrufen; der Person über ein bekanntes Tool schreiben; out of band bestätigen.
+- **Keine einzelne Person sollte auf Grundlage eines einzigen Gesprächs Geld bewegen, MFA zurücksetzen oder Prozesse umgehen können.**
+- **Melden ohne Scham.** Bestrafte Meldungen bleiben verborgen; verborgene Meldungen werden zu Breaches. Kultur ist eine Kontrolle.
+{% /aside %}
+
+## Die Manipulationsmuster
+
+Social Engineering ist breit, aber die Spielzüge kehren wieder. Das Muster zu kennen, ist der größte Teil der Verteidigung:
+
+| Muster | Wie es funktioniert | Beispiel |
+| --- | --- | --- |
+| **Pretexting** | Ein erfundenes Szenario und eine Identität, um die Anfrage zu rechtfertigen | „Ich bin vom neuen HR-Anbieter, ich brauche deinen Login für die Migration.“ |
+| **Phishing / Spear-Phishing** | Täuschende Nachricht, oft E-Mail, mit Link oder Anhang | [Phishing](/cybersecurity/de/fundamentals/phishing/) |
+| **Quid pro quo** | Ein Vorteil wird gegen Zugang oder Handlung angeboten | „Ich genehmige deine Anfrage schnell, wenn du nur deine Zugangsdaten bestätigst.“ |
+| **Autorität** | Vortäuschung von Rang oder Institution, um Compliance zu erzwingen | Fake-Führungsmail, die Geschenkkarten fordert („CEO-Fraud“). |
+| **Dringlichkeit / Verknappung** | Eine Frist oder Krise, die Verifizierung verbietet | „Die Migration schließt in 10 Minuten, logg dich jetzt ein.“ |
+| **Vertrautheit / Sympathie** | Zuerst Rapport aufbauen, dann bitten | Der „Kollege“, der eine Woche chatet, bevor er einen Gefallen bittet. |
+| **Reziprozität** | Einen kleinen Gefallen tun, um einen größeren zu erzwingen | Ein „korrigiertes“ Dokument schicken, das eigentlich ein Payload ist. |
+| **Social Proof** | Behaupten, alle anderen hätten sich schon verifiziert | „Dein Team hat sich schon alle verifiziert.“ |
+
+## Die Kanäle
+
+| Kanal | Name | Notizen |
+| --- | --- | --- |
+| E-Mail | Phishing, Spear-Phishing, [BEC](https://de.wikipedia.org/wiki/Business_E-Mail_Compliance) | Der dominierende Kanal; BEC zielt auf Finanzen und Führung. |
+| SMS | Smishing | Kurz, dringlich, Links zu Credential-Harvesting-Seiten. |
+| Sprache | Vishing | Caller-ID-Spoofing, Deepfake-Audio nimmt zu; Helpdesk-Impersonation. |
+| Persönlich | Pretexting, Tailgating | Als „Kurier“ oder „Auditor“ hereinkommen; jemandem durch eine Tür folgen. |
+| Physisch | Badges, leftover media | Fake-Badges, entsorgte USB-Sticks („Baiting“). |
+
+{% aside type="note" title="Deepfakes erhöhen das Risiko" %}
+Stimme-Kloning und Video-Deepfakes werden bei echtem Betrug eingesetzt (eine Finance-Mitarbeiterin, die per „Videoanruf“ mit falschen Kollegen zu einer Überweisung überzeugt wird). Die Verteidigung ist dieselbe wie immer: **verifiziere über einen Kanal, den der Angreifer nicht kontrolliert**, und behandle jede ungewöhnliche finanzielle oder Zugriffsanfrage als schuldig, bis das Gegenteil bewiesen ist.
+{% /aside %}
+
+## Warum es funktioniert
+
+- **Hilfsbereitschaft ist eine Tugend.** Mitarbeitende werden eingestellt, um kooperativ zu sein; Angreifer waffen das.
+- **Kontext schlägt Misstrauen.** Eine Nachricht, die den richtigen Projektnamen, den richtigen Anbieter oder das richtige aktuelle Ereignis kennt, fühlt sich wahr an.
+- **Prozess-Reibung unhöflich vorkommt.** „Logg dich einfach für mich“ nutzt die sozialen Kosten des Neinsagens aus.
+- **Autorität ist eingeübt.** Menschen folgen wahrgenommenem Rang, besonders unter Zeitdruck.
+
+## Verteidigung
+
+**Individuelle Gewohnheiten:**
+- **Out of band verifizieren.** Über eine bekannte Nummer zurückrufen; über einen Kanal bestätigen, den die Anfrage nicht benutzt hat.
+- **Dringlichkeit verlangsamen.** „Jetzt handeln“ ist der Angriff, nicht der Kontext. Legitime Anfragen überleben einen Rückruf.
+- **Den Absender prüfen, nicht den Anzeigenamen.** Adressen aufhängen, Domains inspizieren, auf Look-alike-Zeichen achten.
+- **Nie Zugangsdaten, MFA-Codes oder „Support“-Software auf Anfrage installieren** — kein legitimes Team braucht das.
+- **Verdächtige Nachrichten melden.** Eine schnelle Meldung schützt die ganze Organisation.
+
+**Organisatorische Kontrollen:**
+- **Least privilege und Trennung der Pflichten**, damit eine manipulierte Person keine hochwirksame Aktion allein abschließen kann. Siehe [Authentifizierung und Autorisierung](/cybersecurity/de/fundamentals/authentication-authorization/).
+- **Out-of-Band-Verifizierung für Geld- und Zugangänderungen** — Rückruf-Prozeduren für Zahlung und Credential-Resets.
+- **MFA, die Relay widersteht** (FIDO2/Passkeys), damit ein geernteter Code nicht ausreicht. Siehe [Identität – Überblick](/cybersecurity/de/identity/overview/).
+- **E-Mail-Authentifizierung und -Filtering** (SPF, DKIM, DMARC), um Spoofing zu reduzieren. Siehe [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/).
+- **Eine blame-free-Meldungskultur** — siehe die Warnung unten.
+- **Awareness-Training** ist nötig, aber nicht ausreichend; das kanonische Programm lebt in der [Personalsicherheit](/personnel-security/de/security-subdomains/personnel-security/)-App.
+
+{% warning-box title="Häufige Fehler" %}
+- Auf Training allein verlassen und annehmen, dass Awareness gleich Widerstandsfähigkeit ist — manipulierte Menschen sind oft die selbstbewusstesten Reporter von „würde ich nie darauf hereinfallen“.
+- Menschen bestrafen oder verhöhnen, die eine erfolgreiche Manipulation melden, was garantiert, dass die nächste ungemeldet bleibt.
+- Helpdesks erlauben, MFA oder Zugangsdaten auf Grundlage eines einzigen Telefonats zurückzusetzen.
+- „Sie kannten den Projektnamen“ als Beweis für Legitimität behandeln — OSINT macht gestohlenen Kontext billig.
+- Dass eine Person eine Zahlung oder Zugangänderung sowohl genehmigt als auch ausführt.
+- Physisches Social Engineering (Tailgating, Fake-Badges) ignorieren, weil „unsere Leute vorsichtig sind“.
+{% /warning-box %}
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| Social Engineering, BEC | NIST SP 800-53 (AT-2 Awareness), CIS Control 9 | A07 Authentication Failures (Zugangsdaten-Diebstahl) | Vertraulichkeit, Integrität |
+| Out-of-Band-Verifizierung, Rückruf | NIST SP 800-63B (Authenticator Assurance) | A07 Authentication Failures | Integrität |
+| Least Privilege, Trennung der Pflichten | NIST SP 800-53 (AC-5), CIS Control 6 | A01 Broken Access Control | Integrität |
+| MFA relay-resistent | FIDO2 / WebAuthn, NIST SP 800-63B AAL2+ | A07 Authentication Failures | Vertraulichkeit |
+
+## References
+
+- [NIST SP 800-53 — AT (Awareness and Training) family](https://csrc.nist.gov/pubs/sp/800/53/r5/final)
+- [CIS Critical Security Controls — Control 9: Email and Browser Protections](https://www.cisecurity.org/controls)
+- [FTC — Business Email Compromise](https://consumer.ftc.gov/features/business-email-compromise)
+- [ENISA — Social engineering threats landscape](https://www.enisa.europa.eu/topics/threat-risk-management/threats-and-trends)
+- [OWASP Top 10:2025 — A07 Authentication Failures](https://owasp.org/Top10/2025/)

@@ -1,0 +1,110 @@
+---
+slug: en/defense/overview
+title: Defense and Prevention
+description: "Orientation for defense: the control categories (preventive, detective, corrective), hardening and baselines, attack-surface reduction, configuration security, and how to validate that defenses hold."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+**Defense and prevention** is the control side of security: everything you do to **reduce the chance** an attack succeeds and **limit the damage** when it does. Where the [Threats](/cybersecurity/en/threats/overview/) section describes how attacks unfold, this section describes the layered response — the controls, baselines and hardening that make each stage of the [attack lifecycle](/cybersecurity/en/threats/overview/#the-attack-lifecycle) harder, louder or impossible.
+
+The organizing principle is **defense in depth**: no single control is trusted to hold alone, so multiple independent layers stack, each assuming the one before it may fail. An attacker who defeats one control meets the next.
+
+{% cardgrid %}
+{% linkcard title="Network defense" href="/cybersecurity/en/network/network-defense/" description="The layered network control set: firewalls, IDS/IPS, egress." /%}
+{% linkcard title="Endpoint Security" href="/cybersecurity/en/technical-security/endpoint-security/" description="Protecting the devices users and workloads run on." /%}
+{% linkcard title="Vulnerability management" href="/cybersecurity/en/devsecops/vulnerability-management/" description="Finding and fixing weaknesses before attackers do." /%}
+{% /cardgrid %}
+
+## The control categories
+
+Controls are grouped by **when** they act relative to an incident. A mature defense uses all of them:
+
+| Category | Acts | Goal | Examples |
+| --- | --- | --- | --- |
+| **Preventive** | Before | Stop the incident | Firewalls, MFA, [access control](/cybersecurity/en/fundamentals/authentication-authorization/), patching, allowlisting |
+| **Deterrent** | Before | Discourage the attempt | Policies, visible monitoring, legal consequences, clear acceptable-use rules |
+| **Detective** | During | See the incident | [Logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/), IDS/IPS, EDR, anomaly detection, audits |
+| **Corrective** | After | Fix and restore | [Incident response](/cybersecurity/en/devsecops/incident-response/), backups, remediation, [vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) |
+| **Compensating** | Always | Reduce risk where a primary control is absent | Extra monitoring on an unpatchable legacy system, segmentation around it |
+| **Recovery** | After | Return to normal | Disaster recovery, backups, business continuity |
+
+The common mistake is over-investing in **preventive** controls (the visible, "blocking" ones) and under-investing in **detective** and **corrective** ones — even the best prevention eventually fails, and what decides the outcome is how fast you **see** and **recover**.
+
+## Defense in depth
+
+Defense in depth layers controls so that no single failure is fatal. A rough stack, from the outside in:
+
+| Layer | Control family | Example |
+| --- | --- | --- |
+| Perimeter / network | Firewalls, segmentation, egress filtering | [Segmentation & firewalls](/cybersecurity/en/network/segmentation-and-firewalls/) |
+| Endpoint / device | EDR, disk encryption, patching | [Endpoint Security](/cybersecurity/en/technical-security/endpoint-security/) |
+| Identity | MFA, least privilege, lifecycle | [Identity overview](/cybersecurity/en/identity/overview/) |
+| Application | Secure code, input validation, ASVS | [Application Security](/cybersecurity/en/application-security/overview/) |
+| Data | Encryption, DLP, minimization | [Data protection](/cybersecurity/en/identity/data-protection/) |
+| Monitoring / response | Logging, detection, IR | [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) |
+
+Each layer assumes the previous one may fail. The goal is not an impenetrable wall — it is that **every breach meets resistance, noise and a recovery path**.
+
+## Hardening and baselines
+
+**Hardening** reduces the [attack surface](/cybersecurity/en/fundamentals/attack-surface/) by removing what is not needed and configuring what remains securely. The tool is the **baseline** — a known-good, documented configuration:
+
+- **Benchmarks** — [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks), DISA STIGs and vendor guides give concrete, testable settings per platform.
+- **Secure by default** — ship and deploy the hardened configuration, not the vendor default; change defaults deliberately.
+- **Remove the unnecessary** — disable unused services, features, accounts and protocols; an endpoint that does not exist cannot be exploited.
+- **Configuration as code** — codify baselines so they are versioned, reviewed and consistently applied, and **drift** is detectable.
+- **Least functionality** — the smaller the configured surface, the smaller the effective surface.
+
+{% aside type="note" title="Hardening vs. the rest" %}
+Hardening is preventive and applies to everything you operate: servers, containers, cloud, endpoints, network gear. It pairs with [attack-surface reduction](/cybersecurity/en/fundamentals/attack-surface/) (shrink what is exposed) and [configuration security](#configuration-security) (make the settings correct and keep them that way).
+{% /aside %}
+
+## Configuration security
+
+Most breaches are not zero-days; they are **misconfigurations** — an open bucket, an over-permissive role, a default credential, an exposed admin panel. OWASP Top 10:2025 ranks [A02 Security Misconfiguration](https://owasp.org/Top10/2025/) second for this reason. Configuration security is the discipline of getting settings right and keeping them right:
+
+- **Known-good baselines** applied consistently (see above).
+- **Least privilege in configuration** — IAM policies, service accounts, network rules scoped to need.
+- **Change control** — configuration changes are reviewed, logged and reversible.
+- **Drift detection and compliance scanning** — continuously compare live config to the baseline (CIS-CAT, cloud posture tools, IaC scanning).
+- **Secure defaults for cloud and containers** — see [Cloud Security](/cybersecurity/en/technical-security/cloud-security/) and [Container security](/cybersecurity/en/devsecops/container-security/).
+
+## Security validation
+
+A control you have not tested is a control you assume works. **Validation** proves the defense holds:
+
+- **Vulnerability scanning & [vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/)** — find weaknesses before attackers do.
+- **Penetration testing** — authorized adversaries probe the layered defense end to end.
+- **Configuration assessment** — scan against benchmarks (CIS-CAT, posture management).
+- **Detection testing** — run attack simulations (e.g. MITRE ATT&CK evaluations, purple-team exercises) to confirm detective controls actually fire.
+- **Red / blue / purple teaming** — see [Threat actors](/cybersecurity/en/fundamentals/threat-actors/) for the team models.
+
+Validation closes the loop: it tells you which layer failed, so the next baseline is better.
+
+{% warning-box title="Common mistakes" %}
+- Investing only in preventive "blocking" controls and neglecting detection and recovery, which decide the outcome when prevention fails.
+- Treating defense in depth as a single strong perimeter instead of many independent layers.
+- Hardening once and never again — drift, new services and new CVEs erode the baseline silently.
+- Confusing a control that exists on paper with a control that is enforced and tested.
+- Chasing certification or checklists instead of the layers that actually reduce your [risk](/cybersecurity/en/fundamentals/attack-surface/#risk-based-security).
+- Skipping validation, then discovering at incident time that the "defense" did not fire.
+{% /warning-box %}
+
+## Mapping
+
+| Concept | Related standard | OWASP Top 10:2025 | CIA pillar(s) |
+| --- | --- | --- | --- |
+| Defense in depth, layered controls | NIST SP 800-53 (control families), CIS Controls | A01 Broken Access Control | All |
+| Hardening & baselines | CIS Benchmarks, DISA STIG, NIST SP 800-53 (CM) | A02 Security Misconfiguration | Confidentiality, Integrity, Availability |
+| Configuration security | NIST SP 800-53 (CM-6, CM-7), OWASP ASVS V14 | A02 Security Misconfiguration | Confidentiality, Availability |
+| Security validation | NIST SP 800-115 (Testing), CIS Control 17/18 | A09 Security Logging and Alerting Failures | All |
+
+## References
+
+- [NIST SP 800-53 — Security and Privacy Controls (control families)](https://csrc.nist.gov/pubs/sp/800/53/r5/final)
+- [CIS Critical Security Controls](https://www.cisecurity.org/controls)
+- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks)
+- [NIST SP 800-115 — Technical Guide to Information Security Testing and Assessment](https://csrc.nist.gov/pubs/sp/800/115/final)
+- [OWASP Top 10:2025 — A02 Security Misconfiguration](https://owasp.org/Top10/2025/)

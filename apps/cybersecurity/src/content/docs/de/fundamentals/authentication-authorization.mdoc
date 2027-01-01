@@ -1,0 +1,90 @@
+---
+slug: de/fundamentals/authentication-authorization
+title: Authentifizierung und Autorisierung
+description: Die zwei Fragen, die jede Zugriffsentcheidung beantwortet – wer bist du (Authentifizierung) und was darfst du tun (Autorisierung) – mit Faktoren, Modellen und den Fehlern, die beide brechen.
+sidebar:
+  order: 4
+  label: Authentifizierung & Autorisierung
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Die CIA-Triade](/cybersecurity/de/fundamentals/cia-triad/) definiert die Vertraulichkeit und Nachvollziehbarkeit, die diese Mechanismen schützen.
+- **Praxis:** [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/) und [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) setzen diese Konzepte in Anwendungen um.
+- **Kontext:** [Identität – Überblick](/cybersecurity/de/identity/overview/) — der Lebenszyklus, Protokolle und Federation hinter jedem Login.
+{% /related-concepts %}
+
+Authentifizierung und Autorisierung sind die zwei Hälften jeder Zugriffsentcheidung, und sie scheitern in entgegengesetzte Richtungen. **Authentifizierung** beantwortet *„Wer bist du?“* — sie beweist eine Identität. **Autorisierung** beantwortet *„Was darf diese Identität tun?“* — sie erzwingt eine Berechtigung. Ein System kann alle perfekt authentifizieren und trotzdem alles leaken, wenn die Autorisierung kaputt ist; deshalb stehen **A01:2025 (Broken Access Control)** und **A07:2025 (Authentication Failures)** ganz oben im OWASP Top 10. Diese Seite behandelt die Konzepte; die Implementierung lebt in [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/) und [Zugriffskontrolle](/cybersecurity/de/backend/access-control/).
+
+{% aside type="tip" title="TL;DR" %}
+- **Authentifizierung beweist die Identität; Autorisierung gewährt die Berechtigung.** Lass nie eine die andere ersetzen.
+- **Authentifizierungsfaktoren:** etwas, das du weißt, hast oder bist — plus *wo* (Standort/Gerät) als Risikosignal. MFA kombiniert mindestens zwei unabhängige Faktoren.
+- **Passkeys und FIDO2** ersetzen gemeinsame Geheimnisse durch Public-Key-Kryptografie, die an die Website gebunden ist, und töten Phishing und Wiederverwendung.
+- **Autorisierungsmodelle** reichen von Listen (ACL) über Rollen (RBAC) zu Attributen (ABAC) zu Beziehungen (ReBAC); wähle das einfachste, das passt.
+- **Deny by default.** Jede Prüfung, die übersprungen, defaultet oder „temporär“ ist, ist ein Access-Control-Bug, der nur darauf wartet, aufzutauchen.
+{% /aside %}
+
+## Authentifizierung: beweisen, wer du bist
+
+Authentifizierung verifiziert eine behauptete Identität, indem sie einen oder mehrere **Faktoren** prüft:
+
+| Faktor | Kategorie | Beispiel | Schwäche |
+| --- | --- | --- | --- |
+| Wissen | Etwas, das du weißt | Passwort, PIN, Sicherheitsfragen | Wiederverwendung, Phishing, Raten, Leaks |
+| Besitz | Etwas, das du hast | Telefon (TOTP, Push), Hardware-Key (FIDO2), Smartcard | Malware-Relaying, SIM-Swap, Verlust |
+| Merkmal | Etwas, das du bist | Fingerabdruck, Gesicht, Stimme | Spoofing, Privatsphäre, irreversibel bei Diebstahl |
+| Standort / Gerät | Wo / was | IP, Gerätezertifikat, Posture | Spoofing, geteilte Geräte |
+
+**Multi-Faktor-Authentifizierung (MFA)** verlangt zwei oder mehr *unabhängige* Faktoren. Zwei Wissensfaktoren (Passwort + PIN) sind kein MFA. Das stärkste praktische Muster heute ist ein **Passkey (FIDO2/WebAuthn)**: Der private Schlüssel verlässt den Authenticator nie, die Challenge ist an die Domain der relying party gebunden, eine Phishing-Seite kann sie also einfach nicht relayen.
+
+{% aside type="note" title="Authentifizierung ist ein Lebenszyklus, kein Login" %}
+Eine Identität muss **provisioniert** (beitreten), **authentifiziert** (eingeloggt), **autorisiert** (berechtigt) und **deprovisioniert** (verlassen) werden — mit Überprüfungen dazwischen. Die meisten Identitäts-Breaches sind Lebenszyklus-Fehler: ein verwaistes Konto, ein nicht widerrufenes Token, ein Auftragnehmer, der nie gegangen ist. Siehe [Identität – Überblick](/cybersecurity/de/identity/overview/).
+{% /aside %}
+
+## Autorisierung: Berechtigungen gewähren
+
+Autorisierung entscheidet, was eine authentifizierte Identität tun darf. Die wichtigsten Modelle, vom grobsten zum feinsten:
+
+| Modell | Idee | Passt für | Achtung |
+| --- | --- | --- | --- |
+| **DAC** (discretionär) | Eigentümer gewährt Zugriff | Dateisysteme, geteilte Dokumente | Eigentümer überteilen zu viel; keine zentrale Kontrolle |
+| **MAC** (obligatorisch) | Systemerzwungene Labels (Clearance) | Klassifizierte / mehrstufige Daten | Starr; schwer zu ändern |
+| **ACL** (Zugriffsliste) | Liste der Principals pro Objekt | Kleine, stabile Ressourcen | Listen explodieren; schwer zu auditieren |
+| **RBAC** (rollenbasiert) | Berechtigungen an Rollen, Rollen an Benutzer | Die meisten Business-Apps | Rollen-Explosion; „Rollen-Creep“ |
+| **ABAC** (attributbasiert) | Richtlinien werten Attribute von Benutzer/Ressource/Aktion/Umgebung aus | Feingranular, dynamische Policy | Schwer nachvollziehbar; Policy-Bugs |
+| **ReBAC** (beziehungsbezogen) | Berechtigungen aus Beziehungen abgeleitet (z. B. „Editor dieses Dokuments“) | Kollaborative, hierarchische Daten | Graph-Queries; indirekte Grants |
+
+Drei Regeln dominieren unabhängig vom Modell:
+
+- **Deny by default.** Wenn keine Regel Zugriff gewährt, ist die Antwort *nein*. Eine fehlende Prüfung muss fail closed, nicht fail open sein.
+- **Least privilege.** Gewähre das Minimum, das die Aufgabe braucht, so lange wie nötig. Überberechtigte Rollen sind die stille Mehrheit echter Breaches.
+- **Serverseitig erzwingen.** Einen Button in der UI zu verstecken ist keine Autorisierung. Jede Anfrage wird auf dem Server neu geprüft — siehe [Zugriffskontrolle](/cybersecurity/de/backend/access-control/).
+
+## Wo sie brechen
+
+| Fehler | Was passiert | OWASP Top 10:2025 |
+| --- | --- | --- |
+| Kaputte objektbezogene Prüfung (IDOR/BOLA) | Authentifizierter Benutzer liest/ändert fremde Objekte durch Ändern einer ID | A01 Broken Access Control |
+| Fehlende funktionsbezogene Prüfung (BFLA) | Benutzer ruft einen Admin-Endpoint auf, den die UI nie zeigte | A01 Broken Access Control |
+| Schwache oder umgangene Authentifizierung | Credential Stuffing, kein Rate-Limit, kaputtes MFA, Session nicht invalidiert | A07 Authentication Failures |
+| Token-/Session-Fehler | Vorhersehbare Tokens, kein Ablauf, von überall akzeptiert, `alg: none` | A07 Authentication Failures |
+| Privilegien-Eskalation | Rollenfeld im Payload, erzwungenes Browsen, geerbte Admin-Rechte | A01 Broken Access Control |
+
+Das Muster bei allen: **Die Entscheidung wurde irgendwo getroffen, wo der Server nicht neu geprüft hat.** Autorisierung ist keine Middleware, die man einmal installiert; sie ist eine Eigenschaft, die jeder Endpoint und jede Query wahren muss.
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| Authentifizierungsfaktoren, MFA, Passkeys | NIST SP 800-63B (Digital Identity Guidelines) | A07 Authentication Failures | Authentizität, Verfügbarkeit |
+| Autorisierungsmodelle, Least Privilege | NIST RBAC (ANSI INCITS 359), ABAC (NIST SP 800-162) | A01 Broken Access Control | Vertraulichkeit, Integrität |
+| Session- und Token-Handling | OWASP ASVS 5.0 V3 (Session), V4 (Access Control) | A07, A01 | Vertraulichkeit, Integrität |
+| Identitäts-Lebenszyklus | NIST SP 800-63-2, CIS Control 5/6 | A07 Authentication Failures | Nachvollziehbarkeit |
+
+## References
+
+- [NIST SP 800-63B — Digital Identity Guidelines: Authentication and Lifecycle Management](https://csrc.nist.gov/pubs/sp/800/63/b/final)
+- [NIST SP 800-162 — Guide to Attribute Based Access Control](https://csrc.nist.gov/pubs/sp/800/162/final)
+- [OWASP Access Control Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html)
+- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [FIDO2 / WebAuthn](https://fidoalliance.org/fido2/) — Passkey-Standard
+- [OWASP Top 10:2025 — A01 Broken Access Control, A07 Authentication Failures](https://owasp.org/Top10/2025/)

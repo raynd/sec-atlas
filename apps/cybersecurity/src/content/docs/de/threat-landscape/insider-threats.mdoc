@@ -1,0 +1,93 @@
+---
+slug: de/threats/insider-threats
+title: Insider-Bedrohungen
+description: Das Risiko durch Menschen, die bereits Zugang haben – bösartige, nachlässige und kompromittierte Insider – die Warnsignale und die technischen und organisatorischen Kontrollen, die sie begrenzen.
+sidebar:
+  order: 7
+  label: Insider-Bedrohungen
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Authentifizierung und Autorisierung](/cybersecurity/de/fundamentals/authentication-authorization/) — Least Privilege und Access-Reviews sind die primären Insider-Kontrollen.
+- **Praxis:** [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/) — Insider-Aktivität ist nur sichtbar, wenn du die richtigen Dinge loggst und beobachtest.
+- **Programm-Verantwortung:** das Insider-Threat-**Programm** (Policy, HR-Prozess, Awareness) lebt in der [Personalsicherheit](/personnel-security/de/security-subdomains/personnel-security/)-App; diese Seite behandelt die technische Detektions- und Eindämmungsseite.
+{% /related-concepts %}
+
+Eine **Insider-Bedrohung** ist das Risiko, das von jemandem ausgeht, der **bereits legitimen Zugang hat**: ein aktueller oder ehemaliger Mitarbeiter, Auftragnehmer oder Partner. Anders als ein externer Angreifer muss der Insider nicht einbrechen — er ist schon drinnen, mit Zugangsdaten, Wissen und physischer Präsenz. Das macht Insider-Risiko mit Perimeter-Kontrollen schwer sichtbar und unmöglich zu ignorieren: Die schädlichsten Breaches sind manchmal die, bei denen „der Angreifer“ einen Badge und einen Login hatte.
+
+{% aside type="tip" title="TL;DR" %}
+- **Zugang, den du gewährt hast, ist Angriffsfläche.** Die Insider-Frage ist, was eine bestehende Identität tun kann — und ob sie das sollte.
+- **Drei Geschmacksrichtungen:** bösartig (Rogue), nachlässig (Careless) und unwissentlich (kompromittiert/getäuscht). Die Kontrollen unterscheiden sich.
+- **Least Privilege ist die Master-Kontrolle.** Begrenze, was eine einzelne Person erreichen kann, und prüfe Zugang bei Beitritt/Wechsel/Austritt.
+- **Beobachte Verhalten, nicht nur Logs.** Anomalie-Zugriffsmuster (Massen-Downloads, ungewöhnliche Zeiten, neue Ziele) sind das Signal.
+- **Umgang mit Menschen mit Sorgfalt.** Insider-Untersuchungen berühren Arbeitsrecht, Datenschutz und Würde; führe sie mit HR und Legal, nie als Hexenjagd.
+{% /aside %}
+
+## Die drei Insider-Typen
+
+| Typ | Motiv | Wie es aussieht | Anteil der Vorfälle |
+| --- | --- | --- | --- |
+| **Rogue / bösartig** | Absicht zu schädigen oder zu profitieren | Daten-Diebstahl, Sabotage, Rache, Spionage | Selten, hohe Wirkung |
+| **Nachlässig / unvorsichtig** | Keine Absicht; Abkürzung oder Unaufmerksamkeit | Falsch gesendete E-Mail, Shadow IT, wiederverwendetes Passwort, verlorenes Gerät | Am häufigsten |
+| **Kompromittiert / unwissentlich** | Getäuscht von einem Außenstehenden | Zugangsdaten gephisht, als Spielball für [Social Engineering](/cybersecurity/de/threats/social-engineering/) benutzt | Wachsend |
+
+Die praktische Implikation: **Die meisten „Insider“-Vorfälle sind kein Verrat.** Ein nachlässiger Mitarbeiter, der eine Tabelle an eine private Adresse schickt, oder eine Mitarbeiterin, deren Konto gephusht wird, richtet mehr Schaden an als der seltene absichtliche Dieb. Kontrollen müssen Nachlässigkeit (Prozess, Training, reibungslose sichere Alternativen) und Kompromittierung (MFA, Detektion) genauso adressieren wie Bosheit.
+
+## Warnsignale (behaviorale Indicators)
+
+Kein einzelnes Signal beweist Absicht; das Muster zählt, und Kontext (Beschwerde, Austritt, finanzieller Druck) erhöht die Sorge:
+
+- **Massiger oder ungewöhnlicher Datenzugriff** — weit mehr herunterladen, als die Rolle braucht, besonders vor dem Austritt.
+- **Zugriff außerhalb normaler Zeiten oder von ungewöhnlichen Standorten/Geräten.**
+- **Neue oder ungewöhnliche Datenziele** — private Cloud, externe Laufwerke, unbekannte SaaS.
+- **Rechte-Erkundung** — Zugang zu Ressourcen außerhalb des Arbeitsbereichs testen.
+- **Policy-Verstöße nach Warnungen** oder Umgehung von DLP/Monitoring.
+- **Verschleierung** — Logs löschen, private Tools benutzen, Aktivität löschen.
+- **Unzufriedenheits-Signale** — eine Beschwerde, eine verweigerte Beförderung, ein öffentlicher Konflikt (Kontext, kein Beweis).
+
+{% aside type="caution" title="Indicators sind keine Beweise" %}
+Behaviorale Indicators rechtfertigen **sorgfältige Prüfung und Gespräch**, nicht Anklage. Massen-Downloads können ein Backup sein, ungewöhnliche Zeiten können eine Deadline sein, und eine Beschwerde ist eine menschliche Reaktion. Behandle Signale als Hypothesen, beziehe HR und Legal ein, und schütze die Rechte und das Ansehen der Beschuldigten, bis Fakten feststehen.
+{% /aside %}
+
+## Kontrollen
+
+**Organisatorisch (das Programm — siehe Personalsicherheit):**
+- **Joiner–Mover–Leaver-Prozess:** Zugang bereitstellen, anpassen und **widerrufen**; verwaiste Konten sind Insider-Köder.
+- **Need-to-know und Least Privilege** per Default; Access-Reviews bei Änderung.
+- **Trennung der Pflichten**, damit keine einzelne Person sowohl begehen als auch verbergen kann.
+- **Awareness und ein klarer Meldeweg**, einschließlich wie man eine Kollegen-Sorge sicher meldet.
+- **Offboarding-Disziplin** — Geräte einsammeln, Zugangsdaten widerrufen, Tokens am selben Tag zurückgewinnen.
+
+**Technisch (die Seite dieser Plattform):**
+- **Least Privilege und Zugriffskontrolle** technisch durchgesetzt; siehe [Authentifizierung und Autorisierung](/cybersecurity/de/fundamentals/authentication-authorization/).
+- **Logging und Monitoring sensibler Zugriffe** — wer hat welche Daten wann von wo berührt; siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+- **Data Loss Prevention (DLP)** und Egress-Monitoring für ungewöhnliche Übertragungen; siehe [Datenschutz](/cybersecurity/de/identity/data-protection/).
+- **MFA und Geräteverwaltung**, damit ein kompromittiertes Credential kein Freifahrtschein ist; siehe [Identität – Überblick](/cybersecurity/de/identity/overview/).
+- **Audit-Trails, die Insider nicht leicht löschen können** — Append-Only- oder Off-Host-Logging; siehe [Digitale Forensik](/cybersecurity/de/security-operations/forensics/).
+- **User and Entity Behavior Analytics (UEBA)**, um Anomalien gegen eine Baseline zu markieren, mit der oben genannten Sorgfalt benutzt.
+
+{% warning-box title="Häufige Fehler" %}
+- Zugang akkumulieren lassen — Austrittende, die Logins behalten, Wechselnde, die alte Rechte behalten, Auftragnehmer, die nie ablaufen.
+- Alles „zur Sicherheit“ monitoren, was Vertrauen zerstört und gegen Datenschutzrecht läuft; monitore, was zählt, mit dokumentiertem Zweck.
+- Jeden Indicator als Schuld behandeln und eine öffentliche Untersuchung starten statt einer privaten, rechtmäßigen Prüfung.
+- Auf DLP allein verlassen ohne den Prozess und das Gespräch dahinter.
+- Den nachlässigen Insider ignorieren, weil „er es nicht gemeint hat“ — Nachlässigkeit ist trotzdem die größte Verlustquelle.
+- Den unwissentlichen Insider vergessen: ohne MFA und Detektion ist ein gephishter Mitarbeiter ein Insider nur vom Namen her.
+{% /warning-box %}
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| Least Privilege, Access-Reviews | NIST SP 800-53 (AC-2, AC-6), CIS Control 5/6 | A01 Broken Access Control | Vertraulichkeit, Integrität |
+| Insider-Threat-Programm | NIST SP 800-53 (PS-4, PS-5, PS-7), NIST IR 8397 | A07 Authentication Failures | Vertraulichkeit, Integrität |
+| Monitoring & DLP | NIST SP 800-53 (AU-6, SI-4), CIS Control 13 | A09 Security Logging and Alerting Failures | Vertraulichkeit |
+| Joiner–Mover–Leaver | NIST SP 800-53 (AC-2), ISO 27001 A.6 | A07 Authentication Failures | Integrität |
+
+## References
+
+- [NIST SP 800-53 — PS (Personnel Security) family](https://csrc.nist.gov/pubs/sp/800/53/r5/final)
+- [NIST IR 8397 — Insider Threat Risk Management](https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8397.pdf)
+- [CIS Critical Security Controls — Control 5 & 6 (Access Control)](https://www.cisecurity.org/controls)
+- [ENISA — Insider threat](https://www.enisa.europa.eu/topics/threat-risk-management/threats-and-trends)
+- [BSI — IT-Grundschutz: PERSONAL.Sicherheitskonzept](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/IT-Grundschutz-Kompendium/it-grundschutz-kompendium_node.html)

@@ -1,0 +1,101 @@
+---
+slug: de/fundamentals/zero-trust
+title: Zero Trust und Sicherheitsgrenzen
+description: Warum der Netzwerk-Perimeter kein Vertrauen mehr begründet, die Kernprinzipien von Zero Trust und wie Sicherheitsgrenzen bestimmen, wo Kontrollen hingehören.
+sidebar:
+  order: 5
+  label: Zero Trust
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/) — Defense in Depth und Least Privilege sind das Fundament, auf dem Zero Trust aufbaut.
+- **Praxis:** [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/) und [Identität – Überblick](/cybersecurity/de/identity/overview/) setzen die Grenzen und die identitätszentrierte Verifizierung um.
+- **Kontext:** [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) — Vertrauensgrenzen in einem Datenflussdiagramm sind genau dort, wo Zero Trust seine Fragen stellt.
+{% /related-concepts %}
+
+Traditionelle Sicherheit zog eine harte Linie: alles innerhalb des Corporate-Netzwerks war **vertrauenswürdig**, alles außerhalb **nicht**. Dieses Modell ging von einer Perimeter aus. Cloud-Dienste, Remote Work, SaaS und mobile Geräte haben den Perimeter aufgelöst, und Angreifer, die gültige Zugangsdaten stehlen, laufen einfach durch die Haustür, weil das Netzwerk ihr *vertraut*. **Zero Trust** ersetzt diese Annahme durch eine Regel: **never trust, always verify** — jede Anfrage wird authentifiziert, autorisiert und verschlüsselt, unabhängig davon, woher sie kommt.
+
+{% aside type="tip" title="TL;DR" %}
+- **Zero Trust ist kein Produkt.** Es ist eine Architektur: kein implizites Vertrauen aus der Netzwerktopologie, jede Session verifiziert, Zugriff pro Anfrage gewährt.
+- **Der Perimeter ist zu Identität und Gerät gewandert.** Verifizierung passiert auf Anwendungs- und Workload-Ebene, nicht an der Firewall.
+- **Least Privilege pro Session**, nicht pro Netzwerkzone. „Innen“ zu sein gewährt für sich nichts.
+- **Sicherheitsgrenzen** (Vertrauensgrenzen) sind die Orte, an denen entschieden wird, was verifiziert werden muss — explizit zeichnen, dann an jeder Querung erzwingen.
+- **Kontinuierliche Verifizierung schlägt einmaligen Login.** Risikosignale (Geräte-Posture, Standort, Verhalten) können Zugriff mid-session hochstufen oder widerrufen.
+{% /aside %}
+
+## Vom Perimeter zu Zero Trust
+
+| | Perimeter-Modell | Zero-Trust-Modell |
+| --- | --- | --- |
+| Kernannahme | Innen = vertrauenswürdig | Kein implizites Vertrauen, überall |
+| Verifizierungspunkt | Netzwerk-Rand (Firewall, VPN) | Jede Anfrage (Identität + Gerät + App) |
+| Zugriffsgewährung | Broad, standortbasiert | Schmal, pro Session, Least Privilege |
+| Lateral Movement | Frei im Netzwerk | Blockiert durch Mikro-Segmentierung und Identitäts-Scope |
+| Breach-Blast-Radius | Ganzes Netzwerk | Eine Identität / ein Workload / ein Segment |
+| Remote Work | VPN in den Perimeter | Direkter, verifizierter Zugriff auf konkrete Apps |
+
+Der Shift ist nicht „Firewalls sind nutzlos“ — sie zählen als eine Schicht weiterhin. Es ist vielmehr, dass **die Netzwerktopologie kein Vertrauensbeweis mehr ist**. Eine Anfrage von einem verwalteten Laptop im Büro und eine Anfrage von einem unbekannten Gerät von außen sollten beide gegen Identität, Geräte-Zustand und Policy verifiziert werden.
+
+## Kernprinzipien
+
+Die [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final)-Definition läuft auf einige Leitsätze hinaus:
+
+- **Keine vertrauenswürdige Quelle, unabhängig von der Netzwerktopologie.** Jede Verbindung ist untrusted, bis das Gegenteil bewiesen ist.
+- **Jeder Zugriff wird authentifiziert und autorisiert.** Einmal-Login genügt nicht; jede Ressource und Aktion wird geprüft.
+- **Least Privilege pro Session.** Berechtigungen sind auf die Aufgabe scoped und laufen ab; dauerhafter breiter Zugriff ist das Anti-Pattern.
+- **Policy wird aus maschineller Telemetrie ausgewertet.** Zugriffsentscheidungen nutzen Identität, Gerätezustand, Daten-Sensitivität und Verhalten — nicht nur, wer fragt.
+- **Kontinuierliche, dynamische Verifizierung.** Monitoring und Analytik können Zugriff während einer laufenden Session einschränken oder neu verhandeln.
+
+## Sicherheitsgrenzen: wo sich Vertrauen ändert
+
+Eine **Sicherheitsgrenze** (Vertrauensgrenze) ist ein Ort, an dem sich das Vertrauensniveau ändert und etwas erzwungen werden muss. Zero Trust ist eigentlich die Disziplin, diese Grenzen ehrlich zu zeichnen und jede Querung zu verifizieren:
+
+| Grenze | Querung | Typische Durchsetzung |
+| --- | --- | --- |
+| Benutzer ↔ Anwendung | Login, API-Call | MFA/Passkey, Session-Token, Rate-Limiting |
+| Anwendung ↔ Datenbank | Query | Parametrisierter Zugriff, Row-Level-Security, Service-Identität |
+| Dienst ↔ Dienst | Interner Call | mTLS, Workload-Identität, gescopepte Tokens |
+| Netzwerksegment ↔ Segment | Ost-West-Traffic | Mikro-Segmentierung, Firewall-Regeln, Service-Mesh-Policy |
+| Deine Cloud ↔ Drittanbieter | Integration | Gescopepte API-Keys, signierte Anfragen, Daten-Minimierung |
+| Corporate ↔ privates Gerät | BYOD-Zugriff | Geräte-Posture-Check, Containerisierung, Conditional Access |
+
+In einem [Threat Model](/cybersecurity/de/fundamentals/threat-modeling/) sind das die Vertrauensgrenzen im Datenflussdiagramm — die Orte, an denen STRIDE-Fragen zuerst gestellt werden. Zero Trust und Threat Modeling sind dieselbe Karte aus zwei Richtungen gelesen: Eine zeichnet, wo sich Vertrauen ändert, die andere verweigert dort, gratuitoales Vertrauen zu gewähren.
+
+## Zero Trust in der Praxis
+
+- **Identität ist der neue Perimeter.** Starke Identität (MFA/Passkeys, Federation) und ein sauberer Identitäts-Lebenszyklus sind Voraussetzungen; siehe [Identität – Überblick](/cybersecurity/de/identity/overview/).
+- **Mikro-Segmentierung.** Netzwerke und Workloads so aufteilen, dass ein Kompromiss in einem Segment nicht bis zum nächsten reicht; siehe [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/).
+- **Geräte- und Workload-Posture.** Prüfen, ob das Gerät verwaltet/gesund ist und der Workload legitim, bevor Zugriff gewährt wird.
+- **Alles verschlüsseln.** Wenn der Standort nichts beweist, ist Transportverschlüsselung zwischen jedem Dienstepaar nicht verhandelbar.
+- **Assume breach, Blast-Radius begrenzen.** So designen, dass ein einzelner gestohlener Satz Zugangsdaten oder ein kompromittierter Workload so wenig wie möglich offenlegt.
+
+{% aside type="caution" title="Zero Trust ist eine Reise, kein Schalter" %}
+Niemand baut seine Architektur über Nacht um. Das [CISA Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity) beschreibt progressive Säulen — Identität, Geräte, Netzwerke, Anwendungen, Daten — und Stufen. Starte mit den Assets mit dem höchsten Wert und der Identitäts-Schicht; „wir haben ein Zero-Trust-Produkt gekauft“ ist kein Zero Trust.
+{% /aside %}
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Ein „Zero-Trust“-Produkt kaufen und die Architektur dafür halten — es ist ein Designprinzip, keine Box.
+- Breiten VPN-Zugriff „vorerst“ behalten und trotzdem kein implizites Vertrauen behaupten; der VPN-Tunnel *ist* der alte Perimeter.
+- Einmal beim Login authentifizieren und dann der Session für alles vertrauen, ohne per-Ressource-Prüfungen.
+- Das Netzwerk mikro-segmentieren, aber die Identität flach lassen — ein gestohlenes Admin-Token reicht trotzdem überall hin.
+- Geräte-Vertrauen als dauerhaft behandeln statt kontinuierlich neu zu bewerten.
+- Die Datenebene vergessen: Grenzen um Apps herum bedeuten wenig, wenn die Datenbank jede gültige Query beantwortet.
+{% /warning-box %}
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| Zero-Trust-Architektur | NIST SP 800-207, CISA Zero Trust Maturity Model | A01 Broken Access Control, A05 Injection (Segmentierung grenzt ein) | Vertraulichkeit, Integrität, Verfügbarkeit |
+| Vertrauens-/Sicherheitsgrenzen | Threat Modeling (DFD-Vertrauensgrenzen), STRIDE | A06 Insecure Design | Alle |
+| Least Privilege pro Session | NIST SP 800-53 (AC-6), CIS Control 6 | A01 Broken Access Control | Vertraulichkeit, Integrität |
+| Kontinuierliche Verifizierung | NIST SP 800-207, Zero-Trust-Guidance | A09 Security Logging and Alerting Failures | Nachvollziehbarkeit |
+
+## References
+
+- [NIST SP 800-207 — Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [CISA — Zero Trust Maturity Model](https://www.cisa.gov/zero-trust-maturity)
+- [BSI — Zero Trust](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Zero-Trust/zero-trust_node.html)
+- [OWASP ASVS 5.0 — V2 (Authentication), V14 (Configuration)](https://owasp.org/www-project-application-security-verification-standard/)

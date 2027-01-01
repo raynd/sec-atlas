@@ -1,0 +1,90 @@
+---
+slug: en/fundamentals/authentication-authorization
+title: Authentication and Authorization
+description: The two questions every access decision answers — who are you (authentication) and what may you do (authorization) — with factors, models and the failures that break both.
+sidebar:
+  order: 4
+  label: Authentication & authorization
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [The CIA Triad](/cybersecurity/en/fundamentals/cia-triad/) defines the confidentiality and accountability these mechanisms protect.
+- **Practice:** [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) and [Access control](/cybersecurity/en/backend/access-control/) implement these concepts in applications.
+- **Context:** [Identity overview](/cybersecurity/en/identity/overview/) — the lifecycle, protocols and federation that sit behind every login.
+{% /related-concepts %}
+
+Authentication and authorization are the two halves of every access decision, and they fail in opposite directions. **Authentication** answers *"who are you?"* — it proves an identity. **Authorization** answers *"what may this identity do?"* — it enforces permission. A system can authenticate everyone perfectly and still leak everything if authorization is broken; that is why **A01:2025 (Broken Access Control)** and **A07:2025 (Authentication Failures)** sit at the top of the OWASP Top 10. This page covers the concepts; the implementation lives in [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) and [Access control](/cybersecurity/en/backend/access-control/).
+
+{% aside type="tip" title="TL;DR" %}
+- **Authentication proves identity; authorization grants permission.** Never let one substitute for the other.
+- **Authentication factors:** something you know, have, or are — plus *somewhere* (location/device) as a risk signal. MFA combines at least two independent factors.
+- **Passkeys and FIDO2** replace shared secrets with public-key cryptography bound to the site, killing phishing and reuse.
+- **Authorization models** range from lists (ACL) to roles (RBAC) to attributes (ABAC) to relationships (ReBAC); pick the simplest that fits.
+- **Deny by default.** Every check that is skipped, defaulted or "temporary" is an access-control bug waiting to happen.
+{% /aside %}
+
+## Authentication: proving who you are
+
+Authentication verifies a claimed identity by testing one or more **factors**:
+
+| Factor | Category | Example | Weakness |
+| --- | --- | --- | --- |
+| Knowledge | Something you know | Password, PIN, security answers | Reuse, phishing, guessing, leaks |
+| Possession | Something you have | Phone (TOTP, push), hardware key (FIDO2), smart card | Malware relaying, SIM swap, loss |
+| Inherence | Something you are | Fingerprint, face, voice | Spoofing, privacy, irreversible if stolen |
+| Location / device | Somewhere / something | IP, device certificate, posture | Spoofing, shared devices |
+
+**Multi-factor authentication (MFA)** requires two or more *independent* factors. Two knowledge factors (password + PIN) are not MFA. The strongest practical pattern today is a **passkey (FIDO2/WebAuthn)**: the private key never leaves the authenticator, the challenge is bound to the relying party's domain, so a phishing page simply cannot relay it.
+
+{% aside type="note" title="Authentication is a lifecycle, not a login" %}
+Identity must be **provisioned** (joined), **authenticated** (logged in), **authorized** (permitted), and **deprovisioned** (left) — with reviews in between. Most identity breaches are lifecycle failures: an orphaned account, an unrevoked token, a contractor who never left. See [Identity overview](/cybersecurity/en/identity/overview/).
+{% /aside %}
+
+## Authorization: granting permission
+
+Authorization decides what an authenticated identity may do. The main models, from coarsest to finest:
+
+| Model | Idea | Fits | Watch out for |
+| --- | --- | --- | --- |
+| **DAC** (Discretionary) | Owner grants access | Filesystems, shared docs | Owners over-share; no central control |
+| **MAC** (Mandatory) | System-enforced labels (clearance) | Classified / multi-level data | Rigid; hard to change |
+| **ACL** (Access control list) | Per-object list of principals | Small, stable resources | Lists explode; hard to audit |
+| **RBAC** (Role-based) | Permissions attached to roles, roles to users | Most business apps | Role explosion; "role creep" |
+| **ABAC** (Attribute-based) | Policies evaluate user/resource/action/environment attributes | Fine-grained, dynamic policy | Complex to reason about; policy bugs |
+| **ReBAC** (Relationship-based) | Permissions derived from relationships (e.g. "editor of this doc") | Collaborative, hierarchical data | Graph queries; indirect grants |
+
+Three rules dominate regardless of model:
+
+- **Deny by default.** If no rule grants access, the answer is *no*. A missing check must fail closed, not open.
+- **Least privilege.** Grant the minimum needed for the task, for as long as needed. Over-permissive roles are the quiet majority of real breaches.
+- **Enforce server-side.** Hiding a button in the UI is not authorization. Every request is re-checked on the server — see [Access control](/cybersecurity/en/backend/access-control/).
+
+## Where they break
+
+| Failure | What happens | OWASP Top 10:2025 |
+| --- | --- | --- |
+| Broken object-level check (IDOR/BOLA) | Authenticated user reads/edits another's object by changing an ID | A01 Broken Access Control |
+| Missing function-level check (BFLA) | User calls an admin endpoint the UI never showed | A01 Broken Access Control |
+| Weak or bypassed authentication | Credential stuffing, no rate limit, broken MFA, session not invalidated | A07 Authentication Failures |
+| Token/session flaws | Predictable tokens, no expiry, accepted from anywhere, `alg: none` | A07 Authentication Failures |
+| Privilege escalation | Role field in a payload, forced browsing, inherited admin rights | A01 Broken Access Control |
+
+The pattern across all of them: **the decision was made somewhere the server did not re-check.** Authorization is not a middleware you install once; it is a property every endpoint and every query must uphold.
+
+## Mapping
+
+| Concept | Related standard | OWASP Top 10:2025 | CIA pillar(s) |
+| --- | --- | --- | --- |
+| Authentication factors, MFA, passkeys | NIST SP 800-63B (Digital Identity Guidelines) | A07 Authentication Failures | Authenticity, Availability |
+| Authorization models, least privilege | NIST RBAC (ANSI INCITS 359), ABAC (NIST SP 800-162) | A01 Broken Access Control | Confidentiality, Integrity |
+| Session and token handling | OWASP ASVS 5.0 V3 (Session), V4 (Access Control) | A07, A01 | Confidentiality, Integrity |
+| Identity lifecycle | NIST SP 800-63-2, CIS Control 5/6 | A07 Authentication Failures | Accountability |
+
+## References
+
+- [NIST SP 800-63B — Digital Identity Guidelines: Authentication and Lifecycle Management](https://csrc.nist.gov/pubs/sp/800/63/b/final)
+- [NIST SP 800-162 — Guide to Attribute Based Access Control](https://csrc.nist.gov/pubs/sp/800/162/final)
+- [OWASP Access Control Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html)
+- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [FIDO2 / WebAuthn](https://fidoalliance.org/fido2/) — passkey standard
+- [OWASP Top 10:2025 — A01 Broken Access Control, A07 Authentication Failures](https://owasp.org/Top10/2025/)

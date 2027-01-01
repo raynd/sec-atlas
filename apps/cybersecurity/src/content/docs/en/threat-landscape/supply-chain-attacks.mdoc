@@ -1,0 +1,97 @@
+---
+slug: en/threats/supply-chain-attacks
+title: Supply Chain Attacks
+description: How attackers compromise a trusted vendor, package or build pipeline to reach many victims at once — the vectors, the famous cases, and the verification controls that limit them.
+sidebar:
+  order: 6
+  label: Supply chain attacks
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Attack surface](/cybersecurity/en/fundamentals/attack-surface/) — every dependency and vendor is inherited surface.
+- **Practice:** [SBOM & artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/) and [CI/CD security](/cybersecurity/en/devsecops/cicd-security/) are the controls that defend the build.
+- **Context:** [Dependency supply chain](/cybersecurity/en/frontend/dependency-supply-chain/) covers the frontend-specific package risk.
+{% /related-concepts %}
+
+A **supply chain attack** compromises a **trusted intermediary** — a software vendor, an open-source package, a build pipeline, an update mechanism — so that one compromise reaches many downstream victims at once. Instead of attacking a thousand targets, the attacker attacks one that a thousand targets trust. It is the highest-leverage category in modern security: the payload arrives **signed, expected and already inside the perimeter**.
+
+{% aside type="tip" title="TL;DR" %}
+- **Trust is the attack surface.** You inherit every security decision of every dependency and vendor.
+- **The build pipeline is a target.** Poisoning CI/CD or an update server distributes the malware yourself.
+- **Verify, don't assume.** Pin dependencies, verify signatures and provenance (SLSA, Sigstore), audit what you ship.
+- **An SBOM tells you what you depend on** — you cannot defend a supply chain you cannot see. See [SBOM & artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- **OT and IoT multiply the risk** because operational systems trust firmware and vendors you cannot inspect; see the OT/IoT app.
+{% /aside %}
+
+## The vectors
+
+| Vector | How it works | Example shape |
+| --- | --- | --- |
+| **Package poisoning** | Publish a malicious (or typosquatted) package people install | npm/PyPI packages with install scripts |
+| **Dependency confusion / hijack** | A private package name is claimed publicly, or an abandoned name is re-registered | Internal package resolves to attacker's |
+| **Maintainer takeover** | Compromise a popular maintainer's account, push a malicious release | A trusted library ships a backdoor update |
+| **Build pipeline compromise** | Poison CI/CD to inject code into legitimate builds | Compromised build agent or workflow |
+| **Update mechanism abuse** | Sign and deliver malware through the auto-updater | A signed "security update" that is malware |
+| **Vendor / SaaS breach** | Attack a provider to reach its customers | A helpdesk or IT tool breached, customers affected |
+| **Hardware / firmware** | Pre-shipment implant or compromised firmware | Router or appliance firmware backdoor |
+
+{% aside type="note" title="Real cases worth studying" %}
+- **SolarWinds (2020):** attackers inserted a backdoor into the Orion platform update; ~18,000 organizations downloaded the trojanized update. The canonical nation-state supply-chain breach.
+- **xz / liblzma backdoor (2024):** a years-planted backdoor in a ubiquitous compression library, reached via a social-engineered maintainer and typosquatted repo — a near-miss for a critical SSH credential backdoor.
+- **tj-actions/changed-files (2025):** a popular GitHub Action's tags were moved to steal CI secrets — see the [incident case study](/incident-archive/en/incidents/tj-actions-supply-chain-2025/).
+{% /aside %}
+
+## Why it works
+
+- **Trust is transitive.** Your security review covers your code, not the 800 packages it pulls in.
+- **Updates are automatic.** Auto-update means the malicious version deploys itself.
+- **Signatures prove origin, not safety.** A valid signature means "this came from the key holder" — if the key or the account is stolen, the signature is still valid.
+- **Blast radius is enormous.** One poisoned popular package lands in hundreds of thousands of builds.
+- **Detection is late.** The compromise happens upstream, often before it reaches you.
+
+## Defense
+
+**Know what you depend on:**
+- **SBOM** — a software bill of materials makes the dependency graph visible; see [SBOM & artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- **Inventory and monitor** for new/changed dependencies; watch for typosquats and abandoned-package re-registration.
+
+**Verify what you build and ship:**
+- **Pin dependencies** (lockfiles, hashes) so a surprise version cannot slip in.
+- **Provenance and signatures** — SLSA, Sigstore/cosign, in-toto attestations; verify before deploy. See [CI/CD security](/cybersecurity/en/devsecops/cicd-security/).
+- **Harden the pipeline** — least-privilege build agents, ephemeral runners, protected branches, reviewed workflow changes.
+- **Audit artifacts** — scan binaries and packages, not just source; check install scripts.
+
+**Limit the damage:**
+- **Least privilege for build and deploy identities** so a poisoned build cannot reach production secrets.
+- **Segment and monitor** so a compromised component cannot pivot; see [Zero Trust](/cybersecurity/en/fundamentals/zero-trust/).
+- **Vendor risk management** — assess and monitor the security of providers you depend on.
+
+{% warning-box title="Common mistakes" %}
+- Treating open-source as "free and therefore safe" — popularity is not security; it is just a bigger target.
+- Auto-updating dependencies (and production) without review, so a malicious release deploys itself.
+- Trusting a signature as proof of safety rather than proof of origin.
+- Not having an SBOM, then being unable to answer "are we affected?" when the next log4j-style issue drops.
+- Giving CI/CD broad cloud credentials "to make it work," turning the pipeline into a secret vault.
+- Ignoring hardware/firmware and OT suppliers because "we don't write that code" — you still run it.
+{% /warning-box %}
+
+## OT, IoT and operational systems
+
+Operational technology multiplies supply-chain risk: industrial controllers, sensors and gateways ship with firmware and vendor cloud services you cannot inspect, and they often cannot be patched quickly. A compromised OT component can affect physical processes, not just data. The OT/IoT supply-chain app covers this domain in depth — see [OT, IoT and supply chains](/ot-iot-supply-chain/en/ot-iot-supply-chain/overview/) and [IoT security](/ot-iot-supply-chain/en/network/iot-security/).
+
+## Mapping
+
+| Concept | Related standard | OWASP Top 10:2025 | CIA pillar(s) |
+| --- | --- | --- | --- |
+| Software supply chain integrity | NIST SP 800-218 (SSDF), SLSA, EO 14028 | A03 Software Supply Chain Failures, A08 Software or Data Integrity Failures | Integrity |
+| SBOM & provenance | NTIA SBOM minimum elements, in-toto, Sigstore | A03 Software Supply Chain Failures | Integrity, Transparency |
+| Dependency & package risk | OWASP Dependency-Check, OSV | A03 Software Supply Chain Failures | Integrity |
+| Vendor / third-party risk | NIST SP 800-161 (C-SCRM) | A03 Software Supply Chain Failures | All |
+
+## References
+
+- [NIST SP 800-218 — Secure Software Development Framework (SSDF)](https://csrc.nist.gov/pubs/sp/800/218/final)
+- [NIST SP 800-161 — Cybersecurity Supply Chain Risk Management](https://csrc.nist.gov/pubs/sp/800/161/r1/final)
+- [SLSA — Supply-chain Levels for Software Artifacts](https://slsa.dev/)
+- [OWASP Top 10:2025 — A03 Software Supply Chain Failures](https://owasp.org/Top10/2025/)
+- [CISA — Secure Software Development Attestation](https://www.cisa.gov/secure-software-development-attestation-form)

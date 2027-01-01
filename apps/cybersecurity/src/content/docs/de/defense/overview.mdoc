@@ -1,0 +1,110 @@
+---
+slug: de/defense/overview
+title: Verteidigung und Prävention
+description: "Orientierung für Verteidigung: die Kontroll-Kategorien (präventiv, detektiv, korrigierend), Hardening und Baselines, Angriffsflächen-Reduktion, Konfigurationssicherheit und wie man validiert, dass Verteidigungen halten."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+**Verteidigung und Prävention** ist die Kontrollseite der Sicherheit: alles, was du tust, um die **Wahrscheinlichkeit zu senken**, dass ein Angriff erfolgreich ist, und **den Schaden zu begrenzen**, wenn er es tut. Wo der Abschnitt [Bedrohungen](/cybersecurity/de/threats/overview/) beschreibt, wie Angriffe ablaufen, beschreibt dieser Abschnitt die geschichtete Antwort — die Kontrollen, Baselines und das Hardening, die jede Stufe des [Angriffs-Lebenszyklus](/cybersecurity/de/threats/overview/#der-angriffs-lebenszyklus) schwerer, lauter oder unmöglich machen.
+
+Das organisierende Prinzip ist **Defense in Depth**: Keine einzelne Kontrolle darf allein halten, also stapeln sich mehrere unabhängige Schichten, die jeweils annehmen, dass die vorherige versagen könnte. Ein Angreifer, der eine Kontrolle überwindet, trifft auf die nächste.
+
+{% cardgrid %}
+{% linkcard title="Netzwerkverteidigung" href="/cybersecurity/de/network/network-defense/" description="Der geschichtete Netzwerk-Kontrollsatz: Firewalls, IDS/IPS, Egress." /%}
+{% linkcard title="Endpoint-Sicherheit" href="/cybersecurity/de/technical-security/endpoint-security/" description="Schutz der Geräte, auf denen Nutzer und Workloads laufen." /%}
+{% linkcard title="Schwachstellenmanagement" href="/cybersecurity/de/devsecops/vulnerability-management/" description="Schwachstellen finden und beheben, bevor Angreifer es tun." /%}
+{% /cardgrid %}
+
+## Die Kontroll-Kategorien
+
+Kontrollen werden danach gruppiert, **wann** sie relativ zu einem Vorfall wirken. Eine reife Verteidigung nutzt alle:
+
+| Kategorie | Wirkt | Ziel | Beispiele |
+| --- | --- | --- | --- |
+| **Präventiv** | Vorher | Den Vorfall stoppen | Firewalls, MFA, [Zugriffskontrolle](/cybersecurity/de/fundamentals/authentication-authorization/), Patching, Allowlisting |
+| **Abschreckend** | Vorher | Den Versuch abschrecken | Policies, sichtbares Monitoring, rechtliche Konsequenzen, klare Acceptable-Use-Regeln |
+| **Detektiv** | Während | Den Vorfall sehen | [Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/), IDS/IPS, EDR, Anomalie-Detektion, Audits |
+| **Korrigierend** | Nachher | Beheben und wiederherstellen | [Incident Response](/cybersecurity/de/devsecops/incident-response/), Backups, Remediation, [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) |
+| **Kompensierend** | Immer | Risiko senken, wo eine primäre Kontrolle fehlt | Extra-Monitoring auf einem nicht patchbaren Legacy-System, Segmentierung darum herum |
+| **Recovery** | Nachher | Zurück zum Normalbetrieb | Disaster Recovery, Backups, Geschäftskontinuität |
+
+Der häufigste Fehler ist, übermäßig in **präventive** Kontrollen zu investieren (die sichtbaren, „blockenden“) und untermäßig in **detektive** und **korrigierende** — selbst die beste Prävention irgendwann versagt, und was das Ergebnis entscheidet, ist wie schnell du **siehst** und **wiederherstellst**.
+
+## Defense in Depth
+
+Defense in Depth schichtet Kontrollen, damit kein einzelner Ausfall tödlich ist. Ein grober Stack, von außen nach innen:
+
+| Schicht | Kontroll-Familie | Beispiel |
+| --- | --- | --- |
+| Perimeter / Netzwerk | Firewalls, Segmentierung, Egress-Filtering | [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/) |
+| Endpoint / Gerät | EDR, Verschlüsselung, Patching | [Endpoint-Sicherheit](/cybersecurity/de/technical-security/endpoint-security/) |
+| Identität | MFA, Least Privilege, Lebenszyklus | [Identität – Überblick](/cybersecurity/de/identity/overview/) |
+| Anwendung | Sicherer Code, Input-Validierung, ASVS | [Application Security](/cybersecurity/de/application-security/overview/) |
+| Daten | Verschlüsselung, DLP, Minimierung | [Datenschutz](/cybersecurity/de/identity/data-protection/) |
+| Monitoring / Reaktion | Logging, Detektion, IR | [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/) |
+
+Jede Schicht nimmt an, dass die vorherige versagen könnte. Das Ziel ist keine undurchdringbare Mauer — es ist, dass **jeder Breach auf Widerstand, Lärm und einen Wiederherstellungspfad trifft**.
+
+## Hardening und Baselines
+
+**Hardening** reduziert die [Angriffsfläche](/cybersecurity/de/fundamentals/attack-surface/), indem es entfernt, was nicht gebraucht wird, und das Verbleibende sicher konfiguriert. Das Werkzeug ist die **Baseline** — eine bekannte-gute, dokumentierte Konfiguration:
+
+- **Benchmarks** — [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks), DISA STIGs und Vendor-Guides geben konkrete, testbare Settings pro Plattform.
+- **Secure by default** — die gehärtete Konfiguration ausliefern und deployen, nicht den Vendor-Default; Defaults bewusst ändern.
+- **Das Unnötige entfernen** — ungenutzte Dienste, Features, Konten und Protokolle deaktivieren; ein Endpoint, der nicht existiert, kann nicht ausgenutzt werden.
+- **Configuration as code** — Baselines codieren, damit sie versioniert, reviewed und konsistent angewandt werden und **Drift** detektierbar ist.
+- **Least functionality** — je kleiner die konfigurierte Fläche, desto kleiner die effektive Fläche.
+
+{% aside type="note" title="Hardening vs. der Rest" %}
+Hardening ist präventiv und gilt für alles, was du betreibst: Server, Container, Cloud, Endpoints, Netzwerk-Geräte. Es paart sich mit [Angriffsflächen-Reduktion](/cybersecurity/de/fundamentals/attack-surface/) (was ausgesetzt ist, verkleinern) und [Konfigurationssicherheit](#konfigurationssicherheit) (die Settings richtig machen und sie so lassen).
+{% /aside %}
+
+## Konfigurationssicherheit
+
+Die meisten Breaches sind keine Zero-Days; sie sind **Fehlerkonfigurationen** — ein offener Bucket, eine zu permissive Rolle, ein Default-Credential, ein exponiertes Admin-Panel. OWASP Top 10:2025 rankt [A02 Security Misconfiguration](https://owasp.org/Top10/2025/) deshalb auf Platz zwei. Konfigurationssicherheit ist die Disziplin, Settings richtig zu bekommen und sie richtig zu halten:
+
+- **Bekannte-gute Baselines** konsistent angewandt (siehe oben).
+- **Least Privilege in der Konfiguration** — IAM-Policies, Service-Konten, Netzwerk-Regeln auf das Notwendige beschränkt.
+- **Change control** — Konfigurationsänderungen werden reviewed, geloggt und sind reversibel.
+- **Drift-Detektion und Compliance-Scanning** — live config kontinuierlich mit der Baseline vergleichen (CIS-CAT, Cloud-Posture-Tools, IaC-Scanning).
+- **Secure defaults für Cloud und Container** — siehe [Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/) und [Containersicherheit](/cybersecurity/de/devsecops/container-security/).
+
+## Security-Validierung
+
+Eine Kontrolle, die du nicht getestet hast, ist eine Kontrolle, deren Funktion du annimmst. **Validierung** beweist, dass die Verteidigung hält:
+
+- **Vulnerability-Scanning & [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/)** — Schwachstellen finden, bevor Angreifer es tun.
+- **Penetration-Testing** — autorisierte Angreifer prüfen die geschichtete Verteidigung end-to-end.
+- **Konfigurations-Assessment** — gegen Benchmarks scannen (CIS-CAT, Posture-Management).
+- **Detektions-Testing** — Angriffssimulationen fahren (z. B. MITRE-ATT&CK-Evaluierungen, Purple-Team-Übungen), um zu bestätigen, dass detektive Kontrollen tatsächlich feuern.
+- **Red / Blue / Purple Teaming** — siehe [Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/) für die Team-Modelle.
+
+Validierung schließt den Kreis: Sie sagt dir, welche Schicht versagt ist, damit die nächste Baseline besser ist.
+
+{% warning-box title="Häufige Fehler" %}
+- Nur in präventive „blockende“ Kontrollen investieren und Detektion und Recovery vernachlässigen, die das Ergebnis entscheiden, wenn Prävention versagt.
+- Defense in Depth als einen einzelnen starken Perimeter statt als viele unabhängige Schichten behandeln.
+- Einmal härten und nie wieder — Drift, neue Dienste und neue CVEs erodieren die Baseline still.
+- Eine Kontrolle, die auf Papier existiert, mit einer Kontrolle verwechseln, die durchgesetzt und getestet ist.
+- Zertifikat oder Checklisten jagen statt der Schichten, die dein [Risiko](/cybersecurity/de/fundamentals/attack-surface/#risikobasierte-sicherheit) wirklich reduzieren.
+- Validierung überspringen und dann beim Vorfall feststellen, dass die „Verteidigung“ nicht gefeuert hat.
+{% /warning-box %}
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| Defense in Depth, geschichtete Kontrollen | NIST SP 800-53 (Kontroll-Familien), CIS Controls | A01 Broken Access Control | Alle |
+| Hardening & Baselines | CIS Benchmarks, DISA STIG, NIST SP 800-53 (CM) | A02 Security Misconfiguration | Vertraulichkeit, Integrität, Verfügbarkeit |
+| Konfigurationssicherheit | NIST SP 800-53 (CM-6, CM-7), OWASP ASVS V14 | A02 Security Misconfiguration | Vertraulichkeit, Verfügbarkeit |
+| Security-Validierung | NIST SP 800-115 (Testing), CIS Control 17/18 | A09 Security Logging and Alerting Failures | Alle |
+
+## References
+
+- [NIST SP 800-53 — Security and Privacy Controls (control families)](https://csrc.nist.gov/pubs/sp/800/53/r5/final)
+- [CIS Critical Security Controls](https://www.cisecurity.org/controls)
+- [CIS Benchmarks](https://www.cisecurity.org/cis-benchmarks)
+- [NIST SP 800-115 — Technical Guide to Information Security Testing and Assessment](https://csrc.nist.gov/pubs/sp/800/115/final)
+- [OWASP Top 10:2025 — A02 Security Misconfiguration](https://owasp.org/Top10/2025/)

@@ -1,0 +1,117 @@
+---
+slug: en/threat-intelligence/overview
+title: Threat Intelligence
+description: "Orientation for threat intelligence: what it is, the lifecycle from direction to dissemination, the difference between IOCs and TTPs, where it comes from, and how to act on it."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+**Threat intelligence (TI)** is information about threats that has been **processed, analyzed and given context** so it can drive decisions. Raw data — a log line, an IP, a malware sample — is not intelligence. Intelligence is what you get when you collect that data, analyze it against your environment, and turn it into an answer to a question you actually have: *is this actor targeting us, and what should we change because of it?*
+
+The value of TI is **prioritization**. Without it, security teams react to every alert and every CVE with equal urgency. With it, you know which techniques a credible actor uses against your sector, which indicators are worth blocking, and which gaps matter most this quarter.
+
+{% cardgrid %}
+{% linkcard title="Threat actors" href="/cybersecurity/en/fundamentals/threat-actors/" description="Who the actors are — the subject matter TI analyzes." /%}
+{% linkcard title="Attack frameworks" href="/cybersecurity/en/threats/attack-frameworks/" description="ATT&CK and friends — the vocabulary TI reports in." /%}
+{% linkcard title="Malware & ransomware" href="/cybersecurity/en/threats/malware-ransomware/" description="A common TI subject: families, campaigns and infrastructure." /%}
+{% /cardgrid %}
+
+## What intelligence is (and is not)
+
+| | Data | Information | Intelligence |
+| --- | --- | --- | --- |
+| Form | Raw events, logs, samples | Processed, structured | Analyzed, contextualized, actionable |
+| Question | "What happened?" | "What does it mean?" | "What should we do, and why?" |
+| Example | "IP 203.0.113.5 contacted C2" | "This IP is a known C2 for group X" | "Group X targets our sector with TTP Y; harden egress and hunt Z" |
+
+Intelligence is **purpose-built**: it answers a decision-maker's question, it is tied to **your** environment and risk, and it carries a confidence level. A feed of a million indicators you cannot act on is data, not intelligence.
+
+## The intelligence lifecycle
+
+TI follows a repeatable cycle (the classic model, e.g. NIST SP 800-150 / the intelligence cycle):
+
+| Stage | What happens | Pitfall to avoid |
+| --- | --- | --- |
+| **1. Direction / planning** | Decide what questions matter; prioritize requirements | Collecting everything "in case" — unfocused, overwhelming |
+| **2. Collection** | Gather from sources (logs, feeds, OSINT, ISACs, samples) | Collecting without a plan; ignoring legality/privacy |
+| **3. Processing** | Format, normalize, organize (STIX, TAXII, dedupe) | Letting tooling replace judgment |
+| **4. Analysis** | Correlate, assess confidence, produce findings | Stating opinion as fact; no confidence levels |
+| **5. Dissemination** | Deliver the right product to the right audience | One-size-fits-all reports nobody reads |
+| **6. Feedback** | Refine requirements from what consumers need | A cycle that never loops back |
+
+The cycle is **iterative**, not linear: feedback from analysts and consumers reshapes what is collected next.
+
+## IOCs vs. TTPs: the two currencies of TI
+
+This is the most important distinction in practical TI, and it maps to the [Pyramid of Pain](/cybersecurity/en/threats/attack-frameworks/#the-pyramid-of-pain):
+
+| | **IOC** (Indicator of Compromise) | **TTP** (Tactic, Technique, Procedure) |
+| --- | --- | --- |
+| What it is | A forensic artifact: IP, domain, hash, URL | A behavior: how the attacker operates |
+| Example | `203.0.113.5`, a malware SHA-256 | "Uses valid accounts + scheduled tasks for persistence" |
+| Lifespan | Short — cheap for attackers to rotate | Long — expensive for attackers to change |
+| Defensive use | Block, alert, hunt now | Detect the behavior, harden against the technique |
+| Pain of denial | Low (pyramid base) | High (pyramid top) |
+
+**Both matter, but they answer different questions.** IOCs tell you *what to block today*; TTPs tell you *what to defend against always*. Mature programs weight TTPs higher, because blocking IOCs is reactive whack-a-mole while disrupting TTPs forces real adaptation. See [Attack frameworks](/cybersecurity/en/threats/attack-frameworks/).
+
+## The levels of intelligence
+
+| Level | Audience | Question | Timescale |
+| --- | --- | --- | --- |
+| **Strategic** | Leadership, board | "What is the threat landscape and where do we invest?" | Months–years |
+| **Operational** | SOC, IR, incident commanders | "What campaigns are active now, and who is targeted?" | Days–weeks |
+| **Tactical** | Defenders, detection engineers | "Which techniques/IOCs do I detect and block?" | Hours–days |
+
+A good TI function produces all three from the same collection effort, tailored to each audience.
+
+## Sources
+
+| Source type | What it gives | Notes |
+| --- | --- | --- |
+| **Open source (OSINT)** | Public reports, advisories, paste sites, research blogs | Free, noisy; verify before acting |
+| **Commercial feeds** | Curated IOC/TTP feeds, vendor research | Paid; quality varies; check overlap and freshness |
+| **Information sharing (ISACs/ISAOs)** | Sector-specific, trusted peer sharing | e.g. financial, health ISACs; requires participation |
+| **Internal telemetry** | Your own logs, EDR, [incident response](/cybersecurity/en/devsecops/incident-response/) | The most relevant source; often under-used |
+| **Malware analysis / sandboxes** | Samples, behaviors, infrastructure | Feeds TTP understanding |
+| **Government / CERT advisories** | Authoritative warnings, KEV-style lists | CISA, ENISA, national CERTs, BSI |
+
+{% aside type="note" title="Standards for sharing" %}
+**STIX** (Structured Threat Information Expression) is a JSON format for describing indicators, campaigns and TTPs; **TAXII** is the protocol for exchanging STIX between systems; **MISP** is a popular platform for managing and sharing TI. These let intelligence move between tools and organizations in a machine-readable way.
+{% /aside %}
+
+## Using intelligence well
+
+- **Tie it to your environment.** "Group X uses TTP Y" only matters if TTP Y is possible here. Filter every feed through your [attack surface](/cybersecurity/en/fundamentals/attack-surface/).
+- **Act on it, or drop it.** Intelligence that changes no decision is noise. Connect TI to detection engineering, blocking, and [vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- **Carry confidence.** State how sure you are and why; hedge appropriately; never present a hypothesis as fact.
+- **Balance top-down and bottom-up.** Strategic reports guide investment; internal telemetry and [incident response](/cybersecurity/en/devsecops/incident-response/) ground it in your reality.
+- **Respect legality and privacy.** Collection and sharing have legal limits (GDPR, sector rules); handle personal data and attribution carefully.
+
+{% warning-box title="Common mistakes" %}
+- Subscribing to many feeds and acting on none — collection without analysis or direction.
+- Blocking IOCs religiously while ignoring the TTPs that actually hurt the attacker.
+- Treating attribution as certainty; attribution is a hypothesis with confidence, not a verdict.
+- Letting a vendor's narrative replace your own telemetry and risk picture.
+- Sharing sensitive intelligence without considering legal and privacy constraints.
+- Building TI as a reporting function that never loops feedback into what is collected.
+{% /warning-box %}
+
+## Mapping
+
+| Concept | Related standard | OWASP Top 10:2025 | CIA pillar(s) |
+| --- | --- | --- | --- |
+| Intelligence lifecycle | NIST SP 800-150 (Guide for Cyber Threat Intelligence) | A09 Security Logging and Alerting Failures | All |
+| IOC/TTP sharing | STIX/TAXII, MISP, CIS Control 13 | A09 Security Logging and Alerting Failures | — |
+| Threat-informed prioritization | NIST SP 800-30 (Risk Assessment) | A06 Insecure Design | All |
+| ISAC participation | Sector CSFs, NIST SP 800-150 | — | — |
+
+## References
+
+- [NIST SP 800-150 — Guide for Cyber Threat Intelligence and Threat Sharing](https://csrc.nist.gov/pubs/sp/800/150/final)
+- [MITRE ATT&CK](https://attack.mitre.org/) — the technique vocabulary TI reports in
+- [FIRST — TF (Threat Framework)](https://www.first.org/tcf/)
+- [MISP — Open Source Threat Intelligence Platform](https://www.misp-project.org/)
+- [CISA — Cybersecurity Information Sharing](https://www.cisa.gov/topics/cyber-threats-and-advisories)
+- [ENISA — Threat landscape](https://www.enisa.europa.eu/topics/threat-risk-management/threats-and-trends)

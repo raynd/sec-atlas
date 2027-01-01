@@ -1,0 +1,128 @@
+---
+slug: de/threats/attack-frameworks
+title: Angriffs-Frameworks
+description: Die gemeinsamen Vokabulare, mit denen Verteidiger Angriffe benennen und teilen — MITRE ATT&CK, die Cyber Kill Chain, das Diamond Model und die Pyramid of Pain — und wann man welches nimmt.
+sidebar:
+  order: 8
+  label: Angriffs-Frameworks
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Bedrohungen – Überblick](/cybersecurity/de/threats/overview/) — der Angriffs-Lebenszyklus, den diese Frameworks formalisieren.
+- **Praxis:** [Threat Intelligence](/cybersecurity/de/threat-intelligence/overview/) konsumiert diese Frameworks, um zu beschreiben und zu teilen, was sie beobachtet.
+- **Kontext:** [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) nutzt ATT&CK-Techniken, um über das zu reasonen, was ein Design ermöglicht.
+{% /related-concepts %}
+
+Ein **Angriffs-Framework** ist ein gemeinsames Vokabular, um zu beschreiben, wie Angriffe passieren. Ohne eines bedeutet „der Angreifer hat X getan“ für jedes Team etwas anderes; mit einem kann eine Technik, eine Phase oder ein Indicator einmal benannt und überall verstanden werden — in einer Detektions-Regel, einem Incident-Report, einem Threat-Intel-Brief oder einem Vorstandsgespräch. Die vier Frameworks unten decken den größten Teil ab, was Verteidiger brauchen, und sie beantworten verschiedene Fragen.
+
+{% aside type="tip" title="TL;DR" %}
+- **ATT&CK** beantwortet *„Welche Techniken nutzen Angreifer, pro Stufe?“* — der taktische Katalog, am besten für Detektion und Coverage-Mapping.
+- **Cyber Kill Chain** beantwortet *„Durch welche Phasen bewegt sich eine Intrusion?“* — ein lineares Modell, gut, um die Kette an jedem Punkt zu brechen.
+- **Diamond Model** beantwortet *„Was sind die vier Eckpunkte jedes einzelnen Vorfalls?“* — eine analytische Linse für Untersuchung und Attribution.
+- **Pyramid of Pain** beantwortet *„Welchen Indicator sollte ich verweigern, um dem Angreifer am meisten wehzutun?“* — eine Priorisierungs-Heuristik für Verteidiger.
+- **Sie ergänzen sich, sie konkurrieren nicht.** Kill Chain für Narrativ, ATT&CK für Technik, Diamond für Analyse, Pyramid für Priorisierung.
+{% /aside %}
+
+## MITRE ATT&CK
+
+[MITRE ATT&CK](https://attack.mitre.org/) ist eine kuratierte Wissensbasis aus **Taktiken** (das *Warum* — das Ziel einer Stufe) und **Techniken** (das *Wie* — die Methode), beobachtet aus realen Intrusionen. Sie ist organisiert in Matrices pro Plattform (Enterprise, Mobile, ICS) und deckt den gesamten Post-Compromise-Lebenszyklus ab.
+
+| Konzept | Bedeutung | Beispiel |
+| --- | --- | --- |
+| **Tactic** | Das kurzfristige Ziel des Angreifers | Persistence, Lateral Movement, Exfiltration |
+| **Technique** | Eine Methode, ein Ziel zu erreichen | T1566 Phishing, T1078 Valid Accounts |
+| **Sub-Technique** | Eine spezifische Variante | T1566.001 Spearphishing Attachment |
+| **Procedure** | Wie eine spezifische Gruppe es umsetzt | Der Einsatz eines bestimmten Loaders durch eine Gruppe |
+
+**Warum Verteidiger es nutzen:** Mappe deine Detektionen auf Technique-IDs, um Coverage-Lücken zu sehen; beschreibe Incident-Aktivität in einer gemeinsamen Sprache; vergleiche deine Haltung mit dem bekannten Technique-Set einer Bedrohungsgruppe. ATT&CK ist deskriptiv (was passiert), nicht präskriptiv (was zu tun ist) — kombiniere es mit Kontrollen.
+
+{% aside type="note" title="ATT&CK und der Lebenszyklus" %}
+Der [Lebenszyklus im Bedrohungen-Überblick](/cybersecurity/de/threats/overview/) (initial access → … → evasion) ist im Wesentlichen die ATT&CK-Tactic-Sequenz. Wenn du liest „der Angreifer hat sich lateral bewegt“, gibt dir ATT&CK die exakten Technique-IDs, nach denen du jagen musst, und die Kontrollen, die sie blocken.
+{% /aside %}
+
+## Die Cyber Kill Chain
+
+Die [Lockheed Martin Cyber Kill Chain](https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html) modelliert eine Intrusion als **sieben lineare Phasen**. Die defensive Idee: Ein Angriff ist eine Kette, und sie an **jedem** Glied zu brechen stoppt die ganze Operation — du musst nicht jede Stufe fangen.
+
+| # | Phase | Chance des Verteidigers, sie zu brechen |
+| --- | --- | --- |
+| 1 | Reconnaissance | Die [Angriffsfläche](/cybersecurity/de/fundamentals/attack-surface/) verkleinern |
+| 2 | Weaponization | (Angreifer-intern) |
+| 3 | Delivery | [E-Mail-Filtering](/cybersecurity/de/network/network-defense/), Nutzer-Awareness |
+| 4 | Exploitation | Patching, sicherer Code |
+| 5 | Installation | EDR, Application Control |
+| 6 | Command & Control | Egress-Filtering, DNS-Monitoring |
+| 7 | Actions on Objectives | Backups, Segmentierung, [Incident Response](/cybersecurity/de/devsecops/incident-response/) |
+
+**Limitation:** Die Kill Chain ist linear und angreifer-zentriert; reale Intrusionen sind iterativ und nicht jede Kampagne folgt allen sieben Phasen. Sie ist ein Narrativ und eine Checkliste, kein vollständiges Modell — deshalb ergänzt sie ATT&CK (nicht-linear, auf Technique-Ebene).
+
+## Das Diamond Model
+
+Das [Diamond Model of Intrusion Analysis](https://www.diambmodel.org/) beschreibt jeden **einzelnen Vorfall** mit vier ineinandergreifenden Eckpunkten:
+
+```
+        Adversary
+        /       \
+   Infrastructure — Capability
+        \       /
+         Victim
+```
+
+| Eckpunkt | Frage | Beispiel |
+| --- | --- | --- |
+| **Adversary** | Wer? | Eine Ransomware-Affiliate-Gruppe |
+| **Capability** | Wie? | Ein spezifischer Exploit oder eine Malware-Familie |
+| **Infrastructure** | Wodurch? | Ein C2-Server, eine Phishing-Domain |
+| **Victim** | Wer wird angegriffen? | Eine Organisation, ein Sektor |
+
+Jeder Vorfall sitzt auf allen vier Punkten; zieht man einen Eckpunkt, reagieren die anderen. Analysten nutzen es, um **Untersuchung zu strukturieren, Events zu korrelieren und über Attribution zu reasonen** — z. B. deutet geteilte Infrastruktur über „unverbundene“ Vorfälle hinweg auf einen gemeinsamen Actor hin. Es analysiert *ein Ereignis*, wo ATT&CK *viele Techniken* katalogisiert.
+
+## Die Pyramid of Pain
+
+Die [Pyramid of Pain](https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html) rankt Indicators danach, **wie viel Schmerz ihre Verweigerung dem Angreifer verursacht** — eine Heuristik, wo defensive Anstrengung am meisten wehtut:
+
+| Ebene (unten → oben) | Indicator | Die Verweigerung kostet den Angreifer… |
+| --- | --- | --- |
+| Basis | Hash-Werte | Leicht zu ändern — wenig Schmerz |
+| | IP-Adressen / Domain-Namen | Moderat — billig zu rotieren |
+| | Netzwerk-/Host-Artefakte | Mehr Aufwand, neu aufzubauen |
+| | Tools | Müssen Tooling neu entwickeln |
+| **Spitze** | **TTPs** (Tactics, Techniques, Procedures) | Am schwersten zu ändern — echter Schmerz |
+
+Die Lektion: Hashes und IPs zu blocken ist reaktives Whack-a-Mole; **TTPs zu stören** (die Verhaltensweisen) ist, was Angreifer wirklich zwingt, sich anzupassen. Deshalb steht behaviorale Detektion (EDR, ATT&CK-Mapping) über Indicator-Blacklists — und deshalb schlägt [Threat Intelligence](/cybersecurity/de/threat-intelligence/overview/), die TTPs meldet, TI, die nur IOCs meldet.
+
+## Ein Framework wählen
+
+| Du willst… | Nimm |
+| --- | --- |
+| Techniken benennen und jagen, Detektions-Coverage mappen | **ATT&CK** |
+| Die Intrusions-Geschichte erzählen, eine Phase zum Brechen finden | **Cyber Kill Chain** |
+| Einen Vorfall analysieren, korrelieren, attribuieren | **Diamond Model** |
+| Priorisieren, welche Indicators zu blocken sind | **Pyramid of Pain** |
+| Die Risiken des eigenen Designs modellieren | [Threat Modeling](/cybersecurity/de/fundamentals/threat-modeling/) (STRIDE, Attack Trees) |
+
+{% warning-box title="Häufige Fehler" %}
+- Framework-Vokabular sammeln, ohne es mit Detektionen zu verbinden — eine Technique-Map, die niemand misst, ist ein Poster, keine Kontrolle.
+- Die Kill Chain als Lebenszyklus behandeln, dem jeder Angriff folgen muss; reale Kampagnen überspringen und wiederholen Phasen.
+- Hashes und IPs jagen (Pyramiden-Basis), während man die TTPs ignoriert, die dem Angreifer wirklich wehtun.
+- Das Diamond Model für Attributionssicherheit nutzen — es strukturiert Evidenz, es beweist keine Identität.
+- Frameworks in einem Report mischen, ohne zu sagen, welche Linse man benutzt, damit Leser keine Phase von einer Technique unterscheiden können.
+{% /warning-box %}
+
+## Mapping
+
+| Konzept | Verwandter Standard | OWASP Top 10:2025 | CIA-Schutzziel(e) |
+| --- | --- | --- | --- |
+| ATT&CK-Technique-Mapping | MITRE ATT&CK, NIST SP 800-53 (SI-4, RA-5) | A09 Security Logging and Alerting Failures | Alle |
+| Kill Chain / Lebenszyklus-Verteidigung | NIST SP 800-30 (Risk), CIS Control 13 | A09 Security Logging and Alerting Failures | Verfügbarkeit, Integrität |
+| Indicator- & TTP-Sharing | STIX/TAXII, MISP | — | — |
+| Detektions-Coverage-Mapping | NIST SP 800-137 (ISCM), CIS Control 8 | A09 Security Logging and Alerting Failures | Alle |
+
+## References
+
+- [MITRE ATT&CK](https://attack.mitre.org/) — Technique- und Tactic-Wissensbasis
+- [MITRE ATT&CK Enterprise Matrix](https://attack.mitre.org/matrices/enterprise/)
+- [Lockheed Martin — The Cyber Kill Chain](https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html)
+- [Diamond Model of Intrusion Analysis](https://www.diambmodel.org/)
+- [Pyramid of Pain (Detect & Respond on Security)](https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html)
+- [NIST SP 800-53 — SI (System and Information Integrity) family](https://csrc.nist.gov/pubs/sp/800/53/r5/final)

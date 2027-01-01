@@ -1,0 +1,97 @@
+---
+slug: en/fundamentals/attack-surface
+title: Attack Surface and Risk-Based Security
+description: What an attack surface is, the surfaces that actually get attacked, and how to reduce risk by shrinking exposure and prioritizing by real impact.
+sidebar:
+  order: 6
+  label: Attack surface
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Cybersecurity principles](/cybersecurity/en/fundamentals/security-principles/) — least privilege and defense in depth are how a smaller surface is protected.
+- **Practice:** [Threat modeling](/cybersecurity/en/fundamentals/threat-modeling/) turns an abstract surface into concrete, ranked threats.
+- **Context:** [Defense and prevention](/cybersecurity/en/defense/overview/) — hardening and baselines are the operational side of surface reduction.
+{% /related-concepts %}
+
+The **attack surface** is the sum of all the ways an attacker can try to enter or affect a system: every reachable interface, account, endpoint, dependency and piece of data. It is the single most useful mental model for security work, because it reframes the question from *"how do we secure everything?"* (impossible) to *"what is actually exposed, and what is the worst that can happen through it?"* (answerable). Security that ignores the surface either wastes effort on things nobody can reach or leaves the real doors open.
+
+{% aside type="tip" title="TL;DR" %}
+- **You cannot secure everything; secure what is exposed.** Inventory the surface first, then prioritize.
+- **Every feature, integration and dependency adds surface.** Each one is a door that must be justified, not a free addition.
+- **Shrinking the surface is the cheapest control.** Disable what is unused, close what is open, remove what is not needed.
+- **Risk-based means prioritizing by impact and exposure**, not by uniform hardening or by whichever CVE is loudest this week.
+- **The surface grows silently.** New endpoints, shadow IT, forgotten admin panels and stale dependencies expand it without a decision.
+{% /aside %}
+
+## The surfaces that actually get attacked
+
+| Surface | What it includes | Typical exposure |
+| --- | --- | --- |
+| **Network** | Open ports, services, APIs, VPN, exposed admin panels | Scanning, exploitation of internet-facing services |
+| **Application** | Web apps, input fields, file uploads, redirects, deserialization | Injection, XSS, SSRF, business-logic abuse |
+| **Identity & access** | Accounts, tokens, sessions, federation, service credentials | Credential stuffing, token theft, privilege escalation |
+| **Cloud & configuration** | Storage buckets, IAM policies, metadata services, misconfigured infra | Public buckets, over-permissive roles, SSRF to metadata |
+| **Supply chain** | Dependencies, build pipelines, updates, third-party SaaS | Compromised packages, poisoned builds, vendor breach |
+| **Human / social** | Employees, help desk, phishing targets | Phishing, social engineering, insider misuse |
+| **Physical & device** | Laptops, removable media, lost devices, IoT | Theft, evil maid, unpatched endpoints |
+
+The pattern: most breaches enter through a surface that was **exposed, misconfigured, or trusted without verification** — not through a broken zero-day in a hardened core.
+
+## Reducing the attack surface
+
+Surface reduction is the highest-leverage, lowest-cost security work. The moves, roughly in order of impact:
+
+- **Inventory first.** You cannot reduce what you do not know exists. Enumerate hosts, ports, services, accounts, endpoints, dependencies and data stores. Shadow IT and forgotten assets are the danger.
+- **Disable and remove.** Turn off unused services, features, protocols and accounts. An endpoint that does not exist cannot be exploited.
+- **Close what is open.** Firewalls, security groups and network policies should allowlist known-good traffic, not blocklist known-bad.
+- **Minimize dependencies.** Every library, plugin and integration is surface you inherit. Fewer, well-maintained dependencies are safer than many. See [SBOM & artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- **Least privilege everywhere.** Smaller permissions mean a smaller *effective* surface even when the technical surface is unchanged. See [Authentication & authorization](/cybersecurity/en/fundamentals/authentication-authorization/).
+- **Harden baselines.** Standard, hardened configurations (see [Defense and prevention](/cybersecurity/en/defense/overview/)) remove the "default but insecure" surface.
+- **Segment.** Micro-segmentation limits how far an attacker moves once inside one part of the surface. See [Zero Trust](/cybersecurity/en/fundamentals/zero-trust/).
+
+{% aside type="note" title="Surface reduction vs. surface monitoring" %}
+Reduction and monitoring are complements. Shrink what you can, then **watch the rest**: exposed-service discovery, attack-surface scanning and drift detection catch the surface that grows back. Reduction is prevention; monitoring is detection.
+{% /aside %}
+
+## Risk-based security
+
+Not all surface is equal, and not all threats are equally likely. **Risk-based security** spends effort where it reduces the most risk:
+
+- **Exposure** — is the asset internet-facing, internal-only, or air-gapped? An exposed service matters more than the same service behind a VPN.
+- **Likelihood** — is this technique actively exploited? Known-exploited vulnerabilities (CISA KEV, EPSS) outrank theoretical ones.
+- **Impact** — what is behind the door? A "medium" flaw in front of all customer data can be critical; a "critical" CVE in a function you never call can be negligible.
+- **Existing controls** — what already reduces this path? Don't double-pay for a control that is already there.
+
+This is why a flat "patch everything to the newest version" policy is not a strategy: it ignores that risk is a function of exposure, likelihood and impact. [Threat modeling](/cybersecurity/en/fundamentals/threat-modeling/) provides the structured way to rank; the risk matrix there is the prioritization tool.
+
+{% aside type="caution" title="Severity is not risk" %}
+A CVSS score rates a vulnerability's **severity** in the abstract. **Risk** is severity × your exposure × likelihood × impact. The same CVE is urgent on an internet-facing server and irrelevant on an isolated one. Prioritize by risk, not by score alone.
+{% /aside %}
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Hardening everything uniformly instead of prioritizing the exposed, high-impact surface.
+- Letting the surface grow by accretion — every "temporary" endpoint, test account and integration becomes permanent.
+- Not inventorying: defending a surface you have never mapped, while shadow IT runs elsewhere.
+- Treating "internal" as "safe" — lateral movement makes internal surface reachable from any foothold.
+- Chasing the loudest CVE of the week while an exposed admin panel with default credentials sits unnoticed.
+- Confusing surface reduction with obscurity: security through "no one knows the URL" is not a control.
+{% /warning-box %}
+
+## Mapping
+
+| Concept | Related standard | OWASP Top 10:2025 | CIA pillar(s) |
+| --- | --- | --- | --- |
+| Attack-surface inventory & reduction | NIST SP 800-53 (CM-8, CM-7), CIS Controls | A03 Software Supply Chain Failures, A05 Injection | Confidentiality, Integrity, Availability |
+| Risk-based prioritization | NIST SP 800-30 (Risk Assessment), OWASP Risk Rating | A06 Insecure Design | All |
+| Exposure & configuration | CIS Benchmarks, OWASP ASVS 5.0 V14 | A02 Security Misconfiguration | Confidentiality, Availability |
+| Dependency / supply-chain surface | SLSA, SSDF (NIST SP 800-218) | A03 Software Supply Chain Failures | Integrity |
+
+## References
+
+- [NIST SP 800-30 Rev. 1 — Guide for Conducting Risk Assessments](https://csrc.nist.gov/pubs/sp/800/30/r1/final)
+- [OWASP ASVS 5.0 — V14 (Configuration), V1 (Architecture)](https://owasp.org/www-project-application-security-verification-standard/)
+- [CIS Critical Security Controls](https://www.cisecurity.org/controls)
+- [CISA Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- [FIRST — EPSS (Exploit Prediction Scoring System)](https://www.first.org/epss/)
