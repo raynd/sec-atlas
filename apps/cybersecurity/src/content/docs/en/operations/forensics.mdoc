@@ -1,0 +1,90 @@
+---
+slug: en/security-operations/forensics
+title: Digital forensics and malware analysis
+description: How digital forensics preserves and interprets evidence, the order of volatility, evidence handling rules, and how malware analysis scales from triage to deep dive.
+sidebar:
+  order: 6
+  label: Digital forensics
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/) defines when forensics starts and who decides.
+- **Defense:** [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) determines what evidence exists at all.
+- **Context:** [Security metrics](/cybersecurity/en/security-operations/metrics/) reports what investigations conclude.
+{% /related-concepts %}
+
+Digital forensics answers, with evidence: **what happened, when, how, and what can we prove?** It runs alongside incident response — not after it — because evidence is volatile: memory disappears on reboot, logs rotate, and the first responder's choices decide what survives. Malware analysis is the companion discipline: when the incident is a malicious program, understanding it drives containment, eradication and detection.
+
+{% aside type="tip" title="TL;DR" %}
+- **Preserve before you remediate.** Volatile data first (memory, network state, running processes), then disk, then everything else.
+- **Chain of custody is not bureaucracy.** It is what makes evidence admissible and findings defensible.
+- **Work from copies.** The original image is evidence; your analysis happens on duplicates.
+- **Document as you go.** An investigation nobody can reconstruct is an opinion, not a finding.
+- **Malware analysis scales:** automated triage for volume, sandbox and manual analysis for the samples that matter.
+{% /aside %}
+
+## The order of volatility
+
+Forensics collects evidence in the order that loses it slowest:
+
+| Order | Evidence | Why |
+| --- | --- | --- |
+| 1 | CPU registers, cache, routing table, memory | Gone at power-off; memory holds keys, injected code, connections |
+| 2 | Running processes, network connections, open files | Volatile; a reboot destroys the picture |
+| 3 | Temporary file systems, swap | May be wiped on shutdown |
+| 4 | Disk data | Persistent, but overwritten by continued use — and by your remediation |
+| 5 | Remote logs, backups, archival media | Safest, but often incomplete or delayed |
+
+The practical rule: **capture memory and network state before you touch anything else**, including before you "fix" the problem. See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+
+## Evidence handling
+
+- **Chain of custody:** who collected what, when, from where, and who handled it since. Every transfer is recorded.
+- **Hash everything at acquisition.** A SHA-256 of each image and artifact proves later that analysis did not alter it.
+- **Work from copies.** Analyze duplicates; the master image stays write-protected and untouched.
+- **Store evidence access-controlled and intact.** Evidence that leaks tips off the target; evidence that changes is worthless.
+- **Legal and privacy context first.** What may be collected, stored and shared depends on jurisdiction and employment rules — coordinate with legal before capturing personal data. See [Data protection](/cybersecurity/en/identity/data-protection/).
+
+## What forensics collects
+
+- **Host:** memory image, disk image, event logs, prefetch artifacts, browser and application logs, scheduled tasks, startup entries.
+- **Network:** firewall and proxy logs, netflow, DNS logs, packet captures where available. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- **Identity and cloud:** authentication logs, OAuth grant history, cloud audit trails (who assumed which role, from where). See [Identity overview](/cybersecurity/en/identity/overview/).
+- **Timeline:** everything normalized to one clock with time zone, producing a single narrative of events. Skewed clocks and unlogged gaps are the two most common investigation killers.
+
+## Malware analysis: triage to deep dive
+
+| Level | What it is | Tools | Output |
+| --- | --- | --- | --- |
+| **Triage** | Is this file known-bad? Hash lookups, sandbox detonation, AV consensus | VirusTotal-style services, sandboxes | Verdict + indicators (IOCs) |
+| **Static analysis** | Inspect without executing: strings, metadata, packers, imports, embedded config | Disassemblers/decompilers, PE/ELF tools | Capabilities, C2 addresses, encryption keys |
+| **Dynamic analysis** | Execute in a controlled environment: behavior, network, file system, persistence | Isolated VMs, sandbox reports, API monitors | Behavior report, IOCs, detection ideas |
+
+- **Never analyze on a connected machine.** Malware analysis happens in isolated, monitored environments with no credentials and no shared clipboard.
+- **Indicators age; TTPs persist.** File hashes change weekly; the behavior (how it persists, what it queries, how it communicates) is what detections should target. See [Security Operations — Quick Dive](/cybersecurity/en/security-operations/quick-dive/).
+- **Feed detections back.** Every analyzed sample should produce at least one detection idea or playbook update.
+
+## From investigation to action
+
+1. **Scope:** what systems, accounts and time window are in question?
+2. **Contain per the IR plan** — but capture volatile evidence first.
+3. **Reconstruct the timeline** from logs, host artifacts and network data.
+4. **Identify root cause** and everything the attacker touched (accounts, keys, tokens — rotate them). See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+5. **Report:** what happened, what it cost, what proves it, what changes. This feeds the post-incident review and the [metrics](/cybersecurity/en/security-operations/metrics/) reporting.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Reimaging or "quickly fixing" the host before capturing memory — the evidence that explains everything, gone.
+- No chain of custody: findings that cannot be tied to intact, hashed evidence.
+- Analyzing malware on a workstation that has domain credentials.
+- Chasing file hashes instead of behavior — the indicator changes, the TTP does not.
+- Treating forensics as a blame exercise; the goal is understanding and prevention, not punishment.
+{% /warning-box %}
+
+## Further reading
+
+- [NIST SP 800-86 — Guide to Integrating Forensic Techniques into Incident Response](https://csrc.nist.gov/pubs/sp/800/86/final) — the collection-and-analysis framework.
+- [NIST SP 800-61r3 — Computer Security Incident Handling Guide](https://csrc.nist.gov/pubs/sp/800/61/r3/final) — where forensics fits in the incident lifecycle.
+- [ENISA — Good Practice Guide for Incident Handling](https://www.enisa.europa.eu/publications/good-practice-guide-for-incident-handling) — European operational guidance.
+- [MITRE ATT&CK](https://attack.mitre.org/) — map observed behavior to TTPs for detection engineering.

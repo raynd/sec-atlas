@@ -1,0 +1,75 @@
+---
+slug: en/security-operations/metrics
+title: Security metrics and reporting
+description: Which security metrics actually inform decisions, how to measure detection and response quality, and how to report operational security to leadership without vanity numbers.
+sidebar:
+  order: 7
+  label: Security metrics
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Security Operations — Quick Dive](/cybersecurity/en/security-operations/quick-dive/) explains what the measured activities are.
+- **Defense:** [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/) produces the events the metrics summarize.
+- **Context:** [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) is where remediation metrics come from.
+{% /related-concepts %}
+
+Security metrics answer one question for the people who fund and steer the program: **is security getting better, and where is it not?** Most metric programs fail by measuring activity instead of outcomes — alert counts, tickets closed, scans run — which look busy and say nothing. The useful metrics describe detection coverage, response speed, remediation aging and risk reduction, and each one must map to a decision someone actually makes.
+
+{% aside type="tip" title="TL;DR" %}
+- **Measure outcomes, not activity.** "10,000 alerts processed" says nothing; "critical incidents contained in under 4 hours, 92% of the time" says everything.
+- **MTTD and MTTR are the headline numbers** — split by severity, trended over quarters.
+- **Coverage beats volume.** Detection coverage against a threat taxonomy shows what you would not see today.
+- **Every metric needs an owner and a decision.** If no one acts on it differently, delete it.
+- **Report risk, not noise.** Leadership needs trajectory and top risks, not dashboards.
+{% /aside %}
+
+## The metric families that matter
+
+| Family | Question | Example metrics |
+| --- | --- | --- |
+| **Detection** | Would we see it? | Detection coverage vs ATT&CK techniques; mean time to detect (MTTD) by severity; false-positive rate per detection |
+| **Response** | How fast and well do we react? | MTTR by severity; containment time; percentage of incidents with completed post-incident review |
+| **Remediation** | Do weaknesses actually get fixed? | Vulnerability age for critical/high findings; SLA compliance; retest pass rate |
+| **Prevention & posture** | Is the surface shrinking? | MFA coverage; endpoint encryption rate; percentage of services with signed deployments; phishing simulation failure trend |
+| **Program health** | Is the team sustainable? | Alert queue age; analyst workload; training completion |
+
+## MTTD and MTTR: how to measure them honestly
+
+- **Define the timestamps first.** MTTD runs from "the first observable sign" (not from when an analyst opened it) to "confirmed incident". MTTR runs from confirmation to containment (or to full resolution — pick one and state it).
+- **Split by severity.** An average across all incidents hides that criticals are slow and noise is fast. Report per class.
+- **Trend, don't snapshot.** One quarter's number is a data point; four quarters of trend is a story.
+- **Beware gaming.** If MTTR is the only goal, teams contain shallowly to close tickets fast. Pair speed metrics with quality signals (re-open rate, post-incident findings).
+
+## Coverage: the metric most teams skip
+
+Coverage asks: *of the techniques our threat model cares about, which would we actually detect today?* Map your detections against [MITRE ATT&CK](https://attack.mitre.org/) (or your threat taxonomy of choice), mark what is covered, and track the gaps as a backlog. This turns "we have a SIEM" into "we would see ransomware staging, credential dumping and data staging — and not these five other things". See [Security Operations — Cheat Sheet](/cybersecurity/en/security-operations/cheat-sheet/).
+
+## Vulnerability aging: the remediation truth serum
+
+- **Age by severity:** days-to-fix for critical findings that are [known exploited](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) is the number that should worry everyone.
+- **SLA compliance, not counts:** "95% of criticals fixed within 7 days" beats "412 vulnerabilities fixed".
+- **Track retests:** a fix that fails verification is not a fix. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+
+## Reporting to leadership
+
+- **One page, three sections:** trajectory (are we improving?), top risks (what is unresolved and why), asks (what do you need to decide or fund).
+- **Translate to business language:** not "17 CRITICAL CVEs open" but "two customer-facing services carry a known-exploited flaw; remediation ETA is Friday".
+- **Use a stable framework as the skeleton** — for example NIST CSF 2.0 functions (Govern, Identify, Protect, Detect, Respond, Recover) — so trends are comparable across quarters and teams.
+- **Never report raw alert or ticket volumes as success.** They measure busyness. If a number cannot change a decision, it does not belong in the report.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Dashboards with 40 widgets and no owner — decoration, not measurement.
+- Measuring what is easy to count (scans, alerts, tickets) instead of what is hard but true (coverage, containment quality).
+- Averaging across severities until criticals disappear into the mean.
+- Reporting once a year instead of a monthly cadence with quarterly trends.
+- Letting metrics become a blame instrument; they exist to steer, not to punish.
+{% /warning-box %}
+
+## Further reading
+
+- [NIST CSF 2.0](https://www.nist.gov/cyberframework) — the function structure most security metric frameworks borrow.
+- [CISA — Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) — the prioritization input for remediation metrics.
+- [FIRST EPSS](https://www.first.org/epss/) — exploit prediction data behind smarter prioritization.
+- [MITRE ATT&CK](https://attack.mitre.org/) — the taxonomy detection coverage maps against.

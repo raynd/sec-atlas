@@ -1,0 +1,97 @@
+---
+slug: en/identity/cryptography
+title: Cryptographic fundamentals
+description: Symmetric and asymmetric encryption, hashing, signatures, key exchange and key management — the concepts every security control assumes, without the implementation details.
+sidebar:
+  order: 2
+  label: Cryptographic fundamentals
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [The CIA Triad](/cybersecurity/en/fundamentals/cia-triad/) defines confidentiality and integrity, which cryptography delivers.
+- **Practice:** [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/) covers applying crypto correctly in applications.
+- **Context:** [Identity overview](/cybersecurity/en/identity/overview/) — PKI and key management underpin every authentication protocol.
+{% /related-concepts %}
+
+Cryptography is the only control that provides **confidentiality against an adversary who has copied your data**. Everything else — access control, network segmentation — assumes the adversary cannot read what they should not. Crypto fails quietly: a broken algorithm still "works" until someone breaks it, and a leaked key makes every encryption layer around it decorative. This page covers the concepts; implementation guidance lives in [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+
+{% aside type="tip" title="TL;DR" %}
+- **Symmetric encryption** (AES-GCM) is fast and protects data at rest and in bulk; the problem is key distribution, not speed.
+- **Asymmetric encryption** (RSA, ECDSA, ECDH) solves key distribution and enables signatures; it is slow — use it to protect keys, not data.
+- **Hashing is not encryption.** One-way, fixed-length, no key: for passwords (with a slow KDF), integrity and commitments.
+- **Signatures prove origin and integrity**, not secrecy. Anyone can verify; only the key holder can sign.
+- **Key management is the actual security.** Algorithm choice matters less than generation, storage, rotation, revocation and destruction.
+{% /aside %}
+
+## The four primitives
+
+| Primitive | What it does | Key material | Typical use |
+| --- | --- | --- | --- |
+| **Symmetric encryption** | Scrambles data; same key encrypts and decrypts | Shared secret | Data at rest, bulk transport encryption (AES-GCM, ChaCha20-Poly1305) |
+| **Asymmetric encryption** | Encrypts with public key, decrypts with private | Key pair | Key exchange, small secrets, hybrid schemes |
+| **Hashing** | One-way fingerprint of data | None | Password storage (with KDF), integrity checks, deduplication |
+| **Signatures** | Proves data came from the key holder and was not changed | Key pair | Software signing, certificates, JWTs, audit logs |
+
+## Symmetric cryptography
+
+Symmetric ciphers are fast enough for disks and networks. Two rules dominate:
+
+- **Use authenticated encryption** (AES-GCM, ChaCha20-Poly1305). It provides confidentiality *and* integrity in one operation; raw CBC or ECB without a MAC invites padding-oracle and bit-flipping attacks. **A04:2025 (Cryptographic Failures)** in the OWASP Top 10 includes exactly this class of misuse.
+- **Never invent modes.** Standardized, reviewed constructions only. "We rolled our own combining of AES and HMAC" is how protocols die.
+
+The hard problem is **key distribution**: how does the other side get the key without an attacker intercepting it? That is what asymmetric crypto and key exchange solve.
+
+## Asymmetric cryptography and key exchange
+
+A key pair splits the problem: the **public key** can be shared freely; the **private key** never leaves its holder.
+
+- **Encryption:** sender encrypts with the recipient's public key; only the private key decrypts. Used for small payloads and key wrapping.
+- **Signatures:** holder signs with the private key; anyone verifies with the public key. Used for certificates, code signing, JWTs.
+- **Key exchange (ECDH, Diffie-Hellman):** two parties derive a shared secret over an open channel — even if an attacker watches. This is how TLS establishes symmetric keys. Forward secrecy (ephemeral exchange, ECDHE) means long-term keys leaking later does not decrypt past traffic.
+
+Hybrid is the real-world pattern: asymmetric exchange establishes a symmetric session key; symmetric crypto carries the data. That is what every TLS handshake does.
+
+## Hashing: passwords, integrity, commitments
+
+- **Password storage** needs a *slow*, salted hash: Argon2id, scrypt or bcrypt. A fast hash (MD5, SHA-256 alone) lets an attacker with the database try billions of guesses per second. See [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+- **Integrity** uses hashes to detect change: checksums, Merkle trees, signed manifests. See [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- **HMAC** combines a hash with a shared key: message authentication where both sides hold the same secret — the basis of API signing and many token schemes.
+
+## PKI: certificates and trust
+
+Public-key cryptography needs a trust anchor: **who says this public key belongs to this service?**
+
+- **Certificate authorities (CAs)** sign certificates binding a public key to an identity (domain, organization, device). Browsers and OSes ship a root store; TLS depends on it entirely.
+- **Internal PKI** matters for service-to-service auth (mTLS), device identity and code signing. The hard part is not issuing certificates — it is revocation and rotation at scale. Short-lived certificates (automated, e.g. ACME/SPIFFE) beat long-lived ones with CRLs nobody checks.
+- **Certificate validation failures** — expired certs, wrong hostname, ignored warnings — are among the most common self-inflicted outages and security holes.
+
+## Key management: where crypto actually lives or dies
+
+| Lifecycle stage | Rule |
+| --- | --- |
+| Generation | Use a CSPRNG; never derive keys from passwords or guessable seeds |
+| Storage | Hardware-backed or managed stores (HSM, KMS, vaults); never in code, images or env files |
+| Distribution | Exchange via authenticated channels or key exchange — never alongside the data it protects |
+| Rotation | Planned and automated; old keys retained only as long as decryption requires |
+| Revocation | A procedure that works under incident conditions, tested beforehand |
+| Destruction | Crypto-shredding: delete the key, render the data unrecoverable |
+
+**A04:2025** and the breach statistics agree: most cryptographic failures are not broken math — they are hardcoded keys, missing rotation, weak random numbers and keys stored next to the data. See [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/) for the implementation side.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Using encryption without authentication (or vice versa) instead of AEAD, then discovering tampering goes unnoticed.
+- Hardcoded keys and certificates in source, images or config — recoverable from any artifact that leaks. See [CI/CD security](/cybersecurity/en/devsecops/cicd-security/).
+- Fast hashes for passwords because "it was fast enough".
+- Long-lived signing keys with no rotation plan and no revocation path.
+- Treating "encrypted at rest" as compliance: if the key sits beside the data, an attacker with the disk has both.
+- Rolling custom crypto because standard constructions "felt complex" — the standard ones are reviewed by thousands.
+{% /warning-box %}
+
+## Further reading
+
+- [NIST SP 800-175B — Guideline for Using Cryptographic Standards](https://csrc.nist.gov/pubs/sp/800/175b/final) — approved algorithms and uses.
+- [NIST SP 800-57 Part 1 — Recommendation for Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/final) — the key lifecycle framework.
+- [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html) — application-level rules.
+- [BSI — Kryptografische Verfahren](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Kryptografie/kryptografie_node.html) — German federal guidance on algorithms and key lengths.

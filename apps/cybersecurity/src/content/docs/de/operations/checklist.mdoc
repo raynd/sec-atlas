@@ -1,0 +1,50 @@
+---
+slug: de/security-operations/checklist
+title: Security Operations – Security Checklist
+description: Handlungsfähige Verifikation für Security Operations über Telemetrie, Erkennung, Triage, Incident Response und Metriken.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Verwende diese Checkliste, wenn du eine Security-Operations-Fähigkeit aufbaust, betreibst oder überprüfst. Jeder Punkt ist als verifizierbare Aussage formuliert; Links zeigen auf die Erklärung, die das zugrunde liegende Risiko beschreibt. Nicht jeder Punkt gilt für jede Organisation — überspringe bewusst, nicht stillschweigend.
+
+## Telemetrie und Logging
+
+- [ ] Verifiziere, dass Authentifizierungs-Logs, Cloud-Audit-Trails, Endpoint-Telemetrie und Anwendungsfehler von allen geschäftskritischen Systemen gesammelt werden. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+- [ ] Verifiziere, dass sicherheitsrelevante Ereignisse ein konsistentes Schema teilen (wer, was, wann, Quelle, Ergebnis).
+- [ ] Verifiziere, dass Logs gegen Manipulation geschützt sind und der Zugriff der Trennung der Pflichten folgt.
+- [ ] Verifiziere, dass Logs von Secrets, Tokens und unnötigen personenbezogenen Daten bereinigt werden.
+- [ ] Verifiziere, dass alle Log-Quellen zeitsynchronisiert sind.
+
+## Erkennung
+
+- [ ] Verifiziere, dass Erkennungen aus deinem Bedrohungsmodell und deiner Incident-Historie abgeleitet werden, nicht nur aus Vendor-Regelpaketen.
+- [ ] Verifiziere, dass Erkennungsregeln versioniert, reviewed und gegen bekannt böse Beispiele getestet werden.
+- [ ] Verifiziere, dass die Erkennungsabdeckung gegen eine Bedrohungs-Taxonomie (zum Beispiel MITRE ATT&CK) gemappt und Lücken verfolgt werden.
+- [ ] Verifiziere, dass Erkennungen mit vielen False Positives nach Zeitplan abgestimmt oder entfernt werden, statt toleriert zu werden.
+- [ ] Verifiziere, dass jede Erkennung einen benannten Owner hat.
+
+## Alert-Triage
+
+- [ ] Verifiziere, dass Schwereklassen mit Reaktionserwartungen definiert und kommuniziert sind.
+- [ ] Verifiziere, dass Alerts vor der menschlichen Triage mit Asset-, Benutzer- und Bedrohungs-Kontext angereichert werden.
+- [ ] Verifiziere, dass jeder triagierte Alert endet in geschlossen, akzeptiertem Risiko oder eskaliert — mit einem Reason-Code.
+- [ ] Verifiziere, dass bekannt gute Muster auf einer Allowlist stehen und nachweislich falsche Alerts automatisch schließen.
+- [ ] Verifiziere, dass keine Alert-Queue unbegrenzt wächst; alternde Alerts werden wöchentlich gesichtet.
+
+## Incident Response
+
+- [ ] Verifiziere, dass ein dokumentierter Incident-Response-Prozess existiert und Schwere-Definitionen, Rollen und Kommunikationsrhythmus abdeckt. Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+- [ ] Verifiziere, dass Playbooks für deine wichtigsten Alert-Typen existieren und im letzten Jahr geübt wurden.
+- [ ] Verifiziere, dass Evidenzsicherung Teil der Reaktion ist: volatile Daten werden vor der Remediation erfasst. Siehe [Digitale Forensik](/cybersecurity/de/security-operations/forensics/).
+- [ ] Verifiziere, dass Post-Incident-Reviews innerhalb weniger Tage stattfinden und nachverfolgbare Action Items erzeugen.
+- [ ] Verifiziere, dass es einen Kontaktweg für kritische Incidents außerhalb der Geschäftszeiten gibt.
+
+## Metriken und Verbesserung
+
+- [ ] Verifiziere, dass MTTD und MTTR pro Schwereklasse gemessen werden. Siehe [Sicherheitsmetriken](/cybersecurity/de/security-operations/metrics/).
+- [ ] Verifiziere, dass Erkennungsabdeckung und False-Positive-Raten gemeldet werden, nicht nur Alert-Mengen.
+- [ ] Verifiziere, dass das Schwachstellen-Alter kritischer Befunde mit SLAs verfolgt wird. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- [ ] Verifiziere, dass operative Metriken der Führung in Begriffen von Risiko gemeldet werden, nicht von Aktivitätszahlen.
+- [ ] Verifiziere, dass Lehren aus Incidents und Beinahe-Unfällen zurück in Erkennungen und Playbooks fließen.

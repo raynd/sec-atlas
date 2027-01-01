@@ -1,0 +1,93 @@
+---
+slug: en/devsecops/container-security
+title: Container security
+description: Container risk model, image and registry hardening, runtime isolation, Kubernetes-specific controls and how container escapes happen.
+sidebar:
+  order: 8
+  label: Container security
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [CI/CD security](/cybersecurity/en/devsecops/cicd-security/) covers the build side that produces images.
+- **Defense:** [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/) signs and verifies what runs.
+- **Context:** [Cloud Security](/cybersecurity/en/technical-security/cloud-security/) covers the platforms containers run on.
+{% /related-concepts %}
+
+Containers package an application with its dependencies and run it as an isolated process — but isolation is weaker than a VM: **containers share the host kernel**. A kernel flaw, a misconfigured runtime or a privileged container can turn "isolated" into "code execution on the host". Container security therefore spans the whole lifecycle: what goes into the image, where it is stored, how it runs, and what happens at runtime.
+
+{% aside type="tip" title="TL;DR" %}
+- **Minimal images:** small, patched base images (distroless or slim) shrink both the vulnerability surface and the tooling an attacker gets.
+- **Non-root, read-only, dropped capabilities:** run as a non-root user, mount the filesystem read-only where possible, drop Linux capabilities you do not need.
+- **No secrets in layers:** anything baked into an image layer is recoverable, even if a later layer "deletes" it.
+- **Scan and sign:** scan images before push and at admission; require signed images so only your pipeline's builds run.
+- **Treat the kernel as a boundary:** no `--privileged`, no host socket mounts, use seccomp/AppArmor profiles and resource limits.
+{% /aside %}
+
+## The risk model
+
+| Layer | Risk | Example |
+| --- | --- | --- |
+| Image contents | Vulnerable packages, secrets, unnecessary tools | Base image with a shell and curl; `ENV API_KEY=...` in a Dockerfile |
+| Registry | Unauthorized push/pull, tampering, typosquatted image names | Public registry, anyone can push `your-app` |
+| Runtime configuration | Privileged mode, host mounts, root user | `-v /var/run/docker.sock:/var/run/docker.sock` |
+| Kernel and host | Container escape via kernel or runtime flaw | Dirty Pipe, runc CVEs |
+| Orchestration | Over-permissive RBAC, exposed dashboards, default namespaces | Kubernetes API reachable, service account with cluster-admin |
+
+## Image security
+
+- **Start minimal.** Distroless or `-slim` bases remove shells, package managers and utilities — the tools an attacker needs after getting code execution. Fewer packages also means fewer CVEs.
+- **Patch continuously.** Rebuild images when base layers update; a image scanned clean last month is not clean today. Tie rebuilds to your [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) SLAs.
+- **No secrets in layers.** Build args, `ENV` and copied config files persist in layer history. Use runtime secret injection (mounted files, secret stores) instead. See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+- **Pin base images by digest**, not just tag, so a moved tag cannot silently change what you build. See [CI/CD security](/cybersecurity/en/devsecops/cicd-security/).
+- **Multi-stage builds** keep build tools out of the final image.
+
+## Registry security
+
+- **Private by default.** Require authentication; allowlist which images a cluster may pull.
+- **Require signatures.** Enforce signed images at admission (cosign/Sigstore or platform policy) so a pushed-but-unsigned image cannot run. See [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- **Scan on push and at admission.** Registry-side scanning catches known CVEs early; admission-side scanning catches drift and policy violations.
+- **Protect push rights.** Registry credentials are deploy credentials; scope them per repository and rotate them.
+
+## Runtime isolation
+
+- **Run as non-root.** `USER 10001` in the Dockerfile plus `runAsNonRoot` in the pod spec. Root in a container with a kernel flaw is root on the node.
+- **Read-only root filesystem** where the application allows it (`readOnlyRootFilesystem: true` plus a small `emptyDir` for temp data).
+- **Drop capabilities.** `capabilities: drop: ["ALL"]`, add back only what is required. Never `--privileged` outside of genuinely trusted system-level workloads.
+- **Seccomp/AppArmor/SELinux.** Use the runtime's default profile; tighten it for sensitive workloads. Block `mount`, `ptrace` and module loading unless needed.
+- **Resource limits.** CPU and memory limits plus `pids` limits prevent one container from exhausting the node (resource exhaustion is also an availability attack).
+- **No host access.** No host PID/IPC/network namespaces, no docker socket, no hostPath mounts unless a specific, reviewed reason exists.
+
+## Kubernetes-specific controls
+
+- **RBAC least privilege:** each workload gets its own ServiceAccount with the minimum API permissions; never use `default` with cluster bindings.
+- **Network policies:** default-deny between namespaces; allow only the flows the application needs. See [Network defense](/cybersecurity/en/network/network-defense/).
+- **Pod Security Standards:** enforce `restricted` at the namespace level (or the stricter Pod Security Admission equivalents); it blocks privileged pods, host mounts and root users cluster-wide.
+- **Admission policies:** enforce signed images, approved registries and required labels via a policy engine (for example Kyverno or Gatekeeper).
+- **Audit the control plane:** API server audit logs show who did what to which resource — essential for incident review. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+
+## How escapes actually happen
+
+Container escapes are rare but severe. The realistic paths, in order of frequency:
+
+1. **Misconfiguration:** privileged container, docker socket mount, or `hostPath` to `/` — not a "real" escape, just handed the keys.
+2. **Runtime/kernel flaw:** a vulnerability in runc, the kernel or a device plugin allows breaking out of the namespace. Patching and minimal images reduce exposure.
+3. **Credential reuse:** the container's service account or cloud role is over-permissive, so "escaping" means calling the API, not breaking the kernel.
+
+The defense is the same in all three cases: least privilege, minimal surface, and monitoring for anomalous syscalls, network flows and API calls from workloads.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Running as root "because it's easier" — and then being root on the node when something goes wrong.
+- Baking secrets into images during build "just to test", then shipping it.
+- `latest` tags everywhere: you cannot tell what is running, cannot roll back reliably, and cannot scan meaningfully.
+- Privileged mode for a sidecar that needed one mount, left in place for a year.
+- Scanning images once at build time and never again, while the base image ages.
+{% /warning-box %}
+
+## Further reading
+
+- [NIST SP 800-190 — Application Container Security Guide](https://csrc.nist.gov/pubs/sp/800/190/final) — the foundational container security guidance.
+- [CIS Benchmarks for Kubernetes](https://www.cisecurity.org/benchmark/kubernetes) — the configuration baseline most clusters are measured against.
+- [NSA/CISA — Container Security Best Practices](https://www.cisa.gov/resources-tools/resources/container-security-best-practices) — joint guidance, updated for current runtimes.
+- [OWASP Docker Security Guidance](https://owasp.org/www-project-docker-security-top-10/) — Docker-specific top risks.

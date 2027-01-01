@@ -1,0 +1,84 @@
+---
+slug: de/technical-security/cloud-cheat-sheet
+title: Cloud-Sicherheit – Cheat Sheet
+description: "Praktische Kurzreferenz für Cloud-Sicherheit: Identität und Zugriff, Konfiguration und Exposition, Workload-Schutz, Daten und Logging."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Diese Cheat Sheet ist eine operative Referenz für Cloud-Sicherheit: die Regeln für Cloud-Identität, Konfigurations-Baselines, Workload-Schutz, Datenbehandlung und Audit-Logging. Jeder Punkt verlinkt die Erklärung, die ihn begründet. Der [Quick Dive](/cybersecurity/de/technical-security/cloud-quick-dive/) führt in das *Warum* hinter diesen Kontrollen ein.
+
+## Kernprinzipien
+
+- **Identität ist der Perimeter.** Die Cloud-API ist die Angriffsfläche; jede Credential ist ein potenzieller Breach.
+- **Geteilte Verantwortung ist pro Service.** Prüfe die Linie für jedes Service-Modell, statt einem generischen Diagramm zu vertrauen.
+- **Konfiguration ist Code.** Baselinen, scannen, per Guardrail absichern — und automatisierte Kontrollen wie jeden anderen Code reviewen.
+- **Rechne mit dem Fall eines beliebigen Kontos.** Segmentiere, damit der Blast Radius klein bleibt.
+- **Logge die Control Plane überall.** Audit-Trails sind Evidenz und Erkennung in einem.
+
+## Identität und Zugriff
+
+- Nutze individuelle, benannte Identitäten; teile niemals Admin-Credentials. Siehe [Identität – Überblick](/cybersecurity/de/identity/overview/).
+- Erzwinge MFA für alle menschlichen Identitäten, besonders Root-/Break-Glass-Konten; schütze Break-Glass mit Monitoring und Alert bei Nutzung.
+- Vergib Least Privilege mit Rollen und Policies; reviewe dauerhafte Admin-Zugriffe in Zeitabständen und widerrufe, was ungenutzt ist.
+- Präferiere Workload-Identitäten und kurzlebige Credentials (Instance Roles, OIDC-Föderation) statt eingebetteter langlebiger Keys. Siehe [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/).
+- Blockiere öffentlichen kontofremden Zugriff standardmäßig; jede Trust-Beziehung ist eine Einladung — scope sie auf ein Konto und eine Rolle.
+- Analysiere effektive Berechtigungen regelmäßig; „vergibt“ und „genutzt“ sind verschiedene Listen.
+
+## Konfiguration und Exposition
+
+- Blockiere öffentlichen Storage auf Organisationsebene, nicht pro Bucket; scanne kontinuierlich auf öffentliche Exposition. Siehe [Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/).
+- Härte Defaults gegen einen Benchmark (zum Beispiel CIS-Cloud-Benchmarks) und verfolge Drift.
+- Beschränke Verwaltungsschnittstellen: kein öffentlicher Konsolen-/API-Zugriff von überall; nutze private Endpunkte und allowlistete Netzwerke, wo möglich.
+- Erzwinge Verschlüsselung at rest und in transit mit vom Kunden verwalteten Schlüsseln, wo die Datenklassifikation es verlangt; kontrolliere Schlüssel-Rotation und -Widerruf. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+- Verwalte Infrastruktur as Code mit Review und scanne Templates vor dem Deploy — aber schütze die Deploy-Credentials selbst.
+- Blockiere die schlimmsten Fälle organisationsweit per Guardrail: Wildcard-IAM-Policies, unverschlüsselten Storage, öffentliche Datenbanken, deaktiviertes Audit-Logging.
+
+## Workloads und Netzwerke
+
+- Segmentiere Workloads nach Vertrauen und Umgebung; lasse dev, staging und Produktion keine Netzwerke oder Identitäten teilen. Siehe [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/).
+- Härte den Zugriff auf den Instanz-Metadata-Service (IMDSv2 oder äquivalent), um SSRF-Credential-Diebstahl abzuschwächen. Siehe [SSRF](/cybersecurity/de/backend/ssrf/).
+- Lasse Container und Kubernetes nach Baseline laufen: non-root, read-only Dateisysteme, eingeschränkte Admission, Network Policies. Siehe [Containersicherheit](/cybersecurity/de/devsecops/container-security/).
+- Patche und rebuild kontinuierlich; Cloud-Workloads altern schnell und Image-Inventare werden veraltet. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- Beschränke Egress aus Workloads; ausgehende Verbindungen zu Angreifer-Infrastruktur sind der Weg, über den Exfiltration und Callbacks laufen.
+
+## Daten und Logging
+
+- Wisse, wo sensible Daten liegen, auch in Logs, Backups und Anbieter-Integrationen. Wende Klassifikation und Aufbewahrungsregeln an. Siehe [Datenschutz](/cybersecurity/de/identity/data-protection/).
+- Aktiviere Audit-Logs (Management-Ebene) und Workload-Logs überall; shippe sie in ein separates, zugriffskontrolliertes Konto.
+- Alert auf hochsignalige Ereignisse: Root-Login, IAM-Policy-Änderungen, Änderungen an öffentlicher Exposition, Deaktivierung von Logs, ungewöhnliches API-Volumen.
+- Teste Backup und Recovery gegen realistische Abhängigkeiten — ein abgeschlossener Backup-Job ist keine Recovery.
+- Plane den Exit: Datenexport, Credential-Rotation, Service-Stilllegung. Anbieter-Lock-in ist eine Verfügbarkeits- und Sicherheitsentscheidung.
+
+## Diese Fehler vermeiden
+
+- Ein Admin-Credential für alles, „weil es die Skripte brauchen“.
+- Den Zertifizierungen des Anbieters vertrauen, die deine Mandanten-Konfiguration abdecken.
+- Öffentlicher Storage „zum Testen“, der die Testphase überlebt.
+- Audit-Logs im selben Konto wie die Workloads, die sie beschreiben.
+- Annehmen, der Anbieter patche die Konfiguration deines Managed Service — er patcht die Plattform, nicht deine Einstellungen.
+
+## Verifikations-Erinnerungen
+
+- Kannst du heute jedes Cloud-Konto, jede Subscription und jedes Projekt auflisten, das du betreibst?
+- Wann hast du zuletzt dauerhafte Admin-Berechtigungen und ungenutzte Rollen reviewed?
+- Sind Audit-Logs aktiviert, zentralisiert und in einem separaten Konto geschützt?
+- Kannst du eine kompromittierte Credential flottenweit in Minuten widerrufen?
+
+## Verwandte Deep Dives
+
+- [Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/) — geteilte Verantwortung, Identität, Konfiguration, Daten und Resilienz im Detail.
+- [Identität – Überblick](/cybersecurity/de/identity/overview/) — IAM, Föderation, MFA und Authentifizierungsprotokolle.
+- [Containersicherheit](/cybersecurity/de/devsecops/container-security/) — Images, Registries und Kubernetes-Runtime-Kontrollen.
+- [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/) — cloud-spezifische Reaktion: widerrufen, snapshotten, auf Persistenz jagen.
+
+## Autoritative Referenzen
+
+- [CIS Cloud Benchmarks](https://www.cisecurity.org/cis-benchmarks) — die Konfigurations-Baselines, an denen die meisten Cloud-Audits messen.
+- [NIST SP 800-210 — General Access Control Guidance for Cloud Systems](https://csrc.nist.gov/pubs/sp/800/210/final) — Zugriffskontrolle über Service-Modelle hinweg.
+- [AWS Security Reference Architecture / Azure / GFC guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/identity-management/guidelines.html) — anbieterspezifische Referenzarchitekturen.
+- [CSA Cloud Controls Matrix](https://cloudsecurityalliance.org/research/cloud-controls-matrix/) — das anbieterübergreifende Kontroll-Rahmenwerk.

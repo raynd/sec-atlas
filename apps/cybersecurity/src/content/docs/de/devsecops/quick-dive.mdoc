@@ -1,0 +1,67 @@
+---
+slug: de/devsecops/quick-dive
+title: DevSecOps – Quick Dive
+description: "Verstehe DevSecOps und Software-Lieferkettensicherheit in 10–15 Minuten: Pipeline-Sicherheit, Abhängigkeitsmanagement, Sicherheitstests, SBOM und Artefaktintegrität."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive vermittelt ein arbeitsfähiges Verständnis von DevSecOps und Software-Lieferkettensicherheit: das Vokabular, das mentale Modell (Sicherheit als Teil der Auslieferung, nicht als Gate), die wichtigsten Bedrohungen und die Kontrollen, die sie stoppen. Er ist eine Orientierung, kein Referenzwerk – jedes Thema verlinkt auf eine ausführlichere Erklärung.
+
+## Wichtige Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Shift left** | Sicherheitsaktivitäten früher in den SDLC verlagern, wo Änderungen günstig sind. Nicht "überall auf einmal", sondern standardmäßig früher. |
+| **SAST** | Static Application Security Testing: analysiert Quellcode oder Binaries ohne Ausführung. Findet Injection-Muster, gefährliche APIs, hardcodierte Secrets. |
+| **DAST** | Dynamic Application Security Testing: greift eine laufende Anwendung von außen an. Findet Laufzeitprobleme, die SAST nicht sieht, etwa Authentifizierungsfehler und Serverkonfiguration. |
+| **SCA** | Software Composition Analysis: gleicht Abhängigkeiten gegen Schwachstellen-Datenbanken (CVE, OSV) und Lizenzdaten ab. |
+| **SBOM** | Software Bill of Materials: maschinenlesbares Verzeichnis aller Komponenten, die in einen Build eingeflossen sind (SPDX, CycloneDX). |
+| **Provenance / SLSA** | Verifizierbare Nachweise, wie ein Artefakt gebaut wurde, von welchem System, aus welcher Quelle. SLSA definiert Reifegrade. |
+| **Artefakt-Signierung** | Kryptografische Signaturen (Sigstore, cosign), die Konsumenten Herkunft und Integrität eines Artefakts prüfen lassen. |
+| **Dependency Confusion** | Angriff, bei dem ein öffentliches Paket einen internen beim Namen schattiert, sodass der Build den Code des Angreifers zieht. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Die Pipeline ist ein Produktionssystem.** Sie hat Zugangsdaten, Netzwerkzugriff und Deploy-Rechte; behandle sie mit der gleichen Strenge wie das, was sie baut.
+2. **Verifizieren, nicht vertrauen.** Artefakte signieren, Signaturen und Provenance zur Deploy-Zeit prüfen; Abhängigkeiten und CI-Actions per Hash pinnen.
+3. **Automatisiere, was Menschen überspringen.** SAST und SCA bei jedem Pull Request, Provenance bei jedem Build — manuelles Security-Review skaliert nicht.
+4. **Least privilege überall.** Pipeline-Jobs, Build-Container, Cloud-Rollen und Registry-Zugriff erhalten jeweils das Minimum, was sie brauchen.
+5. **Wisse, was du auslieferst.** Ohne SBOM kannst du "Sind wir von CVE X betroffen?" nicht in Minuten statt Tagen beantworten.
+{% /key-takeaway %}
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | Auswirkung | Primäre Abwehr |
+| --- | --- | --- |
+| Kompromittierte Abhängigkeit oder Update (Log4Shell, xz) | Jedes Downstream-System erbt die Schwachstelle | SCA, SBOM, gepinnte Versionen, Provenance |
+| CI/CD-Kompromittierung (bösartige Action, gestohlenes Token) | Angreifer liefert Code durch deine vertrauenswürdige Pipeline aus | Gepinnte Actions, OIDC, ephemere Runner, Egress-Kontrolle |
+| Secrets in Repositories oder Build-Logs | Zugangsdaten leaken, Systeme fallen aus | Secret-Scanning, Vaults, kurzlebige Zugangsdaten |
+| Verwundbare Base-Images und Container | Bekannte CVEs gelangen in Produktion | Image-Scanning, minimale Images, Patch-SLAs |
+| Unsignierte, nicht verifizierbare Artefakte | Du kannst nicht beweisen, was in Produktion läuft | Signierung (Sigstore/cosign), Admission Control |
+
+## Typische Schwachstellen und Abwehr
+
+- **Ungepinnte CI-Actions und Abhängigkeiten.** `uses: some-action@main` oder `^1.2.3`-Bereiche lassen Upstream-Änderungen lautlos in deinen Build. Pinne per vollständiger Commit-SHA oder Hash; automatisiere Updates über geprüfte Pull Requests. Siehe [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/).
+- **Überprivilegierte Pipeline-Tokens.** Ein Build-Job mit Schreibzugriff auf jede Registry und jedes Cloud-Konto macht jede Build-Kompromittierung zu einer fleetweiten. Scope Tokens pro Job; nutze OIDC-Föderation statt langlebiger Schlüssel.
+- **Secrets in Build-Logs und Images.** `ENV API_KEY=...` oder `echo $TOKEN` in einem Schritt leaken Zugangsdaten in Layer und Logs. Nutze maskierte Secrets, behandle Build-Args mit Vorsicht und scanne Images. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+- **Keine Provenance-Verifikation beim Deploy.** Signieren ist sinnlos, wenn der Cluster alles akzeptiert. Erzwinge Signatur- und Provenance-Prüfung bei der Admission mit Policy-Engines. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- DevSecOps als "Scanner hinzufügen" behandeln — Tools ohne Triage, Owner und SLAs erzeugen Rauschen, keine Sicherheit.
+- Jeden Build bei jedem Befund blockieren — Teams umgehen Gates, die ständig feuern; priorisiere nach Ausnutzbarkeit (EPSS, KEV) statt nach Anzahl.
+- Ein SBOM generieren und nie konsumieren — der Wert liegt im Abgleich mit Schwachstellendaten, wenn die nächste CVE erscheint.
+- Dem internen Netz vertrauen — Pipelines und Build-Systeme sind von überall erreichbar, wo dein Code läuft; gehe von Kompromittierung aus.
+{% /warning-box %}
+
+## Wohin als Nächstes
+
+- [Cheat Sheet](/cybersecurity/de/devsecops/cheat-sheet/) — operative Referenz für Pipeline-, Abhängigkeits- und Artefakt-Kontrollen.
+- [Security Checklist](/cybersecurity/de/devsecops/checklist/) — verifiziere deinen Auslieferungsprozess Stufe für Stufe.
+- [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/) — der vollständige Prozessrahmen mit Tool-Kategorien.
+- [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/) — Deep Dive zu Pipeline-Bedrohungen und Hardening.
+- [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) — von der CVE zum verifizierten Fix.

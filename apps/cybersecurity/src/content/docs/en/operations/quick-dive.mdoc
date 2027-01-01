@@ -1,0 +1,82 @@
+---
+slug: en/security-operations/quick-dive
+title: Security Operations — Quick Dive
+description: "Understand security operations in 10–15 minutes: what a SOC does, detection and monitoring, alert triage, threat hunting and the metrics that show whether it works."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of security operations (SecOps): the vocabulary, the mental model (detection and response as an ongoing process, not a tool), the failure modes that make operations fail, and the metrics that show whether it works. It is an orientation, not a reference — every topic links to a deeper explanation.
+
+## Key terms
+
+| Term | Meaning |
+| --- | --- |
+| **SOC** | Security operations center: the people, processes and technology that monitor, detect and respond to security events around the clock. |
+| **Telemetry** | The raw signals operations consumes: logs, metrics, netflow, EDR and cloud audit events. No telemetry, no detection. |
+| **Detection** | A rule, model or analyst observation that turns telemetry into a signal worth acting on. |
+| **Alert / incident** | An alert is a candidate; an incident is an alert confirmed as real and requiring response. Triage is the conversion. |
+| **Triage** | Deciding quickly whether an alert is true, how severe it is, and what happens next. |
+| **Playbook / runbook** | A documented, repeatable response for a known alert type — the difference between a measured reaction and a panic. |
+| **Threat hunting** | Proactively searching telemetry for activity that detections missed, instead of waiting for alerts. |
+| **MTTD / MTTR** | Mean time to detect / mean time to respond: the two numbers that summarize operational health. |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **You cannot defend what you cannot see.** Telemetry coverage is the foundation: logs, audit trails and endpoint data from the systems that matter.
+2. **Alerts are a budget.** Every alert consumes analyst attention; an alert nobody can act on is noise that hides the real ones.
+3. **Triage fast, escalate on evidence.** Speed matters more than perfection at the first pass; confirmation comes from data, not gut feeling.
+4. **Every incident teaches.** Post-incident review feeds detections, playbooks and fixes back into the process — or the same incident recurs.
+5. **Measure response, not activity.** Ticket counts measure busyness; MTTD, MTTR and coverage measure security.
+{% /key-takeaway %}
+
+## What operations actually does
+
+| Activity | Question it answers | Where it lives here |
+| --- | --- | --- |
+| Monitoring & logging | What is happening across our systems right now? | [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) |
+| Alert triage | Is this alert real, and how bad is it? | This section, below |
+| Incident response | What do we do when something is confirmed? | [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/) |
+| Vulnerability management | What weaknesses exist, and how fast do we fix them? | [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) |
+| Forensics | What exactly happened, and what can we prove? | [Digital forensics](/cybersecurity/en/security-operations/forensics/) |
+| Metrics & reporting | Is any of this working? | [Security metrics](/cybersecurity/en/security-operations/metrics/) |
+
+## The detection pipeline
+
+Telemetry flows through four stages, and each stage loses signal:
+
+1. **Collection.** Agents, log shippers and audit APIs gather events. Gaps here are permanent — you cannot detect what you never collected.
+2. **Normalization.** Events from fifty sources become one queryable shape. Without it, every investigation starts with format archaeology.
+3. **Detection.** Rules and analytics fire on patterns: impossible travel, privilege escalation, mass deletes, known-bad indicators. Detections are code — they need owners, tests and reviews like any other. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+4. **Triage and response.** An analyst (or automation) decides: false positive, true positive, or "needs more data". The decision tree should be written down — that is a playbook.
+
+## Alert triage in practice
+
+- **Tune or delete noisy detections.** An alert that fires daily and is always dismissed trains humans to ignore the channel. Either fix the rule or remove it.
+- **Enrich before you escalate.** Asset context, user context and threat intel turn "suspicious login" into "suspicious login for the admin account from a new country — escalate".
+- **Automate the first mile.** Allowlisting known-good patterns, auto-closing provably-false alerts and auto-collecting context frees analysts for the cases that need judgment.
+- **Write down the decision.** Every triage ends in one of three states: closed (false positive), accepted risk, or escalated to incident. "Watch it" is not a state.
+
+## Threat hunting: when and why
+
+Hunt when you have a hypothesis the detections do not cover: a new attacker TTP, a suspected silent compromise, or simply because your best detections are a year old. Hunting is structured curiosity — documented hypotheses, scoped queries, and findings that either become detections or become nothing. See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Buying a SOC tool before defining what "bad" looks like for your systems — the tool alerts on everything and means nothing.
+- Measuring success by alert volume instead of detection coverage and response time.
+- Letting alerts age in a queue: an untriaged alert is an unmonitored system.
+- No post-incident reviews, so the same phishing click becomes an incident every quarter.
+- Treating forensics as someone else's job — evidence is volatile, and the first responder decides what survives. See [Digital forensics](/cybersecurity/en/security-operations/forensics/).
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/security-operations/cheat-sheet/) — operational reference for monitoring, triage and response.
+- [Security Checklist](/cybersecurity/en/security-operations/checklist/) — verify your operational readiness.
+- [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/) — the full response process.
+- [Digital forensics](/cybersecurity/en/security-operations/forensics/) — evidence handling and investigation.
+- [Security metrics](/cybersecurity/en/security-operations/metrics/) — what to measure and what it means.

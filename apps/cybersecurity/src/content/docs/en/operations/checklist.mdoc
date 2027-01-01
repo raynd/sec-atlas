@@ -1,0 +1,50 @@
+---
+slug: en/security-operations/checklist
+title: Security Operations — Security Checklist
+description: Actionable verification for security operations across telemetry, detection, triage, incident response and metrics.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when building, operating or reviewing a security operations capability. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every organization — skip consciously, not silently.
+
+## Telemetry and logging
+
+- [ ] Verify that authentication logs, cloud audit trails, endpoint telemetry and application errors are collected from all business-critical systems. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- [ ] Verify that security-relevant events share a consistent schema (who, what, when, source, result).
+- [ ] Verify that logs are protected against tampering and that access follows separation of duties.
+- [ ] Verify that logs are scrubbed of secrets, tokens and unnecessary personal data.
+- [ ] Verify that all log sources are time-synchronized.
+
+## Detection
+
+- [ ] Verify that detections are derived from your threat model and incident history, not only from vendor rule packs.
+- [ ] Verify that detection rules are version-controlled, reviewed and tested against known-bad examples.
+- [ ] Verify that detection coverage is mapped against a threat taxonomy (for example MITRE ATT&CK) and gaps are tracked.
+- [ ] Verify that high-false-positive detections are tuned or removed on a schedule, not tolerated.
+- [ ] Verify that each detection has a named owner.
+
+## Alert triage
+
+- [ ] Verify that severity classes with response expectations are defined and communicated.
+- [ ] Verify that alerts are enriched with asset, user and threat context before human triage.
+- [ ] Verify that every triaged alert ends in closed, accepted-risk or escalated — with a reason code.
+- [ ] Verify that known-good patterns are allowlisted and provably-false alerts auto-close.
+- [ ] Verify that no alert queue grows unbounded; aging alerts are reviewed weekly.
+
+## Incident response
+
+- [ ] Verify that a documented incident response process exists and covers severity definitions, roles and communication cadence. See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+- [ ] Verify that playbooks exist for your top alert types and were exercised in the last year.
+- [ ] Verify that evidence preservation is part of the response: volatile data captured before remediation. See [Digital forensics](/cybersecurity/en/security-operations/forensics/).
+- [ ] Verify that post-incident reviews happen within days and produce tracked action items.
+- [ ] Verify that an out-of-hours contact path exists for critical incidents.
+
+## Metrics and improvement
+
+- [ ] Verify that MTTD and MTTR are measured per severity class. See [Security metrics](/cybersecurity/en/security-operations/metrics/).
+- [ ] Verify that detection coverage and false-positive rates are reported, not just alert volumes.
+- [ ] Verify that critical vulnerability age is tracked with SLAs. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- [ ] Verify that operational metrics are reported to leadership in terms of risk, not activity counts.
+- [ ] Verify that lessons from incidents and near-misses feed back into detections and playbooks.

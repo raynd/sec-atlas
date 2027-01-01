@@ -1,0 +1,81 @@
+---
+slug: de/devsecops/application-security-testing
+title: Anwendungssicherheitstests (SAST, DAST, SCA)
+description: Was statische, dynamische und Kompositionsanalyse jeweils finden, wie man sie in CI ohne im Rauschen zu ertrinken betreibt, und wie man Befunde in echte Behebung überführt.
+sidebar:
+  order: 6
+  label: Anwendungssicherheitstests
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/) verortet Tests im Auslieferungsprozess.
+- **Abwehr:** [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) macht aus Befunden priorisierte, verifizierte Fixes.
+- **Kontext:** [Backend-Sicherheit](/cybersecurity/de/backend/overview/) erklärt die Schwachstellenklassen, nach denen diese Tools suchen.
+{% /related-concepts %}
+
+Anwendungssicherheitstests sind die automatisierte Suche nach Schwachstellen in Code und Abhängigkeiten, bevor Angreifer — oder Auditoren — sie finden. Kein einzelnes Tool findet alles: **SAST** liest Code, ohne ihn auszuführen, **DAST** greift eine laufende Anwendung an, **SCA** prüft die Third-Party-Komponenten, die du nicht selbst geschrieben hast. Zusammengenommen, mit Triage und Ownern, decken sie den größten Teil der automatisierten Erkennungsfläche ab; als ungeprüfte Scanner erzeugen sie Rauschen, das Teams trainiert, Alerts zu ignorieren.
+
+{% aside type="tip" title="TL;DR" %}
+- **SAST** findet Injection-Muster, gefährliche APIs und hardcodierte Secrets im Quellcode — bei jedem Pull Request ausführen.
+- **DAST** findet Authentifizierungs-, Session- und Konfigurationsfehler in einer laufenden Instanz — nach Zeitplan gegen Staging ausführen.
+- **SCA** gleicht Abhängigkeiten gegen CVE/OSV-Daten ab — der größte Teil deiner Codebasis ist fremde Software, daher oft die ertragreichste Prüfung.
+- Nach **Ausnutzbarkeit** priorisieren (EPSS, CISA KEV, Erreichbarkeit), nicht nach roher Schwere; mittlere Behebungszeit verfolgen, nicht Befundzahlen.
+- Nur mit **dokumentierter, reviewter Begründung** unterdrücken — niemals stillschweigend.
+{% /aside %}
+
+## Was jeder Typ abdeckt
+
+| Typ | Sieht | Findet gut | Verfehlt |
+| --- | --- | --- | --- |
+| **SAST** (statisch) | Quellcode, Bytecode | Injection-Sinks, gefährliche APIs, hardcodierte Secrets, unsichere Krypto-Nutzung | Laufzeitverhalten, Auth-Logik, Konfiguration, Business-Logik |
+| **DAST** (dynamisch) | Laufende Anwendung von außen | Auth-Fehler, Session-Probleme, Server-Konfiguration, reflektiertes XSS, expose Panels | Code-Pfade, die von außen nicht erreichbar sind, interne Logik |
+| **SCA** (Komposition) | Abhängigkeitsbaum und Manifeste | Bekannte CVEs in Third-Party-Komponenten, Lizenzprobleme, verwaiste Pakete | Schwachstellen in eigenem Code, transitive Risiken, die SCA nicht modellieren kann |
+| **IAST** (interaktiv) | Anwendung von innen, während Tests | Kombiniert SAST-Präzision mit DAST-Kontext (agentenbasiert) | Erfordert instrumentierte Testläufe; ersetzt die anderen nicht |
+
+## SAST: statische Analyse
+
+SAST parst Code und sucht nach Mustern: string-kateniertes SQL, `exec` mit Benutzereingabe, `innerHTML`-Zuweisungen, hardcodierte Zugangsdaten, schwache Cipher-Suiten. Moderne Engines bauen einen Call-Graph auf und verfolgen Datenfluss von Quellen zu Sinks, was False Positives im Vergleich zu Regex-Regeln drastisch reduziert.
+
+- **Wo es läuft:** Pre-Commit-Hooks (schnelle Teilmenge) und CI bei jedem Pull Request (voller Scan).
+- **Tuning:** mit den Regeln starten, die auf deine Top-Risiken gemappt sind (OWASP Top 10, CWE Top 25), statt alles zu aktivieren; eigene Regeln für Framework-spezifische Fallstricke ergänzen.
+- **Hardcodierte Secrets** sind ein Sonderfall: Secret-Scanning ist billig, hochsignalig und sollte Merges blockieren. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+
+## DAST: dynamische Analyse
+
+DAST treibt eine laufende Anwendung so an, wie es ein Angreifer täte: crawlt Endpunkte, fuzzt Parameter, spielt Requests mit geänderten Tokens ab. Es sieht, was SAST nicht sieht — ob Authentifizierung wirklich fail closed verhält, ob Security-Header gesetzt sind, ob eine Staging-Instanz Debug-Ausgaben leakt.
+
+- **Wo es läuft:** gegen eine deployte Staging-Umgebung, nach Zeitplan und nach wesentlichen Änderungen; authentifizierte Scans mit gesäten Test-Accounts finden mehr als anonyme Crawls.
+- **Vorsicht:** DAST ist von Natur aus laut und kann störend sein — nie auf Produktion richten, und Scans rate-limiten, damit sie deiner eigenen Überwachung nicht wie ein DoS aussehen. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+
+## SCA: Software Composition Analysis
+
+Die meisten modernen Anwendungen bestehen größtenteils aus Abhängigkeiten. SCA löst den gesamten Abhängigkeitsbaum auf (inklusive transitiver Pakete), gleicht ihn gegen Schwachstellen-Datenbanken ab (CVE über NVD, OSV, Vendor-Advisories) und markiert Lizenz- und Wartungsprobleme.
+
+- **Abgleichen, dann verifizieren:** Ein CVE-Treffer ist ein Hinweis, kein Urteil. Erreichbarkeit prüfen und ob der verwundbare Code-Pfad in deiner Nutzung tatsächlich ausgeführt wird — hier spielen VEX und Reachability-Analyse ihre Stärke aus. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- **Nach Ausnutzbarkeit priorisieren:** EPSS-Scores und der CISA-KEV-Katalog trennen „theoretisch schlecht" von „wird gerade ausgenutzt".
+- **Lockfiles zählen:** Den aufgelösten Baum scannen, nicht deklarierte Bereiche; ein floating `^1.2.3` kann eine kompromittierte Version ziehen, ohne dass sich am Code etwas ändert.
+
+## Tests in CI betreiben, ohne zu ertrinken
+
+1. **Bei dem blockieren, was du beheben wirst.** Merges blockieren bei hochsignaligen, actionablen Befunden (hardcodierte Secrets, bekannte ausgenutzte CVEs in erreichbarem Code); den Rest melden.
+2. **Triage besitzen.** Jede Befundklasse hat einen Owner und eine SLA; „der Scanner hat es gefunden" ist kein Workflow.
+3. **Die richtige Metrik verfolgen.** Mittlere Behebungszeit und Abdeckung kritischer Pfade — nicht rohe Befundzahlen, die Rauschen belohnen.
+4. **Unterdrückungen reviewen.** Jeder `nosec`-/`.gitleaks.toml`-/Baseline-Eintrag ist eine Entscheidung; reviewe sie wie Code.
+5. **Ins Backlog speisen.** Befunde, die Triage überstehen, werden Tickets mit Ownern, keine Dashboard-Einträge.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Jede Regel und jeden Scanner aktivieren und die Ausgabe dann ignorieren — Coverage-Theater statt Risikoreduktion.
+- „Scanner grün" als „sicher" behandeln: Keines dieser Tools findet Business-Logik-Fehler, Designfehler oder die meisten Access-Control-Bugs.
+- DAST-Befunde ohne Owner häufen lassen, weil sie „unheimlich aussehen", aber geringe Ausnutzbarkeit haben.
+- Abhängigkeiten in deklarierten Versionen statt im aufgelösten Lockfile-Baum scannen.
+- Befundzahlen als Sicherheits-KPI verwenden — es motiviert, Rauschen zu erzeugen.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [OWASP Testing Guide](https://owasp.org/www-project-web-security-testing-guide/) — manuelle und automatisierte Testmethodik.
+- [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/) — Verifikationsanforderungen, inkl. sicherer Build- und Testpraktiken.
+- [NIST SP 800-218 (SSDF) — PW.7 und PW.8](https://csrc.nist.gov/pubs/sp/800/218/final) — Code reviewen und testen; portables Tooling nutzen.
+- [FIRST EPSS](https://www.first.org/epss/) — Exploit-Prediction-Scores für die Priorisierung.

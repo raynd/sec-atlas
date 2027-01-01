@@ -1,0 +1,85 @@
+---
+slug: en/devsecops/cheat-sheet
+title: DevSecOps — Cheat Sheet
+description: "Practical quick reference for DevSecOps and software supply chain security: pipeline controls, dependency management, security testing, SBOM, artifact integrity and containers."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is an operational reference for DevSecOps and software supply chain security: the rules for protecting build pipelines, managing dependencies, running security testing, and verifying what you ship. Every point links to the guide that explains it. The [Quick Dive](/cybersecurity/en/devsecops/quick-dive/) introduces the *why* behind these controls.
+
+## Core principles
+
+- **The pipeline is a production system.** Protect build credentials, runners and registries like the services you operate.
+- **Verify, don't trust.** Sign artifacts, verify signatures and provenance before deployment; pin dependencies and actions.
+- **Least privilege everywhere.** Every job, token, role and registry gets the minimum scope it needs.
+- **Automate, then triage.** Scanners run on every change; humans own prioritization, not scanning.
+- **Fail closed on integrity.** Unsigned or unverifiable artifacts do not deploy.
+
+## Pipeline controls
+
+- Pin CI actions and dependencies by full-length commit SHA or hash; never `@main` or floating ranges in production pipelines. See [CI/CD security](/cybersecurity/en/devsecops/cicd-security/).
+- Use short-lived OIDC credentials for cloud deploys instead of long-lived keys stored as secrets.
+- Run builds in ephemeral, isolated runners; do not reuse state between builds.
+- Restrict pipeline egress to the registries and endpoints you actually use.
+- Protect `main` with branch protection, required reviews and signed commits; limit who can change pipeline definitions.
+- Mask secrets in logs and scan repositories and images for leaked credentials.
+
+## Dependency management
+
+- Inventory dependencies with an SBOM (SPDX or CycloneDX) generated in the build, not by hand. See [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- Run SCA on every build; match findings against exploitability data (EPSS, CISA KEV) before escalating. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- Use lockfiles and a private registry mirror or proxy; block direct installs from the public internet in CI.
+- Guard against dependency confusion: reserve internal package names publicly, scope registry access per package.
+- Review and approve major dependency upgrades; automate patch updates through tested pipelines.
+
+## Security testing
+
+- SAST on every pull request for injection patterns, dangerous APIs and hardcoded secrets. See [Application security testing](/cybersecurity/en/devsecops/application-security-testing/).
+- DAST against a running staging instance for authentication, session and configuration flaws.
+- SCA for third-party code — most of your codebase is other people's software.
+- Triage with owners and SLAs; track mean time to remediate, not raw finding counts.
+- Suppress findings only with a documented, reviewed justification (for example VEX "not affected").
+
+## Artifact integrity and containers
+
+- Sign build artifacts (Sigstore/cosign) and generate provenance attestations (SLSA); verify both at admission.
+- Build from minimal, patched base images; rebuild on base image updates. See [Container security](/cybersecurity/en/devsecops/container-security/).
+- Run containers as non-root with read-only filesystems and dropped capabilities; set resource limits.
+- Scan images for vulnerabilities and misconfiguration before push and at admission.
+- Keep registries private by default; require signed images and restrict who can push.
+
+## Avoid these mistakes
+
+- Adding scanners without triage ownership — noise trains teams to ignore alerts.
+- Treating SBOM generation as the goal; the value is consuming it during incidents.
+- Long-lived cloud keys in CI secrets that never rotate.
+- Deploying artifacts nobody can verify came from your build.
+- Letting "temporary" pipeline exceptions (skip tests, skip signing) become permanent.
+
+## Verification reminders
+
+- Can you list every dependency in a shipped artifact within minutes? (SBOM)
+- Can you prove a running artifact was built by your pipeline? (provenance + signature)
+- When a critical CVE drops, can you say which services are affected and start remediation the same day?
+- Do pipeline tokens expire, and are they scoped to a single job?
+
+## Related deep dives
+
+- [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/) — security activities per phase, tool categories, security champions.
+- [CI/CD security](/cybersecurity/en/devsecops/cicd-security/) — pipeline threats, hardening and GitHub Actions specifics.
+- [Container security](/cybersecurity/en/devsecops/container-security/) — images, registries and runtime controls.
+- [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/) — formats, provenance, signing and verification.
+- [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/) — what to do when a supply chain compromise lands.
+
+## Authoritative references
+
+- [NIST SP 800-218 — Secure Software Development Framework (SSDF) v1.1](https://csrc.nist.gov/pubs/sp/800/218/final) — the practice baseline behind US federal attestation.
+- [SLSA — Supply-chain Levels for Software Artifacts](https://slsa.dev/) — provenance maturity levels, v1.0.
+- [CISA — Secure Software Development Attestation](https://www.cisa.gov/secure-software-development-attestation-common-form) — the common form for suppliers.
+- [OWASP Software Component Verification Standard (SCVS)](https://owasp.org/www-project-software-component-verification-standard/) — supply chain verification requirements.
+- [CWE Top 25 2025](https://cwe.mitre.org/top25/) — including CWE-1104 (use of unmaintained third-party components).

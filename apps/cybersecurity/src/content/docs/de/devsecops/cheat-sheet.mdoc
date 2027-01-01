@@ -1,0 +1,85 @@
+---
+slug: de/devsecops/cheat-sheet
+title: DevSecOps – Cheat Sheet
+description: "Praktische Kurzreferenz für DevSecOps und Software-Lieferkettensicherheit: Pipeline-Kontrollen, Abhängigkeitsmanagement, Sicherheitstests, SBOM, Artefaktintegrität und Container."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Dieses Cheat Sheet ist eine operative Referenz für DevSecOps und Software-Lieferkettensicherheit: die Regeln für den Schutz von Build-Pipelines, das Management von Abhängigkeiten, das Betreiben von Sicherheitstests und die Verifikation dessen, was du auslieferst. Jeder Punkt verlinkt auf den Guide, der ihn erklärt. Der [Quick Dive](/cybersecurity/de/devsecops/quick-dive/) führt in das *Warum* hinter diesen Kontrollen ein.
+
+## Kernprinzipien
+
+- **Die Pipeline ist ein Produktionssystem.** Schütze Build-Zugangsdaten, Runner und Registries wie die Dienste, die du betreibst.
+- **Verifizieren, nicht vertrauen.** Artefakte signieren, Signaturen und Provenance vor dem Deployment prüfen; Abhängigkeiten und Actions pinnen.
+- **Least privilege überall.** Jeder Job, jedes Token, jede Rolle und jede Registry erhält den minimalen nötigen Scope.
+- **Automatisieren, dann triagen.** Scanner laufen bei jeder Änderung; Menschen besitzen Priorisierung, nicht das Scannen.
+- **Bei Integritätsverletzung fail closed.** Unsignierte oder nicht verifizierbare Artefakte werden nicht deployed.
+
+## Pipeline-Kontrollen
+
+- Pinne CI-Actions und Abhängigkeiten per vollständiger Commit-SHA oder Hash; nie `@main` oder floating Ranges in Produktions-Pipelines. Siehe [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/).
+- Nutze kurzlebige OIDC-Credentials für Cloud-Deployments statt langlebiger Schlüssel als Secrets.
+- Baue in ephemeren, isolierten Runnern; teile keinen State zwischen Builds.
+- Beschränke Pipeline-Egress auf die Registries und Endpoints, die du tatsächlich nutzt.
+- Schütze `main` mit Branch Protection, Required Reviews und signierten Commits; begrenze, wer Pipeline-Definitionen ändern kann.
+- Maskiere Secrets in Logs und scanne Repositories und Images auf geleakte Zugangsdaten.
+
+## Abhängigkeitsmanagement
+
+- Inventarisiere Abhängigkeiten mit einem SBOM (SPDX oder CycloneDX), generiert im Build, nicht von Hand. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- Lass SCA bei jedem Build laufen; gleiche Befunde mit Ausnutzbarkeitsdaten (EPSS, CISA KEV) ab, bevor du eskalierst. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- Nutze Lockfiles und ein privates Registry-Mirror oder einen Proxy; blockiere direkte Installationen aus dem öffentlichen Internet in CI.
+- Wehre gegen Dependency Confusion ab: reserviere deine internen Paketenamen auch im öffentlichen Registry und scope Registry-Zugriff pro Paket.
+- Reviewe und genehmige große Abhängigkeits-Upgrades; automatisiere Patch-Updates durch getestete Pipelines.
+
+## Sicherheitstests
+
+- SAST bei jedem Pull Request auf Injection-Muster, gefährliche APIs und hardcodierte Secrets. Siehe [Anwendungssicherheitstests](/cybersecurity/de/devsecops/application-security-testing/).
+- DAST gegen eine laufende Staging-Instanz für Authentifizierungs-, Session- und Konfigurationsfehler.
+- SCA für Third-Party-Code — der größte Teil deiner Codebasis ist fremde Software.
+- Triage mit Ownern und SLAs; verfolge die mittlere Behebungszeit, nicht die Anzahl der Befunde.
+- Unterdrücke Befunde nur mit dokumentierter, reviewter Begründung (zum Beispiel VEX "not affected").
+
+## Artefaktintegrität und Container
+
+- Signiere Build-Artefakte (Sigstore/cosign) und erzeuge Provenance-Attestationen (SLSA); verifiziere beides bei der Admission.
+- Baue aus minimalen, gepatchten Base-Images; baue bei Base-Image-Updates neu. Siehe [Containersicherheit](/cybersecurity/de/devsecops/container-security/).
+- Lass Container als Non-Root mit Read-only-Dateisystem und gedroppten Capabilities laufen; setze Ressourcen-Limits.
+- Scanne Images auf Schwachstellen und Fehlkonfiguration vor dem Push und bei der Admission.
+- Halte Registries standardmäßig privat; verlange signierte Images und begrenze, wer pushen kann.
+
+## Diese Fehler vermeiden
+
+- Scanner ohne Triage-Owner hinzufügen — Rauschen trainiert Teams, Alerts zu ignorieren.
+- SBOM-Generierung als Ziel behandeln; der Wert liegt im Konsumieren bei Vorfällen.
+- Langlebige Cloud-Schlüssel in CI-Secrets, die nie rotieren.
+- Artefakte deployen, die niemand verifizieren kann, dass sie aus deinem Build stammen.
+- "Temporäre" Pipeline-Ausnahmen (Tests überspringen, Signierung überspringen) dauerhaft werden lassen.
+
+## Verifikations-Erinnerungen
+
+- Kannst du in Minuten alle Abhängigkeiten eines ausgelieferten Artefakts auflisten? (SBOM)
+- Kannst du beweisen, dass ein laufendes Artefakt von deiner Pipeline gebaut wurde? (Provenance + Signatur)
+- Wenn eine kritische CVE erscheint: kannst du am selben Tag sagen, welche Dienste betroffen sind, und die Behebung starten?
+- Laufen Pipeline-Tokens ab, und sind sie auf einen einzelnen Job gescope?
+
+## Verwandte Deep Dives
+
+- [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/) — Sicherheitsaktivitäten pro Phase, Tool-Kategorien, Security Champions.
+- [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/) — Pipeline-Bedrohungen, Hardening und GitHub-Actions-Spezifika.
+- [Containersicherheit](/cybersecurity/de/devsecops/container-security/) — Images, Registries und Runtime-Kontrollen.
+- [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/) — Formate, Provenance, Signierung und Verifikation.
+- [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/) — was zu tun ist, wenn eine Lieferketten-Kompromittierung einschlägt.
+
+## Autoritative Referenzen
+
+- [NIST SP 800-218 — Secure Software Development Framework (SSDF) v1.1](https://csrc.nist.gov/pubs/sp/800/218/final) — die Practice-Baseline hinter der US-amerikanischen Attestation.
+- [SLSA — Supply-chain Levels for Software Artifacts](https://slsa.dev/) — Provenance-Reifegrade, v1.0.
+- [CISA — Secure Software Development Attestation](https://www.cisa.gov/secure-software-development-attestation-common-form) — das Common Form für Zulieferer.
+- [OWASP Software Component Verification Standard (SCVS)](https://owasp.org/www-project-software-component-verification-standard/) — Verifikationsanforderungen für die Lieferkette.
+- [CWE Top 25 2025](https://cwe.mitre.org/top25/) — darunter CWE-1104 (Nutzung nicht gewarteter Third-Party-Komponenten).

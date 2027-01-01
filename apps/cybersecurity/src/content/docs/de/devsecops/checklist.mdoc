@@ -1,0 +1,48 @@
+---
+slug: de/devsecops/checklist
+title: DevSecOps – Security Checklist
+description: Verifizierbare Prüfpunkte für DevSecOps und Software-Lieferkettensicherheit in Design, Entwicklung, Build, Deployment und Betrieb.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Diese Checklist hilft beim Designen, Implementieren, Betreiben oder Reviewen eines Software-Auslieferungsprozesses. Jeder Punkt ist als überprüfbare Aussage formuliert; Links führen zur Erklärung des zugrundeliegenden Risikos. Nicht jeder Punkt gilt für jedes Projekt – überspringe bewusst, nicht stillschweigend.
+
+## Design und Prozess
+
+- [ ] Verifiziere, dass Sicherheitsaktivitäten für jede SDLC-Phase definiert sind, mit Ownern. Siehe [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/).
+- [ ] Verifiziere, dass das Team seine Compliance-Pflichten kennt (zum Beispiel CRA-Meldepflichten, Kunden-Attestationen) und wo sie auf Auslieferungspraktiken mappen.
+- [ ] Verifiziere, dass Security Champions in jedem Entwicklungsteam existieren und Zeit für die Rolle haben.
+- [ ] Verifiziere, dass Anforderungen Sicherheits- und Datenschutz-Akzeptanzkriterien enthalten, nicht nur Funktionalität.
+
+## Entwicklung und Abhängigkeiten
+
+- [ ] Verifiziere, dass alle Abhängigkeiten in Lockfiles deklariert sind und über eine kontrollierte Registry oder einen Proxy aufgelöst werden.
+- [ ] Verifiziere, dass SCA bei jedem Build läuft und Befunde mit Ownern und SLAs triagiert werden. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- [ ] Verifiziere, dass Secret-Scanning auf Repositories und Pre-Receive-Hooks läuft und geleakte Secrets rotiert werden, nicht nur gelöscht.
+- [ ] Verifiziere, dass interne Paketenamen in öffentlichen Registries reserviert sind, um Dependency Confusion zu verhindern.
+
+## Build und CI/CD
+
+- [ ] Verifiziere, dass CI-Actions und Pipeline-Abhängigkeiten per Commit-SHA oder Hash gepinnt sind. Siehe [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/).
+- [ ] Verifiziere, dass Pipeline-Jobs kurzlebige, least-privilege Credentials nutzen (OIDC wo verfügbar) statt langlebiger Schlüssel.
+- [ ] Verifiziere, dass Builds in ephemeren, isolierten Runnern laufen und Pipeline-Egress beschränkt ist.
+- [ ] Verifiziere, dass `main` geschützt ist: Required Reviews, signierte Commits, beschränkte Änderungen an Pipeline-Definitionen.
+- [ ] Verifiziere, dass Build-Logs für Secrets maskiert und mit Zugriffskontrolle aufbewahrt werden.
+
+## Artefakte und Container
+
+- [ ] Verifiziere, dass pro Build ein SBOM in einem maschinenlesbaren Format (SPDX oder CycloneDX) generiert wird. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- [ ] Verifiziere, dass Artefakte signiert und Provenance-Attestationen erzeugt werden (SLSA), und dass Deployments beides verifizieren.
+- [ ] Verifiziere, dass Container-Images aus minimalen, gepatchten Base-Images gebaut und vor dem Push gescannt werden. Siehe [Containersicherheit](/cybersecurity/de/devsecops/container-security/).
+- [ ] Verifiziere, dass Container als Non-Root mit Read-only-Dateisystemen, gedroppten Capabilities und Ressourcen-Limits laufen.
+- [ ] Verifiziere, dass Registries standardmäßig privat sind und signierte Images verlangen.
+
+## Deployment und Betrieb
+
+- [ ] Verifiziere, dass Deployments Signatur- und Provenance-Verifikation bei der Admission erzwingen (Policy Engine oder Admission Controller).
+- [ ] Verifiziere, dass Sicherheitstests (SAST, DAST) in einem Release-Frequenz angemessenen Rhythmus laufen, mit Triage-Owner. Siehe [Anwendungssicherheitstests](/cybersecurity/de/devsecops/application-security-testing/).
+- [ ] Verifiziere, dass Schwachstellen-SLAs nach Schwere und Ausnutzbarkeit definiert sind und Ausnahmen dokumentiert und befristet sind.
+- [ ] Verifiziere, dass der Incident-Response-Plan Lieferketten-Kompromittierung abdeckt, einschließlich Dependency-Rollback und Artefakt-Revocation. Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+- [ ] Verifiziere, dass du "welche Dienste sind von CVE X betroffen?" aus dem SBOM innerhalb von Stunden, nicht Wochen beantworten kannst.

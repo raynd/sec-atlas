@@ -1,0 +1,111 @@
+---
+slug: de/devsecops/sbom-and-artifact-integrity
+title: SBOM und Artefaktintegrität
+description: Was eine SBOM ist und wie man sie konsumiert, plus Artefakt-Signierung, Provenance (SLSA) und Verifikation, damit du beweisen kannst, was in Produktion läuft.
+sidebar:
+  order: 9
+  label: SBOM & Artefaktintegrität
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/) ist der Ort, an dem SBOMs generiert und Artefakte signiert werden.
+- **Abwehr:** [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) konsumiert die SBOM, wenn die nächste CVE erscheint.
+- **Kontext:** [Containersicherheit](/cybersecurity/de/devsecops/container-security/) ist das häufigste Artefakt, das diese Kontrollen schützen.
+{% /related-concepts %}
+
+Zwei Fragen entscheiden, wie ein Lieferketten-Vorfall endet: **Was haben wir ausgeliefert?** und **Können wir beweisen, was läuft?** Eine SBOM beantwortet die erste; Signierung und Provenance beantworten die zweite. Zusammen verwandeln sie „wir glauben, wir wären von Log4Shell betroffen" in eine Abfrage von Minuten und „dieses Image ist vielleicht unseres" in eine kryptografische Verifikation.
+
+{% aside type="tip" title="TL;DR" %}
+- **SBOMs im Build generieren**, in SPDX oder CycloneDX, pro Artefakt — nie von Hand, nie monatlich.
+- **Eine SBOM, die du nicht konsumierst, ist ein Aktenschrank.** Der Wert entsteht, wenn eine CVE erscheint und du sie mit jedem ausgelieferten Artefakt abgleichst.
+- **Artefakte signieren und Provenance erzeugen** (SLSA) in der Pipeline; das Build-System attestiert, was es produziert hat.
+- **Bei der Admission verifizieren.** Signieren ohne Verifikation beim Deploy ist Theater — mit einer Policy Engine erzwingen.
+- **Pinnen und hashen.** Digest-gepinnte Base-Images und Abhängigkeiten machen „was haben wir gebaut" reproduzierbar.
+{% /aside %}
+
+## Was eine SBOM ist
+
+Eine **Software Bill of Materials** ist ein maschinenlesbares Verzeichnis der Komponenten, die in einen Build eingeflossen sind: Pakete, Versionen, Lizenzen, Lieferanten und ihre Beziehungen. Stell sie dir als Zutatenliste für Software vor. Sie macht Software nicht sicher — sie macht dich **fähig, Fragen schnell zu beantworten**:
+
+- „Welche unserer Produkte enthalten Paket X, und welche Version?"
+- „Für eine Bibliothek, die wir nutzen, erscheint gerade eine kritische CVE — sind wir betroffen, und wo?"
+- "Steht die Lizenz dieser Komponente im Konflikt mit unseren Auslieferungsbedingungen?"
+
+Ohne SBOM bedeutet die erste Frage Archäologie über Repositories und Images hinweg; mit einer ist es eine Abfrage.
+
+## Formate: SPDX vs CycloneDX
+
+| | **SPDX** | **CycloneDX** |
+| --- | --- | --- |
+| Herkunft | Linux Foundation, ISO/IEC 5962:2024 | OWASP |
+| Stil | Breites Dokumentenmodell: Pakete, Dateien, Lizenzen, Snippets, Creation-Info | BOM-zentriert, sicherheitsorientiert: Schwachstellen, VEX, Provenance-Hooks |
+| Typische Nutzung | Compliance, Lizenzprüfung, Recht | Schwachstellenmanagement, Security-Tooling |
+| Maschinenlesbar | Ja (SPDX 2.3, tag-value/JSON/RDF) | Ja (JSON, XML, protobuf) |
+
+Beide sind gültig; wähle eines als kanonisch und generiere es automatisch. Viele Tools geben beide aus. Entscheidend ist, dass es **vollständig, aktuell und von deinem Schwachstellen-Tooling konsumierbar** ist.
+
+## SBOMs generieren
+
+- **Im Build, pro Artefakt.** Paketmanager und Build-Tools können SBOMs ausgeben (zum Beispiel `syft`, `cdxgen`, natives Tooling); die SBOM an das Release anhängen, nicht an eine Wiki-Seite.
+- **Alles einbeziehen, was ausgeliefert wird:** Sprachpakete, OS-Pakete in Images, gebündelte Binaries, und — zunehmend — Modell- und Datensatz-Komponenten für KI-Systeme.
+- **Versionieren und ablegen.** SBOMs gehören neben das Artefakt, das sie beschreiben, mit denselben Aufbewahrungsregeln.
+- **Bei jedem Rebuild neu generieren.** Eine SBOM beschreibt einen Build, kein Projekt; veraltete SBOMs sind schlimmer als keine, weil sie falsches Vertrauen erzeugen.
+
+## SBOMs konsumieren
+
+Die SBOM bezahlt sich bei Vorfällen selbst:
+
+1. **CVE-Abgleich:** die SBOM ins Schwachstellen-Tooling einspeisen; wenn eine neue CVE erscheint, abfragen, welche Artefakte das betroffene Paket und die betroffene Version enthalten.
+2. **Reachability und VEX:** „enthält" auf „führt den verwundbaren Code aus" eingrenzen, bevor jemanden wecken; Nicht-Betroffen-Entscheidungen als VEX-Statements festhalten. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+3. **Rollback-Planung:** wissen, welche Artefakt-Version man zurückrollen kann und ob es einen Fix gibt, bevor das Incident-Call beginnt.
+4. **Fragen von Kunden und Aufsichtsbehörden:** „liefere eure SBOM" wird zunehmend eine Procurement- und CRA-nahe Anforderung; sie parat zu haben ist ein Prozess, kein Hetzen.
+
+## Artefaktintegrität: Signierung und Provenance
+
+Eine SBOM sagt dir, was *sollte* in einem Artefakt sein. Signierung und Provenance sagen dir, dass das Artefakt, das du findest, **das ist, das deine Pipeline gebaut hat**.
+
+- **Hashes** sind die Basis: ein zur Build-Zeit aufgezeichneter Digest lässt dich prüfen, dass eine Datei nicht verändert wurde. Nützlich, aber nur so gut wie der Ort, an dem der Digest gespeichert ist.
+- **Signierung** (Sigstore/cosign oder Plattform-Signierung) hängt eine kryptografische Signatur an das Artefakt, gebunden an eine Identität — eine Pipeline, einen Schlüssel oder ein kurzlebiges Zertifikat via OIDC. Konsumenten verifizieren die Signatur, bevor sie etwas ausführen.
+- **Provenance-Attestationen** (in-toto, SLSA) gehen weiter: eine signierte Aussage darüber, *wie* das Artefakt gebaut wurde — Quell-Repository, Commit, Builder-Identität, Build-Parameter, Abhängigkeiten. SLSA definiert Reifegrade von „gehosteter Build-Dienst" bis „hermetisch, reproduzierbare Builds".
+- **Verifikation bei der Admission ist der Punkt.** Ein Cluster oder Deploy-System, das unsignierte Artefakte akzeptiert, macht Signierung dekorativ. Signatur- und Provenance-Prüfung mit Admission-Controllern oder Policy Engines erzwingen (zum Beispiel Kyverno, Gatekeeper, Sigstore policy-controller).
+
+```mermaid
+flowchart LR
+    A[Quelle + Abhängigkeiten] --> B[Build-Pipeline]
+    B --> C[Artefakt + SBOM]
+    B --> D[Provenance-Attestation]
+    C --> E[Signiert mit Pipeline-Identität]
+    D --> E
+    E --> F{Admission verifiziert\\nSignatur + Provenance + Policy}
+    F -->|gültig| G[Läuft in Produktion]
+    F -->|ungültig| H[Abgelehnt + Alert]
+```
+
+## Was SLSA-Stufen in der Praxis bedeuten
+
+| Stufe | Was sie garantiert | Praktischer Schritt |
+| --- | --- | --- |
+| SLSA 1 | Build-Dienst existiert; Provenance wird erzeugt | Einen gehosteten/verwalteten Builder nutzen, der Attestationen ausgibt |
+| SLSA 2 | Provenance ist signiert und nicht fälschbar | Mit OIDC-gebundenen kurzlebigen Credentials signieren |
+| SLSA 3 | Build-Dienst ist gegen Manipulation gehärtet; Provenance vertrauenswürdig | Ephemere Builder, gehärtete Runner, geschützte Pipeline-Konfiguration |
+| SLSA 4 | Hermetische, reproduzierbare, zweipersonig reviewte Builds | Reproduzierbare Builds, gepinnte hermetische Toolchains, Required Review |
+
+Die meisten Organisationen zielen realistisch auf SLSA 2–3 für kritische Artefakte. Volles SLSA 4 ist selten und teuer; der Punkt ist, die Stufe dort anzuheben, wo eine Kompromittierung am meisten schaden würde.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Eine SBOM „für Compliance" generieren und nie ins Schwachstellen-Tooling einbinden — das Dokument existiert, die Antwort nicht.
+- Artefakte signieren, aber beim Deploy nicht verifizieren — Angreifer ersetzen das Artefakt, nicht die Signatur-Policy.
+- Ein Signaturschlüssel für alles, gespeichert als langlebiges Secret — OIDC-gebundene, kurzlebige Signatur-Identitäten nutzen.
+- SBOMs, die OS-Pakete, gebündelte Binaries oder Build-Zeit-Komponenten verpassen — unvollständige Inventare geben unvollständige Antworten.
+- Provenance als optional für „interne" Artefakte behandeln — interne Artefakte laufen auf denselben Nodes wie externe.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [NIST SP 800-218 (SSDF) — PO.5 und PS.3](https://csrc.nist.gov/pubs/sp/800/218/final) — Provenance-Daten erheben; Integrität ausgelieferter Software verifizieren.
+- [SLSA — Supply-chain Levels for Software Artifacts](https://slsa.dev/) — das Build-Integritäts-Framework, v1.0.
+- [SPDX-Spezifikation](https://spdx.dev/specifications/) und [CycloneDX-Spezifikation](https://cyclonedx.org/) — die zwei SBOM-Formate.
+- [Sigstore](https://www.sigstore.dev/) — Signierung, Attestation und Verifikation ohne langlebige Schlüssel.
+- [CISA — SBOM guidance](https://www.cisa.gov/sbom) — Mindestelemente einer akzeptablen SBOM.

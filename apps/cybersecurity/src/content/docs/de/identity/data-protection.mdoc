@@ -1,0 +1,96 @@
+---
+slug: de/identity/data-protection
+title: Datenschutz
+description: Datenklassifikation, Minimierung, DLP, Privacy Engineering und Sicherheit über den Lebenszyklus — Daten vertraulich, intakt und rechtmäßig von der Erhebung bis zur Löschung halten.
+sidebar:
+  order: 3
+  label: Datenschutz
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Die CIA-Triade](/cybersecurity/de/fundamentals/cia-triad/) definiert die Schutzziele; diese Seite handelt von den Daten, die sie schützen.
+- **Praxis:** [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/) behandelt die Verschlüsselung und das Schlüsselmanagement darunter.
+- **Kontext:** [Identität – Überblick](/cybersecurity/de/identity/overview/) — die Zugriffskontrolle entscheidet, wer auf die Daten kommt.
+{% /related-concepts %}
+
+Datenschutz ist die Disziplin, Daten über ihren gesamten Lebenszyklus — Erhebung, Speicherung, Nutzung, Sharing, Archivierung und Löschung — **vertraulich, intakt und rechtmäßig** zu halten. Sie vereint zwei Traditionen, die sich hier treffen: **Informationssicherheit** (technische Kontrollen: Verschlüsselung, Zugriffskontrolle, DLP) und **Privacy Engineering** (DSGVO-nahe Pflichten: Minimierung, Zweckbindung, Rechte). Ein Breach, der personenbezogene Daten exponiert, ist gleichzeitig ein Sicherheitsvorfall und ein regulatorisches Ereignis — die Kontrollen überschneiden sich, die Konsequenzen nicht.
+
+{% aside type="tip" title="TL;DR" %}
+- **Du kannst nichts schützen, was du nicht findest.** Daten-Discovery und Klassifikation kommen zuerst; unklassifizierte Daten bekommen die schwächsten Defaults.
+- **Minimiere aggressiv.** Der beste Schutz für Daten, die du nie erhoben hast, ist ihre Abwesenheit. Zweckbindung für jedes Feld.
+- **Einmal klassifizieren, überall durchsetzen.** Labels steuern Verschlüsselung, Zugriff, Aufbewahrung und DLP-Regeln automatisch.
+- **Verschlüssele mit Schlüsseln, die du kontrollierst**, und denk daran: Logs, Backups und Support-Tools sind Daten auch.
+- **Löschung ist ein Feature.** Aufbewahrungsgrenzen und verifizierte Löschung sind sowohl Sicherheitskontrolle als auch gesetzliche Pflicht.
+{% /aside %}
+
+## Der Datenlebenszyklus
+
+| Phase | HauptRisiken | Kernkontrollen |
+| --- | --- | --- |
+| Erhebung | Über-Erhebung, unklare Rechtsgrundlage | Minimierung, Zweckregistrierung, Consent-/Rechtsgrundlage-Dokumentation |
+| Speicherung | Exposition, schwache Verschlüsselung, kein Inventar | Klassifikation, Verschlüsselung at rest, Zugriffskontrolle, Inventar |
+| Nutzung | Zu breiter Zugriff, Schatten-Kopien | Least Privilege, Maskierung/Pseudonymisierung für Non-Prod, DLP |
+| Sharing | Unkontrollierte Exporte, Lecks bei Dritten | Sharing-Policies, Verträge, sicherer Transfer, DLP-Egress-Regeln |
+| Archivierung | Unbefristete Aufbewahrung, vergessene Kopien | Aufbewahrungspläne, Archiv-Verschlüsselung, Zugriffs-Review |
+| Löschung | Restkopien in Backups und Logs | Verifizierte Löschung, Crypto-Shredding, Backup-Ablauf |
+
+Jede Phase leakt auf dieselbe zwei Arten: **Daten landen irgendwo, wo sie niemand inventarisiert hat** (ein Log, eine Tabelle, ein System eines Dienstleisters), und **Aufbewahrung überlebt ihren Zweck** („machen wir nächstes Quartal weg“, für immer).
+
+## Klassifikation
+
+Klassifikation weist ein Sensitivitäts-Level zu, das den Datenfluss automatisch steuert:
+
+- **Öffentlich** — ohne Review teilbar.
+- **Intern** — Mitarbeitende und Auftragnehmer; Geschäftsdaten als Default.
+- **Vertraulich / eingeschränkt** — personenbezogene Daten, Credentials, Geschäftsgeheimnisse; Verschlüsselung, Need-to-Know-Zugriff, DLP-Durchsetzung.
+- **Regulierte Kategorien** — besondere Kategorien nach DSGVO, Zahlungsdaten (PCI DSS), Gesundheitsdaten: strengere Regeln hängen automatisch daran.
+
+Das Label ist nur nützlich, wenn es **durchgesetzt** wird: als vertraulich markierter Storage wird standardmäßig verschlüsselt und zugriffsgeloggt, nicht weil sich jemand daran erinnert. Siehe [Kryptografische Grundlagen](/cybersecurity/de/identity/cryptography/) für die Verschlüsselungsseite.
+
+## Minimierung und Privacy Engineering
+
+- **Erhebe das Wenigste, das funktioniert.** Jedes Feld ist eine künftige Breach-Verantwortung und eine Aufbewahrungspflicht. „Vielleicht brauchen wir es später“ ist kein Zweck.
+- **Zweckbindung.** Für Zweck X erhobene Daten sollten technisch gegen Zweck Y gesperrt sein — nicht nur per Policy gesperrt.
+- **Pseudonymisiere und maskiere**, wo keine vollständige Identität nötig ist: Testdaten, Analytik, Support-Tooling. Echte Namen in einer Staging-Datenbank sind ein klassischer Incident.
+- **Privacy by Design** bedeutet, dass Datenmodell, Aufbewahrung und Zugriffsregeln zur Designzeit festgelegt werden — siehe [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/).
+
+## Data Loss Prevention (DLP)
+
+DLP setzt Klassifikationsregeln dort durch, wo Daten sich tatsächlich bewegen:
+
+- **Egress-Kanäle:** E-Mail, Web-Uploads, Cloud-Storage, API-Aufrufe, Drucken. Regeln matchen auf Muster (Kartennummern, Ausweisnummern, Secret-Formate) und Klassifikations-Labels.
+- **Blockieren, warnen oder loggen** — starte mit log-and-learn, dann Blockieren bei hochsicheren Regeln. Alles zu blockieren trainiert Nutzer, es zu umgehen.
+- **Endpoint- und Cloud-Abdeckung:** DLP auf Laptops und in Cloud-Storage/-APIs fängt die zwei Wege, über die Menschen wirklich Daten leaken.
+- **DLP ist keine Silberkugel:** es reduziert versehentliche Exposition; ein entschlossener Insider mit legitimem Zugriff braucht trotzdem Access-Reviews und [Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/)-Kontrollen.
+
+## Zugriffskontrolle über Daten
+
+Datenschutz ist Zugriffskontrolle, angewendet auf Daten statt auf Systeme:
+
+- **Need-to-know, wo möglich row-level.** „Darf die Tabelle lesen“ ist selten die richtige Granularität für personenbezogene Daten. Siehe [Zugriffskontrolle](/cybersecurity/de/backend/access-control/).
+- **Produktions-Datenzugriff ist ein Ereignis:** befristet, geloggt, reviewed. Dauerhafter Produktions-Lesezugriff „zum Debuggen“ ist, wie die meisten internen Datenlecks passieren.
+- **Service-Konten bekommen Daten-Scope**, nicht datenbankweite Grants.
+
+## Aufbewahrung und Löschung
+
+- **Aufbewahrungspläne pro Kategorie**, an gesetzliche Pflichten angebunden — und durch Löschungsjobs durchgesetzt, nicht durch Erinnerung.
+- **Löschung muss propagieren:** Primär-Speicher, Replikate, Backups (via Ablauf oder Crypto-Shredding), Caches, Such-Indizes, Kopien bei Dienstleistern.
+- **Löschung verifizieren**, wo Rechte es verlangen (DSGVO-Löschung): eine Löschung, die still in einem Backup fehlschlägt, ist ein Verstoß auf Zeit.
+- **Crypto-Shredding** — die Zerstörung des Schlüssels — ist oft der einzige praktische Weg, verschlüsselte Daten in Backups zu löschen. Siehe [Kryptografische Grundlagen](/cybersecurity/de/identity/cryptography/).
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- „Zur Sicherheit“ erheben — jedes unnötige Feld ist Breach-Fläche und Aufbewahrungs-Schulden.
+- Daten in einem Wiki klassifizieren, aber nichts durchsetzen: das Label existiert, die Kontrollen nicht.
+- Logs, Backups und Analytik-Kopien als außerhalb des Datenschutz behandelt — sie sind die Daten, nur mit schwächeren Kontrollen.
+- Produktionsdaten in Non-Prod-Umgebungen, unmaskiert, „weil es einfacher zu debuggen ist“.
+- Löschung, die Backups, Replikate und Exporte bei Dienstleistern vergisst.
+- Annehmen, Verschlüsselung allein erfülle Privacy: Schlüsselkontrolle, Zugriff und Aufbewahrung sind die andere Hälfte.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [DSGVO — Datenschutz-Grundverordnung](https://dsgvo-gesetz.de/) — die europäische Rechts-Baseline (Artikel 5, 25, 32 sind der sicherheitsrelevante Kern).
+- [NIST SP 800-122 — Guide to Protecting the Confidentiality of PII](https://csrc.nist.gov/pubs/sp/800/122/final) — der Kontrollkatalog hinter vielen DLP-Programmen.
+- [OWASP ASVS 5.0 — V9 (Daten-Schutz)](https://owasp.org/www-project-application-security-verification-standard/) — Datenanforderungen auf Anwendungsebene.

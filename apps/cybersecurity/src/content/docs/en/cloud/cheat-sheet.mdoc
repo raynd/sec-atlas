@@ -1,0 +1,84 @@
+---
+slug: en/technical-security/cloud-cheat-sheet
+title: Cloud Security — Cheat Sheet
+description: "Practical quick reference for cloud security: identity and access, configuration and exposure, workload protection, data and logging."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is an operational reference for cloud security: the rules for cloud identity, configuration baselines, workload protection, data handling and audit logging. Every point links to the guide that explains it. The [Quick Dive](/cybersecurity/en/technical-security/cloud-quick-dive/) introduces the *why* behind these controls.
+
+## Core principles
+
+- **Identity is the perimeter.** The cloud API is the attack surface; every credential is a potential breach.
+- **Shared responsibility is per service.** Verify the line for each service model instead of trusting one diagram.
+- **Configuration is code.** Baseline it, scan it, guardrail it — and review automated controls like any other code.
+- **Assume any single account can fall.** Segment so the blast radius stays small.
+- **Log the control plane everywhere.** Audit trails are evidence and detection in one.
+
+## Identity and access
+
+- Use individual named identities; never share admin credentials. See [Identity overview](/cybersecurity/en/identity/overview/).
+- Enforce MFA on all human identities, especially root/break-glass accounts; protect break-glass with monitoring and alerts on use.
+- Grant least privilege with roles and policies; review standing admin access on a schedule and revoke what is unused.
+- Prefer workload identities and short-lived credentials (instance roles, OIDC federation) over embedded long-lived keys. See [CI/CD security](/cybersecurity/en/devsecops/cicd-security/).
+- Block public cross-account access by default; every trust relationship is an invitation — scope it to one account and one role.
+- Analyze effective permissions regularly; "granted" and "used" are different lists.
+
+## Configuration and exposure
+
+- Block public storage at the organization level, not per bucket; scan continuously for public exposure. See [Cloud Security](/cybersecurity/en/technical-security/cloud-security/).
+- Harden defaults against a benchmark (for example CIS cloud benchmarks) and track drift.
+- Restrict management interfaces: no public console/API access from anywhere; use private endpoints and allowlisted networks where possible.
+- Enforce encryption at rest and in transit with customer-managed keys where the data classification requires it; control key rotation and revocation. See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+- Manage infrastructure as code with review, and scan templates before deploy — but protect the deploy credentials themselves.
+- Guardrail the worst cases organization-wide: wildcard IAM policies, unencrypted storage, public databases, disabled audit logging.
+
+## Workloads and networks
+
+- Segment workloads by trust and environment; do not let dev, staging and production share networks or identities. See [Network defense](/cybersecurity/en/network/network-defense/).
+- Harden instance metadata access (IMDSv2 or equivalent) to blunt SSRF credential theft. See [SSRF](/cybersecurity/en/backend/ssrf/).
+- Run containers and Kubernetes to baseline: non-root, read-only filesystems, restricted admission, network policies. See [Container security](/cybersecurity/en/devsecops/container-security/).
+- Patch and rebuild continuously; cloud workloads age fast and image inventories go stale. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- Restrict egress from workloads; outbound connections to attacker infrastructure are how exfiltration and callbacks happen.
+
+## Data and logging
+
+- Know where sensitive data lives, including in logs, backups and provider integrations. Apply classification and retention rules. See [Data protection](/cybersecurity/en/identity/data-protection/).
+- Enable audit logs (management plane) and workload logs everywhere; ship them to a separate, access-controlled account.
+- Alert on high-signal events: root login, IAM policy changes, public exposure changes, log disabling, unusual API volume.
+- Test backup and recovery against realistic dependencies — a completed backup job is not a recovery.
+- Plan exit: data export, credential rotation, service retirement. Provider lock-in is an availability and security decision.
+
+## Avoid these mistakes
+
+- One admin credential for everything, "because the scripts need it".
+- Trusting provider certifications to cover your tenant configuration.
+- Public storage "for testing" that outlives the test.
+- Audit logs in the same account as the workloads they describe.
+- Assuming the provider patches your managed service's configuration — they patch the platform, not your settings.
+
+## Verification reminders
+
+- Can you list every cloud account, subscription and project you operate today?
+- When did you last review standing admin permissions and unused roles?
+- Are audit logs enabled, centralized and protected in a separate account?
+- Can you revoke a compromised credential fleet-wide in minutes?
+
+## Related deep dives
+
+- [Cloud Security](/cybersecurity/en/technical-security/cloud-security/) — shared responsibility, identity, configuration, data and resilience in depth.
+- [Identity overview](/cybersecurity/en/identity/overview/) — IAM, federation, MFA and authentication protocols.
+- [Container security](/cybersecurity/en/devsecops/container-security/) — images, registries and Kubernetes runtime controls.
+- [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/) — cloud-specific response: revoke, snapshot, hunt persistence.
+
+## Authoritative references
+
+- [CIS Cloud Benchmarks](https://www.cisecurity.org/cis-benchmarks) — the configuration baselines most cloud audits use.
+- [NIST SP 800-210 — General Access Control Guidance for Cloud Systems](https://csrc.nist.gov/pubs/sp/800/210/final) — access control across service models.
+- [AWS Security Reference Architecture / Azure / GFC guidance](https://docs.aws.amazon.com/prescriptive-guidance/latest/identity-management/guidelines.html) — provider-specific reference architectures.
+- [CSA Cloud Controls Matrix](https://cloudsecurityalliance.org/research/cloud-controls-matrix/) — the cross-provider control framework.

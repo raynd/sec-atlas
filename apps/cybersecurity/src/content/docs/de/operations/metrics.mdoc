@@ -1,0 +1,75 @@
+---
+slug: de/security-operations/metrics
+title: Sicherheitsmetriken und Reporting
+description: Welche Sicherheitsmetriken tatsächlich Entscheidungen informieren, wie man Erkennungs- und Reaktionsqualität misst und wie man operativen Sicherheitsbetrieb ohne Vanity-Zahlen an die Führung meldet.
+sidebar:
+  order: 7
+  label: Sicherheitsmetriken
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Security Operations – Quick Dive](/cybersecurity/de/security-operations/quick-dive/) erklärt, welche Aktivitäten gemessen werden.
+- **Abwehr:** [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/) produziert die Ereignisse, die die Metriken zusammenfassen.
+- **Kontext:** [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) ist die Quelle der Behebungs-Metriken.
+{% /related-concepts %}
+
+Sicherheitsmetriken beantworten für die Menschen, die das Programm finanzieren und steuern, eine Frage: **Wird Sicherheit besser — und wo nicht?** Die meisten Metrik-Programme scheitern daran, dass sie Aktivität statt Ergebnis messen — Alert-Zahlen, geschlossene Tickets, durchgeführte Scans —, was beschäftigt aussieht und nichts sagt. Nützliche Metriken beschreiben Erkennungsabdeckung, Reaktionsgeschwindigkeit, Altern von Behebungen und Risikoreduktion, und jede muss auf eine Entscheidung münden, die jemand tatsächlich trifft.
+
+{% aside type="tip" title="TL;DR" %}
+- **Ergebnisse messen, nicht Aktivität.** „10.000 Alerts bearbeitet“ sagt nichts; „kritische Incidents in unter 4 Stunden eingedämmt, 92 % der Zeit“ sagt alles.
+- **MTTD und MTTR sind die Schlagzahlen** — nach Schwere aufgeteilt, über Quartale getrendet.
+- **Abdeckung schlägt Volumen.** Erkennungsabdeckung gegen eine Bedrohungs-Taxonomie zeigt, was du heute nicht sehen würdest.
+- **Jede Metrik braucht einen Owner und eine Entscheidung.** Wenn niemand anders danach handelt, lösche sie.
+- **Risiko melden, nicht Rauschen.** Die Führung braucht Trend und Top-Risiken, keine Dashboards.
+{% /aside %}
+
+## Die Metrik-Familien, die zählen
+
+| Familie | Frage | Beispielmetriken |
+| --- | --- | --- |
+| **Erkennung** | Würden wir es sehen? | Erkennungsabdeckung vs ATT&CK-Techniken; mittlere Erkennungszeit (MTTD) nach Schwere; False-Positive-Rate pro Erkennung |
+| **Reaktion** | Wie schnell und gut reagieren wir? | MTTR nach Schwere; Eindämmungszeit; Anteil der Incidents mit abgeschlossenem Post-Incident-Review |
+| **Behebung** | Werden Schwächen tatsächlich behoben? | Alter kritischer/hoher Befunde; SLA-Einhaltung; Retest-Bestehensrate |
+| **Prävention & Posture** | Schrumpft die Angriffsfläche? | MFA-Abdeckung; Endpoint-Verschlüsselungsrate; Anteil der Dienste mit signierten Deployments; Trend der Phishing-Simulations-Fehlschläge |
+| **Programmgundheit** | Ist das Team nachhaltig? | Alter der Alert-Queue; Analysten-Auslastung; Schulungs-Abschlussquote |
+
+## MTTD und MTTR: wie man sie ehrlich misst
+
+- **Definiere zuerst die Zeitstempel.** MTTD läuft vom „ersten beobachtbaren Zeichen“ (nicht ab dem Moment, in dem ein Analyst es geöffnet hat) bis zum „bestätigten Incident“. MTTR läuft von der Bestätigung bis zur Eindämmung (oder bis zur vollständigen Behebung — wähle eines und sage es).
+- **Nach Schwere aufteilen.** Ein Durchschnitt über alle Incidents verdeckt, dass kritische langsam und Rauschen schnell sind. Pro Klasse melden.
+- **Trenden, nicht Momentaufnahmen.** Eine Quartalszahl ist ein Datenpunkt; vier Quartale Trend sind eine Geschichte.
+- **Vorsicht vor Gaming.** Wenn MTTR das einzige Ziel ist, dämmt das Team flach ab, um Tickets schnell zu schließen. Koppel Geschwindigkeitsmetriken mit Qualitätssignalen (Re-Open-Rate, Befunde aus Post-Incident-Reviews).
+
+## Abdeckung: die Metrik, die die meisten Teams überspringen
+
+Abdeckung fragt: *von den Techniken, die unser Bedrohungsmodell für relevant hält, welche würden wir heute tatsächlich erkennen?* Mappe deine Erkennungen gegen [MITRE ATT&CK](https://attack.mitre.org/) (oder deine Bedrohungs-Taxonomie der Wahl), markiere, was abgedeckt ist, und verfolge die Lücken als Backlog. Das verwandelt „wir haben ein SIEM“ in „wir würden Ransomware-Staging, Credential Dumping und Data Staging sehen — und diese fünf anderen Dinge nicht“. Siehe [Security Operations – Cheat Sheet](/cybersecurity/de/security-operations/cheat-sheet/).
+
+## Schwachstellen-Alter: das Truthserum der Behebung
+
+- **Alter nach Schwere:** die Tage-bis-Fix für kritische Befunde, die als [known exploited](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) gelistet sind, ist die Zahl, die alle beunruhigen sollte.
+- **SLA-Einhaltung, nicht Zählungen:** „95 % der kritischen innerhalb von 7 Tagen behoben“ schlägt „412 Schwachstellen behoben“.
+- **Retests verfolgen:** ein Fix, der die Verifikation nicht besteht, ist kein Fix. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+
+## Reporting an die Führung
+
+- **Eine Seite, drei Abschnitte:** Trend (werden wir besser?), Top-Risiken (was ist unbehoben und warum), Bedarfe (was musst du entscheiden oder finanzieren).
+- **In Geschäftssprache übersetzen:** nicht „17 CRITICAL CVEs offen“, sondern „zwei kundenorientierte Dienste tragen eine bekannte, ausgenutzte Schwachstelle; Behebungs-ETA ist Freitag“.
+- **Ein stabiles Rahmenwerk als Gerüst nutzen** — zum Beispiel die Funktionen von NIST CSF 2.0 (Govern, Identify, Protect, Detect, Respond, Recover) — damit Trends über Quartale und Teams hinweg vergleichbar sind.
+- **Rohe Alert- oder Ticket-Mengen nie als Erfolg melden.** Sie messen Beschäftigung. Wenn eine Zahl keine Entscheidung ändern kann, gehört sie nicht in den Bericht.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Dashboards mit 40 Widgets und ohne Owner — Dekoration, keine Messung.
+- Messen, was leicht zu zählen ist (Scans, Alerts, Tickets) statt was schwer aber wahr ist (Abdeckung, Eindämmungsqualität).
+- Über alle Schweregrade mitteln, bis kritische im Mittel untergehen.
+- Einmal im Jahr melden statt monatlich mit Quartals-Trends.
+- Metriken zu einem Schuldzuweisungsinstrument verkommen lassen; sie existieren zum Steuern, nicht zum Bestrafen.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [NIST CSF 2.0](https://www.nist.gov/cyberframework) — die Funktionsstruktur, der die meisten Sicherheits-Metrik-Rahmenwerken folgen.
+- [CISA — Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) — der Priorisierungs-Input für Behebungs-Metriken.
+- [FIRST EPSS](https://www.first.org/epss/) — Exploit-Prediction-Daten hinter intelligenterer Priorisierung.
+- [MITRE ATT&CK](https://attack.mitre.org/) — die Taxonomie, gegen die Erkennungsabdeckung gemappt wird.

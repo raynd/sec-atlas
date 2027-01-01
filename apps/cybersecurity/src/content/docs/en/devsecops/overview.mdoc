@@ -1,0 +1,52 @@
+---
+slug: en/devsecops/overview
+title: DevSecOps and Software Supply Chain
+description: "Orientation for DevSecOps: how security moves into software delivery — secure SDLC, security testing, CI/CD, containers, artifact integrity and vulnerability management."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+**DevSecOps** makes security part of how software is built, tested, released and operated, instead of a gate at the end. It combines the secure SDLC, automated security testing, pipeline and build security, container and artifact integrity, and vulnerability management into one delivery process. The software supply chain is where much of the risk concentrates: a single compromised dependency, build step or auto-update can reach every system that consumes it.
+
+The stakes are concrete: **Software Supply Chain Failures is A03:2025** in the OWASP Top 10, and some of the most damaging breaches of recent years — SolarWinds, Log4Shell, xz/liblzma — started in the supply chain, not in application code.
+
+{% cardgrid %}
+{% linkcard title="Quick Dive" href="/cybersecurity/en/devsecops/quick-dive/" description="Understand the essentials in 10–15 minutes." /%}
+{% linkcard title="Cheat Sheet" href="/cybersecurity/en/devsecops/cheat-sheet/" description="Find answers quickly: pipeline, dependencies, artifacts, containers." /%}
+{% linkcard title="Security Checklist" href="/cybersecurity/en/devsecops/checklist/" description="Verify design, build, deployment and operation." /%}
+{% /cardgrid %}
+
+## What DevSecOps covers
+
+- **Secure SDLC** — security activities in every phase, from requirements to retirement. See [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/).
+- **Security testing** — SAST, DAST, SCA and how to run them without drowning in noise. See [Application security testing](/cybersecurity/en/devsecops/application-security-testing/).
+- **CI/CD and build pipeline security** — protecting the machines and credentials that ship your code. See [CI/CD security](/cybersecurity/en/devsecops/cicd-security/).
+- **Container security** — images, registries and runtime. See [Container security](/cybersecurity/en/devsecops/container-security/).
+- **SBOM and artifact integrity** — knowing what you ship and proving it. See [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- **Vulnerability management** — from CVE to verified fix. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- **Incident response** — the canonical response process. See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+
+## Main threats
+
+| Threat | In one line | Deep dive |
+| --- | --- | --- |
+| Compromised dependency or update | Malicious code enters through a trusted package or auto-update | [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/) |
+| CI/CD pipeline compromise | Build systems and their credentials are the high-value target | [CI/CD security](/cybersecurity/en/devsecops/cicd-security/) |
+| Vulnerable or misconfigured containers | Base image flaws, secrets in layers, container escape | [Container security](/cybersecurity/en/devsecops/container-security/) |
+| Unaddressed known vulnerabilities | CVEs pile up without owners, SLAs or verification | [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) |
+| Security testing gaps | Vulnerabilities ship because nothing looks for them | [Application security testing](/cybersecurity/en/devsecops/application-security-testing/) |
+
+## Scope
+
+**In scope:** the software delivery process — secure development lifecycle, security testing, build and release pipelines, dependencies and artifacts, container platforms, and the vulnerability and incident processes that surround them.
+
+**Out of scope:** the code itself ([Application Security](/cybersecurity/en/application-security/overview/)), the infrastructure it runs on ([Cloud Security](/cybersecurity/en/technical-security/cloud-security/)), and ongoing operations ([Cybersecurity Operations](/cybersecurity/en/security-operations/overview/)). The boundaries blur: a container escape is both a pipeline and an operations problem.
+
+## What to learn first
+
+1. [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/) — the process frame everything else hangs on.
+2. [Application security testing](/cybersecurity/en/devsecops/application-security-testing/) — what SAST, DAST and SCA actually catch.
+3. [CI/CD security](/cybersecurity/en/devsecops/cicd-security/) — the pipeline is now a primary attack target.
+4. [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) — turning CVE data into prioritized, verified fixes.
+5. [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/) — knowing and proving what you ship.

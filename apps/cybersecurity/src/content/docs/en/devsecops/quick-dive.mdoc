@@ -1,0 +1,67 @@
+---
+slug: en/devsecops/quick-dive
+title: DevSecOps — Quick Dive
+description: "Understand DevSecOps and software supply chain security in 10–15 minutes: pipeline security, dependency management, security testing, SBOM and artifact integrity."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of DevSecOps and software supply chain security: the vocabulary, the mental model (security as part of delivery, not a gate), the threats that matter most, and the controls that stop them. It is an orientation, not a reference — every topic links to a deeper explanation.
+
+## Key terms
+
+| Term | Meaning |
+| --- | --- |
+| **Shift left** | Moving security activities earlier into the SDLC, where changes are cheap. Not "everywhere at once", but earlier by default. |
+| **SAST** | Static application security testing: analyzes source code or binaries without executing them. Finds injection patterns, dangerous APIs, hardcoded secrets. |
+| **DAST** | Dynamic application security testing: attacks a running application from the outside. Finds runtime issues SAST cannot see, such as authentication flaws and server configuration. |
+| **SCA** | Software composition analysis: matches your dependencies against vulnerability databases (CVE, OSV) and license data. |
+| **SBOM** | Software bill of materials: a machine-readable inventory of everything that went into a build (SPDX, CycloneDX). |
+| **Provenance / SLSA** | Verifiable evidence of how an artifact was built, by which system, from which source. SLSA defines maturity levels. |
+| **Artifact signing** | Cryptographic signatures (Sigstore, cosign) that let consumers verify an artifact's origin and integrity. |
+| **Dependency confusion** | An attack where a public package shadows an internal one by name, so the build pulls the attacker's code. |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **The pipeline is a production system.** It has credentials, network access and deploy rights; treat it with the same rigor as what it builds.
+2. **Verify, don't trust.** Sign artifacts, verify signatures and provenance at deploy time; pin dependencies and CI actions by hash.
+3. **Automate the checks humans skip.** SAST and SCA on every pull request, provenance on every build — manual security review does not scale.
+4. **Least privilege everywhere.** Pipeline jobs, build containers, cloud roles and registry access each get the minimum they need.
+5. **Know what you ship.** Without an SBOM you cannot answer "are we affected by CVE X?" in minutes instead of days.
+{% /key-takeaway %}
+
+## Threats that matter most
+
+| Threat | Impact | Primary defense |
+| --- | --- | --- |
+| Compromised dependency or update (Log4Shell, xz) | Every downstream system inherits the flaw | SCA, SBOM, pinned versions, provenance |
+| CI/CD compromise (malicious action, stolen token) | Attacker ships code through your trusted pipeline | Pinned actions, OIDC, ephemeral runners, egress control |
+| Secrets in repositories or build logs | Credentials leak, systems fall over | Secret scanning, vaults, short-lived credentials |
+| Vulnerable base images and containers | Known CVEs enter production | Image scanning, minimal images, patch SLAs |
+| Unsigned, unverifiable artifacts | You cannot prove what runs in production | Signing (Sigstore/cosign), admission control |
+
+## Typical vulnerabilities and defenses
+
+- **Unpinned CI actions and dependencies.** `uses: some-action@main` or `^1.2.3` ranges let upstream changes into your build silently. Pin by full-length commit SHA or hash; automate updates through reviewed pull requests. See [CI/CD security](/cybersecurity/en/devsecops/cicd-security/).
+- **Over-privileged pipeline tokens.** A build job with write access to every registry and cloud account turns any build compromise into a fleet-wide one. Scope tokens per job; use OIDC federation instead of long-lived keys.
+- **Secrets in build logs and images.** `ENV API_KEY=...` or `echo $TOKEN` in a step leaks credentials into layers and logs. Use masked secrets, handle build args with care, and scan images. See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+- **No provenance verification at deploy.** Signing is pointless if the cluster accepts anything. Enforce signature and provenance checks at admission with policy engines. See [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Treating DevSecOps as "add scanners" — tools without triage, ownership and SLAs produce noise, not security.
+- Blocking every build on every finding — teams route around gates that fire constantly; prioritize by exploitability (EPSS, KEV) instead.
+- Generating an SBOM and never consuming it — the value is in matching it against vulnerability data when the next CVE drops.
+- Trusting the internal network — pipelines and build systems are reachable from everywhere your code runs; assume breach.
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/devsecops/cheat-sheet/) — operational reference for pipeline, dependency and artifact controls.
+- [Security Checklist](/cybersecurity/en/devsecops/checklist/) — verify your delivery process stage by stage.
+- [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/) — the full process frame with tool categories.
+- [CI/CD security](/cybersecurity/en/devsecops/cicd-security/) — deep dive into pipeline threats and hardening.
+- [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) — from CVE to verified fix.

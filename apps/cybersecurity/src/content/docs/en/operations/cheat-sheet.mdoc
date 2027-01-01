@@ -1,0 +1,91 @@
+---
+slug: en/security-operations/cheat-sheet
+title: Security Operations — Cheat Sheet
+description: "Practical quick reference for security operations: telemetry and logging, detection engineering, alert triage, incident handling and operational metrics."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is an operational reference for security operations: the rules for collecting telemetry, writing detections, triaging alerts, handling incidents and measuring whether any of it works. Every point links to the guide that explains it. The [Quick Dive](/cybersecurity/en/security-operations/quick-dive/) introduces the *why* behind these controls.
+
+## Core principles
+
+- **You cannot defend what you cannot see.** Coverage of logs, audit trails and endpoint telemetry comes before detection rules.
+- **Alerts are a budget.** Every alert costs analyst attention; protect the channel from noise.
+- **Triage is a decision, not a feeling.** Every alert ends closed, accepted or escalated — with evidence.
+- **Detections are code.** They have owners, tests and reviews; they rot when nobody maintains them.
+- **Every incident feeds back.** Reviews produce detections, playbooks and fixes, or the incident repeats.
+
+## Telemetry and logging
+
+- Collect authentication logs, cloud audit trails, endpoint telemetry and application errors from every system that matters. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- Log security-relevant events with a consistent schema: who, what, when, from where, with what result.
+- Protect log integrity: append-only storage, access control, and separation of duties between operators and auditors.
+- Never log secrets, tokens or full personal data — logs become the second copy of everything. See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+- Time-sync every source; investigations die on skewed clocks.
+
+## Detection engineering
+
+- Start detections from your top threats and past incidents, not from a vendor rule pack. See [Threat actors & hats](/cybersecurity/en/fundamentals/threat-actors/).
+- Write each detection as code: versioned, reviewed, tested against known-bad examples.
+- Track detection coverage against a threat taxonomy (for example MITRE ATT&CK) to find the gaps.
+- Tune relentlessly: every detection with a high false-positive rate gets fixed or removed, not tolerated.
+- Record why a detection exists — the comment saves the next analyst.
+
+## Alert triage
+
+- Define severity classes with response expectations before the first alert arrives.
+- Enrich automatically: asset criticality, user role, geolocation, threat intel context.
+- Close false positives with a reason code; the codes feed detection tuning.
+- Escalate on evidence, not on fear — and never leave an alert in "watching" state.
+- Automate the first mile: known-good allowlists, auto-collection of context, auto-closure of provably-false alerts.
+
+## Incident handling
+
+- Follow the documented process: [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/) — preparation, detection, containment, eradication, recovery, lessons learned.
+- Declare severity early and communicate on a fixed cadence; silence breeds panic.
+- Preserve evidence before you remediate: volatile data first, then disk, then memory if needed. See [Digital forensics](/cybersecurity/en/security-operations/forensics/).
+- Contain with a plan: isolating a host is reversible-ish; deleting the wrong log is not.
+- Hold a blameless post-incident review within days, with concrete action owners.
+
+## Metrics that matter
+
+- **MTTD and MTTR** per severity class — the headline numbers. See [Security metrics](/cybersecurity/en/security-operations/metrics/).
+- **Detection coverage** against your threat taxonomy — what would you not see today?
+- **False-positive rate** per detection — the noise tax on your team.
+- **Vulnerability age** for critical findings — see [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- Avoid vanity metrics: alert volume and ticket counts measure busyness, not security.
+
+## Avoid these mistakes
+
+- Tooling first, process never — a SOC without playbooks is an alert-reading job.
+- Letting detections age: last year's rules miss this year's TTPs.
+- No off-hours plan: incidents do not respect business hours.
+- Forensics as an afterthought — evidence lost on day one is gone forever.
+- Reporting activity instead of outcomes to leadership.
+
+## Verification reminders
+
+- Can you list the systems whose logs you do not collect today?
+- When was the last time a detection was tested against a known-bad example?
+- Can you show MTTD/MTTR for the last quarter, by severity?
+- Does every alert type have a playbook, and was it exercised in the last year?
+
+## Related deep dives
+
+- [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/) — the full response process and SOC structure.
+- [Digital forensics](/cybersecurity/en/security-operations/forensics/) — evidence handling, volatile data and investigation.
+- [Security metrics](/cybersecurity/en/security-operations/metrics/) — measurement frameworks and reporting.
+- [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/) — the telemetry foundation.
+- [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) — from CVE to verified fix.
+
+## Authoritative references
+
+- [NIST SP 800-61r3 — Computer Security Incident Handling Guide](https://csrc.nist.gov/pubs/sp/800/61/r3/final) — the incident lifecycle model.
+- [MITRE ATT&CK](https://attack.mitre.org/) — the adversary TTP taxonomy detections map to.
+- [CISA — Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) — what to defend against first.
+- [BSI — IT-Notfallhandbuch](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Cyber-Sicherheitshinweise/IT-Notfallhandbuch/it-notfallhandbuch_node.html) — German incident response guidance.

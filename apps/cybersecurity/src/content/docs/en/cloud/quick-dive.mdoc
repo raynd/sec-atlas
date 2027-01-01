@@ -1,0 +1,69 @@
+---
+slug: en/technical-security/cloud-quick-dive
+title: Cloud Security — Quick Dive
+description: "Understand cloud security in 10–15 minutes: shared responsibility, cloud identity, configuration and exposure, workload protection and the incidents that keep happening."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of cloud security: the vocabulary, the mental model (identity and configuration are the new perimeter), the misconfigurations that cause most incidents, and the controls that prevent them. It is an orientation, not a reference — every topic links to a deeper explanation.
+
+## Key terms
+
+| Term | Meaning |
+| --- | --- |
+| **Shared responsibility** | The provider secures the cloud (facilities, hypervisor); you secure everything *in* the cloud (identity, data, configuration, code). The line moves with the service model. |
+| **IaaS / PaaS / SaaS** | Infrastructure, platform and software as a service. The more managed the service, the more responsibility shifts to the provider — but your identity, data and configuration stay yours. |
+| **Control plane vs data plane** | The control plane manages resources (APIs, consoles, IAM); the data plane carries your workloads and data. Compromising the control plane compromises everything. |
+| **Tenant / subscription / project** | The isolation boundary for accounts, billing and blast radius. Most cross-tenant incidents start with a credential that spans boundaries. |
+| **IAM role / policy** | The permission system: roles are assumed identities, policies are allow/deny statements. Over-permissive policies are the cloud's most common misconfiguration. |
+| **Metadata service** | The instance-local endpoint (often 169.254.169.254) that hands out temporary credentials. SSRF against it is a classic cloud takeover path. |
+| **Guardrails** | Organization-wide policies (SCP, Azure Policy, GCP org policies) that no single account can opt out of — the difference between guidelines and law. |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **Identity is the perimeter.** In the cloud, the API is everything; a stolen credential with a broad role *is* a breach. Least privilege and short-lived credentials beat network perimeter thinking.
+2. **Know your shared responsibility line per service.** IaaS vs PaaS vs SaaS moves work — but never your identities, your data or your configuration mistakes.
+3. **Configuration is code, and code has bugs.** Public storage buckets, open security groups and wildcard IAM policies are the cloud's most common breaches. Baseline, scan and guardrail them.
+4. **Assume breach of any single account.** Segment tenants and subscriptions so one compromised credential cannot reach everything; guardrails make this structural, not aspirational.
+5. **Log the control plane.** Cloud audit trails (CloudTrail, Activity Log, Cloud Audit Logs) are your evidence and your detection source — enable them everywhere, protect them, alert on them.
+{% /key-takeaway %}
+
+## Where cloud incidents actually come from
+
+| Failure mode | Example | Primary defense |
+| --- | --- | --- |
+| Publicly exposed storage | Bucket with public read holding customer data | Account-wide public-access block, continuous config scanning |
+| Over-permissive IAM | Role with wildcard actions, or a trust policy any account can assume | Least-privilege policies, permission boundaries, access analysis |
+| Leaked long-lived keys | Access key in a repo, log or image | Short-lived credentials (OIDC, instance roles), secret scanning, auto-rotation |
+| SSRF to metadata service | Web flaw tricks server into fetching cloud credentials | Hardened metadata mode (IMDSv2), egress controls, patching |
+| Compromised CI/CD to cloud | Pipeline credential deploys attacker code | OIDC federation, scoped deploy roles, provenance verification |
+| Misconfigured Kubernetes | Public API server, privileged pods, default service accounts | Baselines (CIS), admission policies, network policies |
+
+## The cloud security workflow
+
+1. **Inventory.** Accounts, subscriptions, projects, identities, exposed endpoints, data stores. You cannot secure what you cannot list.
+2. **Baseline.** Approved configurations (CIS benchmarks, provider defaults hardened), enforced as code where possible.
+3. **Guardrail.** Organization-level policies that block the worst configurations cluster-wide — public buckets, wildcard IAM, unencrypted storage.
+4. **Detect.** Audit logs centralized, alerting on the high-signal events: root login, IAM changes, public exposure, unusual API volume. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+5. **Respond.** Cloud-specific IR: revoke sessions and keys, snapshot before remediation, check for persistence (new roles, keys, functions). See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Treating the cloud as "someone else's security problem" because it is managed — managed infrastructure still has your identities, data and configuration.
+- One giant admin credential "for convenience", used by scripts and humans alike.
+- Relying on the provider's compliance certifications to cover your configuration — they certify the platform, not your tenancy.
+- Public-by-default storage "for testing", left public in production.
+- No audit logs, or logs in the same account as the workloads — an attacker with account access deletes the evidence.
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/technical-security/cloud-cheat-sheet/) — operational reference for identity, configuration, workloads and data.
+- [Security Checklist](/cybersecurity/en/technical-security/cloud-checklist/) — verify your cloud posture stage by stage.
+- [Cloud Security](/cybersecurity/en/technical-security/cloud-security/) — the full section guide: shared responsibility, identity, configuration, data, resilience.
+- [Container security](/cybersecurity/en/devsecops/container-security/) — the workload layer most cloud teams run.
+- [Identity overview](/cybersecurity/en/identity/overview/) — IAM, federation and authentication protocols in depth.

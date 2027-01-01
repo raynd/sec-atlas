@@ -1,0 +1,81 @@
+---
+slug: en/devsecops/application-security-testing
+title: Application security testing (SAST, DAST, SCA)
+description: What static, dynamic and composition analysis each catch, how to run them in CI without drowning in noise, and how to triage findings into real remediation.
+sidebar:
+  order: 6
+  label: Application security testing
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/) places testing in the delivery process.
+- **Defense:** [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) turns findings into prioritized, verified fixes.
+- **Context:** [Backend Security](/cybersecurity/en/backend/overview/) explains the vulnerability classes these tools look for.
+{% /related-concepts %}
+
+Application security testing is the automated search for weaknesses in code and dependencies before attackers — or auditors — find them. No single tool finds everything: **SAST** reads code without running it, **DAST** attacks a running application, **SCA** audits the third-party components you did not write. Used together, with triage and ownership, they cover most of the automated-detection surface; used as unchecked scanners, they produce noise that trains teams to ignore alerts.
+
+{% aside type="tip" title="TL;DR" %}
+- **SAST** finds injection patterns, dangerous APIs and hardcoded secrets in source — run it on every pull request.
+- **DAST** finds authentication, session and configuration flaws in a running instance — run it against staging on a schedule.
+- **SCA** matches dependencies against CVE/OSV data — most of your codebase is other people's software, so this is often the highest-yield check.
+- Prioritize by **exploitability** (EPSS, CISA KEV, reachability), not raw severity; track mean time to remediate, not finding counts.
+- Suppress only with a **documented, reviewed justification** — never silently.
+{% /aside %}
+
+## What each type covers
+
+| Type | Sees | Catches well | Misses |
+| --- | --- | --- | --- |
+| **SAST** (static) | Source code, bytecode | Injection sinks, dangerous APIs, hardcoded secrets, insecure crypto usage | Runtime behavior, auth logic, configuration, business logic |
+| **DAST** (dynamic) | Running application from outside | Auth flaws, session issues, server config, reflected XSS, exposed panels | Code paths not reachable from the outside, internal logic |
+| **SCA** (composition) | Dependency tree and manifests | Known CVEs in third-party components, license problems, abandoned packages | Vulnerabilities in your own code, transitive risks SCA cannot model |
+| **IAST** (interactive) | Application from inside, during testing | Combines SAST precision with DAST context (agent-based) | Requires instrumented test runs; not a replacement for the others |
+
+## SAST: static analysis
+
+SAST parses code and looks for patterns: string-concatenated SQL, `exec` with user input, `innerHTML` assignments, hardcoded credentials, weak cipher suites. Modern engines build a call graph and track data flow from sources to sinks, which cuts false positives dramatically compared to regex rules.
+
+- **Where it runs:** pre-commit hooks (fast subset) and CI on every pull request (full scan).
+- **Tuning:** start with the rules mapped to your top risks (OWASP Top 10, CWE Top 25) rather than enabling everything; add custom rules for framework-specific pitfalls.
+- **Hardcoded secrets** are a special case: secret scanning is cheap, high-signal and should block merges. See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+
+## DAST: dynamic analysis
+
+DAST drives a running application the way an attacker would: crawls endpoints, fuzzes parameters, replays requests with modified tokens. It sees what SAST cannot — whether authentication actually fails closed, whether security headers are set, whether a staging instance leaks debug output.
+
+- **Where it runs:** against a deployed staging environment, on a schedule and after significant changes; authenticated scans with seeded test accounts find more than anonymous crawls.
+- **Care:** DAST is noisy by nature and can be disruptive — never point it at production, and rate-limit scans so they do not look like a DoS to your own monitoring. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+
+## SCA: software composition analysis
+
+Most modern applications are mostly dependencies. SCA resolves the full dependency tree (including transitive packages), matches it against vulnerability databases (CVE via NVD, OSV, vendor advisories) and flags license and maintenance problems.
+
+- **Match, then verify:** a CVE match is a lead, not a verdict. Check reachability and whether the vulnerable code path executes in your usage — this is where VEX and reachability analysis earn their keep. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- **Prioritize with exploitability:** EPSS scores and the CISA KEV catalog separate "theoretically bad" from "being exploited now".
+- **Lockfiles matter:** scan the resolved tree, not declared ranges; a floating `^1.2.3` can pull a compromised release without any code change.
+
+## Running tests in CI without drowning
+
+1. **Fail on what you will fix.** Block merges on high-signal, actionable findings (hardcoded secrets, known exploited CVEs in reachable code); report the rest.
+2. **Own the triage.** Every finding class has an owner and an SLA; "the scanner found it" is not a workflow.
+3. **Track the right metric.** Mean time to remediate and coverage of critical paths — not raw finding counts, which reward noise.
+4. **Review suppression.** Every `nosec`/`.gitleaks.toml`/baseline entry is a decision; review them like code.
+5. **Feed the backlog.** Findings that survive triage become tickets with owners, not dashboard entries.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Enabling every rule and every scanner, then ignoring the output — coverage theater instead of risk reduction.
+- Treating "scanner green" as "secure": none of these tools find business logic flaws, design flaws or most access control bugs.
+- Letting DAST findings pile up without owners because they "look scary" but are low exploitability.
+- Scanning dependencies at declared versions instead of the resolved lockfile tree.
+- Using finding counts as a security KPI — it incentivizes generating noise.
+{% /warning-box %}
+
+## Further reading
+
+- [OWASP Testing Guide](https://owasp.org/www-project-web-security-testing-guide/) — manual and automated testing methodology.
+- [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/) — verification requirements, including secure build and test practices.
+- [NIST SP 800-218 (SSDF) — PW.7 and PW.8](https://csrc.nist.gov/pubs/sp/800/218/final) — review and test your code; run portable tooling.
+- [FIRST EPSS](https://www.first.org/epss/) — exploit prediction scores for prioritization.

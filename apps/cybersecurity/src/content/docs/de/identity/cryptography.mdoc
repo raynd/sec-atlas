@@ -1,0 +1,97 @@
+---
+slug: de/identity/cryptography
+title: Kryptografische Grundlagen
+description: Symmetrische und asymmetrische Verschlüsselung, Hashing, Signaturen, Schlüsselaustausch und Schlüsselmanagement — die Konzepte, die jede Sicherheitskontrolle voraussetzt, ohne die Implementierungsdetails.
+sidebar:
+  order: 2
+  label: Kryptografische Grundlagen
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Die CIA-Triade](/cybersecurity/de/fundamentals/cia-triad/) definiert Vertraulichkeit und Integrität, die die Kryptografie liefert.
+- **Praxis:** [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/) behandelt, wie man Krypto in Anwendungen richtig anwendet.
+- **Kontext:** [Identität – Überblick](/cybersecurity/de/identity/overview/) — PKI und Schlüsselmanagement untermauern jedes Authentifizierungsprotokoll.
+{% /related-concepts %}
+
+Die Kryptografie ist die einzige Kontrolle, die **Vertraulichkeit gegen einen Angreifer liefert, der deine Daten kopiert hat**. Alles andere — Zugriffskontrolle, Netzwerk-Segmentierung — setzt voraus, dass der Angreifer nicht lesen kann, was er nicht lesen soll. Krypto scheitert leise: ein gebrochener Algorithmus „funktioniert“ weiter, bis ihn jemand bricht, und ein geleakter Schlüssel macht jede Verschlüsselungsschicht um ihn herum dekorativ. Diese Seite behandelt die Konzepte; Implementierungs-Guidance lebt in [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+
+{% aside type="tip" title="TL;DR" %}
+- **Symmetrische Verschlüsselung** (AES-GCM) ist schnell und schützt Daten at rest und in Masse; das Problem ist die Schlüsselverteilung, nicht die Geschwindigkeit.
+- **Asymmetrische Verschlüsselung** (RSA, ECDSA, ECDH) löst die Schlüsselverteilung und ermöglicht Signaturen; sie ist langsam — nutze sie, um Schlüssel zu schützen, nicht Daten.
+- **Hashing ist nicht Verschlüsselung.** Einweg, feste Länge, kein Schlüssel: für Passwörter (mit langsamem KDF), Integrität und Commitments.
+- **Signaturen beweisen Herkunft und Integrität**, nicht Geheimhaltung. Jeder kann verifizieren; nur der Schlüsselhalter kann signieren.
+- **Schlüsselmanagement ist die eigentliche Sicherheit.** Algorithmus-Wahl ist weniger wichtig als Erzeugung, Speicherung, Rotation, Widerruf und Zerstörung.
+{% /aside %}
+
+## Die vier Primitiven
+
+| Primitiv | Was es tut | Schlüsselmaterial | Typische Nutzung |
+| --- | --- | --- | --- |
+| **Symmetrische Verschlüsselung** | Verwandelt Daten; derselbe Schlüssel verschlüsselt und entschlüsselt | Geteiltes Geheimnis | Daten at rest, Bulk-Transportverschlüsselung (AES-GCM, ChaCha20-Poly1305) |
+| **Asymmetrische Verschlüsselung** | Verschlüsselt mit öffentlichem Schlüssel, entschlüsselt mit privatem | Schlüsselpaar | Schlüsselaustausch, kleine Geheimnisse, hybride Schemata |
+| **Hashing** | Einweg-Fingerabdruck von Daten | Keiner | Passwort-Speicherung (mit KDF), Integritätsprüfung, Deduplizierung |
+| **Signaturen** | Beweisen, dass Daten vom Schlüsselhalter stammen und nicht verändert wurden | Schlüsselpaar | Software-Signierung, Zertifikate, JWTs, Audit-Logs |
+
+## Symmetrische Kryptografie
+
+Symmetrische Chiffren sind schnell genug für Disks und Netzwerke. Zwei Regeln dominieren:
+
+- **Nutze authentifizierte Verschlüsselung** (AES-GCM, ChaCha20-Poly1305). Sie liefert Vertraulichkeit *und* Integrität in einem Vorgang; rohes CBC oder ECB ohne MAC lädt zu Padding-Oracle- und Bit-Flipping-Angriffen ein. **A04:2025 (Cryptographic Failures)** im OWASP Top 10 umfasst genau diese Klasse von Missbrauch.
+- **Erfinde keine Modi.** Nur standardisierte, reviewte Konstruktionen. „Wir haben unser eigenes AES-und-HMAC-Hybrid gebaut“ ist, wie Protokolle sterben.
+
+Das harte Problem ist die **Schlüsselverteilung**: Wie bekommt die andere Seite den Schlüssel, ohne dass ein Angreifer ihn abfängt? Das lösen asymmetrische Kryptografie und Schlüsselaustausch.
+
+## Asymmetrische Kryptografie und Schlüsselaustausch
+
+Ein Schlüsselpaar teilt das Problem: der **öffentliche Schlüssel** darf frei geteilt werden; der **private Schlüssel** verlässt seinen Halter nie.
+
+- **Verschlüsselung:** Absender verschlüsselt mit dem öffentlichen Schlüssel des Empfängers; nur der private Schlüssel entschlüsselt. Genutzt für kleine Payloads und Key-Wrapping.
+- **Signaturen:** Halter signiert mit dem privaten Schlüssel; jeder verifiziert mit dem öffentlichen. Genutzt für Zertifikate, Code-Signing, JWTs.
+- **Schlüsselaustausch (ECDH, Diffie-Hellman):** Zwei Parteien leiten über einen offenen Kanal ein gemeinsames Geheimnis ab — selbst wenn ein Angreifer zusieht. So etabliert TLS symmetrische Schlüssel. Forward Secrecy (ephemerer Austausch, ECDHE) bedeutet, dass ein später leakender langlebiger Schlüssel vergangene Transporte nicht entschlüsselt.
+
+Hybrid ist das reale Muster: asymmetrischer Austausch etabliert einen symmetrischen Session-Schlüssel; symmetrische Kryptografie trägt die Daten. Das macht jeder TLS-Handshake.
+
+## Hashing: Passwörter, Integrität, Commitments
+
+- **Passwortspeicherung** braucht einen *langsamen*, gesalzenen Hash: Argon2id, scrypt oder bcrypt. Ein schneller Hash (MD5, SHA-256 allein) erlaubt es einem Angreifer mit der Datenbank, Milliarden Rateversuche pro Sekunde zu machen. Siehe [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/).
+- **Integrität** nutzt Hashes, um Änderung zu erkennen: Checksummen, Merkle-Bäume, signierte Manifeste. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- **HMAC** kombiniert einen Hash mit einem geteilten Schlüssel: Nachrichten-Authentifizierung, wenn beide Seiten dasselbe Geheimnis halten — die Basis von API-Signierung und vielen Token-Schemata.
+
+## PKI: Zertifikate und Vertrauen
+
+Public-Key-Kryptografie braucht einen Vertrauensanker: **Wer sagt, dass dieser öffentliche Schlüssel zu diesem Dienst gehört?**
+
+- **Zertifizierungsstellen (CAs)** signieren Zertifikate, die einen öffentlichen Schlüssel an eine Identität binden (Domain, Organisation, Gerät). Browser und Betriebssysteme enthalten einen Root-Store; TLS hängt vollständig daran.
+- **Interne PKI** zählt für Dienst-zu-Dienst-Auth (mTLS), Geräte-Identität und Code-Signing. Das Harte ist nicht, Zertifikate auszustellen — es ist Widerruf und Rotation im Maßstab. Kurzlebige Zertifikate (automatisiert, z. B. ACME/SPIFFE) schlagen langlebige mit CRLs, die niemand prüft.
+- **Zertifikats-Validierungs-Fehler** — abgelaufene Zertifikate, falscher Hostname, ignorierte Warnungen — gehören zu den häufigsten selbstverursachten Outages und Sicherheitslücken.
+
+## Schlüsselmanagement: wo Krypto lebt oder stirbt
+
+| Lebenszyklus-Stufe | Regel |
+| --- | --- |
+| Erzeugung | Nutze einen CSPRNG; leite niemals Schlüssel aus Passwörtern oder ratbaren Seeds ab |
+| Speicherung | Hardware-gestützt oder verwaltete Stores (HSM, KMS, Vaults); nie in Code, Images oder Env-Dateien |
+| Verteilung | Austausch über authentifizierte Kanäle oder Schlüsselaustausch — nie neben den Daten, die sie schützen |
+| Rotation | Geplant und automatisiert; alte Schlüssel nur so lange behalten, wie Entschlüsselung nötig ist |
+| Widerruf | Ein Verfahren, das unter Incident-Bedingungen funktioniert und vorher getestet wurde |
+| Zerstörung | Crypto-Shredding: den Schlüssel löschen, die Daten unbrauchbar machen |
+
+**A04:2025** und die Breach-Statistiken stimmen überein: die meisten kryptografischen Fehler sind keine gebrochene Mathematik — sie sind hardcodierte Schlüssel, fehlende Rotation, schwache Zufallszahlen und Schlüssel, die neben den Daten liegen. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/) für die Implementierungsseite.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Verschlüsselung ohne Authentifizierung (oder umgekehrt) statt AEAD zu nutzen und dann zu entdecken, dass Manipulation unbemerkt bleibt.
+- Hardcodierte Schlüssel und Zertifikate in Quellcode, Images oder Konfiguration — aus jedem leakenden Artefakt wiederherstellbar. Siehe [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/).
+- Schnelle Hashes für Passwörter, weil „es damals schnell genug war“.
+- Langlebige Signaturschlüssel ohne Rotationsplan und ohne Widerrufspfad.
+- „Verschlüsselt at rest“ als Compliance behandeln: wenn der Schlüssel neben den Daten liegt, hat ein Angreifer mit dem Disk beides.
+- Eigene Krypto erfinden, weil die Standard-Konstruktionen „komplex wirkten“ — die Standard-Konstruktionen sind von Tausenden reviewt.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [NIST SP 800-175B — Guideline for Using Cryptographic Standards](https://csrc.nist.gov/pubs/sp/800/175b/final) — freigegebene Algorithmen und Nutzung.
+- [NIST SP 800-57 Part 1 — Recommendation for Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/final) — der Schlüssel-Lebenszyklus-Rahmen.
+- [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html) — Regeln auf Anwendungsebene.
+- [BSI — Kryptografische Verfahren](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Kryptografie/kryptografie_node.html) — deutsche Guidance zu Algorithmen und Schlüssellängen.

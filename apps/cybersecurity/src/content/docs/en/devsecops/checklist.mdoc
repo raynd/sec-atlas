@@ -1,0 +1,48 @@
+---
+slug: en/devsecops/checklist
+title: DevSecOps — Security Checklist
+description: Actionable verification for DevSecOps and software supply chain security across design, development, build, deployment and operation.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when designing, implementing, operating or reviewing a software delivery process. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every project — skip consciously, not silently.
+
+## Design and process
+
+- [ ] Verify that security activities are defined for every SDLC phase, with owners. See [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/).
+- [ ] Verify that the team knows its compliance obligations (for example CRA reporting, customer attestations) and where they map to delivery practices.
+- [ ] Verify that security champions exist in each development team and have time for the role.
+- [ ] Verify that requirements include security and privacy acceptance criteria, not just functionality.
+
+## Development and dependencies
+
+- [ ] Verify that all dependencies are declared in lockfiles and resolved through a controlled registry or proxy.
+- [ ] Verify that SCA runs on every build and findings are triaged with owners and SLAs. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+- [ ] Verify that secret scanning runs on repositories and pre-receive hooks, and that leaked secrets are rotated, not just deleted.
+- [ ] Verify that internal package names are reserved in public registries to prevent dependency confusion.
+
+## Build and CI/CD
+
+- [ ] Verify that CI actions and pipeline dependencies are pinned by commit SHA or hash. See [CI/CD security](/cybersecurity/en/devsecops/cicd-security/).
+- [ ] Verify that pipeline jobs use short-lived, least-privilege credentials (OIDC where available) instead of long-lived keys.
+- [ ] Verify that builds run in ephemeral, isolated runners and pipeline egress is restricted.
+- [ ] Verify that `main` is protected: required reviews, signed commits, restricted pipeline-definition changes.
+- [ ] Verify that build logs are masked for secrets and retained with access control.
+
+## Artifacts and containers
+
+- [ ] Verify that an SBOM is generated per build in a machine-readable format (SPDX or CycloneDX). See [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- [ ] Verify that artifacts are signed and provenance attestations generated (SLSA), and that deployments verify them.
+- [ ] Verify that container images are built from minimal, patched base images and scanned before push. See [Container security](/cybersecurity/en/devsecops/container-security/).
+- [ ] Verify that containers run as non-root with read-only filesystems, dropped capabilities and resource limits.
+- [ ] Verify that registries are private by default and require signed images.
+
+## Deployment and operation
+
+- [ ] Verify that deployments enforce signature and provenance verification at admission (policy engine or admission controller).
+- [ ] Verify that security testing (SAST, DAST) runs on a schedule appropriate to release frequency, with triage ownership. See [Application security testing](/cybersecurity/en/devsecops/application-security-testing/).
+- [ ] Verify that vulnerability SLAs are defined by severity and exploitability, and that exceptions are documented and time-bound.
+- [ ] Verify that the incident response plan covers supply chain compromise, including dependency rollback and artifact revocation. See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+- [ ] Verify that you can answer "which services are affected by CVE X?" from the SBOM within hours, not weeks.

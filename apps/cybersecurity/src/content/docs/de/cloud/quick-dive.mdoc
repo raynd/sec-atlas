@@ -1,0 +1,69 @@
+---
+slug: de/technical-security/cloud-quick-dive
+title: Cloud-Sicherheit – Quick Dive
+description: "Cloud-Sicherheit in 10–15 Minuten verstehen: geteilte Verantwortung, Cloud-Identität, Konfiguration und Exposition, Workload-Schutz und die Incidents, die immer wieder passieren."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive gibt dir ein arbeitsfähiges Verständnis von Cloud-Sicherheit: das Vokabular, das mentale Modell (Identität und Konfiguration sind die neue Perimeter), die Fehlkonfigurationen, die die meisten Incidents verursachen, und die Kontrollen, die sie verhindern. Es ist eine Orientierung, kein Nachschlagewerk — jedes Thema verlinkt eine tiefere Erklärung.
+
+## Schlüsselbegriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Geteilte Verantwortung** | Der Anbieter sichert die Cloud (Rechenzentren, Hypervisor); du sicherst alles *in* der Cloud (Identität, Daten, Konfiguration, Code). Die Linie verschiebt sich mit dem Service-Modell. |
+| **IaaS / PaaS / SaaS** | Infrastructure, Platform und Software as a Service. Je verwalteter der Service, desto mehr Verantwortung wandert zum Anbieter — aber deine Identitäten, Daten und Konfigurationsfehler bleiben deine. |
+| **Control Plane vs Data Plane** | Die Control Plane verwaltet Ressourcen (APIs, Konsolen, IAM); die Data Plane trägt deine Workloads und Daten. Wer die Control Plane kompromittiert, kompromittiert alles. |
+| **Tenant / Subscription / Project** | Die Isolationsgrenze für Konten, Abrechnung und Blast Radius. Die meisten mandantenübergreifenden Incidents beginnen mit einer Credential, die Grenzen überspannt. |
+| **IAM-Rolle / -Policy** | Das Rechtssystem: Rollen sind annehmbare Identitäten, Policies sind Allow/Deny-Aussagen. Überpermissive Policies sind die häufigste Cloud-Fehlkonfiguration. |
+| **Metadata-Service** | Der instanzlokale Endpunkt (oft 169.254.169.254), der temporäre Credentials austeilt. SSRF gegen diesen Endpunkt ist ein klassischer Cloud-Übernahme-Pfad. |
+| **Guardrails** | Organisationsweite Policies (SCP, Azure Policy, GCP Org Policies), aus denen kein einzelnes Konto aussteigen kann — der Unterschied zwischen Empfehlung und Gesetz. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Identität ist der Perimeter.** In der Cloud ist die API alles; eine gestohlene Credential mit breiter Rolle *ist* ein Breach. Least Privilege und kurzlebige Credentials schlagen Perimeter-Denken.
+2. **Kenne deine Linie geteilter Verantwortung pro Service.** IaaS vs PaaS vs SaaS verschiebt Arbeit — aber nie deine Identitäten, deine Daten oder deine Konfigurationsfehler.
+3. **Konfiguration ist Code, und Code hat Bugs.** Öffentliche Storage-Buckets, offene Security Groups und Wildcard-IAM-Policies sind die häufigsten Cloud-Breaches. Baselinen, scannen und per Guardrail absichern.
+4. **Rechne mit der Kompromittierung eines beliebigen Kontos.** Segmentiere Tenants und Subscriptions, damit eine kompromittierte Credential nicht alles erreicht; Guardrails machen das strukturell, nicht aspirativ.
+5. **Logge die Control Plane.** Cloud-Audit-Trails (CloudTrail, Activity Log, Cloud Audit Logs) sind deine Evidenz und deine Erkennungsquelle — überall aktivieren, schützen, alerten.
+{% /key-takeaway %}
+
+## Woher Cloud-Incidents tatsächlich kommen
+
+| Fehlermodus | Beispiel | Primäre Verteidigung |
+| --- | --- | --- |
+| Öffentlich exponierter Storage | Bucket mit öffentlichem Lesen, der Kundendaten hält | Kontoweiter Public-Access-Block, kontinuierliches Config-Scanning |
+| Überpermissives IAM | Rolle mit Wildcard-Aktionen oder Trust Policy, die jedes Konto annehmen kann | Least-Privilege-Policies, Permission Boundaries, Access-Analyse |
+| Geleakte langlebige Keys | Access Key in einem Repo, Log oder Image | Kurzlebige Credentials (OIDC, Instance Roles), Secret-Scanning, Auto-Rotation |
+| SSRF zum Metadata-Service | Web-Schwachstelle zwingt Server, Cloud-Credentials abzurufen | Gehärteter Metadata-Modus (IMDSv2), Egress-Kontrollen, Patchen |
+| Kompromittierte CI/CD in die Cloud | Pipeline-Credential deployt Angreifer-Code | OIDC-Föderation, gescopepte Deploy-Rollen, Provenance-Verifikation |
+| Fehlkonfiguriertes Kubernetes | Öffentlicher API-Server, privilegierte Pods, Default-Service-Accounts | Baselines (CIS), Admission-Policies, Network Policies |
+
+## Der Cloud-Sicherheits-Workflow
+
+1. **Inventur.** Konten, Subscriptions, Projekte, Identitäten, exponierte Endpunkte, Datenbanken. Du kannst nichts sichern, was du nicht auflisten kannst.
+2. **Baseline.** Freigegebene Konfigurationen (CIS-Benchmarks, gehärtete Anbieter-Defaults), nach Möglichkeit als Code erzwungen.
+3. **Guardrail.** Organisationsweite Policies, die die schlimmsten Konfigurationsklassen clusterweit blockieren — öffentliche Buckets, Wildcard-IAM, unverschlüsselten Storage.
+4. **Erkennen.** Audit-Logs zentralisiert, Alerting auf die hochsignaligen Ereignisse: Root-Login, IAM-Änderungen, öffentliche Exposition, ungewöhnliches API-Volumen. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+5. **Reagieren.** Cloud-spezifisches IR: Sessions und Keys widerrufen, vor der Remediation snapshotten, auf Persistenz prüfen (neue Rollen, Keys, Funktionen). Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Die Cloud als „Problem von anderen“ behandeln, weil sie verwaltet ist — verwaltete Infrastruktur hat trotzdem deine Identitäten, Daten und Konfiguration.
+- Ein einziger Riesen-Admin-Credential „der Bequemlichkeit halber“, den Skripte und Menschen alike nutzen.
+- Sich auf die Compliance-Zertifizierungen des Anbieters verlassen, die deine Konfiguration abdecken — sie zertifizieren die Plattform, nicht dein Mandant.
+- Öffentlich-per-default-Storage „zum Testen“, der in Produktion öffentlich bleibt.
+- Keine Audit-Logs oder Logs im selben Konto wie die Workloads — ein Angreifer mit Kontozugriff löscht die Evidenz.
+{% /warning-box %}
+
+## Wohin als Nächstes
+
+- [Cheat Sheet](/cybersecurity/de/technical-security/cloud-cheat-sheet/) — operative Referenz für Identität, Konfiguration, Workloads und Daten.
+- [Security Checklist](/cybersecurity/de/technical-security/cloud-checklist/) — prüfe deine Cloud-Posture Stufe für Stufe.
+- [Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/) — der vollständige Abschnitts-Guide: geteilte Verantwortung, Identität, Konfiguration, Daten, Resilienz.
+- [Containersicherheit](/cybersecurity/de/devsecops/container-security/) — die Workload-Schicht, die die meisten Cloud-Teams betreiben.
+- [Identität – Überblick](/cybersecurity/de/identity/overview/) — IAM, Föderation und Authentifizierungsprotokolle im Detail.

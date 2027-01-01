@@ -1,0 +1,45 @@
+---
+slug: de/identity/overview
+title: Identität, Daten und kryptografische Sicherheit
+description: "Orientierung für Identity- und Access-Management, kryptografische Grundlagen und Datenschutz: wer darf was, wie wird es nachgewiesen und wie bleiben Daten vertraulich und intakt."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+**Identität, Daten und kryptografische Sicherheit** deckt drei Fragen ab, von denen jede andere Disziplin abhängt: **Wer ist das?** (Identity- und Access-Management), **Wie weisen wir es nach und schützen, was sich bewegt?** (Kryptografie) und **Wie halten wir Daten vertraulich, intakt und rechtmäßig?** (Datenschutz). Authentifizierungs-Fehler und Access-Control-Bugs sitzen auf **A01:2025 (Broken Access Control)** und **A07:2025 (Authentication Failures)** im OWASP Top 10 — Identität ist der Ort, an den die meisten Breaches tatsächlich zurückführen.
+
+{% cardgrid %}
+{% linkcard title="Kryptografische Grundlagen" href="/cybersecurity/de/identity/cryptography/" description="Symmetrische und asymmetrische Krypto, Hashing, Signaturen und Schlüsselmanagement." /%}
+{% linkcard title="Datenschutz" href="/cybersecurity/de/identity/data-protection/" description="Klassifikation, DLP, Privacy Engineering und Datensicherheit über den Lebenszyklus." /%}
+{% /cardgrid %}
+
+## Was dieser Abschnitt abdeckt
+
+- **Identity- und Access-Management (IAM)** — Identitäts-Lebenszyklus, Authentifizierungsprotokolle, Autorisierungsmodelle, MFA, Passkeys, SSO, Föderation (OAuth 2.0, OIDC, SAML), Privilegiertes Zugriffsmanagement (PAM) und PKI.
+- **Kryptografische Grundlagen** — symmetrische und asymmetrische Verschlüsselung, Hashing, Signaturen, Schlüsselaustausch und Schlüsselmanagement. Implementierungs-Guidance lebt in [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+- **Datenschutz** — Klassifikation, Datenminimierung, DLP, Privacy Engineering und Schutz über den gesamten Datenlebenszyklus.
+
+## Hauptbedrohungen
+
+| Bedrohung | In einem Satz | Deep Dive |
+| --- | --- | --- |
+| Credential-Diebstahl und -Wiederverwendung | Gestohlene, per Phishing erbeutete oder wiederverwendete Passwörter öffnen die Haustür | [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/) |
+| Überpermissiver Zugriff | Rollen und Policies gewähren mehr, als jemand nutzt | [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) |
+| Defekte Föderation | Fehlkonfiguriertes SSO oder Token-Validierung wird zum Auth-Bypass | [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/) |
+| Schwache oder missbrauchte Kryptografie | Gebrochene Algorithmen, hardcodierte Schlüssel, fehlende Rotation | [Kryptografische Grundlagen](/cybersecurity/de/identity/cryptography/) |
+| Datenexposition | Unverschlüsselte, unklassifizierte oder zu weit geteilte Daten leaken | [Datenschutz](/cybersecurity/de/identity/data-protection/) |
+
+## Scope
+
+**Im Scope:** Identitäts-Lebenszyklus und -Protokolle, Authentifizierungs- und Autorisierungsmechanismen, MFA und Passkeys, Föderation, PKI und Schlüsselmanagement, kryptografische Nutzungsregeln sowie Datenklassifikation, DLP und Privacy Engineering.
+
+**Außer Scope:** Session-Handling auf Anwendungsebene ([Backend-Sicherheit](/cybersecurity/de/backend/overview/)), Cloud-IAM-Konfiguration ([Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/)) und Netzwerk-Zugriffskontrolle ([Netzwerksicherheit](/cybersecurity/de/network/overview/)). Die Grenzen verwischen: eine Cloud-Rollen-Annahme ist Identität, Konfiguration und Netzwerk zugleich.
+
+## Was du zuerst lernen solltest
+
+1. [Kryptografische Grundlagen](/cybersecurity/de/identity/cryptography/) — das Vokabular, das jede andere Kontrolle voraussetzt.
+2. [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/) — wie Identität in Anwendungen nachgewiesen wird.
+3. [Zugriffskontrolle](/cybersecurity/de/backend/access-control/) — wie aus Identität Berechtigung wird.
+4. [Datenschutz](/cybersecurity/de/identity/data-protection/) — was das alles am Ende schützt.
+5. [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/) — Least Privilege und Defense in Depth im Kontext.

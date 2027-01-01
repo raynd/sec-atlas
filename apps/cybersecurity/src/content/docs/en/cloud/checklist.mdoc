@@ -1,0 +1,50 @@
+---
+slug: en/technical-security/cloud-checklist
+title: Cloud Security — Security Checklist
+description: Actionable verification for cloud security across identity, configuration, workloads, data and incident readiness.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when designing, operating or reviewing a cloud environment. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every service model — skip consciously, not silently.
+
+## Inventory and responsibility
+
+- [ ] Verify that all cloud accounts, subscriptions and projects are inventoried, with a named owner each.
+- [ ] Verify that shared responsibility is documented per service (IaaS, PaaS, SaaS) against current provider documentation, not a generic diagram. See [Cloud Security](/cybersecurity/en/technical-security/cloud-security/).
+- [ ] Verify that data flows are known, including logs, backups and provider integrations.
+
+## Identity and access
+
+- [ ] Verify that MFA is enforced on all human identities, including root and break-glass accounts, and that break-glass use alerts. See [Identity overview](/cybersecurity/en/identity/overview/).
+- [ ] Verify that no shared admin credentials exist and that standing admin access is reviewed on a schedule.
+- [ ] Verify that workloads use workload identities and short-lived credentials instead of embedded long-lived keys.
+- [ ] Verify that cross-account trust relationships are scoped to specific accounts and roles, and reviewed.
+- [ ] Verify that effective permissions are analyzed regularly and unused access is revoked.
+
+## Configuration and exposure
+
+- [ ] Verify that public storage access is blocked at the organization level and scanned continuously.
+- [ ] Verify that configurations are baselined against a benchmark (for example CIS) and drift is tracked.
+- [ ] Verify that management interfaces are not publicly reachable and use private endpoints where possible.
+- [ ] Verify that encryption at rest and in transit is enforced, with key rotation and revocation procedures for customer-managed keys. See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+- [ ] Verify that infrastructure-as-code templates are reviewed and scanned before deployment.
+- [ ] Verify that organization-level guardrails block the worst configurations (wildcard IAM, unencrypted storage, public databases, disabled logging).
+
+## Workloads and networks
+
+- [ ] Verify that environments (dev, staging, production) are separated by network and identity. See [Network defense](/cybersecurity/en/network/network-defense/).
+- [ ] Verify that instance metadata services are hardened (IMDSv2 or equivalent) against SSRF credential theft. See [SSRF](/cybersecurity/en/backend/ssrf/).
+- [ ] Verify that containers and Kubernetes workloads follow a hardened baseline: non-root, restricted admission, network policies. See [Container security](/cybersecurity/en/devsecops/container-security/).
+- [ ] Verify that workload egress is restricted to known destinations.
+- [ ] Verify that patching and image rebuilds happen on a schedule tied to vulnerability SLAs. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+
+## Data, logging and response
+
+- [ ] Verify that audit logs and workload logs are enabled everywhere and shipped to a separate, access-controlled account.
+- [ ] Verify that alerting covers high-signal events: root login, IAM changes, public exposure, log disabling, unusual API volume. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- [ ] Verify that data classification and retention rules are applied, including to logs and backups. See [Data protection](/cybersecurity/en/identity/data-protection/).
+- [ ] Verify that backup and recovery are tested against realistic dependencies, not just job completion.
+- [ ] Verify that the incident plan covers cloud-specific response: credential revocation, session invalidation, snapshot-before-remediation, persistence checks. See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+- [ ] Verify that an exit plan exists: data export, credential rotation and service retirement proportionate to business impact.

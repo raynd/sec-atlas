@@ -1,0 +1,45 @@
+---
+slug: en/identity/overview
+title: Identity, Data and Cryptographic Security
+description: "Orientation for identity and access management, cryptographic fundamentals and data protection: who may do what, how it is proven, and how data is kept confidential and intact."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+**Identity, data and cryptographic security** covers three questions that every other discipline depends on: **who is this?** (identity and access management), **how do we prove it and protect what moves?** (cryptography), and **how do we keep data confidential, intact and lawful?** (data protection). Authentication failures and access control bugs sit at **A01:2025 (Broken Access Control)** and **A07:2025 (Authentication Failures)** in the OWASP Top 10 — identity is where most breaches actually start.
+
+{% cardgrid %}
+{% linkcard title="Cryptographic fundamentals" href="/cybersecurity/en/identity/cryptography/" description="Symmetric and asymmetric crypto, hashing, signatures and key management." /%}
+{% linkcard title="Data protection" href="/cybersecurity/en/identity/data-protection/" description="Classification, DLP, privacy engineering and data lifecycle security." /%}
+{% /cardgrid %}
+
+## What this section covers
+
+- **Identity and access management (IAM)** — identity lifecycle, authentication protocols, authorization models, MFA, passkeys, SSO, federation (OAuth 2.0, OIDC, SAML), privileged access (PAM) and PKI.
+- **Cryptographic fundamentals** — symmetric and asymmetric encryption, hashing, signatures, key exchange and key management. Implementation guidance lives in [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+- **Data protection** — classification, minimization, DLP, privacy engineering and protection across the data lifecycle.
+
+## Main threats
+
+| Threat | In one line | Deep dive |
+| --- | --- | --- |
+| Credential theft and reuse | Stolen, phished or reused passwords open the front door | [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) |
+| Over-permissive access | Roles and policies grant more than anyone uses | [Access control](/cybersecurity/en/backend/access-control/) |
+| Broken federation | Misconfigured SSO or token validation becomes an auth bypass | [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) |
+| Weak or misused cryptography | Broken algorithms, hardcoded keys, missing rotation | [Cryptographic fundamentals](/cybersecurity/en/identity/cryptography/) |
+| Data exposure | Unencrypted, unclassified or over-shared data leaks | [Data protection](/cybersecurity/en/identity/data-protection/) |
+
+## Scope
+
+**In scope:** identity lifecycle and protocols, authentication and authorization mechanisms, MFA and passkeys, federation, PKI and key management, cryptographic usage rules, and data classification, DLP and privacy engineering.
+
+**Out of scope:** application-level session handling ([Backend Security](/cybersecurity/en/backend/overview/)), cloud IAM configuration ([Cloud Security](/cybersecurity/en/technical-security/cloud-security/)) and network-level access control ([Network Security](/cybersecurity/en/network/overview/)). The boundaries blur: a cloud role assumption is identity, configuration and network at once.
+
+## What to learn first
+
+1. [Cryptographic fundamentals](/cybersecurity/en/identity/cryptography/) — the vocabulary every other control assumes.
+2. [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/) — how identity is proven in applications.
+3. [Access control](/cybersecurity/en/backend/access-control/) — how identity becomes permission.
+4. [Data protection](/cybersecurity/en/identity/data-protection/) — what all of this is ultimately protecting.
+5. [Cybersecurity Principles](/cybersecurity/en/fundamentals/security-principles/) — least privilege and defense in depth in context.

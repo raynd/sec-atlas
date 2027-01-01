@@ -1,0 +1,94 @@
+---
+slug: de/devsecops/cicd-security
+title: CI/CD- und Build-Pipeline-Sicherheit
+description: Warum Build-Pipelines ein primäres Angriffsziel sind, wie kompromittierte Actions, gestohlene Tokens und Dependency Confusion bösartigen Code ausliefern, und wie man die Pipeline härtet.
+sidebar:
+  order: 7
+  label: CI/CD-Sicherheit
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/) behandelt den Auslieferungsprozess, den die Pipeline automatisiert.
+- **Abwehr:** [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/) verifiziert, was die Pipeline produziert.
+- **Kontext:** [Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/) behandelt die Infrastruktur, auf die Pipelines deployen.
+{% /related-concepts %}
+
+Eine CI/CD-Pipeline ist ein Produktionssystem mit ungewöhnlichen Rechten: Sie kann jedes Repository lesen, Deploy-Credentials für jede Umgebung halten und Artefakte pushen, die Tausende Maschinen ohne Rückfrage ausführen. Das macht sie zum hochkarätigen Ziel. Angriffe, die die Pipeline kompromittieren — ein bösartiger Pull Request, eine vergiftete Build-Action, ein gestohlenes Token — liefern bösartigen Code **durch deinen vertrauenswürdigen Kanal** aus und umgehen damit die Kontrollen, die den Code selbst schützen.
+
+{% aside type="tip" title="TL;DR" %}
+- **Alles pinnen:** CI-Actions und Pipeline-Abhängigkeiten per vollständiger Commit-SHA; nie `@main` oder floating Tags in Produktions-Pipelines.
+- **Kurzlebige Credentials:** OIDC-Föderation für Cloud-Deployments statt langlebiger Schlüssel in Secrets; jedes Token auf einen Job scopeen.
+- **Ephemere, isolierte Runner:** keinen geteilten State zwischen Builds; Pipeline-Egress auf die Registries und Endpoints beschränken, die du nutzt.
+- **Die Definition schützen:** Branch Protection, Required Reviews und signierte Commits auf Pipeline-Dateien; begrenzen, wer sie ändern kann.
+- **Am Rand verifizieren:** Deployments prüfen Signaturen und Provenance, damit ein kompromittierter Build nicht lautlos ausliefern kann.
+{% /aside %}
+
+## Warum die Pipeline ein Ziel ist
+
+Die Pipeline sitzt zwischen „Code, den jemand geschrieben hat" und „Software, die überall läuft". Sie zu kompromittieren trägt besser ein als jede einzelne Anwendung anzugreifen:
+
+- **Eine Kompromittierung, viele Opfer.** Eine vergiftete Build-Action oder ein Base-Image erreicht jede Pipeline, die sie nutzt (die xz/liblzma- und SolarWinds-Muster).
+- **Vertrauenswürdiger Kanal.** Artefakte aus deiner Pipeline erben dein Vertrauen; Konsumenten und Cluster sind konfiguriert, sie zu akzeptieren.
+- **Hier konzentrieren sich Credentials.** Deploy-Keys, Registry-Credentials, Cloud-Rollen und Signaturschlüssel leben alle in oder nahe der Pipeline.
+
+## Angriffswege
+
+| Weg | Wie er funktioniert | Primäre Kontrolle |
+| --- | --- | --- |
+| Bösartiger Pull Request | Contributor (oder kompromittiertes Konto) reicht Code ein, der Secrets exfiltriert oder den Build während CI verändert | Geschützte Branches, Required Review, Secrets für Fork-PRs nicht verfügbar |
+| Kompromittierte oder ungepinnte Action | `uses: some-action@v3` löst auf zu Code im Besitz des Angreifers, wenn der Tag wandert | Pinning per SHA, freigegebene Actions spiegeln, Action-Updates reviewen |
+| Gestohlenes Pipeline-Token | Geleakte Credential in Logs, Repo oder auf einer Build-Maschine lässt Angreifer Builds triggern oder Artefakte pushen | Kurzlebige OIDC-Credentials, gescopepte Tokens, Secret-Scanning |
+| Dependency Confusion | Öffentliches Paket mit demselben Namen wie ein internes gewinnt die Auflösung und wird ausgeführt | Reservierte Namen, private Registry mit striktem Scoping, kein impliziter öffentlicher Fallback |
+| Artefakt-Manipulation | Angreifer tauscht oder rebuilt ein Artefakt zwischen Build und Deployment | Signierung + Provenance-Verifikation bei der Admission |
+| Runner-Persistenz | Bösartiger Schritt installiert einen Backdoor, der auf einem wiederverwendeten Runner überlebt | Ephemere Runner, kein Cross-Build-State, Egress-Monitoring |
+
+## Die Pipeline härten
+
+### Identität und Credentials
+
+- **OIDC-Föderation** nutzen, damit jeder Job eine kurzlebige, gescopepte Cloud-Credential prägt; langlebige Schlüssel aus CI-Secrets löschen.
+- Registry- und Paket-Tokens **pro Job und pro Paket** scopeen, nach Möglichkeit read-only.
+- Alles rotieren, was nicht kurzlebige gemacht werden kann, und Repositories und Logs kontinuierlich auf geleakte Credentials scannen. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+
+### Runner und Ausführung
+
+- Builds in **ephemeren Containern oder VMs** ausführen; nach dem Job zerstören. Ein wiederverwendeter Runner ist eine Persistenz-Chance.
+- Keinen Host-Docker-Socket mounten und keinen Privileged-Modus gewähren, außer ein Job braucht es wirklich — und dann diesen Job isolieren.
+- **Egress beschränken:** die Registries, Paket-Mirrors und API-Endpunkte allowlisten, die ein Build tatsächlich kontaktiert. Das macht die meisten Datenexfiltrations- und Tool-Download-Angriffe zu Fehlschlägen.
+- Pipelines nach Vertrauensstufe trennen: Ein Job, der nicht vertrauenswürdigen Fork-Code baut, darf keine Deploy-Credentials halten.
+
+### Pipeline-Definitionen und Actions
+
+- **Actions per vollständiger Commit-SHA pinnen** (`uses: actions/checkout@b4ffde6...`), nicht per Tag; Tags sind verschiebbare Referenzen.
+- Freigegebene Actions in eine interne Registry spiegeln; Pipelines am Abruf beliebiger Actions hindern.
+- Pipeline-Definitionsdateien (`.github/workflows/*`, `Jenkinsfile`, `.gitlab-ci.yml`) als sicherheitskritischen Code behandeln: Required Reviews, signierte Commits, CODEOWNERS.
+- Third-Party-Actions daraufhin prüfen, was sie mit Secrets und Netzwerkzugriff machen, bevor man sie einführ.
+
+### Secrets und Logs
+
+- Den **maskierten Secret-Mechanismus** der Plattform nutzen; Secrets nie in Schritten `echo`en.
+- Vorsicht mit Build-Args und Environment-Dateien — sie können in Image-Layern und Logs landen. Siehe [Containersicherheit](/cybersecurity/de/devsecops/container-security/).
+- Build-Logs mit Zugriffskontrolle aufbewahren; sie enthalten oft mehr, als man denkt.
+
+## Die Pipeline überwachen
+
+- Auf **unerwartete Pipeline-Änderungen** alerten: neue Workflows, geänderte Actions, neue Secrets, geänderte Deploy-Ziele.
+- **Egress und Artefakt-Pushes** aus Build-Netzen auf Anomalien überwachen.
+- Auditieren, **wer Pipeline-Definitionen ändern kann und wer kürzliche Änderungen freigegeben hat**; das ist die erste Frage in jedem Pipeline-Incident-Review. Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Floating-Action-Tags (`@v3`, `@main`) in Produktions-Pipelines verwenden — der Tag kann zu Angreifer-Code wandern, ohne dass sich bei dir etwas ändert.
+- Ein einziger Riesen-Pipeline-Token mit Zugriff auf alles, „weil es einfacher ist".
+- Nicht vertrauenswürdige Fork-PRs im selben Job-Kontext wie Deploy-Credentials laufen lassen.
+- Dem internen Netz vertrauen: Build-Runner erreichen Registries, Clouds und interne Dienste; davon ausgehen, dass ein kompromittierter Schritt alle davon versuchen kann.
+- „Temporäres" Überspringen von Tests oder Signierung, das stillschweigend dauerhaft wird.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [SLSA — Supply-chain Levels for Software Artifacts](https://slsa.dev/) — Build-Integritätsstufen und Anforderungen.
+- [NIST SP 800-218 (SSDF) — PO.3 und PO.5](https://csrc.nist.gov/pubs/sp/800/218/final) — supporting Toolchains implementieren; Build-Provenance archivieren.
+- [OWASP CI/CD Security Top 10](https://owasp.org/www-project-cicd-security-top-10/) — die Pipeline-Bedrohungs-Taxonomie.
+- [GitHub — Security hardening for your organization](https://docs.github.com/en/enterprise-cloud@latest/admin/security) — plattformspezifische Kontrollen (Branch Protection, Required Reviews, OIDC).

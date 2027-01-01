@@ -1,0 +1,52 @@
+---
+slug: de/devsecops/overview
+title: DevSecOps und Software-Lieferkette
+description: "Orientierung zu DevSecOps: Wie Sicherheit in die Softwareauslieferung wandert — Secure SDLC, Sicherheitstests, CI/CD, Container, Artefaktintegrität und Schwachstellenmanagement."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+**DevSecOps** macht Sicherheit zum Bestandteil davon, wie Software gebaut, getestet, ausgeliefert und betrieben wird, statt sie als letztes Gate am Ende anzuhängen. Es verbindet den Secure SDLC, automatisierte Sicherheitstests, Pipeline- und Build-Sicherheit, Container- und Artefaktintegrität sowie das Schwachstellenmanagement zu einem Auslieferungsprozess. Die Software-Lieferkette ist der Ort, an dem sich viel Risiko konzentriert: eine einzige kompromittierte Abhängigkeit, ein build-Schritt oder ein Auto-Update kann jedes System erreichen, das sie konsumiert.
+
+Die Einsatzgebiete sind konkret: **Software Supply Chain Failures ist A03:2025** im OWASP Top 10, und einige der schädlichsten Vorfälle der letzten Jahre — SolarWinds, Log4Shell, xz/liblzma — begannen in der Lieferkette, nicht im Anwendungscode.
+
+{% cardgrid %}
+{% linkcard title="Quick Dive" href="/cybersecurity/de/devsecops/quick-dive/" description="Verstehe die Grundlagen in 10–15 Minuten." /%}
+{% linkcard title="Cheat Sheet" href="/cybersecurity/de/devsecops/cheat-sheet/" description="Finde schnell Antworten: Pipeline, Abhängigkeiten, Artefakte, Container." /%}
+{% linkcard title="Security Checklist" href="/cybersecurity/de/devsecops/checklist/" description="Verifiziere Design, Build, Deployment und Betrieb." /%}
+{% /cardgrid %}
+
+## Was DevSecOps abdeckt
+
+- **Secure SDLC** — Sicherheitsaktivitäten in jeder Phase, von Anforderungen bis Ablösung. Siehe [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/).
+- **Sicherheitstests** — SAST, DAST, SCA und wie man sie ohne Ertrinken im Rauschen betreibt. Siehe [Anwendungssicherheitstests](/cybersecurity/de/devsecops/application-security-testing/).
+- **CI/CD- und Build-Pipeline-Sicherheit** — Schutz der Maschinen und Zugangsdaten, die deinen Code ausliefern. Siehe [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/).
+- **Containersicherheit** — Images, Registries und Runtime. Siehe [Containersicherheit](/cybersecurity/de/devsecops/container-security/).
+- **SBOM und Artefaktintegrität** — wissen, was du auslieferst, und es beweisen. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- **Schwachstellenmanagement** — von der CVE zum verifizierten Fix. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- **Incident Response** — der kanonische Reaktionsprozess. Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | In einem Satz | Deep Dive |
+| --- | --- | --- |
+| Kompromittierte Abhängigkeit oder Update | Schadcode gelangt über ein vertrauenswürdiges Paket oder Auto-Update ins System | [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/) |
+| CI/CD-Pipeline-Kompromittierung | Build-Systeme und ihre Zugangsdaten sind das hochkarätige Ziel | [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/) |
+| Verwundbare oder falsch konfigurierte Container | Schwachstellen im Base-Image, Secrets in Layern, Container-Escape | [Containersicherheit](/cybersecurity/de/devsecops/container-security/) |
+| Ungelöste bekannte Schwachstellen | CVEs häufen sich ohne Owner, SLAs oder Verifikation | [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) |
+| Lücken bei Sicherheitstests | Schwachstellen werden ausgeliefert, weil nichts nach ihnen sucht | [Anwendungssicherheitstests](/cybersecurity/de/devsecops/application-security-testing/) |
+
+## Scope
+
+**In Scope:** der Software-Auslieferungsprozess — Secure Development Lifecycle, Sicherheitstests, Build- und Release-Pipelines, Abhängigkeiten und Artefakte, Container-Plattformen sowie die Schwachstellen- und Incident-Prozesse, die sie umgeben.
+
+**Out of Scope:** der Code selbst ([Anwendungssicherheit](/cybersecurity/de/application-security/overview/)), die Infrastruktur, auf der er läuft ([Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/)), und der laufende Betrieb ([Cybersecurity-Betrieb](/cybersecurity/de/security-operations/overview/)). Die Grenzen verwischen: Ein Container-Escape ist gleichzeitig ein Pipeline- und ein Betriebsproblem.
+
+## Was zuerst zu lernen ist
+
+1. [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/) — der Prozessrahmen, an dem alles andere hängt.
+2. [Anwendungssicherheitstests](/cybersecurity/de/devsecops/application-security-testing/) — was SAST, DAST und SCA tatsächlich finden.
+3. [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/) — die Pipeline ist jetzt ein primäres Angriffsziel.
+4. [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) — CVE-Daten in priorisierte, verifizierte Fixes verwandeln.
+5. [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/) — wissen und beweisen, was du auslieferst.

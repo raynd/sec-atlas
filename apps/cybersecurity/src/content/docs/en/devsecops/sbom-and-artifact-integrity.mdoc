@@ -1,0 +1,111 @@
+---
+slug: en/devsecops/sbom-and-artifact-integrity
+title: SBOM and artifact integrity
+description: What an SBOM is and how to consume it, plus artifact signing, provenance (SLSA) and verification so you can prove what runs in production.
+sidebar:
+  order: 9
+  label: SBOM & artifact integrity
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [CI/CD security](/cybersecurity/en/devsecops/cicd-security/) is where SBOMs are generated and artifacts signed.
+- **Defense:** [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) consumes the SBOM when the next CVE drops.
+- **Context:** [Container security](/cybersecurity/en/devsecops/container-security/) is the most common artifact these controls protect.
+{% /related-concepts %}
+
+Two questions decide how a supply chain incident ends: **what did we ship?** and **can we prove what is running?** An SBOM answers the first; signing and provenance answer the second. Together they turn "we think we're affected by Log4Shell" into a minutes-long query, and "this image might be ours" into a cryptographic verification.
+
+{% aside type="tip" title="TL;DR" %}
+- **Generate SBOMs in the build**, in SPDX or CycloneDX, per artifact — never by hand, never monthly.
+- **An SBOM you don't consume is a filing cabinet.** The value appears when a CVE drops and you match it against every shipped artifact.
+- **Sign artifacts and generate provenance** (SLSA) in the pipeline; the build system attests what it produced.
+- **Verify at admission.** Signing without verification at deploy time is theater — enforce it with a policy engine.
+- **Pin and hash.** Digest-pinned base images and dependencies make "what did we build" reproducible.
+{% /aside %}
+
+## What an SBOM is
+
+A **Software Bill of Materials** is a machine-readable inventory of the components that went into a build: packages, versions, licenses, suppliers and their relationships. Think of it as an ingredient list for software. It does not make software secure — it makes you **able to answer questions fast**:
+
+- "Which of our products contain package X, and which version?"
+- "A critical CVE just dropped for a library we use — are we affected, and where?"
+- "Does this component's license conflict with our distribution terms?"
+
+Without an SBOM, answering the first question means archaeology across repositories and images; with one, it is a query.
+
+## Formats: SPDX vs CycloneDX
+
+| | **SPDX** | **CycloneDX** |
+| --- | --- | --- |
+| Origin | Linux Foundation, ISO/IEC 5962:2024 | OWASP |
+| Style | Broad document model: packages, files, licenses, snippets, creation info | BOM-centric, security-oriented: vulnerabilities, VEX, provenance hooks |
+| Typical use | Compliance, license review, legal | Vulnerability management, security tooling |
+| Machine-readable | Yes (SPDX 2.3, tag-value/JSON/RDF) | Yes (JSON, XML, protobuf) |
+
+Both are valid; pick one as canonical and generate it automatically. Many tools emit both. What matters is that it is **complete, current and consumable** by your vulnerability tooling.
+
+## Generating SBOMs
+
+- **In the build, per artifact.** Package managers and build tools can emit SBOMs (for example `syft`, `cdxgen`, native tooling); attach the SBOM to the release, not to a wiki page.
+- **Include everything that ships:** language packages, OS packages in images, bundled binaries, and — increasingly — model and dataset components for AI systems.
+- **Version and store them.** SBOMs belong next to the artifact they describe, with the same retention rules.
+- **Regenerate on rebuild.** An SBOM describes a build, not a project; stale SBOMs are worse than none because they create false confidence.
+
+## Consuming SBOMs
+
+The SBOM pays for itself during incidents:
+
+1. **CVE matching:** feed the SBOM into vulnerability tooling; when a new CVE publishes, query which artifacts contain the affected package and version.
+2. **Reachability and VEX:** narrow "contains" to "executes the vulnerable code" before paging anyone; record not-affected decisions as VEX statements. See [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+3. **Rollback planning:** know which artifact version to roll back to, and whether a fix exists, before the incident call starts.
+4. **Customer and regulator questions:** "provide your SBOM" is increasingly a procurement and CRA-adjacent requirement; having it ready is a process, not a scramble.
+
+## Artifact integrity: signing and provenance
+
+An SBOM tells you what *should* be in an artifact. Signing and provenance tell you that the artifact you found **is the one your pipeline built**.
+
+- **Hashes** are the floor: a digest recorded at build time lets you verify a file was not modified. Useful, but only as good as where the digest is stored.
+- **Signing** (Sigstore/cosign, or platform signing) attaches a cryptographic signature to the artifact, keyed to an identity — a pipeline, a key, or a short-lived certificate via OIDC. Consumers verify the signature before running anything.
+- **Provenance attestations** (in-toto, SLSA) go further: a signed statement about *how* the artifact was built — source repository, commit, builder identity, build parameters, dependencies. SLSA defines maturity levels from "hosted build service" up to "hermetic, reproducible builds".
+- **Verification at admission is the point.** A cluster or deploy system that accepts unsigned artifacts makes signing decorative. Enforce signature and provenance checks with admission controllers or policy engines (for example Kyverno, Gatekeeper, Sigstore policy-controller).
+
+```mermaid
+flowchart LR
+    A[Source + dependencies] --> B[Build pipeline]
+    B --> C[Artifact + SBOM]
+    B --> D[Provenance attestation]
+    C --> E[Signed with pipeline identity]
+    D --> E
+    E --> F{Admission verifies\nsignature + provenance + policy}
+    F -->|valid| G[Runs in production]
+    F -->|invalid| H[Rejected + alert]
+```
+
+## What SLSA levels mean in practice
+
+| Level | What it guarantees | Practical step |
+| --- | --- | --- |
+| SLSA 1 | Build service exists; provenance is generated | Use a hosted/managed builder that emits attestations |
+| SLSA 2 | Provenance is signed and non-forgeable | Sign with OIDC-bound short-lived credentials |
+| SLSA 3 | Build service hardens against tampering; provenance trusted | Ephemeral builders, hardened runners, protected pipeline config |
+| SLSA 4 | Hermetic, reproducible, two-party reviewed builds | Reproducible builds, pinned hermetic toolchains, required review |
+
+Most organizations realistically target SLSA 2–3 for critical artifacts. Full SLSA 4 is rare and expensive; the point is to raise the level where compromise would hurt most.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Generating an SBOM "for compliance" and never wiring it into vulnerability tooling — the document exists, the answer does not.
+- Signing artifacts but not verifying at deploy — attackers replace the artifact, not the signature policy.
+- One signing key for everything, stored as a long-lived secret — use OIDC-bound, short-lived signing identities.
+- SBOMs that miss OS packages, bundled binaries or build-time-only components — incomplete inventories give incomplete answers.
+- Treating provenance as optional for "internal" artifacts — internal artifacts run on the same nodes as external ones.
+{% /warning-box %}
+
+## Further reading
+
+- [NIST SP 800-218 (SSDF) — PO.5 and PS.3](https://csrc.nist.gov/pubs/sp/800/218/final) — collect provenance data; verify integrity of released software.
+- [SLSA — Supply-chain Levels for Software Artifacts](https://slsa.dev/) — the build integrity framework, v1.0.
+- [SPDX specification](https://spdx.dev/specifications/) and [CycloneDX specification](https://cyclonedx.org/) — the two SBOM formats.
+- [Sigstore](https://www.sigstore.dev/) — signing, attestation and verification without long-lived keys.
+- [CISA — SBOM guidance](https://www.cisa.gov/sbom) — minimum elements for an acceptable SBOM.

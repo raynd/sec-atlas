@@ -1,0 +1,50 @@
+---
+slug: de/technical-security/cloud-checklist
+title: Cloud-Sicherheit – Security Checklist
+description: Handlungsfähige Verifikation für Cloud-Sicherheit über Identität, Konfiguration, Workloads, Daten und Incident-Bereitschaft.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Verwende diese Checkliste, wenn du eine Cloud-Umgebung entwirfst, betreibst oder überprüfst. Jeder Punkt ist als verifizierbare Aussage formuliert; Links zeigen auf die Erklärung, die das zugrunde liegende Risiko beschreibt. Nicht jeder Punkt gilt für jedes Service-Modell — überspringe bewusst, nicht stillschweigend.
+
+## Inventur und Verantwortung
+
+- [ ] Verifiziere, dass alle Cloud-Konten, Subscriptions und Projekte inventarisiert sind, mit je einem benannten Owner.
+- [ ] Verifiziere, dass geteilte Verantwortung pro Service (IaaS, PaaS, SaaS) gegen aktuelle Anbieter-Dokumentation dokumentiert ist, nicht gegen ein generisches Diagramm. Siehe [Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/).
+- [ ] Verifiziere, dass Datenflüsse bekannt sind, einschließlich Logs, Backups und Anbieter-Integrationen.
+
+## Identität und Zugriff
+
+- [ ] Verifiziere, dass MFA für alle menschlichen Identitäten erzwungen wird, einschließlich Root- und Break-Glass-Konten, und dass die Nutzung von Break-Glass alertet. Siehe [Identität – Überblick](/cybersecurity/de/identity/overview/).
+- [ ] Verifiziere, dass keine geteilten Admin-Credentials existieren und dauerhafte Admin-Zugriffe in Zeitabständen reviewed werden.
+- [ ] Verifiziere, dass Workloads Workload-Identitäten und kurzlebige Credentials statt eingebetteter langlebiger Keys nutzen.
+- [ ] Verifiziere, dass kontofremde Trust-Beziehungen auf konkrete Konten und Rollen gescopept und reviewed werden.
+- [ ] Verifiziere, dass effektive Berechtigungen regelmäßig analysiert und ungenutzter Zugriff widerrufen wird.
+
+## Konfiguration und Exposition
+
+- [ ] Verifiziere, dass öffentlicher Storage auf Organisationsebene blockiert und kontinuierlich gescannt wird.
+- [ ] Verifiziere, dass Konfigurationen gegen einen Benchmark (zum Beispiel CIS) gehärtet sind und Drift verfolgt wird.
+- [ ] Verifiziere, dass Verwaltungsschnittstellen nicht öffentlich erreichbar sind und nach Möglichkeit private Endpunkte nutzen.
+- [ ] Verifiziere, dass Verschlüsselung at rest und in transit erzwungen wird, mit Prozeduren für Schlüssel-Rotation und -Widerruf bei vom Kunden verwalteten Schlüsseln. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+- [ ] Verifiziere, dass Infrastructure-as-Code-Templates vor dem Deployment reviewed und gescannt werden.
+- [ ] Verifiziere, dass Guardrails auf Organisationsebene die schlimmsten Konfigurationen blockieren (Wildcard-IAM, unverschlüsselter Storage, öffentliche Datenbanken, deaktiviertes Logging).
+
+## Workloads und Netzwerke
+
+- [ ] Verifiziere, dass Umgebungen (dev, staging, Produktion) nach Netzwerk und Identität getrennt sind. Siehe [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/).
+- [ ] Verifiziere, dass Instanz-Metadata-Services gegen SSRF-Credential-Diebstahl gehärtet sind (IMDSv2 oder äquivalent). Siehe [SSRF](/cybersecurity/de/backend/ssrf/).
+- [ ] Verifiziere, dass Container- und Kubernetes-Workloads einer gehärteten Baseline folgen: non-root, eingeschränkte Admission, Network Policies. Siehe [Containersicherheit](/cybersecurity/de/devsecops/container-security/).
+- [ ] Verifiziere, dass der Egress aus Workloads auf bekannte Ziele beschränkt ist.
+- [ ] Verifiziere, dass Patching und Image-Rebuilds in einem an Schwachstellen-SLAs gebundenen Rhythmus stattfinden. Siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+
+## Daten, Logging und Reaktion
+
+- [ ] Verifiziere, dass Audit-Logs und Workload-Logs überall aktiviert und in ein separates, zugriffskontrolliertes Konto geshippt werden.
+- [ ] Verifiziere, dass Alerting hochsignalige Ereignisse abdeckt: Root-Login, IAM-Änderungen, öffentliche Exposition, Log-Deaktivierung, ungewöhnliches API-Volumen. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+- [ ] Verifiziere, dass Datenklassifikation und Aufbewahrungsregeln angewendet werden, auch für Logs und Backups. Siehe [Datenschutz](/cybersecurity/de/identity/data-protection/).
+- [ ] Verifiziere, dass Backup und Recovery gegen realistische Abhängigkeiten getestet werden, nicht nur gegen Job-Abschluss.
+- [ ] Verifiziere, dass der Incident-Plan cloud-spezifische Reaktion abdeckt: Credential-Widerruf, Session-Invalidierung, Snapshot-vor-Remediation, Persistenz-Prüfungen. Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+- [ ] Verifiziere, dass ein Exit-Plan existiert: Datenexport, Credential-Rotation und Service-Stilllegung proportioniert zur geschäftlichen Auswirkung.

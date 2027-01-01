@@ -1,0 +1,96 @@
+---
+slug: en/identity/data-protection
+title: Data protection
+description: Data classification, minimization, DLP, privacy engineering and lifecycle security — keeping data confidential, intact and lawful from collection to deletion.
+sidebar:
+  order: 3
+  label: Data protection
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [The CIA Triad](/cybersecurity/en/fundamentals/cia-triad/) defines the protection goals; this page is about the data they protect.
+- **Practice:** [Secrets & cryptography](/cybersecurity/en/backend/secrets-and-cryptography/) covers the encryption and key management underneath.
+- **Context:** [Identity overview](/cybersecurity/en/identity/overview/) — access control decides who reaches the data.
+{% /related-concepts %}
+
+Data protection is the discipline of keeping data **confidential, intact and lawful** across its whole lifecycle: collection, storage, use, sharing, archiving and deletion. It spans two traditions that meet here: **information security** (technical controls: encryption, access control, DLP) and **privacy engineering** (GDPR-style obligations: minimization, purpose limitation, rights). A breach that exposes personal data is simultaneously a security incident and a regulatory event — the controls overlap, the consequences do not.
+
+{% aside type="tip" title="TL;DR" %}
+- **You cannot protect what you cannot find.** Data discovery and classification come first; unclassified data gets the weakest defaults.
+- **Minimize aggressively.** The best protection for data you never collected is its absence. Purpose-limit every field.
+- **Classify once, enforce everywhere.** Labels drive encryption, access, retention and DLP rules automatically.
+- **Encrypt with keys you control**, and remember: logs, backups and support tools are data too.
+- **Deletion is a feature.** Retention limits and verified deletion are both security controls and legal obligations.
+{% /aside %}
+
+## The data lifecycle
+
+| Phase | Main risks | Core controls |
+| --- | --- | --- |
+| Collection | Over-collection, unclear lawful basis | Minimization, purpose registration, consent/lawful-basis records |
+| Storage | Exposure, weak encryption, no inventory | Classification, encryption at rest, access control, inventory |
+| Use | Over-broad access, shadow copies | Least privilege, masking/pseudonymization for non-prod, DLP |
+| Sharing | Uncontrolled exports, third-party leaks | Sharing policies, contracts, secure transfer, DLP egress rules |
+| Archiving | Indefinite retention, forgotten copies | Retention schedules, archive encryption, access review |
+| Deletion | Residual copies in backups and logs | Verified deletion, crypto-shredding, backup expiry |
+
+Every phase leaks in the same two ways: **data ends up somewhere nobody inventoried** (a log, a spreadsheet, a vendor's system), and **retention outlives its purpose** ("we'll delete it next quarter", forever).
+
+## Classification
+
+Classification assigns a sensitivity level that controls flow automatically:
+
+- **Public** — shareable without review.
+- **Internal** — employees and contractors; default business data.
+- **Confidential / restricted** — personal data, credentials, trade secrets; encryption, need-to-know access, DLP enforcement.
+- **Regulated categories** — special-category data under GDPR, payment data (PCI DSS), health data: stricter rules attach automatically.
+
+The label is only useful if it is **enforced**: storage tagged confidential gets encrypted and access-logged by default, not by someone remembering. See [Cryptographic fundamentals](/cybersecurity/en/identity/cryptography/) for the encryption side.
+
+## Minimization and privacy engineering
+
+- **Collect the least that works.** Every field is a future breach liability and a retention obligation. "We might need it later" is not a purpose.
+- **Purpose-limit.** Data collected for purpose X should be technically blocked from purpose Y — not just policy-blocked.
+- **Pseudonymize and mask** wherever full identity is not needed: test data, analytics, support tooling. Real names in a staging database are a classic incident.
+- **Privacy by design** means the data model, retention and access rules are decided at design time — see [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/).
+
+## Data loss prevention (DLP)
+
+DLP enforces classification rules where data actually moves:
+
+- **Egress channels:** email, web uploads, cloud storage, API calls, printing. Rules match on patterns (credit card numbers, ID numbers, secret formats) and classification labels.
+- **Block, warn or log** — start with log-and-learn, then block on high-confidence rules. Blocking everything trains users to route around it.
+- **Endpoint and cloud coverage:** DLP on laptops and in cloud storage/APIs catches the two paths people actually use to leak data.
+- **DLP is not a silver bullet:** it reduces accidental exposure; a determined insider with legitimate access still needs access reviews and [threat actor](/cybersecurity/en/fundamentals/threat-actors/) controls.
+
+## Access control over data
+
+Data protection is access control applied to data rather than systems:
+
+- **Need-to-know, row-level where possible.** "Can read the table" is rarely the right granularity for personal data. See [Access control](/cybersecurity/en/backend/access-control/).
+- **Production data access is an event:** time-bound, logged, reviewed. Standing production read access "for debugging" is how most internal data leaks happen.
+- **Service accounts get data scopes**, not database-wide grants.
+
+## Retention and deletion
+
+- **Retention schedules per category**, aligned with legal obligations — and enforced by deletion jobs, not memory.
+- **Deletion must propagate:** primary store, replicas, backups (via expiry or crypto-shredding), caches, search indexes, vendor copies.
+- **Verify deletion** where rights require it (GDPR erasure): a deletion that silently fails in a backup is a violation waiting for an audit.
+- **Crypto-shredding** — destroying the key — is often the only practical way to delete encrypted data in backups. See [Cryptographic fundamentals](/cybersecurity/en/identity/cryptography/).
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Collecting "just in case" — every unnecessary field is breach surface and retention debt.
+- Classifying data in a wiki but enforcing nothing: the label exists, the controls do not.
+- Treating logs, backups and analytics copies as outside data protection — they are the data, with weaker controls.
+- Production data in non-production environments, unmasked, "because it's easier to debug".
+- Deletion that forgets backups, replicas and vendor exports.
+- Assuming encryption alone satisfies privacy: key control, access and retention are the other half.
+{% /warning-box %}
+
+## Further reading
+
+- [GDPR — General Data Protection Regulation](https://gdpr-info.eu/) — the European legal baseline (Articles 5, 25, 32 are the security-relevant core).
+- [NIST SP 800-122 — Guide to Protecting the Confidentiality of PII](https://csrc.nist.gov/pubs/sp/800/122/final) — the privacy control catalog behind many DLP programs.
+- [OWASP Data Protection / ASVS V9](https://owasp.org/www-project-application-security-verification-standard/) — application-level data protection requirements.

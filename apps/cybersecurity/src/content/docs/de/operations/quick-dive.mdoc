@@ -1,0 +1,82 @@
+---
+slug: de/security-operations/quick-dive
+title: Security Operations – Quick Dive
+description: "Security Operations in 10–15 Minuten verstehen: was ein SOC tut, Erkennung und Monitoring, Alert-Triage, Threat Hunting und die Metriken, die zeigen, ob es funktioniert."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive gibt dir ein arbeitsfähiges Verständnis von Security Operations (SecOps): das Vokabular, das mentale Modell (Erkennung und Reaktion als laufender Prozess, nicht als Tool), die Fehlermodi, an denen Betrieb scheitert, und die Metriken, die zeigen, ob er funktioniert. Es ist eine Orientierung, kein Nachschlagewerk — jedes Thema verlinkt eine tiefere Erklärung.
+
+## Schlüsselbegriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **SOC** | Security Operations Center: die Menschen, Prozesse und Technologie, die rund um die Uhr Sicherheitsereignisse überwachen, erkennen und darauf reagieren. |
+| **Telemetrie** | Die Rohsignale, von denen der Betrieb lebt: Logs, Metriken, Netflow, EDR- und Cloud-Audit-Ereignisse. Ohne Telemetrie keine Erkennung. |
+| **Erkennung (Detection)** | Eine Regel, ein Modell oder eine Analysten-Beobachtung, die Telemetrie in ein signalwertes Muster verwandelt. |
+| **Alert / Incident** | Ein Alert ist ein Kandidat; ein Incident ist ein Alert, der als echt bestätigt und mit Reaktion beantwortet werden muss. Triage ist die Umwandlung. |
+| **Triage** | Schnellentscheidung, ob ein Alert echt ist, wie schwer er wiegt und was als Nächstes passiert. |
+| **Playbook / Runbook** | Eine dokumentierte, wiederholbare Reaktion auf einen bekannten Alert-Typ — der Unterschied zwischen messbarer Reaktion und Panik. |
+| **Threat Hunting** | Proaktive Suche in der Telemetrie nach Aktivität, die Erkennungen übersehen haben, statt auf Alerts zu warten. |
+| **MTTD / MTTR** | Mean Time to Detect / Mean Time to Respond: die zwei Zahlen, die die Betriebsgesundheit zusammenfassen. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Du kannst nichts verteidigen, was du nicht siehst.** Telemetrie-Abdeckung ist das Fundament: Logs, Audit-Trails und Endpoint-Daten von den Systemen, die zählen.
+2. **Alerts sind ein Budget.** Jeder Alert verbraucht Analysten-Aufmerksamkeit; ein Alert, auf den niemand reagieren kann, ist Rauschen, das die echten verdeckt.
+3. **Schnell triagen, anhand von Evidenz eskalieren.** Im ersten Durchgang zählt Geschwindigkeit mehr als Perfektion; Bestätigung kommt aus Daten, nicht aus dem Bauchgefühl.
+4. **Jeder Incident lehrt etwas.** Das Post-Incident-Review speist Erkennungen, Playbooks und Fixes zurück in den Prozess — sonst wiederholt sich derselbe Incident.
+5. **Reaktion messen, nicht Beschäftigung.** Ticket-Zahlen messen Trubel; MTTD, MTTR und Abdeckung messen Sicherheit.
+{% /key-takeaway %}
+
+## Was Betrieb tatsächlich tut
+
+| Aktivität | Frage, die sie beantwortet | Wo sie lebt |
+| --- | --- | --- |
+| Monitoring & Logging | Was passiert gerade in unseren Systemen? | [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/) |
+| Alert-Triage | Ist dieser Alert echt, und wie schlimm ist er? | Dieser Abschnitt, unten |
+| Incident Response | Was tun wir, wenn etwas bestätigt ist? | [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/) |
+| Schwachstellenmanagement | Welche Schwächen existieren, und wie schnell beheben wir sie? | [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) |
+| Forensik | Was ist genau passiert, und was können wir beweisen? | [Digitale Forensik](/cybersecurity/de/security-operations/forensics/) |
+| Metriken & Reporting | Funktioniert das alles überhaupt? | [Sicherheitsmetriken](/cybersecurity/de/security-operations/metrics/) |
+
+## Die Erkennungs-Pipeline
+
+Telemetrie durchläuft vier Stufen, und jede Stufe verliert Signal:
+
+1. **Erhebung.** Agenten, Log-Shipper und Audit-APIs sammeln Ereignisse. Lücken hier sind permanent — du kannst nichts erkennen, was du nie gesammelt hast.
+2. **Normalisierung.** Ereignisse aus fünfzig Quellen werden zu einer abfragbaren Form. Ohne sie beginnt jede Untersuchung mit Format-Archäologie.
+3. **Erkennung.** Regeln und Analysen schlagen auf Muster an: unmögliche Reisen, Rechteausweitung, Massenlöschungen, bekannt böse Indikatoren. Erkennungen sind Code — sie brauchen Owner, Tests und Reviews wie jeder andere auch. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+4. **Triage und Reaktion.** Ein Analyst (oder Automatisierung) entscheidet: False Positive, True Positive oder „braucht mehr Daten“. Der Entscheidungsbaum sollte aufgeschrieben sein — das ist ein Playbook.
+
+## Alert-Triage in der Praxis
+
+- **Lautstarke Erkennungen abstimmen oder löschen.** Ein Alert, der täglich feuert und immer verworfen wird, trainiert Menschen, den Kanal zu ignorieren. Entweder die Regel reparieren oder entfernen.
+- **Anreichern, bevor du eskalierst.** Asset-Kontext, Benutzerkontext und Threat Intelligence machen aus „verdächtigem Login“ „verdächtiger Login für das Admin-Konto aus einem neuen Land — eskalieren“.
+- **Die erste Meile automatisieren.** Allowlists für bekannt gute Muster, Auto-Close für nachweislich falsche Alerts und automatische Kontext-Erhebung befreien Analysten für die Fälle, die Urteil brauchen.
+- **Die Entscheidung aufschreiben.** Jede Triage endet in einem von drei Zuständen: geschlossen (False Positive), akzeptiertes Risiko oder eskaliert zu Incident. „Beobachten wir mal“ ist kein Zustand.
+
+## Threat Hunting: wann und warum
+
+Hunte, wenn du eine Hypothese hast, die deine Erkennungen nicht abdecken: eine neue Angreifer-TTP, ein vermuteter stiller Kompromiss, oder einfach weil deine besten Erkennungen ein Jahr alt sind. Hunting ist strukturierte Neugier — dokumentierte Hypothesen, abgegrenzte Abfragen, und Befunde, die entweder zu Erkennungen werden oder zu nichts. Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Ein SOC-Tool kaufen, bevor definiert ist, wie „böse“ für deine Systeme aussieht — das Tool alertet auf alles und bedeutet nichts.
+- Erfolg an der Alert-Menge messen statt an Erkennungsabdeckung und Reaktionszeit.
+- Alerts im Queue altern lassen: ein nicht getriageater Alert ist ein nicht überwachtes System.
+- Keine Post-Incident-Reviews, wodurch derselbe Phishing-Klick jedes Quartal zum Incident wird.
+- Forensik als fremde Aufgabe behandeln — Evidenz ist volatil, und der Ersthelfer entscheidet, was überlebt. Siehe [Digitale Forensik](/cybersecurity/de/security-operations/forensics/).
+{% /warning-box %}
+
+## Wohin als Nächstes
+
+- [Cheat Sheet](/cybersecurity/de/security-operations/cheat-sheet/) — operative Referenz für Monitoring, Triage und Reaktion.
+- [Security Checklist](/cybersecurity/de/security-operations/checklist/) — prüfe deine Betriebsbereitschaft.
+- [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/) — der vollständige Reaktionsprozess.
+- [Digitale Forensik](/cybersecurity/de/security-operations/forensics/) — Evidenzsicherung und Untersuchung.
+- [Sicherheitsmetriken](/cybersecurity/de/security-operations/metrics/) — was zu messen ist und was es bedeutet.

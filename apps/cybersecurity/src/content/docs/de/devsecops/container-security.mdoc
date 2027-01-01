@@ -1,0 +1,93 @@
+---
+slug: de/devsecops/container-security
+title: Containersicherheit
+description: Container-Risikomodell, Image- und Registry-Härtung, Runtime-Isolation, Kubernetes-spezifische Kontrollen und wie Container-Escapes passieren.
+sidebar:
+  order: 8
+  label: Containersicherheit
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/) behandelt die Build-Seite, die Images produziert.
+- **Abwehr:** [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/) signiert und verifiziert, was läuft.
+- **Kontext:** [Cloud-Sicherheit](/cybersecurity/de/technical-security/cloud-security/) behandelt die Plattformen, auf denen Container laufen.
+{% /related-concepts %}
+
+Container verpacken eine Anwendung mit ihren Abhängigkeiten und lassen sie als isolierten Prozess laufen — aber die Isolation ist schwächer als eine VM: **Container teilen den Host-Kernel**. Ein Kernel-Fehler, ein falsch konfigurierter Runtime oder ein privilegierter Container kann „isoliert" in „Codeausführung auf dem Host" verwandeln. Containersicherheit umfasst daher den gesamten Lebenszyklus: was in das Image geht, wo es gespeichert wird, wie es läuft und was zur Laufzeit passiert.
+
+{% aside type="tip" title="TL;DR" %}
+- **Minimale Images:** kleine, gepatchte Base-Images (distroless oder slim) verkleinern sowohl die Schwachstellenfläche als auch das Tooling, das ein Angreifer bekommt.
+- **Non-Root, Read-only, gedroppte Capabilities:** als Non-Root-Benutzer laufen, Dateisystem nach Möglichkeit read-only mounten, Linux-Capabilities droppen, die man nicht braucht.
+- **Keine Secrets in Layern:** alles, was in eine Image-Layer eingebrannt ist, ist wiederherstellbar, auch wenn eine spätere Layer es „löscht".
+- **Scannen und signieren:** Images vor dem Push und bei der Admission scannen; signierte Images verlangen, damit nur Builds deiner Pipeline laufen.
+- **Den Kernel als Grenze behandeln:** kein `--privileged`, keine Host-Socket-Mounts, Seccomp/AppArmor-Profile und Ressourcen-Limits nutzen.
+{% /aside %}
+
+## Das Risikomodell
+
+| Schicht | Risiko | Beispiel |
+| --- | --- | --- |
+| Image-Inhalt | Verwundbare Pakete, Secrets, unnötige Tools | Base-Image mit Shell und curl; `ENV API_KEY=...` in einem Dockerfile |
+| Registry | Unautorisierter Push/Pull, Manipulation, typosquatted Image-Namen | Öffentliche Registry, jeder kann `your-app` pushen |
+| Runtime-Konfiguration | Privilegierter Modus, Host-Mounts, Root-Benutzer | `-v /var/run/docker.sock:/var/run/docker.sock` |
+| Kernel und Host | Container-Escape über Kernel- oder Runtime-Fehler | Dirty Pipe, runc-CVEs |
+| Orchestrierung | Überpermissive RBAC, expose Dashboards, Default-Namespace | Kubernetes-API erreichbar, Service-Account mit cluster-admin |
+
+## Imagesicherheit
+
+- **Minimal starten.** Distroless- oder `-slim`-Basen entfernen Shells, Paketmanager und Utilities — die Tools, die ein Angreifer nach Codeausführung braucht. Weniger Pakete bedeuten auch weniger CVEs.
+- **Kontinuierlich patchen.** Images bei Base-Layer-Updates neu bauen; ein letzten Monat sauber gescanntes Image ist heute nicht mehr sauber. Rebuilds an deine [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/)-SLAs binden.
+- **Keine Secrets in Layern.** Build-Args, `ENV` und kopierte Konfigurationsdateien bleiben in der Layer-Historie erhalten. Runtime-Secret-Injection (gemountete Dateien, Secret-Stores) stattdessen nutzen. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+- **Base-Images per Digest pinnen**, nicht nur per Tag, damit ein gewanderter Tag nicht lautlos ändert, was du baust. Siehe [CI/CD-Sicherheit](/cybersecurity/de/devsecops/cicd-security/).
+- **Multi-Stage-Builds** halten Build-Tools aus dem finalen Image fern.
+
+## Registry-Sicherheit
+
+- **Standardmäßig privat.** Authentifizierung verlangen; allowlisten, welche Images ein Cluster pullen darf.
+- **Signaturen verlangen.** Signierte Images bei der Admission erzwingen (cosign/Sigstore oder Plattform-Policy), damit ein gepushtes, aber unsigniertes Image nicht laufen kann. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- **Beim Push und bei der Admission scannen.** Registry-seitiges Scannen fängt bekannte CVEs früh; admission-seitiges Scannen fängt Drift und Policy-Verstöße.
+- **Push-Rechte schützen.** Registry-Credentials sind Deploy-Credentials; sie pro Repository scopeen und rotieren.
+
+## Runtime-Isolation
+
+- **Als Non-Root laufen.** `USER 10001` im Dockerfile plus `runAsNonRoot` in der Pod-Spezifikation. Root in einem Container mit Kernel-Fehler ist Root auf dem Node.
+- **Read-only Root-Dateisystem**, wo die Anwendung es erlaubt (`readOnlyRootFilesystem: true` plus ein kleines `emptyDir` für Temp-Daten).
+- **Capabilities droppen.** `capabilities: drop: ["ALL"]`, nur was nötig ist wieder hinzufügen. Nie `--privileged` außerhalb wirklich vertrauenswürdiger System-Workloads.
+- **Seccomp/AppArmor/SELinux.** Das Default-Profil des Runtime nutzen; für sensible Workloads verschärfen. `mount`, `ptrace` und Modul-Loading blockieren, solange es nicht gebraucht wird.
+- **Ressourcen-Limits.** CPU- und Memory-Limits plus `pids`-Limits verhindern, dass ein Container den Node erschöpft (Ressourcenerschöpfung ist auch ein Verfügbarkeitsangriff).
+- **Kein Host-Zugriff.** Keine Host-PID/IPC/Network-Namespaces, kein docker socket, keine hostPath-Mounts außer bei einem konkreten, reviewten Grund.
+
+## Kubernetes-spezifische Kontrollen
+
+- **RBAC Least Privilege:** jeder Workload bekommt eigenen ServiceAccount mit minimalen API-Rechten; `default` nie mit Cluster-Bindungen verwenden.
+- **Network Policies:** Default-Deny zwischen Namespaces; nur die Flüsse erlauben, die die Anwendung braucht. Siehe [Netzwerkverteidigung](/cybersecurity/de/network/network-defense/).
+- **Pod Security Standards:** `restricted` auf Namespace-Ebene erzwingen (oder die strengeren Pod-Security-Admission-Äquivalente); es blockiert privilegierte Pods, Host-Mounts und Root-Benutzer clusterweit.
+- **Admission-Policies:** signierte Images, freigegebene Registries und erforderliche Labels über eine Policy Engine erzwingen (zum Beispiel Kyverno oder Gatekeeper).
+- **Die Control Plane auditieren:** API-Server-Audit-Logs zeigen, wer was mit welcher Ressource getan hat — essenziell für Incident-Reviews. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+
+## Wie Escapes tatsächlich passieren
+
+Container-Escapes sind selten, aber schwerwiegend. Die realistischen Wege, nach Häufigkeit geordnet:
+
+1. **Fehlkonfiguration:** privilegierter Container, docker-socket-Mount oder `hostPath` auf `/` — kein „echter" Escape, einfach die Schlüssel übergeben.
+2. **Runtime-/Kernel-Fehler:** eine Schwachstelle in runc, dem Kernel oder einem Device-Plugin erlaubt den Ausbruch aus dem Namespace. Patchen und minimale Images reduzieren die Exposition.
+3. **Credential-Wiederverwendung:** der Service-Account oder die Cloud-Rolle des Containers ist überprivilegiert, „Escapen" bedeutet also, die API aufzurufen, nicht den Kernel zu brechen.
+
+Die Abwehr ist in allen drei Fällen dieselbe: Least Privilege, minimale Fläche und Monitoring auf anomale Syscalls, Netzwerkflüsse und API-Aufrufe aus Workloads.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Als Root laufen „weil es einfacher ist" — und dann Root auf dem Node sein, wenn etwas schiefgeht.
+- Secrets beim Build „nur zum Testen" in Images einbacken und dann ausliefern.
+- `latest`-Tags überall: Du kannst nicht sagen, was läuft, nicht zuverlässig zurückrollen und nicht sinnvoll scannen.
+- Privilegierter Modus für einen Sidecar, der einen Mount brauchte, ein Jahr lang stehen gelassen.
+- Images einmal beim Build scannen und nie wieder, während das Base-Image altert.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [NIST SP 800-190 — Application Container Security Guide](https://csrc.nist.gov/pubs/sp/800/190/final) — die grundlegende Containersicherheits-Guidance.
+- [CIS Benchmarks for Kubernetes](https://www.cisecurity.org/benchmark/kubernetes) — die Konfigurations-Baseline, an der die meisten Cluster gemessen werden.
+- [NSA/CISA — Container Security Best Practices](https://www.cisa.gov/resources-tools/resources/container-security-best-practices) — gemeinsame Guidance, aktualisiert für aktuelle Runtimes.
+- [OWASP Docker Security Guidance](https://owasp.org/www-project-docker-security-top-10/) — Docker-spezifische Top-Risiken.

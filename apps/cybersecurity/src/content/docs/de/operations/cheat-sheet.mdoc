@@ -1,0 +1,91 @@
+---
+slug: de/security-operations/cheat-sheet
+title: Security Operations – Cheat Sheet
+description: "Praktische Kurzreferenz für Security Operations: Telemetrie und Logging, Detection Engineering, Alert-Triage, Incident-Bewältigung und operative Metriken."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Diese Cheat Sheet ist eine operative Referenz für Security Operations: die Regeln für Telemetrie-Erhebung, Erkennungs-Regeln, Alert-Triage, Incident-Bewältigung und die Messung, ob das alles funktioniert. Jeder Punkt verlinkt die Erklärung, die ihn begründet. Der [Quick Dive](/cybersecurity/de/security-operations/quick-dive/) führt in das *Warum* hinter diesen Kontrollen ein.
+
+## Kernprinzipien
+
+- **Du kannst nichts verteidigen, was du nicht siehst.** Abdeckung von Logs, Audit-Trails und Endpoint-Telemetrie kommt vor Erkennungsregeln.
+- **Alerts sind ein Budget.** Jeder Alert kostet Analysten-Aufmerksamkeit; schütze den Kanal vor Rauschen.
+- **Triage ist eine Entscheidung, kein Gefühl.** Jeder Alert endet geschlossen, akzeptiert oder eskaliert — mit Evidenz.
+- **Erkennungen sind Code.** Sie haben Owner, Tests und Reviews; sie altern, wenn niemand sie pflegt.
+- **Jeder Incident nährt den Kreislauf.** Reviews erzeugen Erkennungen, Playbooks und Fixes — sonst wiederholt sich der Incident.
+
+## Telemetrie und Logging
+
+- Sammle Authentifizierungs-Logs, Cloud-Audit-Trails, Endpoint-Telemetrie und Anwendungsfehler von jedem System, das zählt. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+- Logge sicherheitsrelevante Ereignisse mit einem konsistenten Schema: wer, was, wann, von wo, mit welchem Ergebnis.
+- Schütze die Log-Integrität: Append-only-Speicher, Zugriffskontrolle und Trennung der Pflichten zwischen Betreibern und Auditoren.
+- Logge niemals Secrets, Tokens oder vollständige personenbezogene Daten — Logs werden zur Zweitkopie von allem. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+- Syncronisiere die Uhrzeit jeder Quelle; Untersuchungen sterben an falsch gehenden Uhren.
+
+## Detection Engineering
+
+- Leite Erkennungen aus deinen Top-Bedrohungen und vergangenen Incidents ab, nicht aus einem Vendor-Regelpaket. Siehe [Hacker-Hüte & Bedrohungsakteure](/cybersecurity/de/fundamentals/threat-actors/).
+- Schreibe jede Erkennung als Code: versioniert, reviewed, gegen bekannt böse Beispiele getestet.
+- Verfolge die Erkennungsabdeckung gegen eine Bedrohungs-Taxonomie (zum Beispiel MITRE ATT&CK), um Lücken zu finden.
+- Stimmt kompromisslos nach: jede Erkennung mit hoher False-Positive-Rate wird repariert oder entfernt, nicht toleriert.
+- Halte fest, warum eine Erkennung existiert — der Kommentar rettet den nächsten Analysten.
+
+## Alert-Triage
+
+- Definiere Schwereklassen mit Reaktionserwartungen, bevor der erste Alert eintrifft.
+- Reichere automatisch an: Asset-Kritikalität, Benutzerrolle, Geolocation, Threat-Intelligence-Kontext.
+- Schließe False Positives mit einem Reason-Code; die Codes speisen das Tuning der Erkennungen.
+- Eskaliere anhand von Evidenz, nicht aus Angst — und lasse keinen Alert im Zustand „beobachten“.
+- Automatisiere die erste Meile: bekannt guter Allowlists, automatische Kontext-Erhebung, Auto-Close nachweislich falscher Alerts.
+
+## Incident-Bewältigung
+
+- Folge dem dokumentierten Prozess: [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/) — Vorbereitung, Erkennung, Eindämmung, Beseitigung, Wiederherstellung, Lessons Learned.
+- Melde die Schwere früh und kommuniziere in festem Rhythmus; Schweigen nährt Panik.
+- Sichere Evidenz, bevor du remedierst: volatile Daten zuerst, dann Disk, dann bei Bedarf Memory. Siehe [Digitale Forensik](/cybersecurity/de/security-operations/forensics/).
+- Endämme mit Plan: einen Host zu isolieren ist rückwirkend machbar; das falsche Log zu löschen nicht.
+- Halte innerhalb weniger Tage ein blameless Post-Incident-Review ab, mit konkreten Action-Ownern.
+
+## Metriken, die zählen
+
+- **MTTD und MTTR** pro Schwereklasse — die Leitzahlen. Siehe [Sicherheitsmetriken](/cybersecurity/de/security-operations/metrics/).
+- **Erkennungsabdeckung** gegen deine Bedrohungs-Taxonomie — was würdest du heute nicht sehen?
+- **False-Positive-Rate** pro Erkennung — die Rauschsteuer für dein Team.
+- **Schwachstellen-Alter** für kritische Befunde — siehe [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+- Vermeide Vanity-Metriken: Alert-Mengen und Ticket-Zahlen messen Beschäftigung, nicht Sicherheit.
+
+## Diese Fehler vermeiden
+
+- Tooling zuerst, Prozess nie — ein SOC ohne Playbooks ist ein Alert-Lese-Job.
+- Erkennungen altern lassen: die Regeln von letztem Jahr verpassen die TTPs dieses Jahres.
+- Kein Plan außerhalb der Geschäftszeiten: Incidents respektieren keine Bürozeiten.
+- Forensik als Nachgedanke — am ersten Tag verlorene Evidenz ist für immer weg.
+- Reporting von Beschäftigung statt Ergebnissen an die Führung.
+
+## Verifikations-Erinnerungen
+
+- Kannst du die Systeme auflisten, deren Logs du heute nicht erhebst?
+- Wann wurde eine Erkennung zuletzt gegen ein bekannt böses Beispiel getestet?
+- Kannst du MTTD/MTTR für das letzte Quartal nach Schwereklasse zeigen?
+- Hat jeder Alert-Typ ein Playbook, und wurde es im letzten Jahr geübt?
+
+## Verwandte Deep Dives
+
+- [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/) — der vollständige Reaktionsprozess und SOC-Struktur.
+- [Digitale Forensik](/cybersecurity/de/security-operations/forensics/) — Evidenzsicherung, volatile Daten und Untersuchung.
+- [Sicherheitsmetriken](/cybersecurity/de/security-operations/metrics/) — Messrahmen und Reporting.
+- [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/) — das telemetrische Fundament.
+- [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) — von der CVE zum verifizierten Fix.
+
+## Autoritative Referenzen
+
+- [NIST SP 800-61r3 — Computer Security Incident Handling Guide](https://csrc.nist.gov/pubs/sp/800/61/r3/final) — das Incident-Lebenszyklus-Modell.
+- [MITRE ATT&CK](https://attack.mitre.org/) — die Angreifer-TTP-Taxonomie, auf die Erkennungen mappen.
+- [CISA — Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) — wogegen man zuerst verteidigen sollte.
+- [BSI — IT-Notfallhandbuch](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Cyber-Sicherheitshinweise/IT-Notfallhandbuch/it-notfallhandbuch_node.html) — deutsche Guidance für Incident Response.
