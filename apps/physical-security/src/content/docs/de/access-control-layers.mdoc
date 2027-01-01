@@ -1,0 +1,78 @@
+---
+slug: de/physical-security/access-control-layers
+title: Mehrlagige physische Zutrittskontrolle
+description: "Defense in depth für physischen Zutritt: konzentrische Perimeter vom Standort bis zum Schrank, der Zutritts-Lebenszyklus aus Authorisieren, Durchsetzen, Überwachen und Entziehen, Ausweis-Technologie und wie Zutrittssysteme sicher ausfallen."
+sidebar:
+  order: 6
+  label: Zutrittsschichten
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** der [Quick Dive](/physical-security/de/physical-security/quick-dive/) erklärt, warum physische Sicherheit unabhängige Schichten stapelt, statt auf eine zu setzen.
+- **Praxis:** die [Security Checklist](/physical-security/de/physical-security/checklist/) macht den Zutritts-Lebenszyklus zu überprüfbaren Schritten, die du gegen einen Standort laufen lassen kannst.
+- **Kontext:** [CPTED](/physical-security/de/physical-security/cpted/) behandelt die Design-Seite der Gelegenheitsreduktion; diese Seite behandelt die mechanische und technische Seite der Zutrittskontrolle.
+{% /related-concepts %}
+
+Physische Zutrittskontrolle ist selten eine einzelne Entscheidung an einer einzelnen Tür. Sie ist ein Stapel unabhängiger Schichten, von denen jede eine Chance bietet, einen Eindringling zu bemerken und zu stoppen, bevor er das erreicht, was zählt. Ziel der gestaffelten Verteidigung ist nicht eine perfekte Einzelmaßnahme, sondern die Eigenschaft, dass kein einzelner Ausfall alles exponiert. Zwei Ideen ordnen den Stapel: **konzentrische Perimeter**, die nach und nach schwerer zu überqueren sind, und ein **Zutritts-Lebenszyklus**, der regelt, wer jede Schicht passieren darf.
+
+## Konzentrische Perimeter
+
+Stell dir Schutz als Ringe vor, von außen nach innen. Jeder Ring sollte stärker und kontrollierter sein als der vorherige, und jeder sollte annehmen, dass der Ring außerhalb davon bereits durchbrochen wurde:
+
+| Schicht | Schützt | Typische Maßnahmen |
+| --- | --- | --- |
+| **Standortperimeter** | Das Gelände | Zäune, Tore, Beleuchtung, Abstand, Empfang |
+| **Gebäudehülle** | Das Gebäude | Außentüren, Schlösser, Verglasungsschutz, Alarme |
+| **Ebene / Zone** | Abteilungen und sensible Bereiche | Kontrollierte Türen, Kartenleser, begleitete Wege |
+| **Raum** | Sensible Räume | Verschlossene Serverräume, abschließbare Schränke, Schleusen |
+| **Asset** | Das Gerät oder die Aufzeichnung | Schränke, Kabelschlösser, Manipulationssicherung, sichere Aufbewahrung |
+
+Der Sinn der Ringe ist die Unabhängigkeit: Ein ausgewiesener Mitarbeiter hinter der Haustür hat sich damit nicht das Recht erkauft, in den Serverraum zu kommen. Jede Schicht prüft die Authorisierung erneut gegen ihre eigenen Regeln.
+
+## Der Zutritts-Lebenszyklus
+
+Jede Schicht wird von einem Lebenszyklus geregelt, und dort leaken Programme meist:
+
+1. **Authorisieren.** Entscheide, wer welchen Bereich wie lange betreten darf, und halte es fest. Die Authorisierung erfolgt nach Bedarf, Bereich und Dauer — nicht nach Rang oder Bequemlichkeit.
+2. **Durchsetzen.** Wende die Entscheidung am Einstiegspunkt mit einem Ausweis und einem Schloss an, und protokkolliere den Übergang. Die Durchsetzung ist nur so gut wie die schwächste Tür.
+3. **Überwachen.** Beobachte Eintritte, Austritte und Alarme, um zu erkennen und zu reagieren. Ein Protokoll, das niemand liest, ist keine Überwachung.
+4. **Prüfen.** Prüfe Zutritt neu, wenn sich Rollen ändern, Projekte enden oder Verträge auslaufen. Zutritt, der seinen Grund überlebt, ist eine dauerhafte Exposition.
+5. **Entziehen.** Entferne Zutritt beim Offboarding oder Abgang zügig und nimm Ausweise zurück. Der Entzug ist der Schritt, der am häufigsten übersprungen wird.
+
+Die Abbildung auf Kontrollkataloge ist direkt: NIST SP 800-53 teilt dies auf in PE-2 (physical access authorizations), PE-3 (physical access control), PE-6 (monitoring physical access) und PE-8 (visitor access records); ISO/IEC 27001:2022 Anhang A.7 behandelt Perimeter (A.7.1), Eintritt (A.7.2), Sicherung von Einrichtungen (A.7.3) und physische Sicherheitsüberwachung (A.7.4).
+
+## Ausweise und Kartenleser
+
+Das Zutrittsmittel ist meist das schwächste Glied. Ein paar praktische Regeln:
+
+- Bevorzuge **individuelle Ausweise** gegenüber geteilten Schlüsseln oder Codes; geteilte Geheimnisse zerstören die Nachvollziehbarkeit.
+- Bevorzuge **moderne kryptografische Ausweise** — Smart Cards mit gegenseitiger Authentifizierung und diversifizierten Schlüsseln — gegenüber Legacy-Proximity-Karten mit niedriger Frequenz, die sich leicht klonen lassen.
+- Behandle **Biometrie** als Authentifizierungshilfe mit Liveness-Erkennung, nicht als Geheimnis, das man nach einem Leak ändern kann.
+- Führe ein **Schlüssel- und Ausweis-Inventar**, und wechsle Schlösser oder stelle Ausweise neu aus, wenn einer verloren geht oder Mitarbeitende gehen.
+
+## Wie Zutrittssysteme ausfallen
+
+Zutrittskontroll-Hardware hat eine Safety-Dimension, die reines IT nicht hat. Türen müssen in die Richtung ausfallen, die der Schutz von Menschen verlangt:
+
+- **Fail-safe** Schlösser geben bei Stromausfall nach, damit Menschen bei einem Brand oder Ausfall gehen können. Fluchttüren sind typischerweise fail-safe.
+- **Fail-secure** Schlösser halten bei Stromausfall, schützen das Asset, riskieren aber eingeschlossene Personen. Nutze sie nur, wo Leib und Leben nicht auf dem Spiel stehen und ein mechanischer Override existiert.
+
+Wo beides zählt, fügt eine **Zutrittskontroll-Schleuse** — ein kleiner Raum mit zwei ineinandergreifenden Türen, von denen die erste schließen muss, bevor die zweite öffnet (NIST PE-3(8), historisch eine „mantrap") — einen bewussten Kontrollpunkt hinzu, ohne zur Falle zu werden.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Ein Kartenleser an der Haustür, der als das gesamte Programm behandelt wird, ohne dass etwas drinnen erneut prüft.
+- Geteilte Generalschlüssel, die viele Türen öffnen und nicht einer Person zuzuordnen sind.
+- Zutrittsrechte, die die Rolle, das Projekt oder den Vertrag überdauern.
+- Legacy-Proximity-Karten, die sich in Sekunden klonen lassen und einen sensiblen Raum bewachen.
+- Fail-secure-Türen an Fluchtwegen, die Menschen einsperren, wenn der Strom ausfällt.
+- Protokolle, die gesammelt, aber nie geprüft werden, damit Durchbrüche erst nachher auffallen.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) — die PE-Familie: Authorisierung, Zutrittskontrolle, Überwachung und Besucherunterlagen.
+- [ISO/IEC 27001:2022 — Information security management systems — Requirements](https://www.iso.org/standard/27001) — Anhang A.7 physische Kontrollen.
+- [NIST SP 800-116 Rev. 1 — Guidelines for the Use of PIV Credentials in Facility Access](https://csrc.nist.gov/pubs/sp/800/116/r1/final) — Auswahl von Zugangsdaten für Facility Access.
+- [CPTED](/physical-security/de/physical-security/cpted/) — die Design-Seite der Gelegenheitsreduktion.

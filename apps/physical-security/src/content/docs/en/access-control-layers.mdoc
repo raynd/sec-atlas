@@ -1,0 +1,78 @@
+---
+slug: en/physical-security/access-control-layers
+title: Layered Physical Access Control
+description: "Defense in depth for physical access: concentric perimeters from site to rack, the access control lifecycle of authorize, enforce, monitor and revoke, credential technology, and how access systems fail safely."
+sidebar:
+  order: 6
+  label: Access Control Layers
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** the [Quick Dive](/physical-security/en/physical-security/quick-dive/) explains why physical security layers independent controls instead of relying on one.
+- **Practice:** the [Security Checklist](/physical-security/en/physical-security/checklist/) turns the access lifecycle into verifiable steps you can run against a site.
+- **Context:** [CPTED](/physical-security/en/physical-security/cpted/) covers the design side of reducing opportunity; this page covers the mechanical and technical side of controlling access.
+{% /related-concepts %}
+
+Physical access control is rarely a single decision at a single door. It is a stack of independent layers, each one a chance to notice and stop an intruder before they reach what matters. The goal of defense in depth is not any one perfect control but the property that no single failure exposes everything. Two ideas organize the stack: **concentric perimeters** that get progressively harder to cross, and an **access control lifecycle** that governs who may pass each layer.
+
+## Concentric perimeters
+
+Think of protection as rings, from the outside in. Each ring should be stronger and more controlled than the one before it, and each should assume the ring outside it has already been breached:
+
+| Layer | Protects | Typical controls |
+| --- | --- | --- |
+| **Site perimeter** | The grounds | Fencing, gates, lighting, standoff, reception |
+| **Building envelope** | The building | Exterior doors, locks, glazing protection, alarms |
+| **Floor / zone** | Departments and sensitive areas | Controlled doors, badge readers, escorted routes |
+| **Room** | Sensitive spaces | Locked server rooms, keyed cabinets, vestibules |
+| **Asset** | The device or record | Racks, cable locks, tamper-evidence, secure storage |
+
+The point of the rings is independence: a badged employee past the front door has not, by that fact, earned access to the server room. Each layer re-checks authorization against its own rules.
+
+## The access control lifecycle
+
+Every layer is governed by a lifecycle, and the lifecycle is where programs usually leak:
+
+1. **Authorize.** Decide who may enter which area, for how long, and record it. Authorization is by need, area and duration — not by seniority or convenience.
+2. **Enforce.** Apply the decision at the point of entry with a credential and a lock, and log the crossing. Enforcement is only as good as the weakest door.
+3. **Monitor.** Watch entries, exits and alarms to detect and respond. A log nobody reads is not monitoring.
+4. **Review.** Re-check access when roles change, projects end or contracts lapse. Access that outlives its reason is a standing exposure.
+5. **Revoke.** Remove access promptly at offboarding or departure, and recover credentials. Revocation is the step most often skipped.
+
+The mapping to control catalogs is direct: NIST SP 800-53 splits this into PE-2 (physical access authorizations), PE-3 (physical access control), PE-6 (monitoring physical access) and PE-8 (visitor access records); ISO/IEC 27001:2022 Annex A.7 covers perimeters (A.7.1), entry (A.7.2), securing facilities (A.7.3) and physical security monitoring (A.7.4).
+
+## Credentials and readers
+
+The credential is the weakest link most often. A few practical rules:
+
+- Prefer **individual credentials** over shared keys or codes; shared secrets destroy accountability.
+- Prefer **modern cryptographic credentials** — smart cards with mutual authentication and diversified keys — over legacy low-frequency proximity cards, which clone easily.
+- Treat **biometrics** as an authentication aid with liveness detection, not a secret that can be changed after a leak.
+- Keep a **key and credential inventory**, and re-key or re-issue when one is lost or when staff leave.
+
+## How access systems fail
+
+Access control hardware has a safety dimension that pure IT does not. Doors must fail in the direction life safety requires:
+
+- **Fail-safe** locks release when power is lost, so people can exit during a fire or outage. Egress doors are typically fail-safe.
+- **Fail-secure** locks hold when power is lost, protecting the asset but risking trapped occupants. Use them only where life safety is not at stake and a mechanical override exists.
+
+Where both matter, an **access control vestibule** — a small space with two interlocking doors, the first of which must close before the second opens (NIST PE-3(8), historically a "mantrap") — adds a deliberate checkpoint without becoming a trap.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- One badge reader at the front door treated as the whole program, with nothing re-checking inside.
+- Shared master keys that open many doors and cannot be attributed to a person.
+- Access rights that outlive the role, the project or the contract.
+- Legacy proximity cards that clone in seconds, guarding a sensitive room.
+- Fail-secure doors on egress routes, trapping people when power fails.
+- Logs collected but never reviewed, so breaches are noticed only after the fact.
+{% /warning-box %}
+
+## Further reading
+
+- [NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) — the PE family: authorizations, access control, monitoring and visitor records.
+- [ISO/IEC 27001:2022 — Information security management systems — Requirements](https://www.iso.org/standard/27001) — Annex A.7 physical controls.
+- [NIST SP 800-116 Rev. 1 — Guidelines for the Use of PIV Credentials in Facility Access](https://csrc.nist.gov/pubs/sp/800/116/r1/final) — credential selection for facility access.
+- [CPTED](/physical-security/en/physical-security/cpted/) — the design side of reducing opportunity.

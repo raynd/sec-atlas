@@ -1,0 +1,83 @@
+---
+slug: en/physical-security/cheat-sheet
+title: Physical Security — Cheat Sheet
+description: "Practical quick reference for physical security: layered defense, perimeters and zones, access control and credentials, visitors and contractors, monitoring, and the safety-first constraints."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is a quick reference for protecting people, premises and equipment. Each point links to the guide that explains it. The [Quick Dive](/physical-security/en/physical-security/quick-dive/) introduces the *why* behind these practices.
+
+## Core principles
+
+- **Layer your defense.** Perimeter, building, interior and asset each get their own controls; no single layer carries everything.
+- **Proportionality.** Spend protection where the value and sensitivity are; not every space is critical.
+- **Safety first.** Never trade an escape route, fire compartment or accessibility requirement for convenience.
+- **Accountability.** Individual credentials and reviewed logs answer "who was here?"; shared keys cannot.
+- **Design is a control.** Light, sightlines and clear boundaries reduce the load on mechanical measures.
+
+## Perimeters and zones
+
+- Define and document security perimeters, from the site boundary down to the rack door. See [Layered Physical Access Control](/physical-security/en/physical-security/access-control-layers/).
+- Zone spaces by sensitivity — public, staff, restricted, critical — and apply controls that match each zone.
+- Close every perimeter: doors, windows, ceilings, raised floors and service ducts are all part of the boundary.
+- Review perimeters after construction, layout changes or new tenancies.
+
+## Access control and credentials
+
+- Authorize access by need, area and duration; record who is approved for what. See [Layered Physical Access Control](/physical-security/en/physical-security/access-control-layers/).
+- Prefer individual credentials with modern cryptography over shared keys or legacy proximity cards.
+- Enforce at the point of entry and log entries and exits for sensitive areas.
+- Review access when roles change; revoke promptly at offboarding or end of contract.
+- Protect spare keys, combinations and administrative access; inventory and re-key on loss.
+
+## Visitors and contractors
+
+- Run a visitor process: identify the host, issue a temporary badge, state boundaries and recover access on departure.
+- Escort or restrict unescorted access to sensitive areas; keep visitor records.
+- Plan contractor and delivery work: approved areas, equipment handling and escalation for unexpected access.
+
+## Monitoring and response
+
+- Monitor physical access to detect and respond; assign who checks alarms and how.
+- Treat a door alarm as an event to investigate, not proof of an attack.
+- Review badge, visitor and camera records with a clear purpose and retention limit.
+- Reconcile physical access with logical activity where it matters; physical access can become system access.
+
+## Safety-first constraints
+
+- Keep egress routes unobstructed and fire doors closed; use held-open alarms instead of wedges.
+- Coordinate barriers, locks and response actions with fire, evacuation and accessibility requirements.
+- Ensure access systems fail safe for life safety: people must be able to leave if they fail. See [CPTED](/physical-security/en/physical-security/cpted/).
+
+## Avoid these mistakes
+
+- A single control — badge reader or cameras alone — standing in for a program.
+- Shared master keys and propped doors that destroy accountability.
+- Access rights that outlive the role or the visit.
+- Blocking an exit to solve a security problem.
+- Collecting logs nobody reviews.
+
+## Verification reminders
+
+- Can you show a current drawing of perimeters and zones, and who is approved for each?
+- When were access rights last reviewed, and how fast are they revoked at offboarding?
+- Are egress routes and fire doors unobstructed and closed?
+- Is visitor and contractor access escorted, recorded and recovered on departure?
+- Who reviews physical access logs, and how are anomalies escalated?
+
+## Related deep dives
+
+- [CPTED](/physical-security/en/physical-security/cpted/) — design that reduces opportunity.
+- [Layered Physical Access Control](/physical-security/en/physical-security/access-control-layers/) — defense in depth and the access lifecycle.
+- [Personnel Security](/personnel-security/en/security-subdomains/personnel-security/) — the people side of access.
+
+## Authoritative references
+
+- [NIST SP 800-53 Rev. 5 — Security and Privacy Controls for Information Systems and Organizations](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) — the Physical and Environmental Protection (PE) control family: access authorizations, access control, monitoring and visitor records.
+- [ISO/IEC 27001:2022 — Information security management systems — Requirements](https://www.iso.org/standard/27001) — Annex A.7 physical controls: perimeters, entry, securing facilities and physical security monitoring.
+- [NIST SP 800-116 Rev. 1 — Guidelines for the Use of PIV Credentials in Facility Access](https://csrc.nist.gov/pubs/sp/800/116/r1/final) — credential guidance for facility access in the environments it addresses.

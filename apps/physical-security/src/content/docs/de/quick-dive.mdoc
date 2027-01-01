@@ -1,0 +1,64 @@
+---
+slug: de/physical-security/quick-dive
+title: Physische Sicherheit – Quick Dive
+description: "Physische Sicherheit in 10–15 Minuten verstehen: was sie schützt, warum gestaffelte Verteidigung und Verhältnismäßigkeit zählen, wie Zutrittskontrolle und Design Risiko prägen und warum Sicherheit immer zuerst kommt."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Physische Sicherheit schützt Menschen, Einrichtungen, Geräte und materielle Informationen vor unbefugtem Zugriff, Verlust, Beschädigung und Betriebsstörungen. Dieser Quick Dive gibt dir das Vokabular und das mentale Modell; er ist eine Orientierung, keine Anleitung. Jeder Punkt verlinkt eine tiefere Erklärung.
+
+## Schlüsselbegriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Physische Sicherheit** | Maßnahmen, die Menschen, Standorte, Geräte und materielle Informationen vor unbefugtem Zugriff und Schaden schützen. |
+| **Defense in depth (gestaffelte Verteidigung)** | Unabhängige Schichten — Perimeter, Gebäude, Innenbereich, Asset — stapeln, damit ein Ausfall nicht alles exponiert. |
+| **Perimeter** | Die definierte Grenze eines geschützten Bereichs, vom Standortzaun bis zur verschlossenen Tür des Serverschranks. |
+| **Zutrittskontrolle** | Entscheiden und durchsetzen, wer wann mit welchem Ausweis welchen Bereich betreten darf. |
+| **Zutrittsmittel (Credential)** | Das, was die Identität an der Tür beweist: ein Ausweis, ein Schlüssel, ein Code oder Biometrie. |
+| **Tailgating** | Jemandem mit berechtigtem Zutritt durch eine Tür folgen, ohne sich selbst zu authentifizieren. |
+| **Target Hardening** | Ein Asset schwerer erreichbar oder angreifbar machen: Schlösser, Barrieren, verstärkte Türen. |
+| **CPTED** | Crime Prevention Through Environmental Design — die gebaute Umgebung nutzen, um Gelegenheit zu reduzieren. Siehe [CPTED](/physical-security/de/physical-security/cpted/). |
+| **Fluchtweg (Egress)** | Ein sicherer, ungehinderter Weg nach draußen. Sicherheitsmaßnahmen dürfen ihn nie blockieren. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die Regeln, die physische Sicherheit funktionieren lassen" %}
+1. **Schichte deinen Schutz.** Kein einzelnes Schloss, keine einzelne Kamera, kein einzelner Wachdienst reicht. Staple unabhängige Schichten, damit ein Durchbruch in einer Schicht nicht den Rest exponiert. Siehe [Mehrlagige physische Zutrittskontrolle](/physical-security/de/physical-security/access-control-layers/).
+2. **Passe Maßnahmen dem Risiko an.** Schütze die sensibelsten Bereiche am härtesten; behandle nicht jeden Raum als gleich kritisch. Verhältnismäßigkeit hält ein Programm bezahlbar und glaubwürdig.
+3. **Sicherheit geht vor.** Eine verschlossene Tür, die einen Fluchtweg blockiert, ist ein Risiko, keine Maßnahme. Stimme jede Barriere mit Brandschutz-, Evakuierungs- und Barrierefreiheitsanforderungen ab.
+4. **Nachvollziehbarkeit schlägt Bequemlichkeit.** Individuelle Ausweise und Protokolle erlauben die Antwort „wer war hier?"; geteilte Generalschlüssel und festgestellte Türen machen das unmöglich.
+5. **Design prägt Verhalten.** Gute Raumaufteilung, Beleuchtung und Sichtachsen reduzieren den Bedarf an mechanischen Maßnahmen. Siehe [CPTED](/physical-security/de/physical-security/cpted/).
+6. **Zutritt ist ein Lebenszyklus.** Gewähren, prüfen, entziehen. Zutritt, der eine Rolle oder einen Besuch überlebt, ist eine dauerhafte Exposition.
+{% /key-takeaway %}
+
+## Wo physische Sicherheit scheitert
+
+| Fehlermodus | Typische Auswirkung | Primäres Gegenmittel |
+| --- | --- | --- |
+| Tailgating durch eine festgestellte Tür | Jeder folgt einer berechtigten Person nach innen | Zutrittskontroll-Schleusen, Alarme, Kultur des Hinterfragens |
+| Geteilte Generalschlüssel | Keine Nachvollziehbarkeit; ein verlorener Schlüssel kompromittiert viele Türen | Individuelle Ausweise, Schlüsselkontrolle, Schlosswechsel |
+| Zutrittsrechte, die Rollen überdauern | Ausgeschiedene Mitarbeitende oder Dienstleister behalten Zutritt | Periodische Prüfung, zügiger Entzug beim Offboarding |
+| Festgestellte Brandschutztür aus Bequemlichkeit | Untergräbt Abschottung und Alarme | Halte-Alarme, diszipliniertes Schließen, durchdachtes Design |
+| Unbegleitete Besuchende oder Auftragnehmer | Unbekannte Person in einem sensiblen Bereich | Besuchsprozess, Begleitung, An- und Abmeldung mit Ausweisrückgabe |
+| Server an zugänglichen Orten | Physischer Zugang wird Systemzugang | Verschlossene Räume, Schränke, beschränkte Zonen |
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Sich auf eine einzelne Maßnahme verlassen — einen Kartenleser oder eine Kamera-Wand — und sie für ein Programm halten.
+- Physische Sicherheit als reines Facility-Problem behandeln, losgelöst von Personal- und Informationssicherheit.
+- Ein Sicherheitsproblem durch Blockieren eines Ausgangs lösen und damit eine Gefahr für Leib und Leben schaffen.
+- Ausweis- und Besucherprotokolle sammeln, aber nie prüfen, damit Alarme und Anomalien unbemerkt bleiben.
+- Den menschlichen Faktor ignorieren: der häufigste Durchbruch ist eine höfliche Bitte, die Tür aufzuhalten.
+{% /warning-box %}
+
+## Weiterführend
+
+- Das [Cheat Sheet](/physical-security/de/physical-security/cheat-sheet/) verdichtet physische Sicherheit in eine Kurzreferenz.
+- Die [Security Checklist](/physical-security/de/physical-security/checklist/) macht physische Sicherheit zu überprüfbaren Schritten.
+- [CPTED](/physical-security/de/physical-security/cpted/) erklärt, wie Design Gelegenheit reduziert.
+- [Mehrlagige physische Zutrittskontrolle](/physical-security/de/physical-security/access-control-layers/) behandelt gestaffelte Verteidigung und den Zutritts-Lebenszyklus.
+- [Personalsicherheit](/personnel-security/de/security-subdomains/personnel-security/) besitzt die menschliche Seite: Prüfung, Rollen und Offboarding.

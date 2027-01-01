@@ -1,0 +1,64 @@
+---
+slug: en/physical-security/quick-dive
+title: Physical Security — Quick Dive
+description: "Understand physical security in 10–15 minutes: what it protects, why layered defense and proportionality matter, how access control and design shape risk, and why safety always comes first."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Physical security protects people, facilities, equipment and tangible information from unauthorized access, loss, damage and disruption. This quick dive gives you the vocabulary and the mental model; it is an orientation, not a procedure. Every point links to a deeper explanation.
+
+## Key terms
+
+| Term | Meaning |
+| --- | --- |
+| **Physical security** | Measures that protect people, premises, equipment and physical information from unauthorized access and harm. |
+| **Defense in depth** | Layering independent controls — perimeter, building, interior, asset — so one failure does not expose everything. |
+| **Perimeter** | The defined boundary of a protected area, from a site fence to a locked server-rack door. |
+| **Access control** | Deciding and enforcing who may enter which area, when, and with what credential. |
+| **Credential** | The thing that proves identity at a door: a badge, key, code or biometric. |
+| **Tailgating** | Following someone with legitimate access through a door without authenticating yourself. |
+| **Target hardening** | Making an asset harder to reach or attack: locks, barriers, reinforced doors. |
+| **CPTED** | Crime Prevention Through Environmental Design — using the built environment to reduce opportunity. See [CPTED](/physical-security/en/physical-security/cpted/). |
+| **Egress** | A safe, unobstructed way out. Security controls must never block it. |
+
+## Core principles
+
+{% key-takeaway title="The rules that make physical security work" %}
+1. **Layer your protection.** No single lock, camera or guard is enough. Stack independent layers so a breach in one does not expose the rest. See [Layered Physical Access Control](/physical-security/en/physical-security/access-control-layers/).
+2. **Match controls to risk.** Protect the most sensitive areas hardest; do not treat every room as equally critical. Proportionality keeps a program affordable and credible.
+3. **Safety comes first.** A locked door that blocks an escape route is a hazard, not a control. Coordinate every barrier with fire, evacuation and accessibility requirements.
+4. **Accountability beats convenience.** Individual credentials and logs let you answer "who was here?"; shared master keys and propped doors make that impossible.
+5. **Design shapes behavior.** Good layout, lighting and sightlines reduce the need for mechanical controls. See [CPTED](/physical-security/en/physical-security/cpted/).
+6. **Access is a lifecycle.** Grant, review and revoke. Access that outlives a role or a visitor is a standing exposure.
+{% /key-takeaway %}
+
+## Where physical security breaks down
+
+| Failure mode | Typical impact | Primary counter |
+| --- | --- | --- |
+| Tailgating through a propped door | Anyone follows an authorized person inside | Access control vestibules, alarms, culture of challenging |
+| Shared master keys | No accountability; one lost key compromises many doors | Individual credentials, key control, re-keying |
+| Access rights that outlive roles | Departed staff or vendors keep entry | Periodic review, prompt revocation at offboarding |
+| Fire door wedged open for convenience | Defeats compartmentation and alarms | Held-open alarms, disciplined closure, design that works |
+| Unescorted visitors or contractors | Unknown person in a sensitive area | Visitor process, escorts, sign-in and badge return |
+| Servers in reachable places | Physical access becomes system access | Locked rooms, racks, restricted zones |
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Relying on a single control — a badge reader or a camera bank — and calling it a program.
+- Treating physical security as purely a facilities problem, disconnected from information and personnel security.
+- Solving a security problem by blocking an exit, creating a life-safety hazard.
+- Collecting badge and visitor logs but never reviewing them, so alarms and anomalies go unnoticed.
+- Ignoring the human element: the most common breach is a polite request to hold the door.
+{% /warning-box %}
+
+## Where to go next
+
+- The [Cheat Sheet](/physical-security/en/physical-security/cheat-sheet/) condenses physical security into a quick reference.
+- The [Security Checklist](/physical-security/en/physical-security/checklist/) turns physical security into verifiable steps.
+- [CPTED](/physical-security/en/physical-security/cpted/) explains how design reduces opportunity.
+- [Layered Physical Access Control](/physical-security/en/physical-security/access-control-layers/) covers defense in depth and the access lifecycle.
+- [Personnel Security](/personnel-security/en/security-subdomains/personnel-security/) owns the people side: screening, roles and offboarding.
