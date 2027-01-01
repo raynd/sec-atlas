@@ -1,0 +1,72 @@
+---
+slug: en/ai-security/agents/memory-security
+title: Memory and context security
+description: How poisoned memory, retrieved content and conversation history persist to influence an agent's later steps, and how to isolate, validate and scope it.
+sidebar:
+  order: 9
+  label: Memory security
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/) explains how untrusted content enters context.
+- **Defense:** [Retrieval and data security](/cybersecurity/en/ai-security/applications/rag-and-data-security/) scopes what is retrieved into context.
+- **Related:** [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) covers state as an attack surface.
+{% /related-concepts %}
+
+An agent that forgets everything is safe but useless; an agent that remembers is useful but attackable. **Memory and context security** is about what persists — conversation history, stored facts, retrieved documents, embeddings and cached state — and the risk that poisoned memory steers later steps long after the original attack. OWASP covers the poisoning side as **LLM04:2025 Data and Model Poisoning** and the retrieval side as **LLM08:2025 Vector and Embedding Weaknesses**.
+
+The danger is persistence. A one-off injection affects one reply; a poisoned memory entry, a malicious document in the retrieval store or a corrupted conversation summary can influence every future decision that reads it.
+
+{% aside type="tip" title="TL;DR" %}
+- **Treat memory as untrusted input on replay.** Anything stored from user content, retrieved documents or tool output can carry injected instructions.
+- **Validate and scope writes.** Do not let retrieved or user content persist as if it were a system instruction.
+- **Isolate memory between users and tasks.** Cross-contamination turns one user's injection into another's compromise.
+- **Scope retrieval by entitlement.** Filter what enters the context to what the requester is allowed to see.
+- **Version and audit memory.** You need to know what the agent "believes" and when it learned it.
+{% /aside %}
+
+## What "memory" means for an agent
+
+| Memory type | Where it lives | How it gets poisoned |
+| --- | --- | --- |
+| **Conversation history** | Context window, session store | Injected instructions earlier in the chat persist and re-influence later turns |
+| **Stored facts / notes** | Database, key-value store, files | The agent writes attacker-supplied content as a "fact" and trusts it later |
+| **Retrieval store (RAG)** | Vector database, document index | A malicious document is indexed and retrieved into future contexts |
+| **Embeddings** | Vector representations | Crafted inputs shift embeddings or enable inversion/extraction |
+| **Cached state / summaries** | Cache, summary fields | A corrupted summary compresses injected content into "guidance" |
+
+Each of these is a place where untrusted content can become persistent "knowledge" the agent acts on.
+
+## How poisoning persists
+
+1. **Injection enters through content.** A document, email or earlier message contains hidden instructions. See [Prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/).
+2. **The agent stores or retrieves it.** The content is summarized into memory, indexed for retrieval, or kept in history.
+3. **It is replayed as trusted context.** On a later step, the poisoned memory is loaded and the model treats it as legitimate — often without the original attacker present.
+4. **The effect compounds.** Because the memory influences many future decisions, a single poisoning can have a wide, durable impact.
+
+This is why memory security is distinct from one-shot prompt security: the attack outlives the session.
+
+## Cross-user and cross-task contamination
+
+When memory is shared, one tenant's injection can become another's problem:
+
+- **Shared retrieval stores** let a document indexed from one user's upload appear in another user's context.
+- **Shared session state** lets content from one conversation influence a different one.
+- **Shared summaries** compress injected content into guidance that applies broadly.
+
+The fix is isolation: scope memory, retrieval and context to the specific user, task and entitlement that created them. See [Retrieval and data security](/cybersecurity/en/ai-security/applications/rag-and-data-security/).
+
+## Defenses
+
+- **Validate writes to memory.** Do not persist retrieved or user content as instructions; mark provenance and trust level.
+- **Scope retrieval by entitlement.** Filter the retrieval store to what the requester may access before it reaches the model.
+- **Isolate between users and tasks.** Prevent cross-contamination of history, facts and embeddings.
+- **Treat replayed context as untrusted.** Re-validate stored content when it re-enters the context window.
+- **Protect embeddings and vector stores** as sensitive data; they can be inverted or leaked. See [Model security](/cybersecurity/en/ai-security/models/model-security/).
+- **Log what the agent stored and retrieved.** Memory poisoning is invisible without an audit trail. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+
+## Where to go next
+
+- [Retrieval and data security](/cybersecurity/en/ai-security/applications/rag-and-data-security/) — scoping and protecting what is retrieved.
+- [Prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/) — the root cause of most memory poisoning.
+- [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) — state and persistence as attack surface.

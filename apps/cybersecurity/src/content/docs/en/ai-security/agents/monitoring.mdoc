@@ -1,0 +1,76 @@
+---
+slug: en/ai-security/agents/monitoring
+title: Monitoring and incident response
+description: How to log, detect and respond to agent misuse — injection patterns, abnormal tool sequences and unauthorized actions — and how to shut an agent down safely.
+sidebar:
+  order: 12
+  label: Monitoring
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [AI security verification and response](/cybersecurity/en/ai-security/verification-and-response/) covers detection and response broadly.
+- **Defense:** [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/) acts on what monitoring surfaces.
+- **Related:** [Tool security](/cybersecurity/en/ai-security/agents/tool-security/) generates the events worth logging.
+{% /related-concepts %}
+
+An agent that acts leaves a trail — and **monitoring** is how you read it. Because agents take real actions, you cannot rely on users noticing something wrong; you have to detect abuse yourself. That means logging the full loop (prompts, tool calls, arguments, results), alerting on the patterns that indicate [injection](/cybersecurity/en/ai-security/applications/prompt-injection/) or [excessive agency](/cybersecurity/en/ai-security/agents/excessive-agency/) being exploited, and having a rehearsed way to **stop an agent quickly** when something goes wrong.
+
+Monitoring is also your forensics and compliance trail: when an agent does something unexpected, the logs are the only way to reconstruct what happened, who is responsible and whether data was exposed.
+
+{% aside type="tip" title="TL;DR" %}
+- **Log the whole loop:** prompts, tool calls, arguments, results and approval decisions — with enough context to reconstruct actions.
+- **Detect the signals:** injection patterns, abnormal tool sequences, unexpected data access and egress to new destinations.
+- **Alert on impact, not noise:** focus on irreversible actions, privilege changes and anomalies that matter.
+- **Keep a kill switch:** a tested way to disable an agent, tool or credential immediately.
+- **Rehearse response:** agent-specific incidents need an owner, a runbook and a post-incident review.
+{% /aside %}
+
+## What to log
+
+| Event | Why it matters |
+| --- | --- |
+| **Prompt / input** | Shows what the agent was asked and what content it read (injection source) |
+| **Tool call + arguments** | The action taken and the exact parameters — your primary forensics record |
+| **Tool result** | What came back; detects data access and exfiltration |
+| **Approval decision** | Who approved what, when, and on what information |
+| **Memory writes / retrievals** | What the agent stored or fetched; detects [memory poisoning](/cybersecurity/en/ai-security/agents/memory-security/) |
+| **Policy / guardrail violations** | Blocked actions and filter hits — early abuse signals |
+| **Egress attempts** | Connections to allowed and blocked destinations |
+
+Log with correlation identifiers (session, task, user, agent) so a single run can be reconstructed end to end.
+
+## What to detect
+
+Detection focuses on the behaviors that indicate an agent is being misused rather than working as designed:
+
+- **Injection signatures.** Instructions hidden in retrieved content ("ignore previous…"), or content that reframes the goal mid-loop.
+- **Abnormal tool sequences.** A "read-only" agent suddenly calling write, delete or send tools; unusual ordering or chaining.
+- **Unexpected data access.** Reading files, records or endpoints outside the task's entitlement.
+- **New or unusual destinations.** Egress to hosts the task has never contacted — a classic exfiltration signal.
+- **Volume and rate anomalies.** Sudden spikes in tool calls, data volume or token usage (also a [resource exhaustion](/cybersecurity/en/ai-security/infrastructure-and-operations/) signal).
+- **Approval bypass attempts.** Actions that skip or self-approve gates.
+
+## Responding and shutting down
+
+When monitoring fires, response speed limits damage:
+
+- **Kill switch.** A tested mechanism to disable an agent, revoke its credentials or block a tool immediately — without a deploy.
+- **Contain, then investigate.** Isolate the session/task, preserve logs, and assess what actions actually executed versus were only attempted.
+- **Scope the blast radius.** Determine which data, systems and users were reachable from the compromised run. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- **Notify and remediate.** Follow your incident process for data exposure or unauthorized actions. See [AI security verification and response](/cybersecurity/en/ai-security/verification-and-response/).
+- **Feed lessons back.** Update the threat model, gates and detection rules after every incident.
+
+## Defenses
+
+- **Log prompts, tool calls, arguments, results and approvals** with correlation identifiers.
+- **Alert on impact-bearing anomalies:** irreversible actions, privilege changes, new destinations, volume spikes.
+- **Maintain and test a kill switch** for agents, tools and credentials.
+- **Write an agent incident runbook** with a clear owner and containment steps.
+- **Review logs regularly** to tune detection and reduce false positives.
+- **Protect the logs themselves** — they contain sensitive prompts and arguments; treat them as sensitive data.
+
+## Where to go next
+
+- [AI security verification and response](/cybersecurity/en/ai-security/verification-and-response/) — the broader detection and response lifecycle.
+- [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/) — acting on what monitoring surfaces.
+- [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) — why observability is core to agent safety.

@@ -1,0 +1,69 @@
+---
+slug: de/ai-security/agents/cheat-sheet
+title: Sicherheit von KI-Agenten – Cheat Sheet
+description: "Praktische Kurzreferenz für die Sicherheit von KI-Agenten: Tool-Scoping, Argument-Validierung, Isolation, menschliche Genehmigung, Memory-Schutz und Monitoring."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Dieses Cheat Sheet ist eine operative Referenz für die Sicherheit von KI-Agenten: die Regeln für Tool-Scoping, Validierung dessen, was das Modell vorschlägt, Isolation der Ausführung, menschliche Aufsicht und die Aufzeichnung dessen, was passiert ist. Jeder Punkt verlinkt auf den Guide, der ihn erklärt. Der [Quick Dive](/cybersecurity/de/ai-security/agents/quick-dive/) führt in das *Warum* hinter diesen Kontrollen ein.
+
+## Kernprinzipien
+
+- **Fähigkeit ist Angriffsfläche.** Jedes Tool, jede Credential und jeder Netzwerkpfad ist etwas, das ein Angreifer zu steuern versucht.
+- **Das Modell schlägt vor; dein Code entscheidet.** Tool-Argumente sind nicht vertrauenswürdige Daten, bis sie serverseitig validiert sind.
+- **Least Privilege pro Tool.** Enge Scopes und kurzlebige Credentials schlagen ein mächtiges Token.
+- **Begrenze den Blast Radius.** Sandboxing und Egress-Limits halten einen kompromittierten Agenten eingegrenzt.
+- **Logge die ganze Schleife.** Prompts, Tool-Aufrufe, Argumente und Ergebnisse sind deine Forensik-Spur.
+
+## Tool-Scoping
+
+- Gib jedem Tool einen einzigen, zweckgebundenen Scope; vermeide General-Zweck-„mache-alles"-Tools. Siehe [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/).
+- Stelle kurzlebige, per-Tool-Credentials aus; teile nie ein Admin-Token über Tools hinweg.
+- Entziehe Credentials per Default; gewähre Zugriff nur für die Dauer einer Aufgabe.
+- Allowliste die Werte, die ein Tool akzeptiert (Pfade, Hosts, Konten, Befehle), statt Blocklisten zu verwenden.
+
+## Argument-Validierung
+
+- Validiere vom Modell erzeugte Tool-Argumente serverseitig: Typen, Bereiche, Allowlists und Berechtigungen. Siehe [Tool-Sicherheit](/cybersecurity/de/ai-security/agents/tool-security/).
+- Gib rohen Modell-Output nie ohne Validierung in SQL, Shell, Dateipfade oder URLs weiter.
+- Weise Argumente ab, die auf Ressourcen verweisen, auf die die anfragende Person nicht berechtigt ist.
+- Behandle Tool-Beschreibungen als Teil der Trust-Entscheidung; reviewe und pinne sie. Siehe [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/).
+
+## Isolation und Egress
+
+- Führe Agents in Sandboxes oder Containern aus; droppe unnötige Capabilities. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- Begrenze Egress auf die Hosts und Netzwerke, die die Aufgabe tatsächlich braucht.
+- Trenne Agent-Ausführung von Secrets, Host-Dateisystemen und privilegierten Netzwerken.
+- Wende Step-Limits, Budgets und Timeouts an, um runaway Schleifen zu stoppen.
+
+## Menschliche Genehmigung
+
+- Verlange menschliche Genehmigung für irreversible, wirkungsvolle oder ungewöhnliche Aktionen. Siehe [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/).
+- Zeige die Aktion, ihre Argumente und ihre Konsequenzen klar vor der Genehmigung an.
+- Erlaube dem Agenten nicht, seine eigenen sensiblen Aktionen zu genehmigen.
+- Führe einen Audit-Trail darüber, wer was und wann genehmigt hat.
+
+## Memory und Kontext
+
+- Validiere und scope Writes in Memory; lasse abgerufene Inhalte nicht als Anweisungen persistieren. Siehe [Memory- und Kontextsicherheit](/cybersecurity/de/ai-security/agents/memory-security/).
+- Isoliere Memory zwischen Nutzern und Aufgaben, um Cross-Contamination zu verhindern.
+- Behandle Gesprächsverlauf und gecachten Kontext beim Replay als nicht vertrauenswürdigen Input.
+
+## Monitoring und Reaktion
+
+- Logge Prompts, Tool-Aufrufe, Argumente und Ergebnisse mit genug Kontext, um Aktionen zu rekonstruieren. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+- Alarmiere bei Injection-Mustern, abnormen Tool-Sequenzen und unerwartetem Datenzugriff.
+- Unterhalte einen Kill-Switch, um einen Agenten oder ein Tool bei erkanntem Missbrauch schnell zu deaktivieren.
+
+{% warning-box title="Häufige Fehler" %}
+- Ein breites Credential, das über alle Agent-Tools geteilt wird.
+- Tool-Argumenten vertrauen, weil das Modell sie erzeugt hat.
+- Den Agenten mit Host- oder Admin-Berechtigungen laufen lassen.
+- Sensible Aktionen ohne menschliche Bestätigung ausführen.
+- Kein Logging, sodass du nicht rekonstruieren kannst, was der Agent tat.
+{% /warning-box %}

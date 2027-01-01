@@ -1,0 +1,62 @@
+---
+slug: de/ai-security/infrastructure/cheat-sheet
+title: KI-Infrastruktur-Sicherheit – Cheat Sheet
+description: "Praktische Kurzreferenz für die Sicherheit von KI-Infrastruktur: Endpunktschutz, Secrets, Workload-Isolation, Egress-Kontrolle, Ressourcen-Limits und Audit-Logging."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Dieses Cheat Sheet ist eine operative Referenz für die Sicherheit von KI-Infrastruktur: die Regeln für den Schutz von Inferenz-Endpunkten, das Serverseitig-Halten von Secrets, die Isolation von Workloads, die Kontrolle von Egress, die Begrenzung von Kosten und die Aufzeichnung dessen, was passiert ist. Jeder Punkt verlinkt auf den Guide, der ihn erklärt. Der [Quick Dive](/cybersecurity/de/ai-security/infrastructure/quick-dive/) führt in das *Warum* hinter diesen Kontrollen ein.
+
+## Endpunktschutz
+
+- Authentifiziere und autorisiere jede Inferenz-Anfrage; exponiere keinen Modell-Endpunkt ohne Auth. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- Erzwinge Rate-Limits und per-Nutzer-/per-Mandanten-Kontingente, um Kosten-Drain und Missbrauch zu verhindern.
+- Versioniere und verfolge Modell-Endpunkte, -Versionen und Regionen; teste Änderungen in einer kontrollierten Umgebung vor dem Rollout.
+- Überwache Endpunkt-Verhalten, Latenz und Fehlerraten wie Produktionsdienste.
+
+## Secrets und Credentials
+
+- Halte Provider-API-Keys und Modell-Tokens serverseitig in einem freigegebenen Secrets-System; nie in Client-Code, Repos oder Prompts. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- Scope Credentials pro Umgebung, Mandant und Dienst; rotiere sie nach Zeitplan und nach Exposure.
+- Scanne Repositories und Logs auf geleakte Keys; behandle jeden Treffer als Live-Vorfall.
+- Injiziere kurzlebige Credentials an der Edge; halte sie außerhalb von Modell-Kontext und Agent-Umgebungen.
+
+## Workload-Isolation
+
+- Führe Model-Serving-Runtimes, Agent-Sandboxes und GPU-Jobs in Containern oder Micro-VMs mit Least Privilege aus. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- Droppe unnötige Capabilities; nutze read-only Base-Images und nicht-privilegierte Nutzer.
+- Trenne Mandanten, Aufgaben und Umgebungen auf Netzwerk- und Speicherebene; isoliere Daten, Keys, Replikate und Snapshots.
+- Verifiziere Container-Images und Modell-Artefakte vor dem Deployment; pinne Versionen. Siehe [Daten- und Lieferkettenintegrität bei KI](/cybersecurity/de/ai-security/models/supply-chain-and-data/).
+
+## Egress-Kontrolle
+
+- Egress von Model-Serving- und Tool-Komponenten per Default verweigern; allowliste nur die Ziele, die die Aufgabe braucht. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- Blockiere Cloud-Metadaten-Endpunkte und interne RFC-1918-Bereiche, außer sie sind explizit erforderlich.
+- Logge und alarmiere bei Egress-Versuchen zu unerwarteten Zielen.
+
+## Ressourcen-Limits
+
+- Wende Step-Limits, Iterations-Caps, Kontext- und Output-Budgets, Timeouts und Retry-Caps an. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- Nutze Queue-Kontrollen und Circuit Breaker, damit ein Ausfall stromaufwärts keine unkontrollierten Retries auslöst.
+- Überwache Kosten pro Nutzer und Mandant; setze Kapazitätsschwellen und graceful degradation.
+- Lasse nie die Antwort eines Modells entscheiden, ob eine teure Operation erlaubt ist.
+
+## Audit und Reaktion
+
+- Logge Anfragen, Modell-Versionen, Tool-Aufrufe und Ressourcenverbrauch mit Korrelations-Identifikatoren. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+- Beschränke Log-Zugriff und setze Retention; Logs enthalten sensible Prompts und Outputs.
+- Definiere Verantwortliche für Endpunkte, Datensätze, Tools und Provider-Beziehungen; unterhalte Suspend-/Revoke-/Restore-Prozeduren. Siehe [KI-Sicherheitsverifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/).
+
+{% warning-box title="Häufige Fehler" %}
+- Ein Provider-Key, der über Umgebungen, Mandanten oder Dienste hinweg geteilt wird.
+- Ein Inferenz-Endpunkt ohne Authentifizierung oder Kontingente erreichbar.
+- Model-Serving-Container, die als root mit Host-Mounts laufen.
+- Unbeschränkter Netzwerk-Egress von Modell- oder Tool-Komponenten.
+- Keine Step-Limits, Budgets oder Circuit Breaker für agentische Workloads.
+- Modelle und Plugins unpinned und ungeprüft deployed.
+{% /warning-box %}

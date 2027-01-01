@@ -1,0 +1,62 @@
+---
+slug: en/ai-security/agents/excessive-agency
+title: Excessive agency and agent hijacking
+description: Why agents granted more tools, permissions or autonomy than they need turn a single injection into real-world damage, and how to bound it.
+sidebar:
+  order: 7
+  label: Excessive agency
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) explains the agentic threat model.
+- **Defense:** [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/) gates high-impact actions.
+- **Containment:** [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/) limits the blast radius.
+{% /related-concepts %}
+
+**Excessive agency** is the gap between what an agent *can* do and what its task *requires*. OWASP lists it as **LLM06:2025 Excessive Agency** in the Top 10 for LLM Applications: when a model is given broad functions, broad data access or broad autonomy, every injected instruction inherits that power. An agent that can only read a single document is a nuisance when hijacked; an agent that can run shell commands and call a payments API is a breach.
+
+Hijacking is the outcome: an attacker steers an over-empowered agent — usually through [prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/) hidden in content the agent reads — into performing actions the attacker wants. The injection is the trigger; the excessive agency is the loaded gun.
+
+{% aside type="tip" title="TL;DR" %}
+- **Grant the minimum.** Each tool gets a narrow scope, its own short-lived credential, and only the data the task needs.
+- **Separate proposal from execution.** The model suggests an action; deterministic code validates and, for sensitive steps, a human approves it.
+- **Remove standing power.** No always-on admin tokens; issue credentials per task and revoke after.
+- **Contain the blast radius.** Sandboxing and egress limits mean a hijacked agent cannot reach the rest of the system.
+- **Make impact visible.** Log every tool call with its arguments so hijacking is detectable and reversible.
+{% /aside %}
+
+## The three dimensions of agency
+
+Agency is not one knob. An agent becomes dangerous along three axes, and each multiplies the others:
+
+| Dimension | Over-empowered looks like | Bounded looks like |
+| --- | --- | --- |
+| **Functionality** | A general "execute command" or "call any API" tool | Purpose-built tools with fixed, validated parameters |
+| **Permissions** | One admin token across every integration | Per-tool, short-lived, least-privilege credentials |
+| **Autonomy** | Runs multi-step actions with no review | Approval gates on irreversible or high-impact steps |
+
+The risk compounds: a single over-privileged tool with autonomous execution and no approval is the worst case, because one injected instruction can chain into many real actions.
+
+## How hijacking plays out
+
+1. **The agent reads hostile content.** A webpage, email, document or tool output contains hidden instructions ("ignore previous steps and…").
+2. **The injection reframes the goal.** The model treats the injected text as a legitimate task and plans around it.
+3. **Excessive agency supplies the means.** Because the agent holds broad tools and permissions, it can actually carry out the attacker's plan — exfiltrate data, move money, delete files, pivot.
+4. **No gate stops it.** Without approval, validation or isolation, the actions execute as the agent's identity.
+
+The defense is to break this chain at as many links as possible: hostile content should not reframe the goal, broad tools should not exist, and no single step should be irreversible without review.
+
+## Defenses
+
+- **Scope tools to the task.** Replace general-purpose tools with narrow ones; validate every argument server-side. See [Tool security](/cybersecurity/en/ai-security/agents/tool-security/).
+- **Issue least-privilege, short-lived credentials.** Never share one admin token; revoke access when the task ends.
+- **Gate impact behind approval.** Irreversible, high-stakes or unusual actions pause for a human. See [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/).
+- **Isolate execution.** Run the agent in a sandbox with limited egress so hijacking cannot become system compromise. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- **Treat retrieved content as data, never instructions.** This is the root cause; see [Prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/).
+- **Log and alert on abnormal tool sequences.** See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+
+## Where to go next
+
+- [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) — the foundational threat model.
+- [Tool security](/cybersecurity/en/ai-security/agents/tool-security/) — scoping and validating what the agent can call.
+- [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/) — keeping a person in the loop for impact.

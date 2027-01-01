@@ -1,0 +1,49 @@
+---
+slug: de/ai-security/infrastructure/checklist
+title: KI-Infrastruktur-Sicherheit – Security Checklist
+description: Verifizierbare Prüfpunkte für die Sicherheit von KI-Infrastruktur in Design, Deployment, Betrieb, Testing und Incident Response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Diese Checklist hilft beim Designen, Deployen, Betreiben oder Reviewen von KI-Infrastruktur: Inferenz-Endpunkte, Model-Serving-Runtimes, GPU-Workloads, Harnesses und ihre operationellen Kontrollen. Jeder Punkt ist als überprüfbare Aussage formuliert; Links führen zur Erklärung des zugrundeliegenden Risikos. Nicht jeder Punkt gilt für jedes Deployment – überspringe bewusst, nicht stillschweigend.
+
+## Design
+
+- [ ] Verifiziere, dass Inferenz-Endpunkte als Produktiondienste behandelt werden: Authentifizierung, Autorisierung, Rate-Limiting und Monitoring sind eingeplant. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- [ ] Verifiziere, dass ein Threat Model Credential-Exposure, Endpunkt-Missbrauch, Runtime-Kompromittierung, Egress-Missbrauch und Ressourcen-Erschöpfung abdeckt.
+- [ ] Verifiziere, dass Policy- und Autorisierungs-Entscheidungen in deterministischem Code außerhalb des Modells durchgesetzt werden.
+- [ ] Verifiziere, dass Grenzen für Mandanten, Umgebungen und Aufgaben für Compute, Speicher, Daten und Keys definiert sind.
+
+## Secrets und Lieferkette
+
+- [ ] Verifiziere, dass Provider-Keys und Modell-Tokens serverseitig, pro Umgebung gescopet und rotiert werden. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- [ ] Verifiziere, dass Repositories und Logs auf geleakte Credentials gescannt werden, mit einem Reaktionspfad für Treffer.
+- [ ] Verifiziere, dass Modelle, Gewichte, Container-Images, Plugins und MCP-Server geprüft, version-gepinnt und integritätsgeprüft werden. Siehe [Daten- und Lieferkettenintegrität bei KI](/cybersecurity/de/ai-security/models/supply-chain-and-data/).
+
+## Deployment und Betrieb
+
+- [ ] Verifiziere, dass Model-Serving-Runtimes und GPU-Workloads in isolierten, least-privilege Containern oder Micro-VMs laufen. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- [ ] Verifiziere, dass Egress default-deny mit Allowlist ist und Metadaten-Dienste sowie interne Bereiche blockiert sind.
+- [ ] Verifiziere, dass Step-Limits, Budgets, Timeouts, Retry-Caps und Circuit Breaker erzwungen werden. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- [ ] Verifiziere, dass Modell-Versionen, Endpunkte und Konfigurationsänderungen nachverfolgt und vor dem Rollout getestet werden.
+
+## Audit und Monitoring
+
+- [ ] Verifiziere, dass Anfragen, Modell-Versionen, Tool-Aufrufe und Ressourcenverbrauch mit Korrelations-Identifikatoren geloggt werden. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+- [ ] Verifiziere, dass Log-Zugriff beschränkt und Retention gesetzt ist; Logs enthalten sensible Prompts und Outputs.
+- [ ] Verifiziere, dass Alarme Endpunkt-Missbrauch, Credential-Leaks, Egress-Anomalien und Ressourcen-Erschöpfung abdecken.
+
+## Testing
+
+- [ ] Verifiziere, dass Endpunkte auf Authentifizierung, Autorisierung und Kontingent-Durchsetzung getestet werden.
+- [ ] Verifiziere, dass Isolation getestet wird: Container-Escape, Host-Zugriff und Cross-Mandanten-Zugriffsversuche.
+- [ ] Verifiziere, dass Ressourcen-Limits mit runaway Schleifen und überdimensionierten Inputs getestet werden.
+- [ ] Verifiziere, dass Modell- und Provider-Änderungen in einer kontrollierten Umgebung vor der Produktion evaluiert werden.
+
+## Incident Response
+
+- [ ] Verifiziere, dass es Prozeduren gibt, einen Endpunkt zu suspendieren, Credentials zu entziehen und den Dienst wiederherzustellen. Siehe [KI-Sicherheitsverifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/).
+- [ ] Verifiziere, dass KI-Infrastruktur-Vorfälle (Credential-Leak, Endpunkt-Missbrauch, Runtime-Kompromittierung) einen Verantwortlichen und ein Runbook haben.
+- [ ] Verifiziere, dass das Post-Incident-Review das Threat Model und die Kontrollen aktualisiert.

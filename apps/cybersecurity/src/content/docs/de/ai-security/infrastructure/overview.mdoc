@@ -1,0 +1,36 @@
+---
+slug: de/ai-security/infrastructure/overview
+title: KI-Infrastruktur und Harness-Sicherheit
+description: "Orientierung zur Sicherheit von KI-Infrastruktur: Model Serving, Inferenz-Endpunkte, GPU/Compute, Ausführungsumgebungen, Harness-Architektur und die operationellen Kontrollen darum herum."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+KI-Systeme laufen nicht abstrakt. Sie laufen auf GPUs, Inferenz-Endpunkten, Containern, Vektor-Datenbanken, Gateways und Harnesses – dem Code, der ein Modell umgibt und ihm Tools, Memory und Autonomie gibt. **Sicherheit von KI-Infrastruktur** schützt diese Schicht: die Model-Serving-Runtime, die Compute-Ressourcen, die Credentials, die Netzwerkpfade, die sie erreichen kann, und die operationellen Prozesse darum herum.
+
+Der Harness ist genauso wichtig wie das Modell. Ein Modell hinter einem gut gebauten Harness mit gescopeten Tools, Egress-Kontrollen und Audit-Logging ist ein beherrschbares Risiko; dasselbe Modell direkt in deine Infrastruktur mit einem Admin-Token verdrahtet, ist ein heraufbeschworener Vorfall.
+
+{% key-takeaway title="Die Infrastruktur-Sicherheits-Denkweise" %}
+1. **Behandle Inferenz-Endpunkte wie Produktiondienste.** Authentifiziere, autorisiere, rate-limitiere und überwache jede Anfrage wie jede andere API.
+2. **Halte Credentials serverseitig und gescopet.** Provider-Keys, Modell-Tokens und Tool-Credentials erreichen nie Browser, Modelle oder nutzerseitigen Code.
+3. **Isoliere die Ausführung.** Model-Serving-Runtimes, Agent-Sandboxes und GPU-Workloads laufen in Containern oder Micro-VMs mit Least Privilege.
+4. **Kontrolliere Egress per Default.** Model-Serving- und Tool-Komponenten erreichen nur die Ziele, die die Aufgabe braucht; Metadaten-Dienste bleiben blockiert.
+5. **Begrenze Kosten und Ausfall.** Step-Limits, Budgets, Timeouts und Circuit Breakers stoppen runaway Schleifen und unkontrollierte Retries.
+6. **Logge die operationale Schicht.** Anfragen, Modell-Versionen, Tool-Aufrufe und Ressourcenverbrauch sind deine Audit- und Forensik-Spur.
+{% /key-takeaway %}
+
+## Was an KI-Infrastruktur spezifisch ist
+
+- **Das Modell ist eine Abhängigkeit mit ungewöhnlichem Verhalten.** Es ist nicht-deterministisch, verarbeitet nicht vertrauenswürdigen Input und kann dadurch gesteuert werden – seine Outputs brauchen daher dieselbe Validierung wie Nutzer-Input.
+- **GPUs und Beschleuniger sind geteilte, teure Ressourcen.** Ein einzelner runaway Workload kann Kapazität und Kosten erschöpfen; Multi-Tenancy ergänzt Isolation-Anforderungen.
+- **Die Lieferkette ist breiter.** Modelle, Gewichte, Container-Images, MCP-Server, Plugins und Connectoren kommen alle von außen und brauchen dieselbe Prüfung wie jede Abhängigkeit. Siehe [Daten- und Lieferkettenintegrität bei KI](/cybersecurity/de/ai-security/models/supply-chain-and-data/).
+- **Lokale Bereitstellung ändert das Threat Model.** Selbst gehostete Modelle entfernen Provider-Abhängigkeiten, ergänzen aber Verantwortung für Modell-Integrität, GPU-Treiber und Host-Härtung.
+
+## Wie dieser Abschnitt organisiert ist
+
+1. Beginne mit dem [Quick Dive](/cybersecurity/de/ai-security/infrastructure/quick-dive/) für Vokabular und mentales Modell, nutze dann das [Cheat Sheet](/cybersecurity/de/ai-security/infrastructure/cheat-sheet/) und die [Security Checklist](/cybersecurity/de/ai-security/infrastructure/checklist/) als Arbeitsreferenzen.
+2. Lies [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/) für das operationale Deep Dive: Dienstgrenzen, Nutzungslimits, Modelländerungen und Betriebsbereitschaft.
+3. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/) für die Isolation der Agent-Ausführung und [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/) für die Erkennungsseite.
+
+Diese Seiten bieten defensive Bildung, keine Zertifizierungs-Checklist oder produktionsreife Konfiguration. Passe die Kontrollen an deinen Stack, das Threat Model und die organisationseigene Policy an.

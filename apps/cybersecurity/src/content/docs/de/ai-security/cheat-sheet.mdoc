@@ -1,0 +1,71 @@
+---
+slug: de/ai-security/cheat-sheet
+title: KI-Sicherheit – Cheat Sheet
+description: "Praktische Kurzreferenz für KI- und LLM-Sicherheit: Input-Behandlung, Output-Behandlung, Daten und Datenschutz, Agent- und Tool-Kontrollen, Modell-Lieferkette und Monitoring."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Dieses Cheat Sheet ist eine operative Referenz für die KI- und LLM-Sicherheit: die Regeln für den Umgang mit nicht vertrauenswürdigem Input und Output, zum Schutz von Daten, zur Eingrenzung von Agents und Tools sowie zur Verifizierung von Modellen und Abhängigkeiten. Jeder Punkt verlinkt auf den Guide, der ihn erklärt. Der [Quick Dive](/cybersecurity/de/ai-security/quick-dive/) führt in das *Warum* hinter diesen Kontrollen ein.
+
+## Kernprinzipien
+
+- **Das Modell ist keine Sicherheitsgrenze.** Autorisierung, Filterung und Limits in deterministischem Code außerhalb des Modells durchsetzen.
+- **Alles, was das Modell liest, ist nicht vertrauenswürdiger Input** – Nutzerprompts, abgerufene Dokumente, Tool-Ausgaben, Datei-Inhalte.
+- **Alles, was das Modell schreibt, ist nicht vertrauenswürdiger Output** – validiere und enkodiere es vor der Verwendung, bevor es Nutzer, Datenbank oder Shell erreicht.
+- **Least Privilege überall.** Tools, Datenquellen und Credentials erhalten den minimalen Scope, den eine Aufgabe braucht.
+- **Im Fehlerfall verweigern.** Bei Policy-Verstoß, Fehler oder Timeout die Aktion verweigern und loggen.
+
+## Input-Behandlung
+
+- Den System-Prompt als Hinweis behandeln, nie als Zugriffskontrolle. Siehe [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/).
+- Anweisungen von Daten trennen; abgerufene oder Nutzer-Inhalte dürfen die Aufgabe nicht umschreiben.
+- Retrieval (RAG) auf die Berechtigungen der anfragenden Person begrenzen, **bevor** Dokumente das Modell erreichen. Siehe [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/).
+- Drittanbieter-Inhalte bereinigen und, wo möglich, eingebettete Anweisungen entfernen, bevor sie in den Kontext gelangen.
+- Prompt- und Kontextlänge begrenzen; Inputs, die Budgets überschreiten, abweisen.
+
+## Output-Behandlung
+
+- Modell-Output für sein Ziel enkodieren (HTML, SQL, Shell, URL) genau wie jeden anderen nicht vertrauenswürdigen Input. Siehe [Ausgabe und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/).
+- Vom Modell erzeugten Text nie ohne Validierung als Code, Befehle oder Queries ausführen.
+- Outputs nach Secrets, personenbezogenen Daten und unzulässigen Inhalten filtern, bevor sie zurückgegeben werden.
+- Links und Anweisungen in Modell-Output als nicht vertrauenswürdig behandeln; ihnen nicht automatisch folgen oder sie nicht automatisch ausführen.
+
+## Daten und Datenschutz
+
+- Minimieren, was du erhebst, speicherst und an das Modell sendest; keine Daten aufnehmen, die die Aufgabe nicht braucht.
+- Secrets, Schlüssel und Credentials außerhalb von Prompts, Logs und Embeddings halten.
+- Den Datenfluss zum Provider verstehen: Region, Aufbewahrung, Trainingsnutzung und Vertrag. Siehe [Modellsicherheit](/cybersecurity/de/ai-security/models/model-security/).
+- Embeddings und Vektor-Datenbanken als sensible Daten schützen; sie können invertiert oder geleakt werden.
+
+## Agents und Tools
+
+- Jedem Tool einen engen, zweckgebundenen Scope und eine eigene kurzlebige Credential geben; kein breites Credential für viele Aktionen. Siehe [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/).
+- Vom Modell erzeugte Tool-Argumente serverseitig validieren und auf eine Allowlist prüfen.
+- Für irreversible oder wirkungsvolle Aktionen menschliche Genehmigung verlangen. Siehe [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/).
+- Agent-Ausführung isolieren (Sandbox, Container, begrenztes Egress), damit ein kompromittierter Agent den Host nicht erreicht. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- MCP-Server und Plugins verifizieren, bevor du sie verbindest; behandle sie als Lieferketten-Komponenten. Siehe [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/).
+
+## Modell und Lieferkette
+
+- Provenienz von Modell, Dataset und Abhängigkeit prüfen; Versionen pinnen und Hashes/Signaturen überprüfen. Siehe [Daten und Lieferkette](/cybersecurity/de/ai-security/models/supply-chain-and-data/).
+- Heruntergeladene Modelle und Adapter auf Manipulation scannen, bevor sie deployed werden.
+- Fine-Tuning- und Adapter-Quellen prüfen; ein vergifteter Adapter kann Verhalten backdooren.
+
+## Monitoring und Reaktion
+
+- Prompts, Tool-Aufrufe, Entscheidungen und Policy-Verstöße mit genug Kontext zum Untersuchen loggen. Siehe [Verifizierung und Reaktion](/cybersecurity/de/ai-security/verification-and-response/).
+- Auf Injection-Muster, abnormale Tool-Nutzung und ungewöhnlichen Datenzugriff alarmieren.
+- Definieren, wie du ein Modell, einen Agenten oder ein Tool bei erkanntem Missbrauch schnell deaktivierst.
+
+{% warning-box title="Häufige Fehler" %}
+- Auf Prompt-Formulierung statt auf Code-Durchsetzung verlassen.
+- Abrufende Inhalte die Anweisungen oder Ziele des Agenten ändern lassen.
+- Roher Modell-Output in HTML, SQL oder eine Shell übergeben.
+- Ein Admin-Level-Credential, das über alle Agent-Tools geteilt wird.
+- Kein Logging, sodass Missbrauch nachträglich unsichtbar ist.
+{% /warning-box %}

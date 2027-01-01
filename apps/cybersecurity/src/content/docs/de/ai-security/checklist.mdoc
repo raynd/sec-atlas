@@ -1,0 +1,58 @@
+---
+slug: de/ai-security/checklist
+title: KI-Sicherheit – Security Checklist
+description: Verifizierbare Prüfpunkte für KI- und LLM-Sicherheit in Design, Entwicklung, Daten, Deployment, Betrieb, Testing und Incident Response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Diese Checklist hilft beim Designen, Implementieren, Betreiben oder Reviewen eines KI-gestützten Systems. Jeder Punkt ist als überprüfbare Aussage formuliert; Links führen zur Erklärung des zugrundeliegenden Risikos. Nicht jeder Punkt gilt für jedes Projekt – überspringe bewusst, nicht stillschweigend.
+
+## Design
+
+- [ ] Verifiziere, dass die Vertrauensgrenze um den vollständigen Dienst gezogen ist (Nutzer, Anwendungslogik, Daten, Modelle, Infrastruktur), nicht nur um den Modell-Endpoint. Siehe [KI-Sicherheit](/cybersecurity/de/ai-security/overview/).
+- [ ] Verifiziere, dass ein Threat Model existiert, das Assets, Vertrauensgrenzen, Missbrauchsszenarien und Verantwortliche identifiziert. Siehe [Threat Modeling für KI-Systeme](/cybersecurity/de/ai-security/threat-modeling/).
+- [ ] Verifiziere, dass Autorisierungs- und Policy-Entscheidungen in deterministischem Code außerhalb des Modells getroffen werden, nie im Prompt.
+- [ ] Verifiziere, dass Datenflüsse zu und vom Modell-Provider dokumentiert sind: Region, Aufbewahrung, Trainingsnutzung und Vertrag.
+
+## Entwicklung
+
+- [ ] Verifiziere, dass Nutzerprompts, abgerufene Dokumente und Tool-Ausgaben alle als nicht vertrauenswürdiger Input behandelt werden.
+- [ ] Verifiziere, dass Retrieval (RAG) auf die Berechtigungen der anfragenden Person begrenzt ist, bevor Inhalte das Modell erreichen. Siehe [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/).
+- [ ] Verifiziere, dass Modell-Output für sein Ziel (HTML, SQL, Shell, URL) enkodiert und validiert wird, bevor er verwendet wird. Siehe [Ausgabe und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/).
+- [ ] Verifiziere, dass Secrets, Schlüssel und Credentials nie in Prompts, Logs oder Embeddings erscheinen.
+- [ ] Verifiziere, dass Prompt-Templates und Guardrails wie Code versioniert und reviewed werden.
+
+## Agents und Tools
+
+- [ ] Verifiziere, dass jedes Tool einen engen, zweckgebundenen Scope und eine eigene kurzlebige Credential hat. Siehe [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/).
+- [ ] Verifiziere, dass vom Modell erzeugte Tool-Argumente serverseitig validiert und auf eine Allowlist geprüft werden.
+- [ ] Verifiziere, dass irreversible oder wirkungsvolle Aktionen menschliche Genehmigung erfordern. Siehe [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/).
+- [ ] Verifiziere, dass Agent-Ausführung von Host und Netzwerk isoliert ist (Sandbox, Container, begrenztes Egress). Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- [ ] Verifiziere, dass MCP-Server, Plugins und Connectoren vor der Verbindung geprüft werden. Siehe [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/).
+
+## Daten und Lieferkette
+
+- [ ] Verifiziere, dass die erhobenen, gespeicherten und an das Modell gesendeten Daten auf das Minimalste der Aufgabe reduziert sind.
+- [ ] Verifiziere, dass Provenienz von Modell, Dataset und Abhängigkeit geprüft wird; Versionen gepinnt und Hashes/Signaturen verifiziert. Siehe [Daten und Lieferkette](/cybersecurity/de/ai-security/models/supply-chain-and-data/).
+- [ ] Verifiziere, dass Embeddings und Vektor-Datenbanken als sensible Daten geschützt sind.
+
+## Deployment und Betrieb
+
+- [ ] Verifiziere, dass Token-Limits, Rate-Limits, Budgets und Timeouts erzwungen werden, um Erschöpfung zu verhindern. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- [ ] Verifiziere, dass Prompts, Tool-Aufrufe, Entscheidungen und Policy-Verstöße mit genug Kontext zum Untersuchen geloggt werden.
+- [ ] Verifiziere, dass Alarme für Injection-Muster, abnormale Tool-Nutzung und ungewöhnlichen Datenzugriff existieren.
+- [ ] Verifiziere, dass der Zugriff auf Modell-Endpoints, Admin-Oberflächen und Trainingsdaten authentifiziert und least-privilege ist.
+
+## Testing
+
+- [ ] Verifiziere, dass Prompt Injection (direkt und indirekt) gegen das reale System getestet wird, nicht nur gegen das Modell. Siehe [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/).
+- [ ] Verifiziere, dass die Output-Behandlung auf XSS, Injection und Secret-Leckage getestet wird.
+- [ ] Verifiziere, dass die Missbrauchsfälle aus dem Threat Model vor dem Launch durchgespielt werden. Siehe [Verifizierung und Reaktion](/cybersecurity/de/ai-security/verification-and-response/).
+
+## Incident Response
+
+- [ ] Verifiziere, dass es eine definierte Möglichkeit gibt, ein Modell, einen Agenten oder ein Tool bei erkanntem Missbrauch schnell zu deaktivieren.
+- [ ] Verifiziere, dass KI-spezifische Vorfälle (Injection, Leckage, unautorisierte Aktionen) einen Verantwortlichen und ein Runbook haben. Siehe [Verifizierung und Reaktion](/cybersecurity/de/ai-security/verification-and-response/).
+- [ ] Verifiziere, dass das Post-Incident-Review das Threat Model und die Kontrollen aktualisiert.

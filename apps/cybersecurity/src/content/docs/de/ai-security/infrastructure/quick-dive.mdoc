@@ -1,0 +1,71 @@
+---
+slug: de/ai-security/infrastructure/quick-dive
+title: KI-Infrastruktur-Sicherheit – Quick Dive
+description: "Verstehe die Grundlagen der Sicherheit von KI-Infrastruktur in 10–15 Minuten: Begriffe, Kernprinzipien, wichtigste Bedrohungen, typische Schwachstellen, Abwehr und häufige Fehler."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive vermittelt ein arbeitsfähiges Verständnis der Sicherheit von KI-Infrastruktur: das Vokabular, das mentale Modell, die Bedrohungen, die am wichtigsten sind, und die Abwehrmaßnahmen, die sie stoppen. Er ist eine Orientierung, kein Referenzwerk – jedes Thema verlinkt auf eine ausführlichere Erklärung.
+
+## Wichtige Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Model Serving / Inferenz-Endpunkt** | Der Dienst, der ein Modell hostet und Inferenz-Anfragen beantwortet; eine Produktions-API mit KI-spezifischen Risiken. |
+| **Harness** | Der Code, der ein Modell umgibt: Prompt-Zusammenstellung, Tool-Verdrahtung, Memory, Retries und Guardrails. |
+| **GPU-/Beschleuniger-Workload** | Compute-intensive Trainings- oder Inferenz-Workloads; geteilt, teuer und leicht zu erschöpfen. |
+| **Inferenz-Runtime** | Der Software-Stack, der das Modell ausführt (Serving-Engine, Container, Treiber); Teil deiner Angriffsfläche. |
+| **Provider-Credential** | API-Key oder Token für einen Modell-Provider; serverseitig, gescopet, rotiert – nie in Client-Code. |
+| **Egress-Kontrolle** | Beschränken, welche Ziele Model-Serving- und Tool-Komponenten erreichen können. |
+| **MCP-Gateway** | Ein kontrollierter Einstiegspunkt für Model-Context-Protocol-Server: Policy, Allowlists, Audit. |
+| **Policy-Durchsetzungspunkt** | Deterministischer Code, der entscheidet, was ein Modell oder Agent tun darf, außerhalb des Modells selbst. |
+| **Ressourcen-Erschöpfung** | Runaway Schleifen, riesige Kontexte oder parallele Workloads erschöpfen Compute, Kapazität oder Budget. |
+| **Lokale LLM-Bereitstellung** | Selbst gehostete Modelle: keine Provider-Abhängigkeit, aber du besitzt Modell-Integrität, Treiber und Host-Härtung. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Behandle Inferenz wie eine Produktions-API.** Authentifiziere, autorisiere, rate-limitiere, versioniere und überwache jeden Endpunkt.
+2. **Halte Secrets serverseitig.** Provider-Keys und Tool-Credentials leben in einem freigegebenen Secrets-System, gescopet und rotiert.
+3. **Isoliere jeden Workload.** Model-Runtimes, Agent-Sandboxes und GPU-Jobs laufen least-privilege und netzwerk-segmentiert.
+4. **Egress per Default verweigern.** Erlaube nur die Ziele, die die Aufgabe braucht; blockiere Metadaten-Dienste und interne Bereiche.
+5. **Begrenze Kosten und Ausfall.** Step-Limits, Budgets, Timeouts, Queue-Kontrollen und Circuit Breaker enthalten runaway Verhalten.
+{% /key-takeaway %}
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | Funktionsweise | Auswirkung | Primäre Abwehr |
+| --- | --- | --- | --- |
+| Credential-Exposure | Provider-Keys in Client-Code, Repos oder Modell-Kontext | Billing-Missbrauch, Datenzugriff, Identitätsdiebstahl | Serverseitige Secrets, Rotation, Scanning |
+| Endpunkt-Missbrauch | Unauthentifizierte oder ungedrosselte Inferenz-API | Kosten-Drain, Daten-Extraktion, Modell-Diebstahl | Auth, Rate-Limits, per-Mandanten-Kontingente |
+| Runtime-Kompromittierung | Verwundbarer Serving-Stack, Container-Escape, bösartiges Image | Host-Übernahme, Modell-/Daten-Diebstahl | Patching, Isolation, Image-Verifizierung |
+| Egress-Missbrauch | Kompromittierte Komponente exfiltriert über erlaubte Pfade | Datenverlust, C2, Lateral Movement | Egress-Allowlists, Metadaten-Blockierung, Logging |
+| Ressourcen-Erschöpfung | Runaway Schleifen oder riesige Inputs erschöpfen GPU/Kapazität | Denial of Service, Denial of Wallet | Limits, Budgets, Queues, Circuit Breaker |
+| Lieferketten-Manipulation | Vergiftetes Modell, Image, Plugin oder MCP-Server | Backdoors, stiller Datenzugriff | Prüfung, Pinning, Signaturen, Provenienz |
+
+## Typische Schwachstellen und ihre Behebung
+
+- **Provider-API-Key in einem Frontend oder Prompt eingebettet** → zu serverseitigen Secrets mit gescopeten, rotierenden Credentials verschieben. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- **Inferenz-Endpunkt ohne Auth oder Rate-Limits** → jede Anfrage authentifizieren, per-Nutzer-/per-Mandanten-Kontingente erzwingen. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- **Model-Serving-Container läuft als root mit Host-Mounts** → least-privilege Container, read-only Dateisysteme, kein Host-Zugriff. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- **Agent- oder Tool-Komponente erreicht alles im Netzwerk** → default-deny Egress mit Allowlist; Cloud-Metadaten blockieren. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- **Keine Limits für Steps, Tokens oder Retries** → Step-Limits, Budgets, Timeouts und Circuit Breaker. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- **Modelle und Plugins unpinned und ungeprüft gezogen** → Provenienz verifizieren, Versionen pinnen, Images und Gewichte scannen. Siehe [Daten- und Lieferkettenintegrität bei KI](/cybersecurity/de/ai-security/models/supply-chain-and-data/).
+
+{% warning-box title="Häufige Fehler" %}
+- Den Inferenz-Endpunkt als „nur ein API-Call“ behandeln und Auth, Kontingente und Monitoring überspringen.
+- Einen Provider-Key über Umgebungen, Mandanten oder Dienste hinweg teilen.
+- Vom Modell-Output entscheiden lassen, ob eine teure Operation läuft.
+- GPU-Workloads ohne Isolation zwischen Mandanten oder Aufgaben laufen lassen.
+- Annehmen, dass Managed Services per Default sicher sind für deine spezifische Konfiguration.
+- Lokale Modelle ohne Integritätsprüfung oder Host-Härtung bereitstellen.
+{% /warning-box %}
+
+## Weiterführend
+
+- [Cheat Sheet](/cybersecurity/de/ai-security/infrastructure/cheat-sheet/) — Kurzreferenz für Endpunkt-, Secret-, Isolation- und Egress-Kontrollen.
+- [Security Checklist](/cybersecurity/de/ai-security/infrastructure/checklist/) — ein reales Deployment Stufe für Stufe verifizieren.
+- [KI-Infrastruktur und Harness-Sicherheit](/cybersecurity/de/ai-security/infrastructure/overview/) — der Abschnittsüberblick.
+- [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/) — das operationale Deep Dive.

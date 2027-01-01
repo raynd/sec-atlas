@@ -1,0 +1,73 @@
+---
+slug: de/ai-security/agents/human-oversight
+title: Menschliche Freigabe und Aufsicht
+description: Wie menschliche Genehmigungsgates im Loop Agent-Risiko eindämmen, was eine Genehmigung aussagekräftig statt einer Abnickerei macht – und wie man sie auditiert.
+sidebar:
+  order: 10
+  label: Menschliche Aufsicht
+---
+
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Voraussetzung:** [Excessive Agency und Agent-Hijacking](/cybersecurity/de/ai-security/agents/excessive-agency/) erklärt, warum Autonomie Grenzen braucht.
+- **Abwehr:** [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/) hält, was Genehmigung nicht verhindern kann.
+- **Verwandt:** [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/) zeichnet Genehmigungsentscheidungen auf.
+{% /related-concepts %}
+
+**Menschliche Aufsicht** ist die Kontrolle, die verhindert, dass ein Fehler eines Agenten – oder eine injizierte Anweisung eines Angreifers – zu einer irreversiblen Aktion wird. Wenn ein Agent dabei ist, Daten zu löschen, Geld zu bewegen, Zugriff zu ändern oder einen Kunden zu kontaktieren, prüft eine Person die vorgeschlagene Aktion und entscheidet. Sie ist die letzte Verteidigungslinie dagegen, dass [Excessive Agency](/cybersecurity/de/ai-security/agents/excessive-agency/) tatsächlich Schaden anrichtet.
+
+Aufsicht funktioniert nur, wenn die Genehmigung **aussagekräftig** ist. Eine Genehmigung, die ein müder Betreiber ungelesen durchklickt, ist eine Abnickerei, keine Kontrolle. Das Designziel ist eine Entscheidung, die ein Mensch in Sekunden korrekt treffen kann.
+
+{% aside type="tip" title="TL;DR" %}
+- **Gate Wirkung, nicht alles.** Verlange Genehmigung für irreversible, wirkungsvolle oder ungewöhnliche Aktionen; lass routinemäßige laufen.
+- **Präsentiere die Entscheidung klar.** Zeige die Aktion, ihre Argumente, das Ziel und die Konsequenz – nicht nur einen „bestätigen?"-Dialog.
+- **Lass den Agenten sich nie selbst genehmigen.** Der Genehmigungspfad muss außerhalb der Kontrolle des Modells liegen.
+- **Gestalte gegen Genehmigungsmüdigkeit.** Zu viele Prompts trainieren Leute, ja zu klicken; begrenze Gates auf das, was wirklich zählt.
+- **Auditiere jede Entscheidung.** Wer was, wann und auf welcher Information genehmigt hat, ist deine Verantwortungs-Spur.
+{% /aside %}
+
+## Was verdient ein Gate
+
+Nicht jede Aktion braucht einen Menschen – alles zu gaten erzeugt Müdigkeit und verfehlt den Zweck. Gate Aktionen nach ihren Konsequenzen:
+
+| Aktionsmerkmal | Beispiel | Gate? |
+| --- | --- | --- |
+| **Irreversibel** | Daten löschen, E-Mail senden, Geld transferieren | Ja |
+| **Hochwirkend** | Berechtigungen ändern, Code deployen, Billing ändern | Ja |
+| **Ungewöhnlich / außerhalb des Musters** | Erster Empfänger, neues Ziel, ungewöhnliche Stunden | Ja |
+| **Reversibel & routinemäßig** | Einen Bericht lesen, Text entwerfen, erlaubte Daten abfragen | Nein (nur loggen) |
+
+Das Prinzip: **Ein Gate ist seine Reibung nur wert, wo eine falsche Aktion nicht rückgängig gemacht werden kann oder ihre Rückgängigmachung kostet.**
+
+## Was eine Genehmigung aussagekräftig macht
+
+Eine Genehmigung ist nur so gut wie die Entscheidung, die sie vertritt. Damit sie aussagekräftig ist, muss sie dem Prüfer genug geben, um korrekt zu entscheiden:
+
+- **Die Aktion und ihre Argumente.** Nicht „der Agent möchte fortfahren", sondern „`refund(order=1234, amount=500)` aufrufen".
+- **Das Ziel und der Kontext.** Welches System, welches Konto, welche Daten – und warum der Agent das für nötig hält.
+- **Die Konsequenz.** Was sich ändert, wenn genehmigt wird, und ob es rückgängig gemacht werden kann.
+- **Die Provenienz.** Ob die Anfrage vom Nutzer, von einem Tool oder von einem Inhalt stammt, den der Agent gelesen hat (ein Hinweis auf Injection).
+
+Wenn der Prüfer nicht antworten kann „was genau genehmige ich?", ist das Gate Theater.
+
+## Ausfallmodi der Aufsicht
+
+- **Genehmigungsmüdigkeit.** Jeden Schritt zu gaten trainiert Leute, blind zu genehmigen; das Gate schützt nicht mehr.
+- **Vage Prompts.** „Möchtest du fortfahren?" gibt nichts zu beurteilen.
+- **Selbst-Genehmigung.** Ein Agent, der seine eigene Genehmigung auslösen oder umgehen kann, bietet keine Kontrolle.
+- **Kein Audit-Trail.** Ohne Aufzeichnung von Entscheidungen kannst du nicht untersuchen oder Compliance nachweisen.
+- **Genehmigung als Ersatz für Scope.** Ein Gate rechtfertigt kein überprivilegiertes Tool; siehe [Excessive Agency und Agent-Hijacking](/cybersecurity/de/ai-security/agents/excessive-agency/).
+
+## Abwehr
+
+- **Definiere Gate-Kriterien vorab** basierend auf Wirkung, Irreversibilität und Musterabweichung.
+- **Erzeuge eine klare Entscheidungszusammenfassung** mit Aktion, Argumenten, Ziel, Konsequenz und Provenienz.
+- **Halte den Genehmigungspfad außerhalb des Modells,** damit der Agent seine eigenen Gates nicht genehmigen oder überspringen kann.
+- **Stimme die Gate-Rate ab,** um Sicherheit gegen Müdigkeit auszubalancieren; überprüfe sie, während der Agent reift.
+- **Logge jede Genehmigungsentscheidung** mit Prüfer, Zeitstempel und Kontext. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+- **Begrenze, was Genehmigung nicht erfassen kann.** Isolation und Egress-Limits begrenzen Schaden von Aktionen, die ohne Gate laufen. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+
+## Weiterführend
+
+- [Excessive Agency und Agent-Hijacking](/cybersecurity/de/ai-security/agents/excessive-agency/) — warum Autonomie überhaupt Grenzen braucht.
+- [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/) — Aufzeichnen und Reagieren auf Genehmigungs- und Tool-Events.
+- [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) — wo Aufsicht ins Threat Model passt.

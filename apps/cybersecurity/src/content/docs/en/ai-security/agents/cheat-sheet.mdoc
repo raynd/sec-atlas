@@ -1,0 +1,69 @@
+---
+slug: en/ai-security/agents/cheat-sheet
+title: AI agent security — Cheat Sheet
+description: "Practical quick reference for AI agent security: tool scoping, argument validation, isolation, human approval, memory protection and monitoring."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is an operational reference for AI agent security: the rules for scoping tools, validating what the model proposes, isolating execution, keeping humans in the loop and recording what happened. Every point links to the guide that explains it. The [Quick Dive](/cybersecurity/en/ai-security/agents/quick-dive/) introduces the *why* behind these controls.
+
+## Core principles
+
+- **Capability is attack surface.** Every tool, credential and network path is something an attacker will try to steer.
+- **The model proposes; your code decides.** Tool arguments are untrusted data until validated server-side.
+- **Least privilege per tool.** Narrow scopes and short-lived credentials beat one powerful token.
+- **Bound the blast radius.** Sandboxing and egress limits keep a compromised agent contained.
+- **Log the whole loop.** Prompts, tool calls, arguments and results are your forensics trail.
+
+## Tool scoping
+
+- Give each tool a single, purpose-built scope; avoid general-purpose "do anything" tools. See [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/).
+- Issue short-lived, per-tool credentials; never share one admin token across tools.
+- Revoke credentials by default; grant access only for the duration of a task.
+- Allowlist the values a tool accepts (paths, hosts, accounts, commands) instead of blocklisting.
+
+## Argument validation
+
+- Validate model-generated tool arguments server-side: types, ranges, allowlists and entitlements. See [Tool security](/cybersecurity/en/ai-security/agents/tool-security/).
+- Never pass raw model output into SQL, shell, file paths or URLs without validation.
+- Reject arguments that reference resources the requester is not entitled to.
+- Treat tool descriptions as part of the trust decision; review and pin them. See [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/).
+
+## Isolation and egress
+
+- Run agents in sandboxes or containers; drop unnecessary capabilities. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- Limit egress to the hosts and networks the task actually needs.
+- Separate agent execution from secrets, host filesystems and privileged networks.
+- Apply step limits, budgets and timeouts to stop runaway loops.
+
+## Human approval
+
+- Require human approval for irreversible, high-stakes or unusual actions. See [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/).
+- Present the action, its arguments and its consequences clearly before approval.
+- Do not let the agent approve its own sensitive actions.
+- Keep an audit trail of who approved what and when.
+
+## Memory and context
+
+- Validate and scope writes to memory; do not let retrieved content persist as instructions. See [Memory and context security](/cybersecurity/en/ai-security/agents/memory-security/).
+- Isolate memory between users and tasks to prevent cross-contamination.
+- Treat conversation history and cached context as untrusted input on replay.
+
+## Monitoring and response
+
+- Log prompts, tool calls, arguments and results with enough context to reconstruct actions. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+- Alert on injection patterns, abnormal tool sequences and unexpected data access.
+- Maintain a kill switch to disable an agent or tool quickly when abuse is detected.
+
+{% warning-box title="Common mistakes" %}
+- One broad credential shared across all agent tools.
+- Trusting tool arguments because the model generated them.
+- Letting the agent run with host or admin permissions.
+- Sensitive actions executing without human confirmation.
+- No logging, so you cannot reconstruct what the agent did.
+{% /warning-box %}

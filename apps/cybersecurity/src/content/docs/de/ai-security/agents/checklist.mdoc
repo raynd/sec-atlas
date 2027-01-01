@@ -1,0 +1,49 @@
+---
+slug: de/ai-security/agents/checklist
+title: Sicherheit von KI-Agenten – Security Checklist
+description: Verifizierbare Prüfpunkte für die Sicherheit von KI-Agenten in Design, Tool-Entwicklung, Deployment, Betrieb, Testing und Incident Response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Diese Checklist hilft beim Designen, Implementieren, Betreiben oder Reviewen eines KI-Agenten oder agentischen Systems. Jeder Punkt ist als überprüfbare Aussage formuliert; Links führen zur Erklärung des zugrundeliegenden Risikos. Nicht jeder Punkt gilt für jedes Projekt – überspringe bewusst, nicht stillschweigend.
+
+## Design
+
+- [ ] Verifiziere, dass die Ziele, Tools und Datenzugriffe des Agenten definiert sind, bevor ein Tool Zugriff erhält. Siehe [KI-Agenten und agentische Systeme](/cybersecurity/de/ai-security/agents/overview/).
+- [ ] Verifiziere, dass ein Threat Model Action Injection, Excessive Agency, Tool Poisoning und Memory Poisoning abdeckt. Siehe [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/).
+- [ ] Verifiziere, dass Autorisierungs- und Policy-Entscheidungen in Code außerhalb des Modells durchgesetzt werden, nie im Prompt.
+- [ ] Verifiziere, dass irreversible oder wirkungsvolle Aktionen identifiziert und hinter menschlicher Genehmigung gated sind. Siehe [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/).
+
+## Tool-Entwicklung
+
+- [ ] Verifiziere, dass jedes Tool einen einzigen, zweckgebundenen Scope und eine eigene kurzlebige Credential hat.
+- [ ] Verifiziere, dass Tool-Argumente serverseitig validiert werden: Typen, Bereiche, Allowlists und Berechtigungen. Siehe [Tool-Sicherheit](/cybersecurity/de/ai-security/agents/tool-security/).
+- [ ] Verifiziere, dass roher Modell-Output nie ohne Validierung in SQL, Shell, Dateipfade oder URLs weitergegeben wird.
+- [ ] Verifiziere, dass Tool-Beschreibungen und MCP-Server reviewed, version-gepinnt und als Lieferketten-Komponenten behandelt werden. Siehe [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/).
+
+## Deployment und Betrieb
+
+- [ ] Verifiziere, dass Agent-Ausführung isoliert ist (Sandbox, Container) und von Secrets und privilegierten Netzwerken getrennt. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- [ ] Verifiziere, dass Egress auf die Hosts und Netzwerke begrenzt ist, die die Aufgabe braucht.
+- [ ] Verifiziere, dass Step-Limits, Budgets und Timeouts erzwungen werden, um runaway Schleifen zu verhindern.
+- [ ] Verifiziere, dass Prompts, Tool-Aufrufe, Argumente und Ergebnisse mit genug Kontext zum Rekonstruieren geloggt werden. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+
+## Memory und Kontext
+
+- [ ] Verifiziere, dass Writes in Memory validiert und gescopet werden; abgerufene Inhalte werden nicht als Anweisungen persistiert. Siehe [Memory- und Kontextsicherheit](/cybersecurity/de/ai-security/agents/memory-security/).
+- [ ] Verifiziere, dass Memory zwischen Nutzern und Aufgaben isoliert ist, um Cross-Contamination zu verhindern.
+
+## Testing
+
+- [ ] Verifiziere, dass Action Injection (direkt und indirekt) gegen den realen Agenten getestet wird, nicht nur gegen das Modell.
+- [ ] Verifiziere, dass die Tool-Argument-Validierung mit bösartigen und malformed Inputs getestet wird.
+- [ ] Verifiziere, dass Genehmigungsgates sensible Aktionen beim Testen tatsächlich blockieren.
+- [ ] Verifiziere, dass die Missbrauchsfälle aus dem Threat Model vor dem Launch durchgespielt werden.
+
+## Incident Response
+
+- [ ] Verifiziere, dass es einen Kill-Switch gibt, um einen Agenten oder ein Tool bei erkanntem Missbrauch schnell zu deaktivieren.
+- [ ] Verifiziere, dass agentenspezifische Vorfälle (Action Injection, unautorisierte Tool-Nutzung) einen Verantwortlichen und ein Runbook haben. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+- [ ] Verifiziere, dass das Post-Incident-Review das Threat Model und die Kontrollen aktualisiert.

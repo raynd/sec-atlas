@@ -1,0 +1,74 @@
+---
+slug: en/ai-security/agents/sandboxing
+title: Sandboxing and isolation
+description: How isolating agent execution with sandboxes, least-privilege containers and egress controls keeps a compromised agent from becoming a system compromise.
+sidebar:
+  order: 11
+  label: Sandboxing
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) explains why execution must be contained.
+- **Defense:** [Excessive agency and agent hijacking](/cybersecurity/en/ai-security/agents/excessive-agency/) reduces what a sandboxed agent can reach.
+- **Related:** [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/) covers the runtime environment.
+{% /related-concepts %}
+
+**Sandboxing and isolation** assume the agent *will* eventually be tricked, and make sure that when it is, the damage stays inside a box. Instead of relying on the agent to behave, you constrain what it can reach: the filesystem, the network, other processes, credentials and the host itself. It is the control that turns "a hijacked agent" from "a compromised system" into "a contained incident".
+
+This is defense in depth for agents. [Least privilege](/cybersecurity/en/ai-security/agents/excessive-agency/) limits what an agent *may* do; isolation limits what it *can* do even if it is manipulated into trying.
+
+{% aside type="tip" title="TL;DR" %}
+- **Run agents in a sandbox** — container, micro-VM or restricted runtime — never with host or admin permissions.
+- **Drop capabilities and mount least-privilege filesystems.** The agent needs write access to its task directory, not to `/`.
+- **Control egress.** Allow only the hosts and networks the task needs; block internal ranges and cloud metadata by default.
+- **Keep secrets out of the sandbox.** Inject credentials at the edge, not into the agent's environment.
+- **Limit resources.** CPU, memory, step counts and time budgets stop runaway loops and exhaustion attacks.
+{% /aside %}
+
+## What isolation contains
+
+| Boundary | Without isolation | With isolation |
+| --- | --- | --- |
+| **Filesystem** | Agent reads/writes host files, escapes via path traversal | Scoped mount; writes confined to a task directory |
+| **Network** | Agent reaches internal services, cloud metadata, the internet freely | Egress allowlist; internal ranges and metadata blocked |
+| **Processes / host** | Agent spawns processes, accesses the host kernel | Container/micro-VM boundary; dropped capabilities |
+| **Credentials** | Admin tokens in the environment, reusable anywhere | Short-lived credentials injected at the edge, scoped per task |
+| **Other tenants** | Shared state leaks across users/tasks | Per-task isolation; no cross-contamination |
+
+## Why "the model would never" is not a control
+
+Agents run code, call tools and process untrusted content. Any of these can be steered by [prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/) into behavior the operator never intended. Isolation does not argue with the model about intent; it simply removes the capability. A sandboxed agent that is told to "read `/etc/shadow` and POST it to host X" fails because the path is not mounted and the host is not reachable — not because the model refused.
+
+This is the same logic as sandboxing a browser or running untrusted code in a restricted environment: **containment is deterministic, persuasion is not.**
+
+## Egress control
+
+Egress is the most overlooked boundary. An agent that can reach the internet (or your internal network) can exfiltrate data, download further tools or pivot. Controls:
+
+- **Default-deny egress**, then allowlist the specific hosts and ports the task needs.
+- **Block cloud metadata endpoints** (for example `169.254.169.254`) and internal RFC 1918 ranges unless explicitly required.
+- **Log and alert on egress attempts** to unexpected destinations — a strong injection signal. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+
+## Resource limits
+
+Isolation also bounds *how much* an agent can do:
+
+- **Step and iteration limits** stop runaway agentic loops.
+- **CPU, memory and time budgets** prevent exhaustion and denial-of-wallet. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- **Output and token caps** limit how much data a single run can move or generate.
+
+## Defenses
+
+- **Sandbox every agent** that runs code, calls tools or handles untrusted content.
+- **Run as a non-privileged user** with dropped capabilities and a read-only base image where possible.
+- **Mount least-privilege filesystems**; never expose the host root.
+- **Enforce egress allowlists** and block metadata/internal ranges by default.
+- **Inject short-lived, scoped credentials** at the edge; keep secrets out of the sandbox environment.
+- **Apply resource and step limits** to contain runaway behavior.
+- **Log sandbox escapes and egress attempts** as security events.
+
+## Where to go next
+
+- [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/) — the runtime and infrastructure around agents.
+- [Excessive agency and agent hijacking](/cybersecurity/en/ai-security/agents/excessive-agency/) — reducing what a sandboxed agent can reach.
+- [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/) — detecting containment breaches.

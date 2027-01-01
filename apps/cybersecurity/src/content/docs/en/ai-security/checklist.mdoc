@@ -1,0 +1,58 @@
+---
+slug: en/ai-security/checklist
+title: AI Security — Security Checklist
+description: Actionable verification for AI and LLM security across design, development, data, deployment, operation, testing and incident response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when designing, implementing, operating or reviewing an AI-enabled system. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every project — skip consciously, not silently.
+
+## Design
+
+- [ ] Verify that the trust boundary is drawn around the complete service (users, application logic, data, models, infrastructure), not just the model endpoint. See [AI Security overview](/cybersecurity/en/ai-security/overview/).
+- [ ] Verify that a threat model exists and identifies assets, trust boundaries, abuse scenarios and owners. See [Threat modeling AI systems](/cybersecurity/en/ai-security/threat-modeling/).
+- [ ] Verify that authorization and policy decisions are made in deterministic code outside the model, never in the prompt.
+- [ ] Verify that data flows to and from the model provider are documented: region, retention, training use and contract.
+
+## Development
+
+- [ ] Verify that user prompts, retrieved documents and tool outputs are all treated as untrusted input.
+- [ ] Verify that retrieval (RAG) is scoped to the requester's entitlements before content reaches the model. See [Retrieval and data security](/cybersecurity/en/ai-security/applications/rag-and-data-security/).
+- [ ] Verify that model output is encoded and validated for its destination (HTML, SQL, shell, URL) before use. See [Output handling and privacy](/cybersecurity/en/ai-security/applications/output-and-privacy/).
+- [ ] Verify that secrets, keys and credentials never appear in prompts, logs or embeddings.
+- [ ] Verify that prompt templates and guardrails are versioned and reviewed like code.
+
+## Agents and tools
+
+- [ ] Verify that each tool has a narrow, purpose-built scope and its own short-lived credential. See [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/).
+- [ ] Verify that model-generated tool arguments are validated and allowlisted server-side.
+- [ ] Verify that irreversible or high-impact actions require human approval. See [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/).
+- [ ] Verify that agent execution is isolated (sandbox, container, limited egress) from the host and network. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- [ ] Verify that MCP servers, plugins and connectors are vetted before connection. See [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/).
+
+## Data and supply chain
+
+- [ ] Verify that the data collected, retained and sent to the model is minimized to what the task needs.
+- [ ] Verify that model, dataset and dependency provenance is checked; versions are pinned and hashes/signatures verified. See [Data and supply chain](/cybersecurity/en/ai-security/models/supply-chain-and-data/).
+- [ ] Verify that embeddings and vector stores are protected as sensitive data.
+
+## Deployment and operation
+
+- [ ] Verify that token limits, rate limits, budgets and timeouts are enforced to prevent exhaustion. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- [ ] Verify that prompts, tool calls, decisions and policy violations are logged with enough context to investigate.
+- [ ] Verify that alerts exist for injection patterns, abnormal tool use and unusual data access.
+- [ ] Verify that access to model endpoints, admin interfaces and training data is authenticated and least-privilege.
+
+## Testing
+
+- [ ] Verify that prompt injection (direct and indirect) is tested against the real system, not just the model. See [Prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/).
+- [ ] Verify that output handling is tested for XSS, injection and secret leakage.
+- [ ] Verify that abuse cases from the threat model are exercised before launch. See [Verification and response](/cybersecurity/en/ai-security/verification-and-response/).
+
+## Incident response
+
+- [ ] Verify that there is a defined way to disable a model, agent or tool quickly when abuse is detected.
+- [ ] Verify that AI-specific incidents (injection, leakage, unauthorized actions) have an owner and a runbook. See [Verification and response](/cybersecurity/en/ai-security/verification-and-response/).
+- [ ] Verify that post-incident review updates the threat model and controls.

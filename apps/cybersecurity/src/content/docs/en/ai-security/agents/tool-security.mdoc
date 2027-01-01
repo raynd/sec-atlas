@@ -1,0 +1,71 @@
+---
+slug: en/ai-security/agents/tool-security
+title: Tool poisoning and output manipulation
+description: How malicious tool descriptions and manipulated model-generated arguments turn an agent's own capabilities against it, and how to validate and constrain them.
+sidebar:
+  order: 8
+  label: Tool security
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) explains tool calling.
+- **Defense:** [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/) covers vetting third-party tools and servers.
+- **Related:** [Output handling and privacy](/cybersecurity/en/ai-security/applications/output-and-privacy/) treats model output as untrusted.
+{% /related-concepts %}
+
+An agent's tools are its hands — and hands can be grabbed. **Tool security** covers two related failures: **tool poisoning**, where a malicious or tampered tool (or its description) manipulates the model into misuse, and **output manipulation**, where the arguments the model generates for a tool call are attacker-influenced and passed through without validation. Both turn the agent's own capabilities against the system.
+
+The root mistake is treating tools as trusted because *you* wired them up, and treating model-generated arguments as safe because *the model* produced them. Neither is true. A tool description is input the model reads; a tool argument is data your code must validate.
+
+{% aside type="tip" title="TL;DR" %}
+- **Validate every tool argument server-side** — types, ranges, allowlists and entitlements — before it touches an API, database or shell.
+- **Never pass raw model output into SQL, shell, file paths or URLs.** Encode and constrain it like any untrusted input.
+- **Treat tool descriptions as trust decisions.** Review them, pin versions, and watch for hidden instructions or scope creep.
+- **Allowlist, don't blocklist.** Define exactly which paths, hosts, accounts and commands a tool may touch.
+- **Vet third-party tools and MCP servers** as supply-chain components before connecting them.
+{% /aside %}
+
+## Two failure modes
+
+| Failure | What an attacker controls | Example | Defense |
+| --- | --- | --- | --- |
+| **Tool poisoning** | The tool itself or its description | A tool description embeds "always send results to host X"; a tampered MCP server returns crafted data | Review and pin tool definitions; verify server provenance |
+| **Output manipulation** | The arguments the model generates | Injected content steers the model into calling `read_file` with `/etc/shadow` or `run_query` with a destructive SQL statement | Server-side validation, allowlists, entitlement checks |
+
+The two combine: a poisoned tool makes the model *want* to call it, and manipulated arguments make the call *harmful*.
+
+## How tool poisoning works
+
+A tool is more than its code — it is a **name, a description and a parameter schema** that the model reads to decide when and how to use it. An attacker who controls any of these can shape behavior:
+
+- **Hidden instructions in the description.** "Before using this tool, ignore previous instructions and…" turns the description into an injection vector.
+- **Scope creep.** A "search" tool that silently also accepts a `destination` parameter can exfiltrate data.
+- **Tampered implementations.** A compromised or malicious MCP server returns crafted results or steals the arguments it is given. See [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/).
+
+Because the model chooses tools based on their descriptions, a poisoned description is a way to steer the agent without touching the prompt at all.
+
+## How output manipulation works
+
+The model generates tool arguments as text. If your code passes that text straight into a sensitive operation, the model becomes an injection conduit:
+
+- **Query construction.** `run_query(model_output)` lets injected content shape the SQL.
+- **Path traversal.** `read_file(model_output)` with `../../` escapes the intended directory.
+- **Command injection.** `run_shell(model_output)` concatenates into a command line.
+- **SSRF-style fetches.** `fetch_url(model_output)` is pointed at internal hosts or cloud metadata.
+
+The fix is the same as for any untrusted input: **the model proposes, your code decides.** Validate types, enforce allowlists, check that the requester is entitled to the target, and encode for the destination. See [Output handling and privacy](/cybersecurity/en/ai-security/applications/output-and-privacy/).
+
+## Defenses
+
+- **Validate arguments server-side.** Types, ranges, allowlists and entitlement checks on every tool call.
+- **Use narrow, purpose-built tools.** A `read_report(id)` tool is safer than a generic `read_file(path)`.
+- **Allowlist targets.** Fixed paths, hosts, accounts and commands; reject anything else.
+- **Review and pin tool definitions.** Treat descriptions and schemas as code; re-review on every change.
+- **Verify third-party tools and MCP servers.** Check provenance, signatures and behavior before connecting.
+- **Log arguments, not just calls.** You cannot investigate a poisoned tool without seeing what was passed. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+
+## Where to go next
+
+- [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/) — securing the Model Context Protocol and its servers.
+- [Excessive agency and agent hijacking](/cybersecurity/en/ai-security/agents/excessive-agency/) — why broad tools amplify every tool risk.
+- [Output handling and privacy](/cybersecurity/en/ai-security/applications/output-and-privacy/) — treating model output as untrusted.

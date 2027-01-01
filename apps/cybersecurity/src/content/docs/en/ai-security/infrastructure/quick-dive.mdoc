@@ -1,0 +1,71 @@
+---
+slug: en/ai-security/infrastructure/quick-dive
+title: AI infrastructure security — Quick Dive
+description: "Understand AI infrastructure security essentials in 10–15 minutes: terminology, core principles, main threats, typical weaknesses, defenses and common mistakes."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of AI infrastructure security: the vocabulary, the mental model, the threats that matter most and the defenses that stop them. It is an orientation, not a reference — every topic links to a deeper guide.
+
+## Essential terminology
+
+| Term | Meaning |
+| --- | --- |
+| **Model serving / inference endpoint** | The service that hosts a model and answers inference requests; a production API with AI-specific risks. |
+| **Harness** | The code that wraps a model: prompt assembly, tool wiring, memory, retries and guardrails. |
+| **GPU / accelerator workload** | Compute-intensive training or inference workloads; shared, expensive and easy to exhaust. |
+| **Inference runtime** | The software stack executing the model (serving engine, container, driver); part of your attack surface. |
+| **Provider credential** | API key or token for a model provider; server-side, scoped, rotated — never in client code. |
+| **Egress control** | Restricting which destinations model-serving and tool components can reach. |
+| **MCP gateway** | A controlled entry point for Model Context Protocol servers: policy, allowlists, audit. |
+| **Policy enforcement point** | Deterministic code that decides what a model or agent may do, outside the model itself. |
+| **Resource exhaustion** | Runaway loops, huge contexts or parallel workloads draining compute, capacity or budget. |
+| **Local LLM deployment** | Self-hosted models: no provider dependency, but you own model integrity, drivers and host hardening. |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **Treat inference as a production API.** Authenticate, authorize, rate-limit, version and monitor every endpoint.
+2. **Keep secrets server-side.** Provider keys and tool credentials live in an approved secrets system, scoped and rotated.
+3. **Isolate every workload.** Model runtimes, agent sandboxes and GPU jobs run least-privilege, network-segmented.
+4. **Default-deny egress.** Allow only the destinations the task needs; block metadata services and internal ranges.
+5. **Bound cost and failure.** Step limits, budgets, timeouts, queue controls and circuit breakers contain runaway behavior.
+{% /key-takeaway %}
+
+## Main threats
+
+| Threat | How it works | Impact | Primary defense |
+| --- | --- | --- | --- |
+| Credential exposure | Provider keys in client code, repos or model context | Billing abuse, data access, impersonation | Server-side secrets, rotation, scanning |
+| Endpoint abuse | Unauthenticated or unthrottled inference API | Cost drain, data extraction, model theft | Auth, rate limits, per-tenant quotas |
+| Runtime compromise | Vulnerable serving stack, container escape, malicious image | Host takeover, model/data theft | Patching, isolation, image verification |
+| Egress abuse | Compromised component exfiltrates via allowed paths | Data loss, C2, lateral movement | Egress allowlists, metadata blocking, logging |
+| Resource exhaustion | Runaway loops or huge inputs drain GPU/capacity | Denial of service, denial of wallet | Limits, budgets, queues, circuit breakers |
+| Supply-chain tampering | Poisoned model, image, plugin or MCP server | Backdoors, silent data access | Vetting, pinning, signatures, provenance |
+
+## Typical weaknesses and fixes
+
+- **Provider API key embedded in a frontend or prompt** → move to server-side secrets with scoped, rotating credentials. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- **Inference endpoint without auth or rate limits** → authenticate every request, enforce per-user/per-tenant quotas. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- **Model-serving container runs as root with host mounts** → least-privilege containers, read-only filesystems, no host access. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- **Agent or tool component can reach anything on the network** → default-deny egress with an allowlist; block cloud metadata. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- **No limits on steps, tokens or retries** → step limits, budgets, timeouts and circuit breakers. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- **Models and plugins pulled unpinned and unvetted** → verify provenance, pin versions, scan images and weights. See [AI data and supply-chain integrity](/cybersecurity/en/ai-security/models/supply-chain-and-data/).
+
+{% warning-box title="Common mistakes" %}
+- Treating the inference endpoint as "just an API call" and skipping auth, quotas and monitoring.
+- Sharing one provider key across environments, tenants or services.
+- Letting model output decide whether a costly operation runs.
+- Running GPU workloads with no isolation between tenants or tasks.
+- Assuming managed services are secure by default for your specific configuration.
+- Deploying local models without integrity checks or host hardening.
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/ai-security/infrastructure/cheat-sheet/) — quick reference for endpoint, secret, isolation and egress controls.
+- [Security Checklist](/cybersecurity/en/ai-security/infrastructure/checklist/) — verify a real deployment stage by stage.
+- [AI infrastructure and harness security](/cybersecurity/en/ai-security/infrastructure/overview/) — the section overview.
+- [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/) — the operational deep dive.

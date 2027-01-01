@@ -1,0 +1,71 @@
+---
+slug: en/ai-security/cheat-sheet
+title: AI Security — Cheat Sheet
+description: "Practical quick reference for AI and LLM security: input handling, output handling, data and privacy, agent and tool controls, model supply chain and monitoring."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is an operational reference for AI and LLM security: the rules for handling untrusted input and output, protecting data, constraining agents and tools, and verifying models and dependencies. Every point links to the guide that explains it. The [Quick Dive](/cybersecurity/en/ai-security/quick-dive/) introduces the *why* behind these controls.
+
+## Core principles
+
+- **The model is not a security boundary.** Enforce authorization, filtering and limits in deterministic code outside the model.
+- **Everything the model reads is untrusted input** — user prompts, retrieved documents, tool outputs, file contents.
+- **Everything the model writes is untrusted output** — validate and encode it before it reaches a user, database or shell.
+- **Least privilege everywhere.** Tools, data sources and credentials get the minimum scope a task requires.
+- **Fail closed.** On policy violation, error or timeout, deny the action and log it.
+
+## Input handling
+
+- Treat the system prompt as advisory, never as access control. See [Prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/).
+- Separate instructions from data; do not let retrieved or user content rewrite the task.
+- Scope retrieval (RAG) to the requester's entitlements **before** documents reach the model. See [Retrieval and data security](/cybersecurity/en/ai-security/applications/rag-and-data-security/).
+- Sanitize and, where possible, strip embedded instructions from third-party content before it enters the context.
+- Cap prompt and context length; reject inputs that exceed budgets.
+
+## Output handling
+
+- Encode model output for its destination (HTML, SQL, shell, URL) exactly as you would any untrusted input. See [Output handling and privacy](/cybersecurity/en/ai-security/applications/output-and-privacy/).
+- Never execute model-generated text as code, commands or queries without validation.
+- Filter outputs for secrets, personal data and disallowed content before returning them.
+- Treat links and instructions inside model output as untrusted; do not auto-follow or auto-execute them.
+
+## Data and privacy
+
+- Minimize what you collect, retain and send to the model; do not include data the task does not need.
+- Keep secrets, keys and credentials out of prompts, logs and embeddings.
+- Understand the data flow to the provider: region, retention, training use and contract. See [Model security](/cybersecurity/en/ai-security/models/model-security/).
+- Protect embeddings and vector stores as sensitive data; they can be inverted or leaked.
+
+## Agents and tools
+
+- Give each tool a narrow, purpose-built scope; avoid one broad credential for many actions. See [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/).
+- Validate and allowlist model-generated tool arguments server-side.
+- Require human approval for irreversible or high-impact actions. See [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/).
+- Isolate agent execution (sandbox, container, limited egress) so a compromised agent cannot reach the host. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- Verify MCP servers and plugins before connecting them; treat them as supply-chain components. See [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/).
+
+## Model and supply chain
+
+- Verify model, dataset and dependency provenance; pin versions and check hashes/signatures. See [Data and supply chain](/cybersecurity/en/ai-security/models/supply-chain-and-data/).
+- Scan downloaded models and adapters for tampering before deployment.
+- Review fine-tuning and adapter sources; a poisoned adapter can backdoor behavior.
+
+## Monitoring and response
+
+- Log prompts, tool calls, decisions and policy violations with enough context to investigate. See [Verification and response](/cybersecurity/en/ai-security/verification-and-response/).
+- Alert on injection patterns, abnormal tool use, and unusual data access.
+- Define how to disable a model, agent or tool quickly when abuse is detected.
+
+{% warning-box title="Common mistakes" %}
+- Relying on prompt wording instead of code-level enforcement.
+- Letting retrieved content change the agent's instructions or goals.
+- Passing raw model output into HTML, SQL or a shell.
+- One admin-level credential shared across all agent tools.
+- No logging, so abuse is invisible after the fact.
+{% /warning-box %}

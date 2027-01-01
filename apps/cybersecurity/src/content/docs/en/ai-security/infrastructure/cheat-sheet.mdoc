@@ -1,0 +1,62 @@
+---
+slug: en/ai-security/infrastructure/cheat-sheet
+title: AI infrastructure security — Cheat Sheet
+description: "Practical quick reference for AI infrastructure security: endpoint protection, secrets, workload isolation, egress control, resource limits and audit logging."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is an operational reference for AI infrastructure security: the rules for protecting inference endpoints, keeping secrets server-side, isolating workloads, controlling egress, bounding cost and recording what happened. Every point links to the guide that explains it. The [Quick Dive](/cybersecurity/en/ai-security/infrastructure/quick-dive/) introduces the *why* behind these controls.
+
+## Endpoint protection
+
+- Authenticate and authorize every inference request; never expose a model endpoint without auth. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- Enforce rate limits and per-user/per-tenant quotas to prevent cost drain and abuse.
+- Version and track model endpoints, versions and regions; test changes in a controlled environment before rollout.
+- Monitor endpoint behavior, latency and error rates as production services.
+
+## Secrets and credentials
+
+- Keep provider API keys and model tokens server-side in an approved secrets system; never in client code, repos or prompts. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- Scope credentials per environment, tenant and service; rotate them on a schedule and after exposure.
+- Scan repositories and logs for leaked keys; treat any hit as a live incident.
+- Inject short-lived credentials at the edge; keep them out of model context and agent environments.
+
+## Workload isolation
+
+- Run model-serving runtimes, agent sandboxes and GPU jobs in containers or micro-VMs with least privilege. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- Drop unnecessary capabilities; use read-only base images and non-privileged users.
+- Separate tenants, tasks and environments at the network and storage level; isolate data, keys, replicas and snapshots.
+- Verify container images and model artifacts before deployment; pin versions. See [AI data and supply-chain integrity](/cybersecurity/en/ai-security/models/supply-chain-and-data/).
+
+## Egress control
+
+- Default-deny egress from model-serving and tool components; allowlist only the destinations the task needs. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- Block cloud metadata endpoints and internal RFC 1918 ranges unless explicitly required.
+- Log and alert on egress attempts to unexpected destinations.
+
+## Resource limits
+
+- Apply step limits, iteration caps, context and output budgets, timeouts and retry caps. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- Use queue controls and circuit breakers so an upstream outage does not trigger uncontrolled retries.
+- Monitor per-user and per-tenant cost; set capacity thresholds and graceful degradation.
+- Never let a model's answer decide whether a costly operation is permitted.
+
+## Audit and response
+
+- Log requests, model versions, tool calls and resource use with correlation identifiers. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+- Restrict log access and set retention; logs contain sensitive prompts and outputs.
+- Define owners for endpoints, datasets, tools and provider relationships; maintain suspend/revoke/restore procedures. See [AI security verification and response](/cybersecurity/en/ai-security/verification-and-response/).
+
+{% warning-box title="Common mistakes" %}
+- One provider key shared across environments, tenants or services.
+- An inference endpoint reachable without authentication or quotas.
+- Model-serving containers running as root with host mounts.
+- Unrestricted network egress from model or tool components.
+- No step limits, budgets or circuit breakers on agentic workloads.
+- Models and plugins deployed unpinned and unvetted.
+{% /warning-box %}

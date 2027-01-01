@@ -1,0 +1,76 @@
+---
+slug: de/ai-security/agents/monitoring
+title: Monitoring und Incident Response
+description: Wie du Missbrauch von Agenten loggst, erkennst und beantwortest – Injection-Muster, abnorme Tool-Sequenzen und unautorisierte Aktionen – und wie du einen Agenten sicher abschaltest.
+sidebar:
+  order: 12
+  label: Monitoring
+---
+
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Voraussetzung:** [KI-Sicherheitsverifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/) behandelt Erkennung und Reaktion breit.
+- **Abwehr:** [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/) reagiert auf das, was Monitoring aufdeckt.
+- **Verwandt:** [Tool-Sicherheit](/cybersecurity/de/ai-security/agents/tool-security/) erzeugt die Events, die es zu loggen gilt.
+{% /related-concepts %}
+
+Ein Agent, der handelt, hinterlässt eine Spur – und **Monitoring** ist, wie du sie liest. Weil Agenten reale Aktionen ausführen, kannst du dich nicht darauf verlassen, dass Nutzer etwas Falsches bemerken; du musst Missbrauch selbst erkennen. Das bedeutet, die ganze Schleife zu loggen (Prompts, Tool-Aufrufe, Argumente, Ergebnisse), zu alarmieren bei den Mustern, die auf [Injection](/cybersecurity/de/ai-security/applications/prompt-injection/) oder [Excessive Agency](/cybersecurity/de/ai-security/agents/excessive-agency/) hindeuten, und eine eingeübte Möglichkeit zu haben, einen Agenten **schnell zu stoppen**, wenn etwas schiefgeht.
+
+Monitoring ist auch deine Forensik- und Compliance-Spur: Wenn ein Agent etwas Unerwartetes tut, sind die Logs die einzige Möglichkeit zu rekonstruieren, was passiert ist, wer verantwortlich ist und ob Daten offengelegt wurden.
+
+{% aside type="tip" title="TL;DR" %}
+- **Logge die ganze Schleife:** Prompts, Tool-Aufrufe, Argumente, Ergebnisse und Genehmigungsentscheidungen – mit genug Kontext, um Aktionen zu rekonstruieren.
+- **Erkenne die Signale:** Injection-Muster, abnorme Tool-Sequenzen, unerwarteter Datenzugriff und Egress zu neuen Zielen.
+- **Alarmiere bei Wirkung, nicht bei Rauschen:** konzentriere dich auf irreversible Aktionen, Berechtigungsänderungen und Anomalien, die zählen.
+- **Behalte einen Kill-Switch:** eine getestete Möglichkeit, einen Agenten, ein Tool oder eine Credential sofort zu deaktivieren.
+- **Übe die Reaktion:** agentenspezifische Vorfälle brauchen einen Verantwortlichen, ein Runbook und ein Post-Incident-Review.
+{% /aside %}
+
+## Was zu loggen ist
+
+| Event | Warum es wichtig ist |
+| --- | --- |
+| **Prompt / Input** | Zeigt, was der Agent gefragt wurde und welchen Inhalt er las (Injection-Quelle) |
+| **Tool-Aufruf + Argumente** | Die ausgeführte Aktion und die exakten Parameter – deine primäre Forensik-Aufzeichnung |
+| **Tool-Ergebnis** | Was zurückkam; erkennt Datenzugriff und Exfiltration |
+| **Genehmigungsentscheidung** | Wer was, wann und auf welcher Information genehmigt hat |
+| **Memory-Writes / -Retrievals** | Was der Agent gespeichert oder abgerufen hat; erkennt [Memory-Vergiftung](/cybersecurity/de/ai-security/agents/memory-security/) |
+| **Policy-/Guardrail-Verstöße** | Blockierte Aktionen und Filter-Treffer – frühe Missbrauchssignale |
+| **Egress-Versuche** | Verbindungen zu erlaubten und blockierten Zielen |
+
+Logge mit Korrelations-Identifikatoren (Session, Aufgabe, Nutzer, Agent), damit ein einzelner Lauf end-to-end rekonstruiert werden kann.
+
+## Was zu erkennen ist
+
+Die Erkennung konzentriert sich auf die Verhaltensweisen, die darauf hindeuten, dass ein Agent missbraucht wird statt wie vorgesehen zu arbeiten:
+
+- **Injection-Signaturen.** Anweisungen, die in abgerufenen Inhalten verborgen sind („ignoriere vorheriges…“), oder Inhalt, der das Ziel mitten in der Schleife neu rahmt.
+- **Abnorme Tool-Sequenzen.** Ein „read-only“-Agent ruft plötzlich Write-, Delete- oder Send-Tools auf; ungewöhnliche Reihenfolge oder Verkettung.
+- **Unerwarteter Datenzugriff.** Lesen von Dateien, Datensätzen oder Endpunkten außerhalb der Berechtigung der Aufgabe.
+- **Neue oder ungewöhnliche Ziele.** Egress zu Hosts, die die Aufgabe nie kontaktiert hat – ein klassisches Exfiltrations-Signal.
+- **Volumen- und Rate-Anomalien.** Plötzliche Spitzen bei Tool-Aufrufen, Datenvolumen oder Token-Nutzung (auch ein Signal für [Ressourcen-Erschöpfung](/cybersecurity/de/ai-security/infrastructure-and-operations/)).
+- **Versuche, Genehmigungen zu umgehen.** Aktionen, die Gates überspringen oder sich selbst genehmigen.
+
+## Reagieren und Abschalten
+
+Wenn Monitoring anschlägt, begrenzt Reaktionsgeschwindigkeit den Schaden:
+
+- **Kill-Switch.** Ein getesteter Mechanismus, um einen Agenten zu deaktivieren, seine Credentials zu entziehen oder ein Tool sofort zu blockieren – ohne Deploy.
+- **Eindämmen, dann untersuchen.** Isoliere die Session/Aufgabe, erhalte Logs und beurteile, welche Aktionen tatsächlich ausgeführt wurden versus nur versucht.
+- **Blast Radius abgrenzen.** Bestimme, welche Daten, Systeme und Nutzer vom kompromittierten Lauf aus erreichbar waren. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- **Benachrichtigen und remedieren.** Folge deinem Incident-Prozess bei Datenoffenlegung oder unautorisierten Aktionen. Siehe [KI-Sicherheitsverifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/).
+- **Lektionen zurückspielen.** Aktualisiere Threat Model, Gates und Erkennungsregeln nach jedem Vorfall.
+
+## Abwehr
+
+- **Logge Prompts, Tool-Aufrufe, Argumente, Ergebnisse und Genehmigungen** mit Korrelations-Identifikatoren.
+- **Alarmiere bei wirkungstragenden Anomalien:** irreversible Aktionen, Berechtigungsänderungen, neue Ziele, Volumen-Spitzen.
+- **Unterhalte und teste einen Kill-Switch** für Agenten, Tools und Credentials.
+- **Schreibe ein Agent-Incident-Runbook** mit klarem Verantwortlichen und Eindämmungsschritten.
+- **Überprüfe Logs regelmäßig,** um Erkennung zu justieren und False Positives zu reduzieren.
+- **Schütze die Logs selbst** – sie enthalten sensible Prompts und Argumente; behandle sie als sensible Daten.
+
+## Weiterführend
+
+- [KI-Sicherheitsverifikation und Incident Response](/cybersecurity/de/ai-security/verification-and-response/) — der breitere Erkennungs- und Reaktions-Lebenszyklus.
+- [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/) — darauf zu reagieren, was Monitoring aufdeckt.
+- [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) — warum Observability Kern der Agentensicherheit ist.

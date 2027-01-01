@@ -1,0 +1,49 @@
+---
+slug: en/ai-security/infrastructure/checklist
+title: AI infrastructure security — Security Checklist
+description: Actionable verification for AI infrastructure security across design, deployment, operation, testing and incident response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when designing, deploying, operating or reviewing AI infrastructure: inference endpoints, model-serving runtimes, GPU workloads, harnesses and their operational controls. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every deployment — skip consciously, not silently.
+
+## Design
+
+- [ ] Verify that inference endpoints are treated as production services: authentication, authorization, rate limiting and monitoring are designed in. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- [ ] Verify that a threat model covers credential exposure, endpoint abuse, runtime compromise, egress abuse and resource exhaustion.
+- [ ] Verify that policy and authorization decisions are enforced in deterministic code outside the model.
+- [ ] Verify that tenant, environment and task boundaries are defined for compute, storage, data and keys.
+
+## Secrets and supply chain
+
+- [ ] Verify that provider keys and model tokens are server-side, scoped per environment and rotated. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- [ ] Verify that repositories and logs are scanned for leaked credentials, with a response path for hits.
+- [ ] Verify that models, weights, container images, plugins and MCP servers are vetted, version-pinned and integrity-checked. See [AI data and supply-chain integrity](/cybersecurity/en/ai-security/models/supply-chain-and-data/).
+
+## Deployment and operation
+
+- [ ] Verify that model-serving runtimes and GPU workloads run in isolated, least-privilege containers or micro-VMs. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- [ ] Verify that egress is default-deny with an allowlist, and that metadata services and internal ranges are blocked.
+- [ ] Verify that step limits, budgets, timeouts, retry caps and circuit breakers are enforced. See [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/).
+- [ ] Verify that model versions, endpoints and configuration changes are tracked and tested before rollout.
+
+## Audit and monitoring
+
+- [ ] Verify that requests, model versions, tool calls and resource use are logged with correlation identifiers. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+- [ ] Verify that log access is restricted and retention is set; logs contain sensitive prompts and outputs.
+- [ ] Verify that alerts cover endpoint abuse, credential leaks, egress anomalies and resource exhaustion.
+
+## Testing
+
+- [ ] Verify that endpoints are tested for authentication, authorization and quota enforcement.
+- [ ] Verify that isolation is tested: container escape, host access and cross-tenant access attempts.
+- [ ] Verify that resource limits are tested with runaway loops and oversized inputs.
+- [ ] Verify that model and provider changes are evaluated in a controlled environment before production.
+
+## Incident response
+
+- [ ] Verify that there are procedures to suspend an endpoint, revoke credentials and restore service. See [AI security verification and response](/cybersecurity/en/ai-security/verification-and-response/).
+- [ ] Verify that AI-infrastructure incidents (credential leak, endpoint abuse, runtime compromise) have an owner and a runbook.
+- [ ] Verify that post-incident review updates the threat model and controls.

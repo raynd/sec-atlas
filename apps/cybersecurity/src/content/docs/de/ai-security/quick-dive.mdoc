@@ -1,0 +1,71 @@
+---
+slug: de/ai-security/quick-dive
+title: KI-Sicherheit – Quick Dive
+description: "Verstehe die Grundlagen der KI- und LLM-Sicherheit in 10–15 Minuten: Begriffe, Kernprinzipien, wichtigste Bedrohungen, typische Schwachstellen, Abwehr und häufige Fehler."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive vermittelt ein arbeitsfähiges Verständnis der KI- und LLM-Sicherheit: das Vokabular, das mentale Modell, die Bedrohungen, die am wichtigsten sind, und die Abwehrmaßnahmen, die sie stoppen. Er ist eine Orientierung, kein Referenzwerk – jedes Thema verlinkt auf eine ausführlichere Erklärung.
+
+## Wichtige Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Large Language Model (LLM)** | Ein Modell, das Text Token für Token vorhersagt. Es ist eine probabilistische Komponente, kein vertrauenswürdiger Entscheider. |
+| **Prompt** | Der Text, den du an ein Modell sendest. Alles darin – Anweisungen, Daten, abgerufene Dokumente – ist Input, den das Modell nicht vollständig unterscheiden kann. |
+| **System-Prompt** | Anweisungen, die das Verhalten des Assistenten rahmen. Nützlich, aber keine Sicherheitsgrenze: er kann ausgelotet und überstimmt werden. |
+| **Prompt Injection** | Von Angreifern kontrollierter Text, der ändert, was das Modell tut. Direkt (in der Nutzernachricht) oder indirekt (verborgen in abgerufenen Inhalten). |
+| **RAG** | Retrieval-Augmented Generation: Das Modell antwortet aus Dokumenten, die du abrufst. Diese Dokumente sind nicht vertrauenswürdiger Input. |
+| **Embedding** | Ein numerischer Vektor, der die Bedeutung eines Textes darstellt. Embeddings können Trainingsdaten preisgeben und invertiert oder manipuliert werden. |
+| **Token / Kontextfenster** | Die Texteinheit, die ein Modell liest, und das Maximum, es auf einmal zu halten. Lange Kontexte sind eine Erschöpfungs- und Leckage-Fläche. |
+| **Agent** | Ein Modell, das in einer Schleife Tools aufruft und Aktionen ausführt. Seine Macht ist genau seine Angriffsfläche. |
+| **Tool-/Funktionsaufruf** | Dem Modell erlauben, APIs aufzurufen. Vom Modell erzeugte Argumente sind bis zur Validierung nicht vertrauenswürdige Daten. |
+| **Guardrail** | Eine externe Prüfung (Filter, Policy, Validator) um das Modell herum. Das Modell selbst kann sie nicht zuverlässig durchsetzen. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Behandle jeden Input als nicht vertrauenswürdig** – Nutzerprompts, abgerufene Dokumente, Tool-Ausgaben und Datei-Inhalte. Das Modell kann Anweisung nicht von Daten unterscheiden; dein Code muss es können.
+2. **Das Modell ist keine Sicherheitsgrenze.** Autorisierung, Filterung und Rate-Limits liegen in deterministischem Code außerhalb des Modells, nie im Prompt.
+3. **Least Privilege für Tools und Daten.** Ein Agent erhält die minimalen Scopes, Dateien und Konten, die er braucht – nichts „just in case".
+4. **Gehe davon aus, dass Output nicht vertrauenswürdig ist.** Modelltext kann injizierte Anweisungen, Secrets oder bösartige Links tragen; validiere und enkodiere ihn vor der Verwendung.
+5. **Logge, überwache und verweigere im Fehlerfall.** Erfasse Prompts, Tool-Aufrufe und Entscheidungen; bei Fehler oder Policy-Verstoß verweigere statt fortzufahren.
+{% /key-takeaway %}
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | Funktionsweise | Auswirkung | Primäre Abwehr |
+| --- | --- | --- | --- |
+| Prompt Injection (direkt & indirekt) | Verborgener Text steuert das Modell dazu, seine Anweisungen zu ignorieren | Datenexfiltration, unerwünschte Aktionen | Externe Policy-Prüfungen, Least Privilege, Output-Validierung |
+| Preisgabe vertraulicher Informationen | Das Modell wiederholt Trainingsdaten, Secrets oder Inhalte anderer Nutzer | Datenschutzverletzung, Diebstahl von Zugangsdaten | Datenminimierung, Output-Filterung, Scoping des Retrieval |
+| Unsichere Output-Verarbeitung | Modell-Output wird als HTML, SQL oder Befehle gerendert | XSS, Injection über das Modell | Output enkodieren/validieren; Modelltext nie ausführen |
+| Exzessive Agency | Ein Agent mit breiten Tools handelt auf injizierten Input | Unautorisierte Änderungen, Geldtransfers | Tools eingrenzen, für sensible Aktionen Genehmigung verlangen |
+| Kompromittierte Lieferkette | Vergiftetes Modell, Dataset, Plugin oder Abhängigkeit | Backdoor, Manipulation | Provenienz prüfen, Versionen pinnen, Artefakte scannen |
+| Ressourcen-Erschöpfung | Lange Prompts, Schleifen oder viele Anfragen erschöpfen Compute | Denial of Wallet/Service | Token-Limits, Rate-Limits, Budgets, Timeouts |
+
+## Typische Schwachstellen und ihre Behebung
+
+- **System-Prompt als Zugriffskontrolle missbraucht** → Berechtigungen im Code durchsetzen; den Prompt nur als Hinweis behandeln. Siehe [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/).
+- **RAG über einen ganzen Dokumentenspeicher ohne Scoping** → Retrieval nach den Berechtigungen der anfragenden Person filtern, bevor es das Modell erreicht. Siehe [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/).
+- **Modell-Output in HTML oder eine Shell injiziert** → wie jeden nicht vertrauenswürdigen Input enkodieren und validieren. Siehe [Ausgabe und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/).
+- **Agent ein Admin-Token „zur Sicherheit" gegeben** → kurzlebige, eingegrenzte Credentials pro Tool ausstellen. Siehe [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/).
+- **Modell aus einer Registry ohne Verifizierung gezogen** → Provenienz, Hash und Signatur prüfen. Siehe [Daten und Lieferkette](/cybersecurity/de/ai-security/models/supply-chain-and-data/).
+- **Kein Logging von Prompts oder Tool-Aufrufen** → du kannst Missbrauch nicht erkennen oder untersuchen. Siehe [Verifizierung und Reaktion](/cybersecurity/de/ai-security/verification-and-response/).
+
+{% warning-box title="Häufige Fehler" %}
+- Glauben, ein gut geschriebener System-Prompt mache ein Modell „sicher" – Prompts sind keine Durchsetzung.
+- Abrufende Webseiten oder Dokumente die Anweisungen des Agenten ändern lassen.
+- Modell-Output ungeprüft in eine Datenbank, Shell oder den DOM übergeben.
+- Einem Agenten breite Credentials statt enger, per-Task-Scopes geben.
+- KI-Sicherheit als Modellproblem behandeln und die Anwendung darum ignorieren.
+- Ohne Möglichkeit, missbräuchliche Nutzung zu prüfen, zu drosseln oder abzuschalten, ausliefern.
+{% /warning-box %}
+
+## Weiterführend
+
+- [Cheat Sheet](/cybersecurity/de/ai-security/cheat-sheet/) — Kurzreferenz für Input, Output, Daten und Agent-Kontrollen.
+- [Security Checklist](/cybersecurity/de/ai-security/checklist/) — ein reales KI-System Stufe für Stufe verifizieren.
+- [Threat Modeling für KI-Systeme](/cybersecurity/de/ai-security/threat-modeling/) — Assets, Grenzen und Missbrauchsfälle kartieren.
+- [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) — Systeme, die handeln, nicht nur antworten.

@@ -1,0 +1,71 @@
+---
+slug: en/ai-security/quick-dive
+title: AI Security — Quick Dive
+description: "Understand AI and LLM security essentials in 10–15 minutes: terminology, core principles, main threats, typical weaknesses, defenses and common mistakes."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of AI and LLM security: the vocabulary, the mental model, the threats that matter most and the defenses that stop them. It is an orientation, not a reference — every topic links to a deeper guide.
+
+## Essential terminology
+
+| Term | Meaning |
+| --- | --- |
+| **Large language model (LLM)** | A model that predicts text token by token. It is a probabilistic component, not a trusted decision-maker. |
+| **Prompt** | The text you send to a model. Everything in it — instructions, data, retrieved documents — is input the model cannot fully distinguish. |
+| **System prompt** | Instructions that frame the assistant's behavior. Useful, but not a security boundary: it can be probed and overridden. |
+| **Prompt injection** | Attacker-controlled text that changes what the model does. Direct (in the user message) or indirect (hidden in retrieved content). |
+| **RAG** | Retrieval-augmented generation: the model answers from documents you fetch. Those documents are untrusted input. |
+| **Embedding** | A numeric vector representing text meaning. Embeddings can leak training data and be inverted or manipulated. |
+| **Token / context window** | The unit of text a model reads and the maximum it can hold at once. Long contexts are an exhaustion and leakage surface. |
+| **Agent** | A model that calls tools and takes actions in a loop. Its power is exactly its attack surface. |
+| **Tool / function calling** | Letting the model invoke APIs. Model-generated arguments are untrusted data until validated. |
+| **Guardrail** | An external check (filter, policy, validator) around the model. The model itself cannot enforce it reliably. |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **Treat every input as untrusted** — user prompts, retrieved documents, tool outputs and file contents. The model cannot tell instruction from data; your code must.
+2. **The model is not a security boundary.** Authorization, filtering and rate limits live in deterministic code outside the model, never in the prompt.
+3. **Least privilege for tools and data.** An agent gets the minimum scopes, files and accounts it needs — nothing "just in case".
+4. **Assume output is untrusted.** Model text can carry injected instructions, secrets or malicious links; validate and encode it before use.
+5. **Log, monitor, and fail closed.** Record prompts, tool calls and decisions; on error or policy violation, deny rather than proceed.
+{% /key-takeaway %}
+
+## Main threats
+
+| Threat | How it works | Impact | Primary defense |
+| --- | --- | --- | --- |
+| Prompt injection (direct & indirect) | Hidden text steers the model into ignoring its instructions | Data exfiltration, unwanted actions | External policy checks, least privilege, output validation |
+| Sensitive information disclosure | The model repeats training data, secrets or other users' content | Privacy breach, credential theft | Data minimization, output filtering, retrieval scoping |
+| Insecure output handling | Model output is rendered as HTML, SQL or commands | XSS, injection via the model | Encode/validate output; never execute model text |
+| Excessive agency | An agent with broad tools acts on injected input | Unauthorized changes, fund transfers | Scope tools, require approval for sensitive actions |
+| Supply-chain compromise | Poisoned model, dataset, plugin or dependency | Backdoor, tampering | Verify provenance, pin versions, scan artifacts |
+| Resource exhaustion | Long prompts, loops or many requests drain compute | Denial of wallet/service | Token limits, rate limits, budgets, timeouts |
+
+## Typical weaknesses and fixes
+
+- **System prompt used as an access control** → enforce permissions in code; treat the prompt as advisory only. See [Prompt injection](/cybersecurity/en/ai-security/applications/prompt-injection/).
+- **RAG over a whole document store with no scoping** → filter retrieval by the requester's entitlements before it reaches the model. See [Retrieval and data security](/cybersecurity/en/ai-security/applications/rag-and-data-security/).
+- **Model output injected into HTML or a shell** → encode and validate like any untrusted input. See [Output handling and privacy](/cybersecurity/en/ai-security/applications/output-and-privacy/).
+- **Agent given an admin token "to be safe"** → issue short-lived, scoped credentials per tool. See [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/).
+- **Model pulled from a registry without verification** → check provenance, hash and signature. See [Data and supply chain](/cybersecurity/en/ai-security/models/supply-chain-and-data/).
+- **No logging of prompts or tool calls** → you cannot detect or investigate abuse. See [Verification and response](/cybersecurity/en/ai-security/verification-and-response/).
+
+{% warning-box title="Common mistakes" %}
+- Believing a well-written system prompt makes a model "safe" — prompts are not enforcement.
+- Letting retrieved web pages or documents change the agent's instructions.
+- Passing model output straight into a database, shell or the DOM.
+- Giving one agent broad credentials instead of narrow, per-task scopes.
+- Treating AI security as a model problem and ignoring the application around it.
+- Shipping without a way to review, rate-limit or shut down abusive use.
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/ai-security/cheat-sheet/) — quick reference for input, output, data and agent controls.
+- [Security Checklist](/cybersecurity/en/ai-security/checklist/) — verify a real AI system stage by stage.
+- [Threat modeling AI systems](/cybersecurity/en/ai-security/threat-modeling/) — map assets, boundaries and abuse cases.
+- [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) — systems that act, not just answer.

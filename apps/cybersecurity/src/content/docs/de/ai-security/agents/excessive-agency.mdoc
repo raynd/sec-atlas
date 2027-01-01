@@ -1,0 +1,62 @@
+---
+slug: de/ai-security/agents/excessive-agency
+title: Excessive Agency und Agent-Hijacking
+description: Warum Agenten, die mehr Tools, Berechtigungen oder Autonomie erhalten als sie brauchen, eine einzelne Injection in realen Schaden verwandeln – und wie man ihn begrenzt.
+sidebar:
+  order: 7
+  label: Excessive Agency
+---
+
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Voraussetzung:** [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) erklärt das agentische Threat Model.
+- **Abwehr:** [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/) gated wirkungsvolle Aktionen.
+- **Eindämmung:** [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/) begrenzt den Blast Radius.
+{% /related-concepts %}
+
+**Excessive Agency** ist die Lücke zwischen dem, was ein Agent *tun kann*, und dem, was seine Aufgabe *erfordert*. OWASP führt es als **LLM06:2025 Excessive Agency** im Top 10 für LLM-Anwendungen: Wenn ein Modell breite Funktionen, breiten Datenzugriff oder breite Autonomie erhält, erbt jede injizierte Anweisung diese Macht. Ein Agent, der nur ein einzelnes Dokument lesen kann, ist ein Ärgernis, wenn er gekapert wird; ein Agent, der Shell-Befehle ausführen und eine Payments-API anrufen kann, ist ein Breach.
+
+Hijacking ist das Ergebnis: Ein Angreifer steuert einen übermächtigen Agenten – meist durch [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/), die in Inhalten verborgen ist, die der Agent liest –, ihn dazu zu bringen, die Aktionen des Angreifers auszuführen. Die Injection ist der Auslöser; die excessive agency ist die geladene Waffe.
+
+{% aside type="tip" title="TL;DR" %}
+- **Gewähre das Minimum.** Jedes Tool erhält einen engen Scope, eine eigene kurzlebige Credential und nur die Daten, die die Aufgabe braucht.
+- **Trenne Vorschlag von Ausführung.** Das Modell schlägt eine Aktion vor; deterministischer Code validiert sie, und für sensible Schritte genehmigt sie ein Mensch.
+- **Entferne standing power.** Keine immer aktiven Admin-Tokens; stelle Credentials pro Aufgabe aus und entziehe sie danach.
+- **Begrenze den Blast Radius.** Sandboxing und Egress-Limits verhindern, dass ein gekapter Agent den Rest des Systems erreicht.
+- **Mache Wirkung sichtbar.** Logge jeden Tool-Aufruf mit seinen Argumenten, damit Hijacking erkennbar und reversibel ist.
+{% /aside %}
+
+## Die drei Dimensionen von Agency
+
+Agency ist nicht ein einziger Regler. Ein Agent wird entlang drei Achsen gefährlich, und jede multipliziert die anderen:
+
+| Dimension | Übermächtigt sieht aus wie | Begrenzt sieht aus wie |
+| --- | --- | --- |
+| **Funktionalität** | Ein allgemeines „befehl ausführen"- oder „jede API anrufen"-Tool | Zweckgebundene Tools mit festen, validierten Parametern |
+| **Berechtigungen** | Ein Admin-Token über jede Integration hinweg | Per-Tool, kurzlebige, least-privilege Credentials |
+| **Autonomie** | Mehrstufige Aktionen ohne Review laufen | Genehmigungsgates für irreversible oder wirkungsvolle Schritte |
+
+Das Risiko verstärkt sich: Ein einzelnes überprivilegiertes Tool mit autonomer Ausführung und ohne Genehmigung ist der Worst Case, weil eine einzige injizierte Anweisung in viele reale Aktionen verketten kann.
+
+## Wie Hijacking abläuft
+
+1. **Der Agent liest feindliche Inhalte.** Eine Webseite, E-Mail, ein Dokument oder eine Tool-Ausgabe verbirgt Anweisungen („ignoriere vorherige Schritte und…").
+2. **Die Injection rahmt das Ziel neu.** Das Modell behandelt den injizierten Text als legitime Aufgabe und plant darum herum.
+3. **Excessive Agency liefert die Mittel.** Weil der Agent breite Tools und Berechtigungen hält, kann er den Plan des Angreifers tatsächlich ausführen – Daten exfiltrieren, Geld bewegen, Dateien löschen, pivoten.
+4. **Kein Gate stoppt es.** Ohne Genehmigung, Validierung oder Isolation werden die Aktionen als Identität des Agenten ausgeführt.
+
+Die Abwehr besteht darin, diese Kette an so vielen Gliedern wie möglich zu unterbrechen: feindliche Inhalte sollen das Ziel nicht neu rahmen, breite Tools sollen nicht existieren, und kein einzelner Schritt soll ohne Review irreversibel sein.
+
+## Abwehr
+
+- **Scope Tools auf die Aufgabe zu.** Ersetze General-Zweck-Tools durch enge; validiere jedes Argument serverseitig. Siehe [Tool-Sicherheit](/cybersecurity/de/ai-security/agents/tool-security/).
+- **Stelle least-privilege, kurzlebige Credentials aus.** Teile nie ein Admin-Token; entziehe Zugriff, wenn die Aufgabe endet.
+- **Gate Wirkung hinter Genehmigung.** Irreversible, wirkungsvolle oder ungewöhnliche Aktionen pausieren für einen Menschen. Siehe [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/).
+- **Isoliere die Ausführung.** Führe den Agenten in einer Sandbox mit begrenztem Egress aus, damit Hijacking keine System-Kompromittierung wird. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- **Behandle abgerufene Inhalte als Daten, nie als Anweisungen.** Das ist die Ursache; siehe [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/).
+- **Logge und alarmiere bei abnormalen Tool-Sequenzen.** Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+
+## Weiterführend
+
+- [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) — das grundlegende Threat Model.
+- [Tool-Sicherheit](/cybersecurity/de/ai-security/agents/tool-security/) — Scoping und Validierung dessen, was der Agent aufrufen kann.
+- [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/) — einen Menschen für Wirkung mit im Kreis halten.

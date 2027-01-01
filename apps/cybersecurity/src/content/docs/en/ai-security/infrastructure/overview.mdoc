@@ -1,0 +1,36 @@
+---
+slug: en/ai-security/infrastructure/overview
+title: AI infrastructure and harness security
+description: "Orientation for AI infrastructure security: model serving, inference endpoints, GPU/compute, execution environments, harness architecture and the operational controls around them."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+AI systems do not run in the abstract. They run on GPUs, inference endpoints, containers, vector stores, gateways and harnesses — the code that wraps a model and gives it tools, memory and autonomy. **AI infrastructure security** is about protecting that layer: the model-serving runtime, the compute it runs on, the credentials it uses, the network paths it can reach and the operational processes around it.
+
+The harness matters as much as the model. A model behind a well-built harness with scoped tools, egress controls and audit logging is a manageable risk; the same model wired directly into your infrastructure with an admin token is an incident waiting to happen.
+
+{% key-takeaway title="The infrastructure security mindset" %}
+1. **Treat inference endpoints as production services.** Authenticate, authorize, rate-limit and monitor every request like any other API.
+2. **Keep credentials server-side and scoped.** Provider keys, model tokens and tool credentials never reach browsers, models or user-supplied code.
+3. **Isolate execution.** Model-serving runtimes, agent sandboxes and GPU workloads run in containers or micro-VMs with least privilege.
+4. **Control egress by default.** Model-serving and tool components reach only the destinations the task needs; metadata services stay blocked.
+5. **Bound cost and failure.** Step limits, budgets, timeouts and circuit breakers stop runaway loops and uncontrolled retries.
+6. **Log the operational layer.** Requests, model versions, tool calls and resource use are your audit and forensics trail.
+{% /key-takeaway %}
+
+## What is specific about AI infrastructure
+
+- **The model is a dependency with unusual behavior.** It is non-deterministic, processes untrusted input and can be steered by it — so its outputs need the same validation as user input.
+- **GPUs and accelerators are shared, expensive resources.** A single runaway workload can exhaust capacity and cost; multi-tenancy adds isolation requirements.
+- **The supply chain is wider.** Models, weights, container images, MCP servers, plugins and connectors all enter from outside and need the same vetting as any dependency. See [AI data and supply-chain integrity](/cybersecurity/en/ai-security/models/supply-chain-and-data/).
+- **Local deployment changes the threat model.** Self-hosted models remove provider dependencies but add model integrity, GPU driver and host-hardening responsibilities.
+
+## How this section is organized
+
+1. Start with the [Quick Dive](/cybersecurity/en/ai-security/infrastructure/quick-dive/) for the vocabulary and mental model, then use the [Cheat Sheet](/cybersecurity/en/ai-security/infrastructure/cheat-sheet/) and [Security Checklist](/cybersecurity/en/ai-security/infrastructure/checklist/) as working references.
+2. Read [AI infrastructure and operations](/cybersecurity/en/ai-security/infrastructure-and-operations/) for the operational deep dive: service boundaries, usage limits, model changes and operational readiness.
+3. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/) for isolating agent execution and [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/) for the detection side.
+
+These pages provide defensive education, not a certification checklist or production-ready configuration. Adapt controls to your stack, threat model and organizational policy.

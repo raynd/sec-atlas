@@ -1,0 +1,72 @@
+---
+slug: de/ai-security/agents/memory-security
+title: Memory- und Kontextsicherheit
+description: Wie vergiftete Memory, abgerufene Inhalte und Gesprächsverlauf persistieren, um die späteren Schritte eines Agenten zu beeinflussen – und wie man sie isoliert, validiert und scope.
+sidebar:
+  order: 9
+  label: Memory-Sicherheit
+---
+
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Voraussetzung:** [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/) erklärt, wie nicht vertrauenswürdige Inhalte in den Kontext gelangen.
+- **Abwehr:** [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/) begrenzt, was in den Kontext abgerufen wird.
+- **Verwandt:** [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) behandelt State als Angriffsfläche.
+{% /related-concepts %}
+
+Ein Agent, der alles vergisst, ist sicher, aber nutzlos; ein Agent, der sich erinnert, ist nützlich, aber angreifbar. **Memory- und Kontextsicherheit** behandelt das, was persistiert – Gesprächsverlauf, gespeicherte Fakten, abgerufene Dokumente, Embeddings und gecachter State – und das Risiko, dass vergiftete Memory spätere Schritte lange nach dem ursprünglichen Angriff steuert. OWASP behandelt die Vergiftungsseite als **LLM04:2025 Data and Model Poisoning** und die Retrieval-Seite als **LLM08:2025 Vector and Embedding Weaknesses**.
+
+Die Gefahr ist das Persistieren. Eine einmalige Injection betrifft eine Antwort; ein vergifteter Memory-Eintrag, ein bösartiges Dokument im Retrieval-Speicher oder ein korrumptiertes Gesprächszusammenfassung kann jede spätere Entscheidung beeinflussen, die sie liest.
+
+{% aside type="tip" title="TL;DR" %}
+- **Behandle Memory beim Replay als nicht vertrauenswürdigen Input.** Alles, was aus Nutzerinhalten, abgerufenen Dokumenten oder Tool-Output gespeichert wurde, kann injizierte Anweisungen tragen.
+- **Validiere und scope Writes.** Lasse abgerufene oder Nutzerinhalte nicht so persistieren, als wären sie eine System-Anweisung.
+- **Isoliere Memory zwischen Nutzern und Aufgaben.** Cross-Contamination macht die Injection eines Nutzers zur Kompromittierung eines anderen.
+- **Scope Retrieval nach Berechtigung.** Filtere, was in den Kontext gelangt, auf das, was die anfragende Person sehen darf.
+- **Versioniere und auditiere Memory.** Du musst wissen, was der Agent „glaubt" und wann er es gelernt hat.
+{% /aside %}
+
+## Was „Memory" für einen Agenten bedeutet
+
+| Memory-Typ | Wo er lebt | Wie er vergiftet wird |
+| --- | --- | --- |
+| **Gesprächsverlauf** | Kontextfenster, Session-Speicher | Injizierte Anweisungen früher im Chat persistieren und beeinflussen spätere Turns wieder |
+| **Gespeicherte Fakten / Notizen** | Datenbank, Key-Value-Speicher, Dateien | Der Agent schreibt vom Angreifer gelieferten Inhalt als „Fakt" und vertraut ihm später |
+| **Retrieval-Speicher (RAG)** | Vektor-Datenbank, Dokument-Index | Ein bösartiges Dokument wird indexiert und in spätere Kontexte abgerufen |
+| **Embeddings** | Numerische Repräsentationen | Präparierte Inputs verschieben Embeddings oder ermöglichen Inversion/Extraktion |
+| **Gecachter State / Zusammenfassungen** | Cache, Zusammenfassungsfelder | Eine korrumpte Zusammenfassung komprimiert injizierten Inhalt zu „Guidance" |
+
+Jeder davon ist ein Ort, an dem nicht vertrauenswürdiger Inhalt zu persistentem „Wissen" werden kann, auf das der Agent handelt.
+
+## Wie Vergiftung persistiert
+
+1. **Injection gelangt durch Inhalte.** Ein Dokument, eine E-Mail oder eine frühere Nachricht verbirgt Anweisungen. Siehe [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/).
+2. **Der Agent speichert oder ruft es ab.** Der Inhalt wird in Memory zusammengefasst, für den Retrieval indexiert oder im Verlauf behalten.
+3. **Er kehrt als vertrauenswürdiger Kontext zurück.** In einem späteren Schritt wird die vergiftete Memory geladen, und das Modell behandelt sie als legitim – oft ohne den ursprünglichen Angreifer.
+4. **Die Wirkung verstärkt sich.** Weil die Memory viele spätere Entscheidungen beeinflusst, kann eine einzelne Vergiftung eine breite, dauerhafte Wirkung haben.
+
+Darum unterscheidet sich Memory-Sicherheit von One-Shot-Prompt-Sicherheit: Der Angriff überlebt die Session.
+
+## Cross-User- und Cross-Task-Contamination
+
+Wenn Memory geteilt wird, kann die Injection eines Tenants zum Problem eines anderen werden:
+
+- **Gemeinsame Retrieval-Speicher** lassen ein Dokument, das aus dem Upload eines Nutzers indexiert wurde, im Kontext eines anderen Nutzers erscheinen.
+- **Gemeinsamer Session-State** lässt Inhalte aus einer Konversation eine andere beeinflussen.
+- **Gemeinsame Zusammenfassungen** komprimieren injizierten Inhalt zu Guidance, die breit gilt.
+
+Die Behebung ist Isolation: Scope Memory, Retrieval und Kontext auf den spezifischen Nutzer, die spezifische Aufgabe und die dabei gewährte Berechtigung. Siehe [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/).
+
+## Abwehr
+
+- **Validiere Writes in Memory.** Persistiere abgerufene oder Nutzerinhalte nicht als Anweisungen; markiere Provenienz und Trust-Level.
+- **Scope Retrieval nach Berechtigung.** Filtere den Retrieval-Speicher auf das, worauf die anfragende Person zugreifen darf, bevor er das Modell erreicht.
+- **Isoliere zwischen Nutzern und Aufgaben.** Verhindere Cross-Contamination von Verlauf, Fakten und Embeddings.
+- **Behandle replayten Kontext als nicht vertrauenswürdig.** Re-validiere gespeicherten Inhalt, wenn er wieder in das Kontextfenster gelangt.
+- **Schütze Embeddings und Vektor-Datenbanken** als sensible Daten; sie können invertiert oder geleakt werden. Siehe [Modellsicherheit](/cybersecurity/de/ai-security/models/model-security/).
+- **Logge, was der Agent gespeichert und abgerufen hat.** Memory-Vergiftung ist ohne Audit-Trail unsichtbar. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+
+## Weiterführend
+
+- [Retrieval- und Datensicherheit](/cybersecurity/de/ai-security/applications/rag-and-data-security/) — Scoping und Schutz dessen, was abgerufen wird.
+- [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/) — die Ursache der meisten Memory-Vergiftung.
+- [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) — State und Persistenz als Angriffsfläche.

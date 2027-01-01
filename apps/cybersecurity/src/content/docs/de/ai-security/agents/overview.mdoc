@@ -1,0 +1,35 @@
+---
+slug: de/ai-security/agents/overview
+title: KI-Agenten und agentische Systeme
+description: "Orientierung zur Sicherheit von KI-Agenten: was agentische Systeme zur Angriffsfläche hinzufügen, die wichtigsten Risiken von Agenten, die handeln, und der Einstieg."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+Ein **KI-Agent** ist ein Modell, das nicht nur antwortet, sondern *handelt*: Es ruft Tools auf, liest und schreibt Daten, führt Code aus und steuert andere Systeme in einer Schleife, bis ein Ziel erreicht ist. Diese Schleife ist der ganze Zweck – und das ganze Risiko. Jedes Tool, das ein Agent aufrufen kann, ist eine Fähigkeit, die ein Angreifer zu steuern versucht, und jeder autonome Schritt ist eine Chance, dass ein Fehler oder eine Injection in eine reale Aktion wird.
+
+Darum ist Agent-Sicherheit mehr als Prompt-Sicherheit. Ein Chatbot, getäuscht, erzeugt eine schlechte Antwort; ein Agent, getäuscht, kann Geld bewegen, Daten löschen, eine Reverse-Shell öffnen oder deine Kunden beschreiben. Die wichtigsten Kontrollen beziehen sich deshalb weniger auf Formulierungen als auf **Scope, Isolation und Aufsicht**.
+
+{% key-takeaway title="Die Agent-Sicherheits-Denkweise" %}
+1. **Fähigkeit ist Angriffsfläche.** Jedes Tool, jede Credential und jeder Netzwerkpfad, den ein Agent erreichen kann, ist etwas, das ein Angreifer zu nutzen versucht.
+2. **Gehe davon aus, dass der Input feindlich ist.** Abgerufene Seiten, E-Mails, Dokumente und Tool-Ausgaben können Anweisungen tragen, die den Agenten kapern.
+3. **Begrenze den Blast Radius.** Least-Privilege-Credentials, isolierte Ausführung und Egress-Limits verhindern, dass ein kompromittierter Agent zur System-Kompromittierung wird.
+4. **Halte einen Menschen im Kreis für wirkungsvolle Aktionen.** Irreversible oder wirkungsvolle Aktionen brauchen Genehmigung, nicht nur ein selbstsicheres Modell.
+5. **Logge alles.** Prompts, Tool-Aufrufe und Entscheidungen sind deine einzige Möglichkeit, Missbrauch zu erkennen und zu untersuchen.
+{% /key-takeaway %}
+
+## Was sich ändert, wenn ein Modell handeln kann
+
+- **Prompt Injection wird Action Injection.** Verborgene Anweisungen verzerren nicht mehr nur eine Antwort; sie können Tool-Aufrufe mit realen Konsequenzen auslösen.
+- **Die Vertrauensgrenze verschiebt sich.** Der Output des Modells (Tool-Argumente) ist nicht vertrauenswürdige Daten, die dein Code validieren muss, bevor sie eine API, Datenbank oder Shell berühren.
+- **State wird ein Ziel.** Memory, Gesprächsverlauf und gecachter Kontext können vergiftet werden, um spätere Schritte zu beeinflussen.
+- **Drittanbieter-Komponenten gehören zum Blast Radius.** MCP-Server, Plugins und Connectoren sind Lieferketten-Komponenten, die bösartig oder kompromittiert sein können.
+
+## Wie dieser Abschnitt organisiert ist
+
+1. Beginne mit dem [Quick Dive](/cybersecurity/de/ai-security/agents/quick-dive/) für Vokabular und mentales Modell, nutze dann das [Cheat Sheet](/cybersecurity/de/ai-security/agents/cheat-sheet/) und die [Security Checklist](/cybersecurity/de/ai-security/agents/checklist/) als Arbeitsreferenzen.
+2. Lies [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) für das grundlegende Threat Model und [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/) für das Model Context Protocol.
+3. Vertiefe die spezifischen Risiken: [Excessive Agency](/cybersecurity/de/ai-security/agents/excessive-agency/), [Tool-Sicherheit](/cybersecurity/de/ai-security/agents/tool-security/), [Memory-Sicherheit](/cybersecurity/de/ai-security/agents/memory-security/), [Menschliche Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/), [Sandboxing](/cybersecurity/de/ai-security/agents/sandboxing/) und [Monitoring](/cybersecurity/de/ai-security/agents/monitoring/).
+
+Diese Seiten bieten defensive Bildung, keine Zertifizierungs-Checklist oder produktionsreife Konfiguration. Passe die Kontrollen an den Zweck des Agenten, das Threat Model und die organisationseigene Policy an. Teste nur Systeme, die du besitzt oder explizit zur Bewertung autorisiert bist.

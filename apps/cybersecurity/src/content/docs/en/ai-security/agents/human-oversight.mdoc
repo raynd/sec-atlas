@@ -1,0 +1,73 @@
+---
+slug: en/ai-security/agents/human-oversight
+title: Human approval and oversight
+description: How human-in-the-loop approval gates contain agent risk, what makes an approval meaningful rather than a rubber stamp, and how to audit it.
+sidebar:
+  order: 10
+  label: Human oversight
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** [Excessive agency and agent hijacking](/cybersecurity/en/ai-security/agents/excessive-agency/) explains why autonomy needs limits.
+- **Defense:** [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/) contains what approval cannot prevent.
+- **Related:** [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/) records approval decisions.
+{% /related-concepts %}
+
+**Human oversight** is the control that stops an agent's mistake — or an attacker's injected instruction — from becoming an irreversible action. When an agent is about to delete data, move money, change access or contact a customer, a person reviews the proposed action and decides. It is the last line of defense against [excessive agency](/cybersecurity/en/ai-security/agents/excessive-agency/) actually causing harm.
+
+Oversight only works if the approval is **meaningful**. An approval that a tired operator clicks through without reading is a rubber stamp, not a control. The design goal is a decision a human can make correctly in seconds.
+
+{% aside type="tip" title="TL;DR" %}
+- **Gate impact, not everything.** Require approval for irreversible, high-stakes or unusual actions; let routine ones run.
+- **Present the decision clearly.** Show the action, its arguments, the target and the consequence — not just a "confirm?" dialog.
+- **Never let the agent approve itself.** The approval path must be outside the model's control.
+- **Design against approval fatigue.** Too many prompts train people to click yes; scope gates to what truly matters.
+- **Audit every decision.** Who approved what, when, and on what information is your accountability trail.
+{% /aside %}
+
+## What deserves a gate
+
+Not every action needs a human — gating everything creates fatigue and defeats the purpose. Gate actions by their consequences:
+
+| Action characteristic | Example | Gate? |
+| --- | --- | --- |
+| **Irreversible** | Delete data, send email, transfer funds | Yes |
+| **High impact** | Change permissions, deploy code, alter billing | Yes |
+| **Unusual / out of pattern** | First-time recipient, new destination, odd hours | Yes |
+| **Reversible & routine** | Read a report, draft text, query allowed data | No (log only) |
+
+The principle: **a gate is worth its friction only where a wrong action cannot be undone or is costly to undo.**
+
+## What makes an approval meaningful
+
+An approval is only as good as the decision it represents. To be meaningful, it must give the reviewer enough to decide correctly:
+
+- **The action and its arguments.** Not "the agent wants to proceed", but "call `refund(order=1234, amount=500)`".
+- **The target and context.** Which system, which account, which data — and why the agent thinks this is needed.
+- **The consequence.** What will change if approved, and whether it can be undone.
+- **The provenance.** Whether the request originated from the user, a tool, or content the agent read (a hint of injection).
+
+If the reviewer cannot answer "what exactly am I approving?", the gate is theater.
+
+## Failure modes of oversight
+
+- **Approval fatigue.** Gating every step trains people to approve blindly; the gate stops protecting.
+- **Vague prompts.** "Do you want to continue?" gives nothing to judge.
+- **Self-approval.** An agent that can trigger or bypass its own approval provides no control at all.
+- **No audit trail.** Without a record of decisions, you cannot investigate or prove compliance.
+- **Approval as a substitute for scope.** A gate does not justify an over-privileged tool; see [Excessive agency and agent hijacking](/cybersecurity/en/ai-security/agents/excessive-agency/).
+
+## Defenses
+
+- **Define gate criteria up front** based on impact, irreversibility and pattern deviation.
+- **Render a clear decision summary** with action, arguments, target, consequence and provenance.
+- **Keep the approval path outside the model** so the agent cannot approve or skip its own gates.
+- **Tune the gate rate** to balance safety against fatigue; revisit as the agent matures.
+- **Log every approval decision** with reviewer, timestamp and context. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+- **Contain what approval cannot catch.** Isolation and egress limits bound damage from actions that run without a gate. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+
+## Where to go next
+
+- [Excessive agency and agent hijacking](/cybersecurity/en/ai-security/agents/excessive-agency/) — why autonomy needs limits in the first place.
+- [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/) — recording and acting on approval and tool events.
+- [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) — where oversight fits in the threat model.

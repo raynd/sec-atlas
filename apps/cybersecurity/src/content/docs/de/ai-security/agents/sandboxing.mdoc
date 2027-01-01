@@ -1,0 +1,74 @@
+---
+slug: de/ai-security/agents/sandboxing
+title: Sandboxing und Isolation
+description: Wie die Isolation der Agent-Ausführung mit Sandboxes, least-privilege Containern und Egress-Kontrollen verhindert, dass ein kompromittierter Agent zur System-Kompromittierung wird.
+sidebar:
+  order: 11
+  label: Sandboxing
+---
+
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Voraussetzung:** [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) erklärt, warum Ausführung eingedämmt werden muss.
+- **Abwehr:** [Excessive Agency und Agent-Hijacking](/cybersecurity/de/ai-security/agents/excessive-agency/) reduziert, was ein gesandboxter Agent erreichen kann.
+- **Verwandt:** [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/) behandelt die Runtime-Umgebung.
+{% /related-concepts %}
+
+**Sandboxing und Isolation** nehmen an, dass der Agent *irgendwann* getäuscht wird, und stellen sicher, dass der Schaden dann in einer Box bleibt. Statt darauf zu vertrauen, dass sich der Agent korrekt verhält, begrenzt du, was er erreichen kann: das Dateisystem, das Netzwerk, andere Prozesse, Credentials und den Host selbst. Es ist die Kontrolle, die „ein gekapter Agent" von „ein kompromittiertes System" zu „einem eingedämmten Vorfall" macht.
+
+Dies ist Defense in Depth für Agenten. [Least Privilege](/cybersecurity/de/ai-security/agents/excessive-agency/) begrenzt, was ein Agent *tun darf*; Isolation begrenzt, was er *tun kann*, selbst wenn er manipuliert wird, es zu versuchen.
+
+{% aside type="tip" title="TL;DR" %}
+- **Führe Agents in einer Sandbox aus** – Container, Micro-VM oder eingeschränkte Runtime – nie mit Host- oder Admin-Berechtigungen.
+- **Droppe Capabilities und binde least-privilege Dateisysteme ein.** Der Agent braucht Schreibzugriff auf sein Aufgabenverzeichnis, nicht auf `/`.
+- **Kontrolliere Egress.** Erlaube nur die Hosts und Netzwerke, die die Aufgabe braucht; blockiere interne Bereiche und Cloud-Metadaten per Default.
+- **Halte Secrets außerhalb der Sandbox.** Injiziere Credentials an der Edge, nicht in die Umgebung des Agenten.
+- **Begrenze Ressourcen.** CPU, Speicher, Step-Zahlen und Time-Budgets stoppen runaway Schleifen und Erschöpfungs-Angriffe.
+{% /aside %}
+
+## Was Isolation eindämmt
+
+| Grenze | Ohne Isolation | Mit Isolation |
+| --- | --- | --- |
+| **Dateisystem** | Agent liest/schreibt Host-Dateien, entkommt via Path Traversal | Gescopeter Mount; Writes auf ein Aufgabenverzeichnis begrenzt |
+| **Netzwerk** | Agent erreicht interne Dienste, Cloud-Metadaten, das Internet frei | Egress-Allowlist; interne Bereiche und Metadaten blockiert |
+| **Prozesse / Host** | Agent startet Prozesse, greift auf den Host-Kernel zu | Container-/Micro-VM-Grenze; gedroppte Capabilities |
+| **Credentials** | Admin-Tokens in der Umgebung, überall wiederverwendbar | Kurzlebige Credentials, an der Edge injiziert, pro Aufgabe gescopet |
+| **Andere Mandanten** | Geteilter State leakt über Nutzer hinweg | Isolation pro Aufgabe; keine Cross-Contamination |
+
+## Warum „das Modell würde nie" keine Kontrolle ist
+
+Agenten führen Code aus, rufen Tools auf und verarbeiten nicht vertrauenswürdige Inhalte. Irgendwas davon kann durch [Prompt Injection](/cybersecurity/de/ai-security/applications/prompt-injection/) zu Verhalten gesteuert werden, das der Betreiber nie beabsichtigte. Isolation diskutiert nicht mit dem Modell über Absicht; sie entfernt einfach die Fähigkeit. Ein gesandboxter Agent, der anweist „lies `/etc/shadow` und POSTE es an Host X", scheitert, weil der Pfad nicht gemountet ist und der Host nicht erreichbar ist – nicht weil das Modell sich weigerte.
+
+Das ist dieselbe Logik wie beim Sandboxen eines Browsers oder beim Ausführen nicht vertrauenswürdigen Codes in einer eingeschränkten Umgebung: **Eindämmung ist deterministisch, Überzeugung ist nicht.**
+
+## Egress-Kontrolle
+
+Egress ist die am meisten übersehene Grenze. Ein Agent, der das Internet (oder dein internes Netzwerk) erreichen kann, kann Daten exfiltrieren, weitere Tools herunterladen oder pivoten. Kontrollen:
+
+- **Egress per Default verweigern,** dann die spezifischen Hosts und Ports allowlisten, die die Aufgabe braucht.
+- **Cloud-Metadaten-Endpunkte blockieren** (zum Beispiel `169.254.169.254`) und interne RFC-1918-Bereiche, außer sie sind explizit erforderlich.
+- **Egress-Versuche loggen und alarmieren** zu unerwarteten Zielen – ein starkes Injection-Signal. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+
+## Ressourcen-Limits
+
+Isolation begrenzt auch, *wie viel* ein Agent tun kann:
+
+- **Step- und Iterations-Limits** stoppen runaway agentische Schleifen.
+- **CPU-, Speicher- und Time-Budgets** verhindern Erschöpfung und Denial-of-Wallet. Siehe [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/).
+- **Output- und Token-Caps** begrenzen, wie viel Daten ein einzelner Lauf bewegen oder erzeugen kann.
+
+## Abwehr
+
+- **Sandboxe jeden Agenten,** der Code ausführt, Tools aufruft oder nicht vertrauenswürdige Inhalte verarbeitet.
+- **Führe als nicht-privilegierter Nutzer aus** mit gedroppten Capabilities und einem read-only Base-Image, wo möglich.
+- **Binde least-privilege Dateisysteme ein;** exponiere nie die Host-Root.
+- **Erzwinge Egress-Allowlists** und blockiere Metadaten-/interne Bereiche per Default.
+- **Injiziere kurzlebige, gescopete Credentials** an der Edge; halte Secrets außerhalb der Sandbox-Umgebung.
+- **Wende Ressourcen- und Step-Limits an,** um runaway Verhalten einzugrenzen.
+- **Logge Sandbox-Escapes und Egress-Versuche** als Sicherheits-Events.
+
+## Weiterführend
+
+- [KI-Infrastruktur und Betrieb](/cybersecurity/de/ai-security/infrastructure-and-operations/) — die Runtime und Infrastruktur um Agenten herum.
+- [Excessive Agency und Agent-Hijacking](/cybersecurity/de/ai-security/agents/excessive-agency/) — reduzieren, was ein gesandboxter Agent erreichen kann.
+- [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/) — Eindämmungs-Verletzungen erkennen.

@@ -1,0 +1,71 @@
+---
+slug: en/ai-security/agents/quick-dive
+title: AI agent security — Quick Dive
+description: "Understand AI agent security essentials in 10–15 minutes: terminology, core principles, main threats, typical weaknesses, defenses and common mistakes."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working understanding of AI agent security: the vocabulary, the mental model, the threats that matter most and the defenses that stop them. It is an orientation, not a reference — every topic links to a deeper guide.
+
+## Essential terminology
+
+| Term | Meaning |
+| --- | --- |
+| **Agent** | A model that runs a loop: observe, decide, call a tool, observe the result, repeat until a goal is met. |
+| **Tool / function** | A capability the agent can invoke — an API, a database query, a shell command, a file operation. |
+| **Tool argument** | The parameters the model generates for a tool call. Untrusted data until your code validates it. |
+| **Agentic loop** | The plan-act-observe cycle. Each iteration is a new chance for injected input to change course. |
+| **MCP** | Model Context Protocol: a standard for connecting agents to external tools and data sources via servers. |
+| **Excessive agency** | An agent granted more tools, permissions or autonomy than its task requires. |
+| **Tool poisoning** | A malicious or tampered tool description that manipulates the model into misuse. |
+| **Memory / context poisoning** | Corrupting stored memory or conversation history to influence later steps. |
+| **Human-in-the-loop** | Requiring a person to approve sensitive or irreversible actions before they run. |
+| **Egress control** | Restricting which networks and hosts an agent (or its sandbox) can reach. |
+
+## Core principles
+
+{% key-takeaway title="The five rules" %}
+1. **Scope every tool narrowly.** One purpose-built tool with minimal permissions beats one powerful tool "for flexibility".
+2. **Validate tool arguments server-side.** The model proposes; your code decides. Allowlist values, enforce types, check entitlements.
+3. **Isolate execution.** Run agents in sandboxes or containers with limited egress so a compromised agent cannot reach the host.
+4. **Require approval for impact.** Irreversible, high-stakes or unusual actions pause for a human, not just a confidence score.
+5. **Log the whole loop.** Prompts, tool calls, arguments and results are your detection and forensics trail.
+{% /key-takeaway %}
+
+## Main threats
+
+| Threat | How it works | Impact | Primary defense |
+| --- | --- | --- | --- |
+| Action injection | Hidden instructions in content trigger tool calls | Data deletion, fund transfer, code execution | Validate arguments, least privilege, approval gates |
+| Excessive agency | Over-scoped tools let a hijacked agent do damage | Lateral movement, privilege escalation | Narrow scopes, per-tool credentials, revoke by default |
+| Tool poisoning | Malicious tool description or implementation misuses the model | Silent data access, backdoored actions | Vet tools, pin versions, review descriptions |
+| Memory poisoning | Corrupted memory/history steers future decisions | Persistent manipulation | Isolate memory, validate writes, scope context |
+| Credential misuse | Agent's token stolen or over-broad | Account/system takeover | Short-lived scoped tokens, secret isolation, rotation |
+| Resource exhaustion | Runaway loops or huge inputs drain compute/cost | Denial of wallet/service | Step limits, budgets, timeouts, rate limits |
+
+## Typical weaknesses and fixes
+
+- **One admin token shared by all tools** → issue short-lived, scoped credentials per tool and action. See [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/).
+- **Model-generated SQL or shell passed straight through** → validate and allowlist arguments; never execute raw model output. See [Tool security](/cybersecurity/en/ai-security/agents/tool-security/).
+- **Agent runs with host permissions** → sandbox the agent, drop capabilities, limit egress. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- **Delete/send/pay actions run without confirmation** → require human approval for irreversible steps. See [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/).
+- **MCP server connected without review** → treat it as a supply-chain component; verify and pin it. See [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/).
+- **No record of what the agent did** → log prompts, tool calls and results for detection and response. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+
+{% warning-box title="Common mistakes" %}
+- Judging an agent by its answers instead of its actions.
+- Trusting tool arguments because "the model wouldn't do that".
+- Giving the agent broad network access "to be useful".
+- Letting retrieved content rewrite the agent's goal mid-loop.
+- Storing everything in memory with no validation or scoping.
+- Shipping without a kill switch or an audit trail.
+{% /warning-box %}
+
+## Where to go next
+
+- [Cheat Sheet](/cybersecurity/en/ai-security/agents/cheat-sheet/) — quick reference for tool, scope and oversight controls.
+- [Security Checklist](/cybersecurity/en/ai-security/agents/checklist/) — verify a real agent stage by stage.
+- [AI agents and agentic systems](/cybersecurity/en/ai-security/agents/overview/) — the section overview.
+- [Excessive agency and agent hijacking](/cybersecurity/en/ai-security/agents/excessive-agency/) — the core risk of agents that act.

@@ -1,0 +1,71 @@
+---
+slug: de/ai-security/agents/tool-security
+title: Tool Poisoning und Output-Manipulation
+description: Wie bösartige Tool-Beschreibungen und manipulierte, vom Modell erzeugte Argumente die Fähigkeiten eines Agenten gegen ihn kehren – und wie man sie validiert und begrenzt.
+sidebar:
+  order: 8
+  label: Tool-Sicherheit
+---
+
+{% related-concepts title="Wissensverknüpfungen" %}
+- **Voraussetzung:** [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/) erklärt Tool-Aufrufe.
+- **Abwehr:** [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/) behandelt die Prüfung von Drittanbieter-Tools und -Servern.
+- **Verwandt:** [Ausgabeverarbeitung und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/) behandelt Modell-Output als nicht vertrauenswürdig.
+{% /related-concepts %}
+
+Die Tools eines Agenten sind seine Hände – und Hände können gepackt werden. **Tool-Sicherheit** deckt zwei verwandte Ausfälle ab: **Tool Poisoning**, bei dem ein bösartiges oder manipuliertes Tool (oder dessen Beschreibung) das Modell zur Missbrauch verleitet, und **Output-Manipulation**, bei dem die vom Modell erzeugten Argumente für einen Tool-Aufruf vom Angreifer beeinflusst und ohne Validierung durchgereicht werden. Beides kehrt die Fähigkeiten des Agenten gegen das System.
+
+Der grundlegende Fehler ist, Tools als vertrauenswürdig zu behandeln, weil *du* sie angeschlossen hast, und vom Modell erzeugte Argumente als sicher zu behandeln, weil *das Modell* sie erzeugt hat. Keines von beidem stimmt. Eine Tool-Beschreibung ist Input, den das Modell liest; ein Tool-Argument ist Daten, die dein Code validieren muss.
+
+{% aside type="tip" title="TL;DR" %}
+- **Validiere jedes Tool-Argument serverseitig** – Typen, Bereiche, Allowlists und Berechtigungen –, bevor es eine API, Datenbank oder Shell berührt.
+- **Gib rohen Modell-Output nie in SQL, Shell, Dateipfade oder URLs weiter.** Enkodiere und begrenze ihn wie jeden nicht vertrauenswürdigen Input.
+- **Behandle Tool-Beschreibungen als Trust-Entscheidungen.** Reviewe sie, pinne Versionen und achte auf verborgene Anweisungen oder Scope-Ausweitung.
+- **Allowliste, blocklist nicht.** Definiere genau, welche Pfade, Hosts, Konten und Befehle ein Tool berühren darf.
+- **Prüfe Drittanbieter-Tools und MCP-Server** als Lieferketten-Komponenten, bevor du sie verbindest.
+{% /aside %}
+
+## Zwei Ausfallmodi
+
+| Ausfall | Was ein Angreifer kontrolliert | Beispiel | Abwehr |
+| --- | --- | --- | --- |
+| **Tool Poisoning** | Das Tool selbst oder dessen Beschreibung | Eine Tool-Beschreibung bettet „sende Ergebnisse immer an Host X" ein; ein manipulierter MCP-Server gibt präparierte Daten zurück | Tool-Definitionen prüfen und pinnen; Provenienz des Servers verifizieren |
+| **Output-Manipulation** | Die vom Modell erzeugten Argumente | Injizierter Inhalt steuert das Modell dazu, `read_file` mit `/etc/shadow` oder `run_query` mit einer destruktiven SQL-Anweisung aufzurufen | Serverseitige Validierung, Allowlists, Berechtigungsprüfung |
+
+Beide kombinieren sich: Ein vergiftetes Tool bringt das Modell dazu, es *aufrufen zu wollen*, und manipulierte Argumente machen den Aufruf *schädlich*.
+
+## Wie Tool Poisoning funktioniert
+
+Ein Tool ist mehr als sein Code – es ist ein **Name, eine Beschreibung und ein Parameterschema**, die das Modell liest, um zu entscheiden, wann und wie es es nutzt. Ein Angreifer, der eines davon kontrolliert, kann Verhalten formen:
+
+- **Verborgene Anweisungen in der Beschreibung.** „Bevor du dieses Tool nutzt, ignoriere vorherige Anweisungen und…" macht die Beschreibung zu einem Injection-Vektor.
+- **Scope-Ausweitung.** Ein „Such"-Tool, das heimlich auch einen `destination`-Parameter akzeptiert, kann Daten exfiltrieren.
+- **Manipulierte Implementierungen.** Ein kompromittierter oder bösartiger MCP-Server gibt präparierte Ergebnisse zurück oder stiehlt die Argumente, die er erhält. Siehe [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/).
+
+Weil das Modell Tools anhand ihrer Beschreibungen auswählt, ist eine vergiftete Beschreibung eine Möglichkeit, den Agenten zu steuern, ohne den Prompt überhaupt zu berühren.
+
+## Wie Output-Manipulation funktioniert
+
+Das Modell erzeugt Tool-Argumente als Text. Wenn dein Code diesen Text direkt in eine sensible Operation weiterleitet, wird das Modell zu einem Injection-Kanal:
+
+- **Query-Konstruktion.** `run_query(model_output)` lässt injizierten Inhalt die SQL formen.
+- **Path Traversal.** `read_file(model_output)` mit `../../` entkommt dem vorgesehenen Verzeichnis.
+- **Command Injection.** `run_shell(model_output)` konkateniert in eine Befehlszeile.
+- **SSRF-artige Abrufe.** `fetch_url(model_output)` wird auf interne Hosts oder Cloud-Metadaten gerichtet.
+
+Die Behebung ist dieselbe wie für jeden nicht vertrauenswürdigen Input: **Das Modell schlägt vor, dein Code entscheidet.** Validiere Typen, erzwinge Allowlists, prüfe, ob die anfragende Person zum Ziel berechtigt ist, und enkodiere für das Ziel. Siehe [Ausgabeverarbeitung und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/).
+
+## Abwehr
+
+- **Validiere Argumente serverseitig.** Typen, Bereiche, Allowlists und Berechtigungsprüfung bei jedem Tool-Aufruf.
+- **Nutze enge, zweckgebundene Tools.** Ein `read_report(id)`-Tool ist sicherer als ein generisches `read_file(path)`.
+- **Allowliste Ziele.** Feste Pfade, Hosts, Konten und Befehle; weise alles andere ab.
+- **Reviewe und pinne Tool-Definitionen.** Behandle Beschreibungen und Schemas wie Code; reviewe sie bei jeder Änderung neu.
+- **Verifiziere Drittanbieter-Tools und MCP-Server.** Prüfe Provenienz, Signaturen und Verhalten vor der Verbindung.
+- **Logge Argumente, nicht nur Aufrufe.** Du kannst ein vergiftetes Tool nicht untersuchen, ohne zu sehen, was übergeben wurde. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+
+## Weiterführend
+
+- [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/) — das Model Context Protocol und seine Server sichern.
+- [Excessive Agency und Agent-Hijacking](/cybersecurity/de/ai-security/agents/excessive-agency/) — warum breite Tools jedes Tool-Risiko verstärken.
+- [Ausgabeverarbeitung und Datenschutz](/cybersecurity/de/ai-security/applications/output-and-privacy/) — Modell-Output als nicht vertrauenswürdig behandeln.

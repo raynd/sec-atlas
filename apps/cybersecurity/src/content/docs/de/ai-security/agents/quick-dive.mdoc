@@ -1,0 +1,71 @@
+---
+slug: de/ai-security/agents/quick-dive
+title: Sicherheit von KI-Agenten – Quick Dive
+description: "Verstehe die Grundlagen der Sicherheit von KI-Agenten in 10–15 Minuten: Begriffe, Kernprinzipien, wichtigste Bedrohungen, typische Schwachstellen, Abwehr und häufige Fehler."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive vermittelt ein arbeitsfähiges Verständnis der Sicherheit von KI-Agenten: das Vokabular, das mentale Modell, die Bedrohungen, die am wichtigsten sind, und die Abwehrmaßnahmen, die sie stoppen. Er ist eine Orientierung, kein Referenzwerk – jedes Thema verlinkt auf eine ausführlichere Erklärung.
+
+## Wichtige Begriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Agent** | Ein Modell, das eine Schleife ausführt: beobachten, entscheiden, Tool aufrufen, Ergebnis beobachten, wiederholen, bis ein Ziel erreicht ist. |
+| **Tool / Funktion** | Eine Fähigkeit, die der Agent aufrufen kann – eine API, eine Datenbankabfrage, ein Shell-Befehl, eine Dateioperation. |
+| **Tool-Argument** | Die Parameter, die das Modell für einen Tool-Aufruf erzeugt. Nicht vertrauenswürdige Daten, bis dein Code sie validiert. |
+| **Agentische Schleife** | Der Plan-Act-Observe-Zyklus. Jede Iteration ist eine neue Chance, dass injizierter Input den Kurs ändert. |
+| **MCP** | Model Context Protocol: ein Standard, um Agents mit externen Tools und Datenquellen über Server zu verbinden. |
+| **Excessive Agency** | Einem Agenten mehr Tools, Berechtigungen oder Autonomie gegeben, als seine Aufgabe erfordert. |
+| **Tool Poisoning** | Eine bösartige oder manipulierte Tool-Beschreibung, die das Modell zur Missnutzung verleitet. |
+| **Memory-/Kontext-Vergiftung** | Gespeicherte Memory oder Gesprächsverlauf korrumptieren, um spätere Schritte zu beeinflussen. |
+| **Human-in-the-loop** | Von einer Person verlangt, sensible oder irreversible Aktionen zu genehmigen, bevor sie ausgeführt werden. |
+| **Egress-Kontrolle** | Beschränken, welche Netzwerke und Hosts ein Agent (oder seine Sandbox) erreichen kann. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die fünf Regeln" %}
+1. **Scope jedes Tool eng.** Ein zweckgebundenes Tool mit minimalen Berechtigungen schlägt ein mächtiges Tool „für Flexibilität".
+2. **Validiere Tool-Argumente serverseitig.** Das Modell schlägt vor; dein Code entscheidet. Allowliste Werte, erzwinge Typen, prüfe Berechtigungen.
+3. **Isoliere die Ausführung.** Führe Agents in Sandboxes oder Containern mit begrenztem Egress aus, damit ein kompromittierter Agent den Host nicht erreicht.
+4. **Verlange Genehmigung für Wirkung.** Irreversible, wirkungsvolle oder ungewöhnliche Aktionen pausieren für einen Menschen, nicht nur für einen Confidence-Score.
+5. **Logge die ganze Schleife.** Prompts, Tool-Aufrufe, Argumente und Ergebnisse sind deine Erkennungs- und Forensik-Spur.
+{% /key-takeaway %}
+
+## Wichtigste Bedrohungen
+
+| Bedrohung | Funktionsweise | Auswirkung | Primäre Abwehr |
+| --- | --- | --- | --- |
+| Action Injection | Verborgene Anweisungen in Inhalten lösen Tool-Aufrufe aus | Datenlöschung, Geldtransfer, Code-Ausführung | Argumente validieren, Least Privilege, Genehmigungsgates |
+| Excessive Agency | Über-scopete Tools erlauben einem gekaperten Agenten Schaden | Lateral Movement, Privilege Escalation | Enge Scopes, per-Tool-Credentials, Default-Revocation |
+| Tool Poisoning | Bösartige Tool-Beschreibung oder -Implementierung missbraucht das Modell | Stillen Datenzugriff, backdoored Aktionen | Tools prüfen, Versionen pinnen, Beschreibungen reviewen |
+| Memory-Vergiftung | Korrumpte Memory/Verlauf steuert spätere Entscheidungen | Dauerhafte Manipulation | Memory isolieren, Writes validieren, Kontext scopen |
+| Credential-Missbrauch | Token des Agenten gestohlen oder zu breitscope | Konto-/System-Übernahme | Kurzlebige gescopete Tokens, Secret-Isolation, Rotation |
+| Ressourcen-Erschöpfung | Runaway-Schleifen oder riesige Inputs erschöpfen Compute/Kosten | Denial of Wallet/Service | Step-Limits, Budgets, Timeouts, Rate-Limits |
+
+## Typische Schwachstellen und ihre Behebung
+
+- **Ein Admin-Token, das alle Tools teilen** → kurzlebige, gescopete Credentials pro Tool und Aktion ausstellen. Siehe [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/).
+- **Vom Modell erzeugtes SQL oder Shell direkt durchgereicht** → Argumente validieren und allowlisten; rohen Modell-Output nie ausführen. Siehe [Tool-Sicherheit](/cybersecurity/de/ai-security/agents/tool-security/).
+- **Agent läuft mit Host-Berechtigungen** → Agent sandboxen, Capabilities droppen, Egress begrenzen. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- **Delete/Send/Pay-Aktionen ohne Bestätigung laufen** → menschliche Genehmigung für irreversible Schritte verlangen. Siehe [Menschliche Freigabe und Aufsicht](/cybersecurity/de/ai-security/agents/human-oversight/).
+- **MCP-Server ohne Review verbunden** → als Lieferketten-Komponente behandeln; verifizieren und pinnen. Siehe [MCP-Sicherheit](/cybersecurity/de/ai-security/agents/mcp-security/).
+- **Keine Aufzeichnung, was der Agent tat** → Prompts, Tool-Aufrufe und Ergebnisse für Erkennung und Reaktion loggen. Siehe [Monitoring und Incident Response](/cybersecurity/de/ai-security/agents/monitoring/).
+
+{% warning-box title="Häufige Fehler" %}
+- Einen Agenten nach seinen Antworten statt nach seinen Aktionen beurteilen.
+- Tool-Argumenten vertrauen, weil „das Modell das nicht tun würde".
+- Dem Agenten breiten Netzwerkzugriff „um nützlich zu sein" geben.
+- Abrufende Inhalte das Ziel des Agenten mitten in der Schleife umschreiben lassen.
+- Alles ohne Validierung oder Scoping im Memory speichern.
+- Ohne Kill-Switch oder Audit-Trail ausliefern.
+{% /warning-box %}
+
+## Weiterführend
+
+- [Cheat Sheet](/cybersecurity/de/ai-security/agents/cheat-sheet/) — Kurzreferenz für Tool-, Scope- und Aufsicht-Kontrollen.
+- [Security Checklist](/cybersecurity/de/ai-security/agents/checklist/) — einen realen Agenten Stufe für Stufe verifizieren.
+- [KI-Agenten und agentische Systeme](/cybersecurity/de/ai-security/agents/overview/) — der Abschnittsüberblick.
+- [Excessive Agency und Agent-Hijacking](/cybersecurity/de/ai-security/agents/excessive-agency/) — das Kernrisiko von Agenten, die handeln.

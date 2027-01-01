@@ -14,6 +14,9 @@ export const sidebar = [
 			'fundamentals/threat-modeling',
 			group('AI Security', { de: 'KI-Sicherheit' }, [
 				'ai-security/overview',
+				'ai-security/quick-dive',
+				'ai-security/cheat-sheet',
+				'ai-security/checklist',
 				'ai-security/threat-modeling',
 				'ai-security/governance-and-lifecycle',
 				group('AI applications', { de: 'KI-Anwendungen' }, [
@@ -21,15 +24,31 @@ export const sidebar = [
 					'ai-security/applications/rag-and-data-security',
 					'ai-security/applications/output-and-privacy',
 				]),
-				group('AI agents and protocols', { de: 'KI-Agenten und Protokolle' }, [
+				group('AI agents', { de: 'KI-Agenten' }, [
+					'ai-security/agents/overview',
+					'ai-security/agents/quick-dive',
+					'ai-security/agents/cheat-sheet',
+					'ai-security/agents/checklist',
 					'ai-security/agents/agent-security',
 					'ai-security/agents/mcp-security',
+					'ai-security/agents/excessive-agency',
+					'ai-security/agents/tool-security',
+					'ai-security/agents/memory-security',
+					'ai-security/agents/human-oversight',
+					'ai-security/agents/sandboxing',
+					'ai-security/agents/monitoring',
 				]),
 				group('Models and supply chain', { de: 'Modelle und Lieferkette' }, [
 					'ai-security/models/model-security',
 					'ai-security/models/supply-chain-and-data',
 				]),
-				'ai-security/infrastructure-and-operations',
+				group('AI infrastructure', { de: 'KI-Infrastruktur' }, [
+					'ai-security/infrastructure/overview',
+					'ai-security/infrastructure/quick-dive',
+					'ai-security/infrastructure/cheat-sheet',
+					'ai-security/infrastructure/checklist',
+					'ai-security/infrastructure-and-operations',
+				]),
 				'ai-security/verification-and-response',
 				'ai-security/ai-assisted-development-and-ai-for-security',
 				'ai-security/references',

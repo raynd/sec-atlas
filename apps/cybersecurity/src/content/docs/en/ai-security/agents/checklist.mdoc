@@ -1,0 +1,49 @@
+---
+slug: en/ai-security/agents/checklist
+title: AI agent security — Security Checklist
+description: Actionable verification for AI agent security across design, tool development, deployment, operation, testing and incident response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when designing, implementing, operating or reviewing an AI agent or agentic system. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every project — skip consciously, not silently.
+
+## Design
+
+- [ ] Verify that the agent's goals, tools and data access are defined before any tool is granted access. See [AI agents and agentic systems](/cybersecurity/en/ai-security/agents/overview/).
+- [ ] Verify that a threat model covers action injection, excessive agency, tool poisoning and memory poisoning. See [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/).
+- [ ] Verify that authorization and policy decisions are enforced in code outside the model, never in the prompt.
+- [ ] Verify that irreversible or high-impact actions are identified and gated behind human approval. See [Human approval and oversight](/cybersecurity/en/ai-security/agents/human-oversight/).
+
+## Tool development
+
+- [ ] Verify that each tool has a single, purpose-built scope and its own short-lived credential.
+- [ ] Verify that tool arguments are validated server-side: types, ranges, allowlists and entitlements. See [Tool security](/cybersecurity/en/ai-security/agents/tool-security/).
+- [ ] Verify that raw model output is never passed into SQL, shell, file paths or URLs without validation.
+- [ ] Verify that tool descriptions and MCP servers are reviewed, version-pinned and treated as supply-chain components. See [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/).
+
+## Deployment and operation
+
+- [ ] Verify that agent execution is isolated (sandbox, container) and separated from secrets and privileged networks. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- [ ] Verify that egress is limited to the hosts and networks the task needs.
+- [ ] Verify that step limits, budgets and timeouts are enforced to prevent runaway loops.
+- [ ] Verify that prompts, tool calls, arguments and results are logged with enough context to reconstruct actions. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+
+## Memory and context
+
+- [ ] Verify that writes to memory are validated and scoped; retrieved content is not persisted as instructions. See [Memory and context security](/cybersecurity/en/ai-security/agents/memory-security/).
+- [ ] Verify that memory is isolated between users and tasks to prevent cross-contamination.
+
+## Testing
+
+- [ ] Verify that action injection (direct and indirect) is tested against the real agent, not just the model.
+- [ ] Verify that tool argument validation is tested with malicious and malformed inputs.
+- [ ] Verify that approval gates actually block sensitive actions when tested.
+- [ ] Verify that abuse cases from the threat model are exercised before launch.
+
+## Incident response
+
+- [ ] Verify that there is a kill switch to disable an agent or tool quickly when abuse is detected.
+- [ ] Verify that agent-specific incidents (action injection, unauthorized tool use) have an owner and a runbook. See [Monitoring and incident response](/cybersecurity/en/ai-security/agents/monitoring/).
+- [ ] Verify that post-incident review updates the threat model and controls.

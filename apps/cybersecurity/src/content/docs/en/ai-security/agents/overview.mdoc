@@ -1,0 +1,35 @@
+---
+slug: en/ai-security/agents/overview
+title: AI agents and agentic systems
+description: "Orientation for AI agent security: what agentic systems add to the threat surface, the main risks of agents that act, and where to start."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+An **AI agent** is a model that does not just answer but *acts*: it calls tools, reads and writes data, runs code and drives other systems in a loop until a goal is met. That loop is the whole point — and the whole risk. Every tool an agent can call is a capability an attacker can try to steer, and every autonomous step is a chance for a mistake or an injection to turn into a real-world action.
+
+This is why agent security is more than prompt security. A chatbot that is tricked produces a bad answer; an agent that is tricked can move money, delete data, open a reverse shell or email your customers. The controls that matter are therefore less about wording and more about **scope, isolation and oversight**.
+
+{% key-takeaway title="The agent security mindset" %}
+1. **Capability is attack surface.** Every tool, credential and network path an agent can reach is something an attacker will try to use.
+2. **Assume the input is hostile.** Retrieved pages, emails, documents and tool outputs can carry instructions that hijack the agent.
+3. **Bound the blast radius.** Least-privilege credentials, sandboxed execution and egress limits keep a compromised agent from becoming a system compromise.
+4. **Keep a human in the loop for impact.** Irreversible or high-stakes actions need approval, not just a confident model.
+5. **Log everything.** Prompts, tool calls and decisions are your only way to detect and investigate abuse.
+{% /key-takeaway %}
+
+## What changes when a model can act
+
+- **Prompt injection becomes action injection.** Hidden instructions no longer just skew a reply; they can trigger tool calls with real consequences.
+- **The trust boundary moves.** The model's output (tool arguments) is untrusted data that your code must validate before it touches an API, database or shell.
+- **State becomes a target.** Memory, conversation history and cached context can be poisoned to influence later steps.
+- **Third-party components join the blast radius.** MCP servers, plugins and connectors are supply-chain components that can be malicious or compromised.
+
+## How this section is organized
+
+1. Start with the [Quick Dive](/cybersecurity/en/ai-security/agents/quick-dive/) for the vocabulary and mental model, then use the [Cheat Sheet](/cybersecurity/en/ai-security/agents/cheat-sheet/) and [Security Checklist](/cybersecurity/en/ai-security/agents/checklist/) as working references.
+2. Read [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/) for the foundational threat model and [MCP security](/cybersecurity/en/ai-security/agents/mcp-security/) for the Model Context Protocol.
+3. Go deeper on the specific risks: [excessive agency](/cybersecurity/en/ai-security/agents/excessive-agency/), [tool security](/cybersecurity/en/ai-security/agents/tool-security/), [memory security](/cybersecurity/en/ai-security/agents/memory-security/), [human oversight](/cybersecurity/en/ai-security/agents/human-oversight/), [sandboxing](/cybersecurity/en/ai-security/agents/sandboxing/) and [monitoring](/cybersecurity/en/ai-security/agents/monitoring/).
+
+These pages provide defensive education, not a certification checklist or production-ready configuration. Adapt controls to the agent's purpose, threat model and organizational policy. Test only systems you own or are explicitly authorized to assess.
