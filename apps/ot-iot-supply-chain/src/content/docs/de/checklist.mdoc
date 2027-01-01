@@ -1,0 +1,58 @@
+---
+slug: de/ot-iot-supply-chain/checklist
+title: OT, IoT und Lieferketten – Security Checklist
+description: "Umsetzbare Verifikation für OT, IoT und Lieferkettensicherheit: Asset-Sichtbarkeit, Segmentierung, Gerätelebenszyklus, Fernzugriff, Monitoring, Safety-Abstimmung und Zulieferer-Abhängigkeiten."
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Nutze diese Checkliste, wenn du Sicherheit für Operational Technology, vernetzte Geräte und ihre Zulieferer aufbaust oder überprüfst. Jeder Punkt ist als überprüfbare Aussage formuliert; Links zeigen auf den Leitfaden, der die zugrunde liegende Praxis erklärt. Nicht jeder Punkt gilt für jede Organisation — überspringe bewusst, nicht stillschweigend.
+
+## Asset-Sichtbarkeit
+
+- [ ] Verifiziere, dass OT-Geräte, Steuerungen, Datenflüsse und Fernzugriffspfade inventarisiert sind und das Inventar regelmäßig aktualisiert wird. Siehe [IoT & vernetzte Systeme](/ot-iot-supply-chain/de/network/iot-security/).
+- [ ] Verifiziere, dass Firmware-Versionen, Support-End-of-Life und Patch-Mechanismen pro Gerät erfasst sind.
+- [ ] Verifiziere, dass Assets, die Safety, Verfügbarkeit oder die Umwelt betreffen, identifiziert und priorisiert sind.
+- [ ] Verifiziere, dass unbekannte oder Schleichgeräte in OT-Netzen erkannt und untersucht werden.
+
+## Netzwerk-Segmentierung
+
+- [ ] Verifiziere, dass OT an einer kontrollierten, dokumentierten Grenze vom Corporate-Netz getrennt ist. Siehe [OT-Netzwerkarchitektur](/ot-iot-supply-chain/de/ot-iot-supply-chain/network-architecture/).
+- [ ] Verifiziere, dass OT nach Funktion und Konsequenz in Zonen geteilt ist und Conduits zwischen den Zonen kontrolliert werden.
+- [ ] Verifiziere, dass eine industrielle DMZ den Datenaustausch und Fernzugriff zwischen IT und OT vermittelt.
+- [ ] Verifiziere, dass Segmentierung überprüft wird, wenn sich Systeme, Zulieferer und Cloud-Dienste ändern, nicht einmalig gesetzt wird.
+
+## Gerätelebenszyklus und Updates
+
+- [ ] Verifiziere, dass Standard-Zugangsdaten bei der Inbetriebnahme geändert und ungenutzte Dienste deaktiviert sind. Siehe [Safety vs. Security](/ot-iot-supply-chain/de/ot-iot-supply-chain/safety-vs-security/).
+- [ ] Verifiziere, dass beschaffte Geräte eindeutige Identitäten, signierte Firmware und ein dokumentiertes Support-Fenster haben.
+- [ ] Verifiziere, dass Updates im Labor getestet und innerhalb geplanter Wartungsfenster eingespielt werden.
+- [ ] Verifiziere, dass Geräte, die nicht gepatcht werden können, kompensierende Maßnahmen und einen Ersatzplan haben.
+
+## Zugriff und Fernwartung
+
+- [ ] Verifiziere, dass Vendor-Fernzugriff über ein kontrolliertes Gateway vermittelt, protokolliert und time-boxt wird.
+- [ ] Verifiziere, dass eindeutige Konten und minimale Berechtigungen geteilte Passwörter auf Steuerungen und HMIs ersetzen.
+- [ ] Verifiziere, dass Änderungen an Steuerungslogik und safety-bezogener Konfiguration eine Genehmigung erfordern.
+- [ ] Verifiziere, dass Fernzugriffspfade regelmäßig auf Erosion der beabsichtigten Isolation hin überprüft werden.
+
+## Monitoring und Reaktion
+
+- [ ] Verifiziere, dass OT-Monitoring Methoden nutzt, die den Prozess nicht stören können.
+- [ ] Verifiziere, dass unerwartete Verbindungen, Konfigurationsänderungen und Protokoll-Anomalien Alarme auslösen.
+- [ ] Verifiziere, dass ein OT-bewusster Incident-Response-Plan existiert und Produktions- und Safety-Auswirkung berücksichtigt. Siehe [Incident Response](/cybersecurity/de/devsecops/incident-response/).
+- [ ] Verifiziere, dass Reaktionsmaßnahmen mit Engineering, Betrieb und Safety-Verantwortlichen abgestimmt sind.
+
+## Safety- und Security-Abstimmung
+
+- [ ] Verifiziere, dass funktionale Sicherheit und Cybersecurity im Einklang entschieden werden, ohne dass die eine die andere überstimmt. Siehe [Safety vs. Security](/ot-iot-supply-chain/de/ot-iot-supply-chain/safety-vs-security/).
+- [ ] Verifiziere, dass Sicherheitsänderungen, die Safety-Funktionen berühren, über das Safety Management of Change laufen.
+- [ ] Verifiziere, dass keine Safety Instrumented Function deaktiviert oder umgangen wird, um ein Sicherheitsproblem zu lösen.
+
+## Zulieferer und Lieferkette
+
+- [ ] Verifiziere, dass Zulieferer nach Kritikalität bewertet werden und ihre Update-, Support- und Meldebedingungen verstanden sind. Siehe [Drittanbieter- und Zulieferer-Risiken](/governance/de/governance/third-party-risk/).
+- [ ] Verifiziere, dass Support-End-of-Life und Ersatzteil-Verfügbarkeit für OT-Hardware nachverfolgt werden.
+- [ ] Verifiziere, dass Firmware- und Update-Integrität verifiziert wird, wo der Standard es unterstützt. Siehe [Vulnerability Management](/cybersecurity/de/devsecops/vulnerability-management/).
+- [ ] Verifiziere, dass Zulieferer-Ausfall eingeplant ist: Exit-, Fallback- und Handbetriebs-Verfahren.

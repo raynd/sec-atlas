@@ -1,0 +1,76 @@
+---
+slug: en/ot-iot-supply-chain/safety-vs-security
+title: Safety vs. Security in Operational Technology
+description: "Why OT security cannot copy IT practice: functional safety and cybersecurity pull in different directions, how IEC 61511 and IEC 62443 relate, and how to coordinate change without creating a hazard."
+sidebar:
+  order: 7
+  label: Safety vs. Security
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** the [Quick Dive](/ot-iot-supply-chain/en/ot-iot-supply-chain/quick-dive/) explains why safety and availability come before confidentiality in OT.
+- **Practice:** the [Security Checklist](/ot-iot-supply-chain/en/ot-iot-supply-chain/checklist/) includes the verifiable steps for coordinating safety and security decisions.
+- **Context:** [Security Risk Management](/governance/en/governance/risk-management/) is where risk acceptance decisions are made; this page explains the OT-specific constraints those decisions must respect.
+{% /related-concepts %}
+
+In IT, "security" usually means protecting the confidentiality and integrity of data. In OT, the same word collides with a older and more consequential meaning: **safety** — protecting people and the environment from hazardous events. A control change that is a routine patch in IT can stop a process, trip a safety system, or worse in OT. Understanding why these two goals pull in different directions is the key to doing OT security well.
+
+## Two different goals
+
+| | IT security | OT functional safety |
+| --- | --- | --- |
+| **Protects** | Data and systems | People, environment, equipment |
+| **Primary goal** | Confidentiality, integrity, availability | Prevent hazardous events |
+| **Failure looks like** | Data breach, outage | Release, explosion, injury |
+| **Change cadence** | Frequent, rapid | Rare, carefully controlled |
+| **Core standards** | ISO/IEC 27001, NIST CSF | IEC 61511, IEC 62443 |
+
+Cybersecurity and functional safety are **not the same thing and not in direct competition** — but they interact, and neither should override the other. A security control that disables a safety function has made things worse, not better.
+
+## Functional safety in OT
+
+Functional safety in the process industry is governed by **IEC 61511** (the process-sector implementation of the general IEC 61508). Its central artefact is the **safety instrumented system (SIS)**: an independent layer of protection that takes a process to a safe state when a hazard is detected, separate from the basic control system.
+
+Key concepts:
+
+- **Safety instrumented function (SIF):** a specific safety function, for example "shut off the valve if overpressure is detected".
+- **Safety integrity level (SIL):** how much risk reduction a SIF must deliver, from SIL 1 to SIL 4.
+- **Safety lifecycle:** hazard and risk assessment → requirements → design → verification → operation → maintenance, with management of change throughout.
+
+The SIS is deliberately independent of the control system so that a control-system failure does not defeat safety. That independence is a safety property — and it is also why you cannot simply "harden" a safety system with the same tools you use on IT.
+
+## Where security and safety collide
+
+The tension shows up in concrete ways:
+
+- **Patching.** An IT-style urgent patch may require a reboot that interrupts a process or resets a controller mid-cycle. In OT, updates are tested and scheduled, not pushed.
+- **Isolation during an incident.** Network isolation that contains ransomware in IT can, in OT, stop production or blind operators at the worst moment. Response must weigh safety impact.
+- **Disabling a control.** "Turn off the affected system" is a common IT response; in OT it can remove a protection layer or force manual operation.
+- **Legacy devices.** Safety-related controllers often run for decades and cannot take modern security features, so compensating controls and segmentation carry the load.
+
+## Coordinating change
+
+The practical answer is **management of change (MOC)** that both safety and security sign off on:
+
+1. Route any change to control logic, safety configuration or network boundaries through a joint review.
+2. Test in a lab or on a representative system before deployment; schedule a maintenance window with operations.
+3. Never disable or bypass a safety instrumented function to resolve a security issue; find a compensating control instead.
+4. Keep the safety lifecycle documentation and the security risk assessment aligned — they describe the same system from two angles.
+5. Give safety engineering and operations a real veto over changes that affect availability or safety.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Treating OT like IT and pushing rapid, untested changes into a running process.
+- Assuming a "secure" configuration is safe, without checking its effect on protection layers.
+- Letting security teams isolate or disable OT systems without consulting operations and safety owners.
+- Ignoring the safety lifecycle, so security changes erode documented safety assumptions over time.
+- Framing safety and security as rivals instead of two disciplines that must coordinate.
+{% /warning-box %}
+
+## Further reading
+
+- [IEC 61511 — Functional safety, safety instrumented systems for the process industry](https://webstore.iec.ch/en/publication/24237) — the SIS safety lifecycle.
+- [IEC 62443 series](https://syc-se.iec.ch/deliveries/cybersecurity-guidelines/security-standards-and-best-practices/iec-62443/) — cybersecurity for industrial automation and control systems.
+- [NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) — OT security practices that respect safety and availability.
+- [OT Network Architecture and Segmentation](/ot-iot-supply-chain/en/ot-iot-supply-chain/network-architecture/) — the segmentation side of protecting OT.

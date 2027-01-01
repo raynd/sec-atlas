@@ -1,0 +1,76 @@
+---
+slug: de/ot-iot-supply-chain/safety-vs-security
+title: Safety vs. Security in der Operational Technology
+description: "Warum OT-Sicherheit IT-Praxis nicht einfach kopieren kann: funktionale Sicherheit und Cybersecurity ziehen in verschiedene Richtungen, wie IEC 61511 und IEC 62443 zusammenhängen und wie man Änderung steuert, ohne eine Gefahr zu schaffen."
+sidebar:
+  order: 7
+  label: Safety vs. Security
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** der [Quick Dive](/ot-iot-supply-chain/de/ot-iot-supply-chain/quick-dive/) erklärt, warum Safety und Verfügbarkeit in der OT vor Vertraulichkeit stehen.
+- **Praxis:** die [Security Checklist](/ot-iot-supply-chain/de/ot-iot-supply-chain/checklist/) enthält die überprüfbaren Schritte zur Abstimmung von Safety- und Security-Entscheidungen.
+- **Kontext:** [Security-Risikomanagement](/governance/de/governance/risk-management/) ist der Ort, an dem Risiko-Akzeptanz-Entscheidungen fallen; diese Seite erklärt die OT-spezifischen Einschränkungen, die diese Entscheidungen respektieren müssen.
+{% /related-concepts %}
+
+In der IT bedeutet „security" meist, die Vertraulichkeit und Integrität von Daten zu schützen. In der OT prallt dasselbe Wort mit einer älteren und schwerwiegenderen Bedeutung zusammen: **safety** — Schutz von Menschen und Umwelt vor gefährlichen Ereignissen. Eine Steuerungsänderung, die in der IT ein routinemäßiger Patch ist, kann in der OT einen Prozess stoppen, eine Safety-Auslösung auslösen oder Schlimmeres. Zu verstehen, warum diese zwei Ziele in verschiedene Richtungen ziehen, ist der Schlüssel, um OT-Sicherheit gut zu machen.
+
+## Zwei verschiedene Ziele
+
+| | IT-Sicherheit | OT-funktionale Sicherheit |
+| --- | --- | --- |
+| **Schützt** | Daten und Systeme | Menschen, Umwelt, Anlagen |
+| **Übergeordnetes Ziel** | Vertraulichkeit, Integrität, Verfügbarkeit | Gefährliche Ereignisse verhindern |
+| **Ausfall sieht aus wie** | Daten-Leak, Ausfall | Freisetzung, Explosion, Verletzung |
+| **Änderungs-Takt** | häufig, schnell | selten, sorgfältig kontrolliert |
+| **Kern-Standards** | ISO/IEC 27001, NIST CSF | IEC 61511, IEC 62443 |
+
+Cybersecurity und funktionale Sicherheit sind **nicht dasselbe und stehen nicht in direkter Konkurrenz** — aber sie interagieren, und keine sollte die andere überstimmen. Eine Sicherheitsmaßnahme, die eine Safety-Funktion deaktiviert, hat die Lage verschlechtert, nicht verbessert.
+
+## Funktionale Sicherheit in der OT
+
+Funktionale Sicherheit in der Prozessindustrie wird durch **IEC 61511** regiert (die prozesssektorische Umsetzung der allgemeinen IEC 61508). Ihr zentrales Artefakt ist das **Safety Instrumented System (SIS)**: eine unabhängige Schutzschicht, die einen Prozess in einen sicheren Zustand versetzt, wenn eine Gefahr erkannt wird, getrennt vom Basiskontrollsystem.
+
+Kernkonzepte:
+
+- **Safety Instrumented Function (SIF):** eine spezifische Safety-Funktion, zum Beispiel „fahre das Ventil herunter, wenn Überdruck erkannt wird".
+- **Safety Integrity Level (SIL):** wie viel Risikoreduktion eine SIF liefern muss, von SIL 1 bis SIL 4.
+- **Safety-Lebenszyklus:** Gefährdungs- und Risikobeurteilung → Anforderungen → Design → Verifikation → Betrieb → Instandhaltung, mit Management of Change durchgehend.
+
+Das SIS ist bewusst unabhängig vom Kontrollsystem, damit ein Kontrollsystem-Ausfall die Safety nicht besiegt. Diese Unabhängigkeit ist eine Safety-Eigenschaft — und sie ist auch der Grund, warum man ein Safety-System nicht einfach mit denselben Werkzeugen wie die IT „härten" kann.
+
+## Wo Security und Safety kollidieren
+
+Die Spannung zeigt sich in konkreten Formen:
+
+- **Patching.** Ein IT-artiger dringender Patch kann einen Neustart erfordern, der einen Prozess unterbricht oder eine Steuerung mitten im Zyklus zurücksetzt. In der OT werden Updates getestet und geplant, nicht eingespielt.
+- **Isolation während eines Vorfalls.** Netzwerk-Isolation, die in der IT Ransomware eingrenzt, kann in der OT die Produktion stoppen oder Bedienende im schlechtesten Moment blenden. Die Reaktion muss die Safety-Auswirkung abwägen.
+- **Deaktivierung einer Steuerung.** „Schalte das betroffene System ab" ist eine gängige IT-Reaktion; in der OT kann sie eine Schutzschicht entfernen oder Handbetrieb erzwingen.
+- **Legacy-Geräte.** Safety-bezogene Steuerungen laufen oft jahrzehntelang und können keine modernen Sicherheitsmerkmale tragen, also tragen kompensierende Maßnahmen und Segmentierung die Last.
+
+## Änderung koordinieren
+
+Die praktische Antwort ist **Management of Change (MOC)**, das von Safety und Security gemeinsam gezeichnet wird:
+
+1. Führe jede Änderung an Steuerungslogik, Safety-Konfiguration oder Netzwerk-Grenzen durch eine gemeinsame Prüfung.
+2. Teste im Labor oder auf einem repräsentativen System vor dem Einsatz; plane ein Wartungsfenster mit dem Betrieb ab.
+3. Deaktiviere oder umgehe niemals eine Safety Instrumented Function, um ein Sicherheitsproblem zu lösen; finde stattdessen eine kompensierende Maßnahme.
+4. Halte die Safety-Lebenszyklus-Dokumentation und die Sicherheits-Risikobeurteilung im Einklang — sie beschreiben dasselbe System aus zwei Winkeln.
+5. Gib Safety-Engineering und Betrieb ein echtes Stimmrecht über Änderungen, die Verfügbarkeit oder Safety betreffen.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Die OT wie die IT zu behandeln und schnelle, ungetestete Änderungen in einen laufenden Prozess einspielen.
+- Annehmen, eine „sichere" Konfiguration sei auch safe, ohne ihre Wirkung auf Schutzschichten zu prüfen.
+- Sicherheits-Teams OT-Systeme isolieren oder deaktivieren lassen, ohne Betrieb und Safety-Verantwortliche zu konsultieren.
+- Den Safety-Lebenszyklus ignorieren, damit Sicherheitsänderungen dokumentierte Safety-Annahmen mit der Zeit aushöhlen.
+- Safety und Security als Rivalen framen, statt als zwei Disziplinen, die sich koordinieren müssen.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [IEC 61511 — Functional safety, safety instrumented systems for the process industry](https://webstore.iec.ch/en/publication/24237) — der SIS-Safety-Lebenszyklus.
+- [IEC 62443-Reihe](https://syc-se.iec.ch/deliveries/cybersecurity-guidelines/security-standards-and-best-practices/iec-62443/) — Cybersecurity für industrielle Automatisierungs- und Leitsysteme.
+- [NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) — OT-Sicherheitspraktiken, die Safety und Verfügbarkeit respektieren.
+- [OT-Netzwerkarchitektur und Segmentierung](/ot-iot-supply-chain/de/ot-iot-supply-chain/network-architecture/) — die Segmentierungs-Seite des OT-Schutzes.

@@ -1,0 +1,100 @@
+---
+slug: de/ot-iot-supply-chain/cheat-sheet
+title: OT, IoT und Lieferketten – Cheat Sheet
+description: "Praktische Kurzreferenz für OT, IoT und Lieferkettensicherheit: Asset-Sichtbarkeit, Segmentierung, Gerätelebenszyklus, Fernzugriff, Monitoring, Safety-Abstimmung und Zulieferer-Abhängigkeiten."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Dieses Cheat Sheet ist eine Kurzreferenz für die Absicherung von Operational Technology, vernetzten Geräten und den Zulieferern dahinter. Jeder Punkt verlinkt den Leitfaden, der ihn erklärt. Der [Quick Dive](/ot-iot-supply-chain/de/ot-iot-supply-chain/quick-dive/) führt in das *Warum* hinter diesen Praktiken ein.
+
+## Kernprinzipien
+
+- **Safety und Verfügbarkeit zuerst.** Ordne die CIA-Triade für die OT: ein gestoppter Prozess oder eine ausgelöste Safety-Auslösung schadet Menschen.
+- **Sichtbarkeit vor Schutz.** Du kannst Assets nicht verteidigen, die du nicht inventarisiert hast.
+- **Nach Konsequenz segmentieren.** Gruppiere Assets mit ähnlichen Sicherheitsanforderungen und kontrolliere die Pfade zwischen ihnen.
+- **Änderungskontrolle ist nicht verhandelbar.** In der OT kann eine ungeprüfte Änderung zu einem physischen Vorfall werden.
+- **Plane für Jahrzehnte, nicht für Sprints.** OT-Lebenszyklen sind lang; konzipiere für Geräte, die du nicht schnell ersetzen kannst.
+
+## Asset-Sichtbarkeit
+
+- Inventarisiere OT-Geräte, Steuerungen, Datenflüsse und Fernzugriffspfade; aktualisiere es regelmäßig. Siehe [IoT & vernetzte Systeme](/ot-iot-supply-chain/de/network/iot-security/).
+- Erfasse Firmware-Versionen, Support-End-of-Life und Patch-Mechanismen pro Gerät.
+- Markiere, welche Assets Safety, Verfügbarkeit oder die Umwelt betreffen — die haben Priorität.
+- Erkenne unbekannte oder Schleichgeräte, die an OT-Netze angeschlossen sind.
+
+## Netzwerk-Segmentierung
+
+- Trenne OT vom Corporate-Netz an einer kontrollierten Grenze; überbrücke sie niemals beiläufig. Siehe [OT-Netzwerkarchitektur](/ot-iot-supply-chain/de/ot-iot-supply-chain/network-architecture/).
+- Teile OT nach Funktion und Konsequenz in Zonen; kontrolliere jeden Conduit zwischen den Zonen.
+- Platziere eine industrielle DMZ zwischen IT und OT für Datenaustausch und Fernzugriff.
+- Behandle Segmentierung als dauerhaft: überprüfe Flüsse, wenn sich Systeme, Zulieferer und Cloud-Dienste ändern.
+
+## Gerätelebenszyklus und Updates
+
+- Ändere Standard-Zugangsdaten und deaktiviere ungenutzte Dienste bei der Inbetriebnahme.
+- Bevorzuge Geräte mit eindeutigen Identitäten, signierter Firmware und dokumentiertem Support-Fenster.
+- Teste Updates im Labor vor dem Einsatz; plane Wartungsfenster mit dem Betrieb ab.
+- Für Geräte, die nicht gepatcht werden können: wende kompensierende Maßnahmen an und plane den Ersatz. Siehe [Safety vs. Security](/ot-iot-supply-chain/de/ot-iot-supply-chain/safety-vs-security/).
+
+## Zugriff und Fernwartung
+
+- Vermittle Vendor-Fernzugriff über ein kontrolliertes Gateway; protokkolliere und time-boxe Sitzungen.
+- Nutze eindeutige Konten und minimale Berechtigungen; beseitige geteilte Passwörter.
+- Verlange Genehmigung für Änderungen an Steuerungslogik und safety-bezogener Konfiguration.
+- Überprüfe Fernzugriffspfade regelmäßig; allmählich aufgeweichte Air Gaps sind eine häufige Befundquelle.
+
+## Monitoring und Reaktion
+
+- Überwache die OT mit Methoden, die den Prozess nicht stören können; bevorzuge passive oder schreibgeschützte Techniken.
+- Alarmiere bei unerwarteten Verbindungen, Konfigurationsänderungen und Protokoll-Anomalien.
+- Pflege einen OT-bewussten Incident-Response-Plan: einen Controller zu isolieren kann die Produktion stoppen oder eine Safety-Gefahr verschleiern.
+- Stimme die Reaktion mit Engineering, Betrieb und Safety-Verantwortlichen ab, bevor du handelst.
+
+## Safety- und Security-Abstimmung
+
+- Halte funktionale Sicherheit (SIS, IEC 61511) und Cybersecurity (IEC 62443) im Einklang; keine überstimmt die andere. Siehe [Safety vs. Security](/ot-iot-supply-chain/de/ot-iot-supply-chain/safety-vs-security/).
+- Führe Sicherheitsänderungen, die Safety-Funktionen berühren, über das Safety Management of Change.
+- Deaktiviere oder umgehe niemals eine Safety Instrumented Function, um ein Sicherheitsproblem zu „lösen".
+
+## Zulieferer und Lieferkette
+
+- Bewerte Zulieferer nach Kritikalität; verstehe ihre Update-, Support- und Meldebedingungen. Siehe [Drittanbieter- und Zulieferer-Risiken](/governance/de/governance/third-party-risk/).
+- Verfolge Support-End-of-Life und Ersatzteil-Verfügbarkeit für OT-Hardware.
+- Verifiziere Firmware- und Update-Integrität, wo der Standard es unterstützt.
+- Plane für Zulieferer-Ausfall: Exit-, Fallback- und Handbetriebs-Verfahren.
+
+## Diese Fehler vermeiden
+
+- IT-Patching- und Scan-Praktiken ohne Test der Auswirkung auf die OT anwenden.
+- Annehmen, ein Air Gap sei dauerhaft, während Vendor-Zugriff und Laptops es allmählich aufweichen.
+- Flache Netze, in denen ein einzelner kompromittierter Arbeitsplatz Steuerungssysteme erreicht.
+- Geteilte oder Standard-Zugangsdaten auf Steuerungen und HMIs.
+- Sicherheitsänderungen ohne Abstimmung mit Betrieb oder Safety-Engineering.
+
+## Verifikations-Erinnerungen
+
+- Kannst du ein aktuelles Inventar der OT-Assets, Firmware-Versionen und Fernzugriffspfade vorlegen?
+- Wann wurde die OT/IT-Grenze zuletzt überprüft, und welche Flüsse kreuzen sie?
+- Welche Geräte können nicht gepatcht werden, und welche kompensierenden Maßnahmen schützen sie?
+- Ist Vendor-Fernzugriff vermittelt, protokolliert und time-boxt?
+- Sind sich Safety- und Security-Verantwortliche einig, wie Änderungen an Safety-Funktionen behandelt werden?
+
+## Verwandte Deep Dives
+
+- [IoT & vernetzte Systeme](/ot-iot-supply-chain/de/network/iot-security/) — der breite Leitfaden zu Geräte- und OT-Sicherheit.
+- [OT-Netzwerkarchitektur und Segmentierung](/ot-iot-supply-chain/de/ot-iot-supply-chain/network-architecture/) — Purdue-Modell, Zonen und Conduits.
+- [Safety vs. Security](/ot-iot-supply-chain/de/ot-iot-supply-chain/safety-vs-security/) — funktionale Sicherheit und die OT-Änderungs-Spannung.
+- [Supply-Chain-Angriffe](/cybersecurity/de/threats/supply-chain-attacks/) — die Software-Lieferkette.
+
+## Autoritative Referenzen
+
+- [NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) — der Kernleitfaden zur OT-Sicherheit: Bedrohungen, Architekturen und Praktiken.
+- [IEC 62443-Reihe](https://syc-se.iec.ch/deliveries/cybersecurity-guidelines/security-standards-and-best-practices/iec-62443/) — Sicherheit für industrielle Automatisierungs- und Leitsysteme: Zonen, Conduits und Security-Levels.
+- [IEC 61511 — Functional safety, safety instrumented systems](https://webstore.iec.ch/en/publication/24237) — der Safety-Lebenszyklus der Prozessindustrie.
+- [NIST IR 8259 Rev. 1 — Foundational Cybersecurity Activities for IoT Product Manufacturers](https://csrc.nist.gov/pubs/ir/8259/r1/final) — was IoT-Hersteller tun sollten.
+- [ETSI EN 303 645 — Cyber Security for Consumer IoT](https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf) — Basisanforderungen für Consumer-IoT.

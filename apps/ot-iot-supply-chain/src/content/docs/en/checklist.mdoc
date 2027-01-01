@@ -1,0 +1,58 @@
+---
+slug: en/ot-iot-supply-chain/checklist
+title: OT, IoT and Supply Chains — Security Checklist
+description: "Actionable verification for OT, IoT and supply chain security: asset visibility, segmentation, device lifecycle, remote access, monitoring, safety coordination and supplier dependencies."
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when establishing or reviewing security for operational technology, connected devices and their suppliers. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying practice. Not every item applies to every organisation — skip consciously, not silently.
+
+## Asset visibility
+
+- [ ] Verify that OT devices, controllers, data flows and remote-access paths are inventoried, and that the inventory is refreshed regularly. See [IoT & connected systems](/ot-iot-supply-chain/en/network/iot-security/).
+- [ ] Verify that firmware versions, support end-of-life and patch mechanisms are recorded per device.
+- [ ] Verify that assets affecting safety, availability or the environment are identified and prioritised.
+- [ ] Verify that unknown or rogue devices on OT networks are detected and investigated.
+
+## Network segmentation
+
+- [ ] Verify that OT is separated from corporate IT at a controlled, documented boundary. See [OT Network Architecture](/ot-iot-supply-chain/en/ot-iot-supply-chain/network-architecture/).
+- [ ] Verify that OT is divided into zones by function and consequence, and that conduits between zones are controlled.
+- [ ] Verify that an industrial DMZ mediates data exchange and remote access between IT and OT.
+- [ ] Verify that segmentation is reviewed as systems, vendors and cloud services change, not set once.
+
+## Device lifecycle and updates
+
+- [ ] Verify that default credentials are changed and unused services disabled at commissioning. See [Safety vs. Security](/ot-iot-supply-chain/en/ot-iot-supply-chain/safety-vs-security/).
+- [ ] Verify that procured devices have unique identities, signed firmware and a documented support window.
+- [ ] Verify that updates are tested in a lab and deployed within scheduled maintenance windows.
+- [ ] Verify that devices which cannot be patched have compensating controls and a replacement plan.
+
+## Access and remote maintenance
+
+- [ ] Verify that vendor remote access is brokered through a controlled gateway, logged and time-boxed.
+- [ ] Verify that unique accounts and least privilege replace shared passwords on controllers and HMIs.
+- [ ] Verify that changes to control logic and safety-related configuration require approval.
+- [ ] Verify that remote-access paths are reviewed regularly for erosion of intended isolation.
+
+## Monitoring and response
+
+- [ ] Verify that OT monitoring uses methods that cannot disrupt the process.
+- [ ] Verify that unexpected connections, configuration changes and protocol anomalies raise alerts.
+- [ ] Verify that an OT-aware incident response plan exists and accounts for production and safety impact. See [Incident Response](/cybersecurity/en/devsecops/incident-response/).
+- [ ] Verify that response actions are coordinated with engineering, operations and safety owners.
+
+## Safety and security coordination
+
+- [ ] Verify that functional safety and cybersecurity decisions are aligned, with neither overriding the other. See [Safety vs. Security](/ot-iot-supply-chain/en/ot-iot-supply-chain/safety-vs-security/).
+- [ ] Verify that security changes touching safety functions go through safety management of change.
+- [ ] Verify that no safety instrumented function is disabled or bypassed to resolve a security issue.
+
+## Supplier and supply chain
+
+- [ ] Verify that suppliers are assessed by criticality, with update, support and breach-notification terms understood. See [Third-Party and Supplier Risk](/governance/en/governance/third-party-risk/).
+- [ ] Verify that support end-of-life and spare-part availability for OT hardware are tracked.
+- [ ] Verify that firmware and update integrity are verified where the standard supports it. See [Vulnerability Management](/cybersecurity/en/devsecops/vulnerability-management/).
+- [ ] Verify that supplier failure is planned for: exit, fallback and manual-operation procedures.

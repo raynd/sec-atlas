@@ -1,0 +1,100 @@
+---
+slug: en/ot-iot-supply-chain/cheat-sheet
+title: OT, IoT and Supply Chains — Cheat Sheet
+description: "Practical quick reference for OT, IoT and supply chain security: asset visibility, segmentation, device lifecycle, remote access, monitoring, safety coordination and supplier dependencies."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is a quick reference for securing operational technology, connected devices and the suppliers behind them. Each point links to the guide that explains it. The [Quick Dive](/ot-iot-supply-chain/en/ot-iot-supply-chain/quick-dive/) introduces the *why* behind these practices.
+
+## Core principles
+
+- **Safety and availability first.** Order the CIA triad for OT: a process that stops or a safety system that trips hurts people.
+- **Visibility before protection.** You cannot defend assets you have not inventoried.
+- **Segment by consequence.** Group assets with similar security needs and control the paths between them.
+- **Change control is non-negotiable.** In OT, an unreviewed change can become a physical incident.
+- **Plan for decades, not sprints.** OT lifecycles are long; design for devices you cannot replace quickly.
+
+## Asset visibility
+
+- Inventory OT devices, controllers, data flows and remote-access paths; refresh it regularly. See [IoT & connected systems](/ot-iot-supply-chain/en/network/iot-security/).
+- Record firmware versions, support end-of-life and patch mechanisms per device.
+- Map which assets affect safety, availability or the environment — those get priority.
+- Detect unknown or rogue devices connected to OT networks.
+
+## Network segmentation
+
+- Separate OT from corporate IT at a controlled boundary; never bridge them casually. See [OT Network Architecture](/ot-iot-supply-chain/en/ot-iot-supply-chain/network-architecture/).
+- Divide OT into zones by function and consequence; control every conduit between zones.
+- Place an industrial DMZ between IT and OT for data exchange and remote access.
+- Treat segmentation as ongoing: review flows as systems, vendors and cloud services change.
+
+## Device lifecycle and updates
+
+- Change default credentials and disable unused services at commissioning.
+- Prefer devices with unique identities, signed firmware and a documented support window.
+- Test updates in a lab before deployment; schedule maintenance windows with operations.
+- For devices that cannot be patched, apply compensating controls and plan replacement. See [Safety vs. Security](/ot-iot-supply-chain/en/ot-iot-supply-chain/safety-vs-security/).
+
+## Access and remote maintenance
+
+- Broker vendor remote access through a controlled gateway; log and time-box sessions.
+- Use unique accounts and least privilege; eliminate shared passwords.
+- Require approval for changes to control logic and safety-related configuration.
+- Review remote-access paths regularly; eroded air gaps are a common finding.
+
+## Monitoring and response
+
+- Monitor OT with methods that cannot disrupt the process; prefer passive or read-only techniques.
+- Alert on unexpected connections, configuration changes and protocol anomalies.
+- Maintain an OT-aware incident response plan: isolating a controller can stop production or mask a safety hazard.
+- Coordinate response with engineering, operations and safety owners before acting.
+
+## Safety and security coordination
+
+- Keep functional safety (SIS, IEC 61511) and cybersecurity (IEC 62443) decisions aligned; neither overrides the other. See [Safety vs. Security](/ot-iot-supply-chain/en/ot-iot-supply-chain/safety-vs-security/).
+- Route security changes that touch safety functions through safety management of change.
+- Never disable or bypass a safety instrumented function to "fix" a security issue.
+
+## Supplier and supply chain
+
+- Assess suppliers by criticality; understand their update, support and breach-notification terms. See [Third-Party and Supplier Risk](/governance/en/governance/third-party-risk/).
+- Track support end-of-life and spare-part availability for OT hardware.
+- Verify firmware and update integrity where the standard supports it.
+- Plan for supplier failure: exit, fallback and manual-operation procedures.
+
+## Avoid these mistakes
+
+- Applying IT patching and scanning practices to OT without testing impact.
+- Assuming an air gap is permanent while vendor access and laptops erode it.
+- Flat networks where a single compromised workstation reaches control systems.
+- Shared or default credentials on controllers and HMIs.
+- Security changes made without consulting operations or safety engineering.
+
+## Verification reminders
+
+- Can you produce a current inventory of OT assets, firmware versions and remote-access paths?
+- When was the OT/IT boundary last reviewed, and what flows cross it?
+- Which devices cannot be patched, and what compensating controls protect them?
+- Is vendor remote access brokered, logged and time-boxed?
+- Do safety and security owners agree on how changes to safety functions are handled?
+
+## Related deep dives
+
+- [IoT & connected systems](/ot-iot-supply-chain/en/network/iot-security/) — the broad device and OT security guide.
+- [OT Network Architecture and Segmentation](/ot-iot-supply-chain/en/ot-iot-supply-chain/network-architecture/) — Purdue model, zones and conduits.
+- [Safety vs. Security](/ot-iot-supply-chain/en/ot-iot-supply-chain/safety-vs-security/) — functional safety and the OT change tension.
+- [Supply Chain Attacks](/cybersecurity/en/threats/supply-chain-attacks/) — the software supply chain side.
+
+## Authoritative references
+
+- [NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) — the core OT security guide: threats, architectures and practices.
+- [IEC 62443 series](https://syc-se.iec.ch/deliveries/cybersecurity-guidelines/security-standards-and-best-practices/iec-62443/) — security for industrial automation and control systems: zones, conduits and security levels.
+- [IEC 61511 — Functional safety, safety instrumented systems](https://webstore.iec.ch/en/publication/24237) — the process-industry functional-safety lifecycle.
+- [NIST IR 8259 Rev. 1 — Foundational Cybersecurity Activities for IoT Product Manufacturers](https://csrc.nist.gov/pubs/ir/8259/r1/final) — what IoT vendors should do.
+- [ETSI EN 303 645 — Cyber Security for Consumer IoT](https://www.etsi.org/deliver/etsi_en/303600_303699/303645/03.01.03_60/en_303645v030103p.pdf) — baseline requirements for consumer IoT.

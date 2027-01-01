@@ -1,0 +1,64 @@
+---
+slug: de/ot-iot-supply-chain/quick-dive
+title: OT, IoT und Lieferketten – Quick Dive
+description: "OT, IoT und Lieferkettensicherheit in 10–15 Minuten verstehen: was Operational Technology besonders macht, warum Safety und Verfügbarkeit Vorrang haben und wie Segmentierung und Änderungskontrolle physische Prozesse schützen."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+OT, IoT und Lieferkettensicherheit schützt vernetzte Geräte und die Systeme, die physische Prozesse überwachen oder steuern. Dieser Quick Dive gibt dir das Vokabular und das mentale Modell; er ist eine Orientierung, keine Anleitung. Jeder Punkt verlinkt eine tiefere Erklärung.
+
+## Schlüsselbegriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **OT (Operational Technology)** | Hardware und Software, die physische Prozesse überwachen oder steuern — industrielle Leitsysteme, Gebäudesysteme, Versorger. |
+| **IoT (Internet of Things)** | Vernetzte Geräte und ihre Dienste, von Verbraucher-Gadgets bis zu Industriesensoren. |
+| **IIoT (Industrial IoT)** | IoT im industriellen Umfeld: Sensoren, Anlagen und Datensysteme, die Betriebsentscheidungen speisen. |
+| **ICS / SCADA** | Industrielle Steuerungssysteme und die übergeordneten SCADA-Systeme (Supervisory Control and Data Acquisition), die sie beaufsichtigen. |
+| **PLC** | Speicherprogrammierbare Steuerung (Programmable Logic Controller) — der robuste Rechner, der die Steuerungslogik am Prozessrand ausführt. |
+| **Safety** | Schutz von Menschen und Umwelt vor gefährlichen Ereignissen wie Brand, Explosion oder Freisetzung. Regiert durch Safety-Standards zur funktionalen Sicherheit. |
+| **Verfügbarkeit** | Der Prozess läuft weiter. Ausfall in der OT ist nicht nur verlorene Produktivität — er kann verlorenes Produkt oder eine Gefahr bedeuten. |
+| **Segmentierung** | Netze in Zonen teilen, damit ein Kompromittierung in einem Bereich nicht auf andere übergreift. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die Regeln, die OT-Sicherheit funktionieren lassen" %}
+1. **Safety und Verfügbarkeit stehen vor Vertraulichkeit.** In der IT ist Geheimhaltung der Daten oft das übergeordnete Ziel. In der OT kann eine Steuerungsänderung, die einen Prozess stoppt oder eine Safety-Auslösung auslöst, Menschen schaden. Ordne die CIA-Triade anders.
+2. **Man kann nicht wie in der IT patchen.** Viele OT-Geräte laufen jahrzehntelang, können keine Updates empfangen und gehen bei einem Neustart kaputt. Plane kompensierende Maßnahmen und lange Lebenszyklen, kein schnelles Patching. Siehe [Safety vs. Security](/ot-iot-supply-chain/de/ot-iot-supply-chain/safety-vs-security/).
+3. **Segmentierung ist das Rückgrat.** Trenne OT von der IT und teile OT in Zonen, damit ein Einbruch im Büro das Steuerungsnetz nicht erreicht. Siehe [OT-Netzwerkarchitektur](/ot-iot-supply-chain/de/ot-iot-supply-chain/network-architecture/).
+4. **Änderungskontrolle ist Safety-Kontrolle.** In der OT kann eine ungeprüfte Änderung einen physischen Vorfall verursachen. Führe Änderungen über Engineering und Betrieb, nicht nur über die IT.
+5. **Geteilte Verantwortung.** Hersteller bauen Geräte, Integratoren konfigurieren sie, Betreiber betreiben sie, und Endnutzende nutzen, was verfügbar ist. Keine einzelne Partei sichert das System allein.
+6. **Sichtbarkeit zuerst.** Du kannst Assets nicht schützen, von denen du nicht weißt, dass sie existieren. Inventarisiere OT-Geräte, Datenflüsse und Fernzugriffe vor allem anderen.
+{% /key-takeaway %}
+
+## Wo OT-Sicherheit scheitert
+
+| Fehlermodus | Typische Auswirkung | Primäres Gegenmittel |
+| --- | --- | --- |
+| Flaches Netzwerk, keine Segmentierung | Ein kompromittierter IT-Arbeitsplatz erreicht Steuerungssysteme | Segmentiere OT von der IT; nutze Zonen und eine DMZ |
+| Standard- oder geteilte Passwörter | Jeder im Netzwerk kann Geräte bedienen | Ändere Standards; eindeutige Identitäten; minimale Berechtigungen |
+| Ungeregelte Fernzugriffe | Vendor-Tunnels werden zum Einstiegspunkt | Vermittle und protokkolliere Fernwartung; time-boxe den Zugriff |
+| Ungetestete Updates | Ein Patch startet eine Steuerung neu und stoppt die Linie | Im Labor testen; Wartungsfenster planen |
+| Kein Asset-Inventar | Unbekannte Geräte können nicht geschützt oder gepatcht werden | OT-Assets und -Flüsse entdecken und inventarisieren |
+| Safety und Security im Widerspruch | Ein „Fix" deaktiviert eine Safety-Funktion | Änderungen mit der Safety-Engineering abstimmen |
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- IT-Sicherheitspraktiken ungeprüft in die OT übernehmen, ohne Safety, Verfügbarkeit und Legacy-Einschränkungen zu berücksichtigen.
+- Segmentierung als einmaliges Projekt statt als dauerhafte Disziplin behandeln.
+- Annehmen, dass Air Gaps dauerhaft sind; Vendor-Zugriff, Wartungs-Laptops und Daten-Dioden nagen daran.
+- OT-Systeme mit IT-Tools scannen oder testen, die empfindliche Steuerungen stören oder zum Absturz bringen können.
+- Die Lieferkette ignorieren: Updates, Support und Ersatzteile hängen von Herstellern ab, die du nicht kontrollierst.
+{% /warning-box %}
+
+## Weiterführend
+
+- Das [Cheat Sheet](/ot-iot-supply-chain/de/ot-iot-supply-chain/cheat-sheet/) verdichtet OT, IoT und Lieferkettensicherheit in eine Kurzreferenz.
+- Die [Security Checklist](/ot-iot-supply-chain/de/ot-iot-supply-chain/checklist/) macht OT-Sicherheit zu überprüfbaren Schritten.
+- [IoT & vernetzte Systeme](/ot-iot-supply-chain/de/network/iot-security/) ist der breite Leitfaden zu Geräte- und OT-Sicherheit.
+- [OT-Netzwerkarchitektur und Segmentierung](/ot-iot-supply-chain/de/ot-iot-supply-chain/network-architecture/) behandelt das Purdue-Modell, Zonen und Conduits.
+- [Safety vs. Security](/ot-iot-supply-chain/de/ot-iot-supply-chain/safety-vs-security/) erklärt die Spannung zwischen Safety und Security.
+- [Supply-Chain-Angriffe](/cybersecurity/de/threats/supply-chain-attacks/) behandeln die Software-Lieferkette.

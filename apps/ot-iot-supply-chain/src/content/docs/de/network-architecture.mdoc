@@ -1,0 +1,71 @@
+---
+slug: de/ot-iot-supply-chain/network-architecture
+title: OT-Netzwerkarchitektur und Segmentierung
+description: "Wie Netzwerke der Operational Technology strukturiert und geschützt werden: die Purdue-Modell-Level, IEC-62443-Zonen und Conduits, die industrielle DMZ und warum IT/OT-Konvergenz die Segmentierung erschwert."
+sidebar:
+  order: 6
+  label: Netzwerkarchitektur
+---
+
+{% related-concepts title="Lernverbindungen" %}
+- **Voraussetzung:** der [Quick Dive](/ot-iot-supply-chain/de/ot-iot-supply-chain/quick-dive/) erklärt, warum Segmentierung das Rückgrat der OT-Sicherheit ist und wie sie sich von der IT unterscheidet.
+- **Praxis:** die [Security Checklist](/ot-iot-supply-chain/de/ot-iot-supply-chain/checklist/) macht Segmentierung zu überprüfbaren Schritten, die du gegen dein OT-Netzwerk laufen lassen kannst.
+- **Kontext:** [Netzwerk-Segmentierung und Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/) behandelt die IT-Seite derselben Idee; diese Seite behandelt die OT-Seite.
+{% /related-concepts %}
+
+OT-Netze verbinden Sensoren und Steuerungen mit den physischen Prozessen, die sie betreiben. Weil eine Kompromittierung dort die Produktion stoppen oder eine Gefahr auslösen kann, werden OT-Netze so strukturiert, dass sie Schaden eingrenzen: Datenverkehr wird in Level und Zonen organisiert, und die Pfade zwischen ihnen werden kontrolliert. Zwei Modelle dominieren die Diskussion — das **Purdue-Modell** für Level und **IEC-62443-Zonen und Conduits** für Sicherheitsgrenzen.
+
+## Das Purdue-Modell
+
+Die Purdue Enterprise Reference Architecture begann in den frühen 1990ern als Beschreibung des Fertigungs-Datenflusses, nicht als Sicherheitsstandard. Die Sicherheitscommunity übernahm später seine Level als Karte für die Segmentierung, weil sie die Business-Welt von der Steuerungs-Welt auf eine Weise trennen, die zur tatsächlichen OT-Arbeitsweise passt.
+
+| Level | Funktion | Typische Systeme |
+| --- | --- | --- |
+| **5 — Enterprise** | Unternehmensnetz | E-Mail, Corporate-IT, Internet, Cloud-Business-Systeme |
+| **4 — Site Business** | Betriebswirtschaftliche Logistik | ERP, Produktionsplanung, Werks-Business-Systeme |
+| **3.5 — Industrielle DMZ** | Puffer zwischen IT und OT | Historian-Systeme, Jump-Server, Fernzugriffs-Gateways |
+| **3 — Site Operations** | Fertigungsoperationen | MES, Chargen- und Labor-Systeme, standortweite Operationen |
+| **2 — Supervisory Control** | Prozess beobachten und leiten | SCADA-Server, HMIs, Bedienstände |
+| **1 — Basic Control** | Prozess direkt steuern | SPS, Remote Terminal Units, Steuerungen verpackter Maschinen |
+| **0 — Der Prozess** | Der physische Prozess selbst | Sensoren, Aktoren, Motoren, Ventile |
+
+Zwei Dinge sind präzis zu betrachten. Erstens: **Level 3.5 (die industrielle DMZ) ist nicht im Originalmodell** — sie wurde ergänzt, weil die IT/OT-Konvergenz einen Puffer unerlässlich machte. Zweitens: Die Level beschreiben, *wo Systeme sitzen*, nicht *wie sicher sie sind*; die Sicherheit kommt daraus, dass man kontrolliert, was zwischen ihnen hindurchgeht.
+
+## Zonen und Conduits
+
+Die Purdue-Level sagen dir, wo ein Asset sitzt. **IEC 62443** sagt dir, wie du Sicherheitsgrenzen darum zeichnest, mit zwei Ideen:
+
+- Eine **Zone** gruppiert Assets mit ähnlichen Sicherheitsanforderungen und -konsequenzen. Eine Zone ist nicht notwendigerweise ein einzelnes Purdue-Level; eine einzelne Prozesszelle kann Level 0–2 spannen und trotzdem eine Zone sein.
+- Ein **Conduit** ist ein kontrollierter Kommunikationspfad zwischen Zonen. Es sollte nur der Datenverkehr hindurchgehen, den das Werk braucht, und er sollte inspiziert und protokolliert werden.
+
+Jede Zone erhält ein **zielbezogenes Security-Level (SL-T)** auf Basis des Risikos, und die Komponenten darin sollten eine **Security-Capability-Level (SL-C)** haben, die in Kombination mit Gegenmaßnahmen den Zielwert erfüllt. Die praktische Regel: zeichne Zonen nach Konsequenz, kontrolliere jeden Conduit und verifiziere das Ergebnis — eine zertifizierte Komponente in einem flachen Netzwerk ist weiterhin exponiert.
+
+## Die industrielle DMZ
+
+Die DMZ auf Level 3.5 ist der Ort, an dem OT auf IT trifft, ohne zu verschmelzen. Daten verlassen das Steuerungsnetz in die DMZ (etwa ein replizierter Historian), und die IT liest von dort, statt direkt in die OT hineinzugreifen. Auch der Fernzugriff von Zulieferern wird über die DMZ vermittelt, damit eine Wartungssitzung nie zu einem direkten Tunnel zur Steuerung wird. Die DMZ-Hosts sollten keine Verbindungen in OT-Zonen initiieren.
+
+## Warum Konvergenz das erschwert
+
+Cloud-Analysen, IIoT-Sensoren und Predictive-Maintenance-Plattformen ziehen Daten über Level, für die das Modell annahm, dass sie nie miteinander reden. Ein Sensor auf Level 0, der Telemetrie an einen Cloud-Dienst auf Level 5 sendet, bricht die strikte Nachbar-Level-Regel. Die Antwort ist nicht, das Modell aufzugeben, sondern es als Ausgangspunkt zu behandeln:
+
+- Karte jedes Asset auf ein Level, dann auf eine Zone, und dokumentiere jeden Fluss, der Level kreuzt.
+- Bevorzuge kontrollierte, inspizierte Pfade statt direkter Verbindungen; nutze die DMZ für den Datenaustausch.
+- Wende Mikro-Segmentierung und identitätsbewussten Zugriff an, wo die starre Hierarchie nicht mehr passt.
+- Überprüfe erneut, wenn Zulieferer, Cloud-Dienste und Fernzugriffspfade sich ändern — Erosion ist die Norm.
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- VLANs als Sicherheitsgrenzen zu behandeln; Segmentierung ohne kontrollierte Conduits und Inspektion ist Kosmetik.
+- Annehmen, das Air Gap sei dauerhaft, während Vendor-Zugriff, Wartungs-Laptops und Daten-Dioden es aufweichen.
+- Remote-Support-Tools direkte Tunnels von der IT in Steuerungs-Level bilden lassen.
+- Mechanisch eine Zone pro Purdue-Level zeichnen, statt nach Konsequenz zu gruppieren.
+- Cloud- und IIoT-Flüsse die Grenze komplett umgehen lassen, undokumentiert.
+{% /warning-box %}
+
+## Weiterführende Literatur
+
+- [NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) — OT-Architekturen und Segmentierungs-Guidance.
+- [IEC 62443-Reihe](https://syc-se.iec.ch/deliveries/cybersecurity-guidelines/security-standards-and-best-practices/iec-62443/) — Zonen, Conduits und Security-Levels für industrielle Automatisierungs- und Leitsysteme.
+- [IoT & vernetzte Systeme](/ot-iot-supply-chain/de/network/iot-security/) — der breitere Leitfaden zu Geräte- und OT-Sicherheit.
+- [Safety vs. Security](/ot-iot-supply-chain/de/ot-iot-supply-chain/safety-vs-security/) — warum OT-Änderung und Segmentierung die Safety respektieren müssen.

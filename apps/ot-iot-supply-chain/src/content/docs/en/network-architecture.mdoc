@@ -1,0 +1,71 @@
+---
+slug: en/ot-iot-supply-chain/network-architecture
+title: OT Network Architecture and Segmentation
+description: "How operational technology networks are structured and protected: the Purdue model levels, IEC 62443 zones and conduits, the industrial DMZ, and why IT/OT convergence complicates segmentation."
+sidebar:
+  order: 6
+  label: Network Architecture
+---
+
+{% related-concepts title="Learning connections" %}
+- **Prerequisite:** the [Quick Dive](/ot-iot-supply-chain/en/ot-iot-supply-chain/quick-dive/) explains why segmentation is the backbone of OT security and how it differs from IT.
+- **Practice:** the [Security Checklist](/ot-iot-supply-chain/en/ot-iot-supply-chain/checklist/) turns segmentation into verifiable steps you can run against your OT network.
+- **Context:** [Network Segmentation and Firewalls](/cybersecurity/en/network/segmentation-and-firewalls/) covers the IT side of the same idea; this page covers the OT side.
+{% /related-concepts %}
+
+OT networks connect sensors and controllers to the physical processes they run. Because a compromise there can stop production or cause a hazard, OT networks are structured to contain damage: traffic is organised into levels and zones, and the paths between them are controlled. Two models dominate the conversation — the **Purdue model** for levels, and **IEC 62443 zones and conduits** for security boundaries.
+
+## The Purdue model
+
+The Purdue Enterprise Reference Architecture began in the early 1990s as a way to describe manufacturing data flow, not as a security standard. The security community later adopted its levels as a map for segmentation, because they separate the business world from the control world in a way that matches how OT actually works.
+
+| Level | Function | Typical systems |
+| --- | --- | --- |
+| **5 — Enterprise** | Corporate network | Email, corporate IT, internet, cloud business systems |
+| **4 — Site business** | Plant business logistics | ERP, production scheduling, plant business systems |
+| **3.5 — Industrial DMZ** | Buffer between IT and OT | Historians, jump servers, remote-access gateways |
+| **3 — Site operations** | Manufacturing operations | MES, batch and lab systems, site-wide operations |
+| **2 — Supervisory control** | Watch and direct a process | SCADA servers, HMIs, operator screens |
+| **1 — Basic control** | Control the process directly | PLCs, remote terminal units, packaged-machine controls |
+| **0 — The process** | The physical process itself | Sensors, actuators, motors, valves |
+
+Two things are worth being precise about. First, **Level 3.5 (the industrial DMZ) is not in the original model** — it was added because IT/OT convergence made a buffer essential. Second, the levels describe *where systems sit*, not *how secure they are*; the security comes from controlling what crosses between them.
+
+## Zones and conduits
+
+The Purdue levels tell you where an asset sits. **IEC 62443** tells you how to draw security boundaries around them, using two ideas:
+
+- A **zone** groups assets with similar security needs and consequences. A zone is not necessarily one Purdue level; a single process cell might span levels 0–2 and still be one zone.
+- A **conduit** is a controlled communication path between zones. Only the traffic the plant needs should pass, and it should be inspected and logged.
+
+Each zone is assigned a **target security level (SL-T)** based on risk, and the components inside it should have a **security capability level (SL-C)** that, combined with countermeasures, meets the target. The practical rule: draw zones from consequence, control every conduit, and verify the result — a certified component integrated into a flat network is still exposed.
+
+## The industrial DMZ
+
+The DMZ at Level 3.5 is where OT meets IT without merging. Data leaves the control network into the DMZ (for example, a replicated historian), and IT reads from there instead of reaching into OT directly. Remote vendor access is brokered through the DMZ too, so a support session never becomes a direct tunnel to a controller. The DMZ hosts should not initiate connections into OT zones.
+
+## Why convergence complicates this
+
+Cloud analytics, IIoT sensors and predictive-maintenance platforms pull data across levels that the model assumed would never talk. A sensor at Level 0 sending telemetry to a cloud service at Level 5 breaks the strict adjacent-level rule. The response is not to abandon the model but to treat it as a starting point:
+
+- Map every asset to a level, then to a zone, and document every flow that crosses levels.
+- Prefer controlled, inspected paths over direct connections; use the DMZ for data exchange.
+- Apply microsegmentation and identity-aware access where the rigid hierarchy no longer fits.
+- Re-review as vendors, cloud services and remote-access paths change — erosion is the norm.
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Treating VLANs as security boundaries; segmentation without controlled conduits and inspection is cosmetic.
+- Assuming the air gap is permanent while vendor access, maintenance laptops and data diodes erode it.
+- Letting remote-support tools create direct tunnels from IT into control levels.
+- Drawing one zone per Purdue level mechanically, instead of grouping by consequence.
+- Allowing cloud and IIoT flows to bypass the boundary entirely, undocumented.
+{% /warning-box %}
+
+## Further reading
+
+- [NIST SP 800-82 Rev. 3 — Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) — OT architectures and segmentation guidance.
+- [IEC 62443 series](https://syc-se.iec.ch/deliveries/cybersecurity-guidelines/security-standards-and-best-practices/iec-62443/) — zones, conduits and security levels for industrial automation and control systems.
+- [IoT & connected systems](/ot-iot-supply-chain/en/network/iot-security/) — the broader device and OT security guide.
+- [Safety vs. Security](/ot-iot-supply-chain/en/ot-iot-supply-chain/safety-vs-security/) — why OT change and segmentation must respect safety.
