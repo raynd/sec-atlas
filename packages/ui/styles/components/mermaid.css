@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	.sl-markdown-content pre.mermaid {
 		--diagram-background: var(--sa-surface-subtle);
 		--diagram-border: var(--sa-border);

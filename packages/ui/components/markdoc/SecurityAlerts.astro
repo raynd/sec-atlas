@@ -11,23 +11,23 @@ const { title, headingId } = Astro.props;
 
 const t = Astro.locals.t;
 const text = {
-	description: t('secatlas.alerts.description'),
-	fallback: t('secatlas.alerts.fallback'),
-	loading: t('secatlas.alerts.loading'),
-	error: t('secatlas.alerts.error'),
-	stale: t('secatlas.alerts.stale'),
-	snapshot: t('secatlas.alerts.snapshot'),
-	snapshotStale: t('secatlas.alerts.snapshotStale'),
-	checked: t('secatlas.alerts.checked'),
-	catalog: t('secatlas.alerts.catalog'),
-	added: t('secatlas.alerts.added'),
-	source: t('secatlas.alerts.source'),
+	description: t('skis.alerts.description'),
+	fallback: t('skis.alerts.fallback'),
+	loading: t('skis.alerts.loading'),
+	error: t('skis.alerts.error'),
+	stale: t('skis.alerts.stale'),
+	snapshot: t('skis.alerts.snapshot'),
+	snapshotStale: t('skis.alerts.snapshotStale'),
+	checked: t('skis.alerts.checked'),
+	catalog: t('skis.alerts.catalog'),
+	added: t('skis.alerts.added'),
+	source: t('skis.alerts.source'),
 };
 ---
 
 <div class="security-alerts" data-security-alerts data-loading={text.loading} data-error={text.error}
 	data-stale={text.stale} data-checked={text.checked} data-catalog={text.catalog} data-added={text.added}
-	data-snapshot={import.meta.env.PROD && process.env.SECATLAS_NODE !== 'true' ? text.snapshot : undefined}
+	data-snapshot={import.meta.env.PROD && process.env.SKIS_NODE !== 'true' ? text.snapshot : undefined}
 	data-snapshot-stale={text.snapshotStale}>
 	{title && (
 		<h2 id={headingId} class="home-section__title home-section__title--inset">

@@ -1,5 +1,5 @@
 {
-  "name": "@secatlas/content-tools",
+  "name": "@skis/content-tools",
   "private": true,
   "type": "module",
   "exports": {
@@ -12,8 +12,8 @@
     "@astrojs/markdoc": "^2.1.7",
     "@astrojs/starlight": "^0.43.3",
     "@astrojs/starlight-markdoc": "^0.7.0",
-    "@secatlas/config": "workspace:*",
-    "@secatlas/ui": "workspace:*",
+    "@skis/config": "workspace:*",
+    "@skis/ui": "workspace:*",
     "astro": "^7.5.2",
     "yaml": "2.9.1"
   }

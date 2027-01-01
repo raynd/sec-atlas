@@ -1,9 +1,9 @@
 services:
-  secatlas:
+  skis:
     build:
       context: .
     ports:
-      - "127.0.0.1:${SECATLAS_PORT:-4321}:4321"
+      - "127.0.0.1:${SKIS_PORT:-4321}:4321"
     healthcheck:
       test:
         - CMD

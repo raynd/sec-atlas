@@ -4,7 +4,7 @@ import { basename } from 'node:path';
 import markdoc from '@astrojs/markdoc';
 import node from '@astrojs/node';
 import starlight from '@astrojs/starlight';
-import { apps, origin } from '@secatlas/ui/navigation';
+import { apps, origin } from '@skis/ui/navigation';
 import { defineConfig, fontProviders } from 'astro/config';
 import mermaid from 'astro-mermaid';
 import { monoLisa } from './monolisa.mjs';
@@ -22,7 +22,7 @@ import { writeNotices } from './notices.mjs';
 function baseLocaleRedirect(base, locales) {
 	const localeKeys = new Set(Object.keys(locales));
 	return {
-		name: 'secatlas:base-locale-redirect',
+		name: 'skis:base-locale-redirect',
 		apply: 'serve',
 		// Run after Astro's plugins so our post-hook unshifts to the very front
 		// of the middleware stack — ahead of Astro's baseMiddleware, which would
@@ -79,7 +79,7 @@ export function siteConfig(id, sidebar, extraCss = []) {
 	const app = apps[id];
 	if (!app || basename(process.cwd()) !== id) throw new Error(`Wrong application root for ${id}`);
 	const portal = id === 'portal';
-	const standalone = portal && process.env.SECATLAS_NODE === 'true';
+	const standalone = portal && process.env.SKIS_NODE === 'true';
 	const { labels } = app;
 	return defineConfig({
 		site: origin,
@@ -101,7 +101,7 @@ export function siteConfig(id, sidebar, extraCss = []) {
 		},
 		adapter: standalone ? node({ mode: 'standalone' }) : undefined,
 		fonts: [
-			...(process.env.SECATLAS_MONOLISA === 'true' ? [monoLisa()] : []),
+			...(process.env.SKIS_MONOLISA === 'true' ? [monoLisa()] : []),
 			{
 				name: 'IBM Plex Sans',
 				cssVariable: '--sa-plex',
@@ -181,7 +181,7 @@ export function siteConfig(id, sidebar, extraCss = []) {
 		],
 		integrations: [
 			{
-				name: 'secatlas:font-licenses',
+				name: 'skis:font-licenses',
 				hooks: {
 					'astro:build:done': async ({ dir }) => {
 						await writeNotices(dir);
@@ -195,7 +195,7 @@ export function siteConfig(id, sidebar, extraCss = []) {
 				},
 			},
 			portal && {
-				name: 'secatlas:alerts',
+				name: 'skis:alerts',
 				hooks: {
 					'astro:config:setup': ({ command, injectRoute, updateConfig }) => {
 						// The dev server doesn't resolve public directory indexes like Pages does.
@@ -226,7 +226,7 @@ export function siteConfig(id, sidebar, extraCss = []) {
 				mermaidConfig: { securityLevel: 'strict', flowchart: { curve: 'basis' } },
 			}),
 			starlight({
-				title: portal ? app.name : { en: `SecAtlas · ${labels.en}`, de: `SecAtlas · ${labels.de}` },
+				title: portal ? app.name : { en: `SKIS · ${labels.en}`, de: `SKIS · ${labels.de}` },
 				description: portal
 					? 'A multilingual guide to the Security domain, its subdomains, and practical learning paths.'
 					: app.name,
@@ -236,12 +236,12 @@ export function siteConfig(id, sidebar, extraCss = []) {
 				locales: app.locales,
 				disable404Route: true,
 				head: [
-					{ tag: 'meta', attrs: { name: 'secatlas-palette', content: app.palette } },
+					{ tag: 'meta', attrs: { name: 'skis-palette', content: app.palette } },
 					{ tag: 'meta', attrs: { name: 'color-scheme', content: 'light dark' } },
 					{ tag: 'meta', attrs: { name: 'text-scale', content: 'scale' } },
 					{ tag: 'meta', attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' } },
 				],
-				customCss: ['@secatlas/ui/theme.css', ...extraCss],
+				customCss: ['@skis/ui/theme.css', ...extraCss],
 				expressiveCode: {
 					defaultProps: { wrap: true, overridesByLang: { text: { wrap: false } } },
 					styleOverrides: {
@@ -252,14 +252,14 @@ export function siteConfig(id, sidebar, extraCss = []) {
 					},
 				},
 				components: {
-					Head: '@secatlas/ui/components/Head.astro',
-					ContentPanel: '@secatlas/ui/components/ContentPanel.astro',
-					Hero: '@secatlas/ui/components/Hero.astro',
-					Header: '@secatlas/ui/components/Header.astro',
-					PageTitle: '@secatlas/ui/components/PageTitle.astro',
-					Footer: '@secatlas/ui/components/Footer.astro',
-					Sidebar: '@secatlas/ui/components/Sidebar.astro',
-					MarkdownContent: '@secatlas/ui/components/MarkdownContent.astro',
+					Head: '@skis/ui/components/Head.astro',
+					ContentPanel: '@skis/ui/components/ContentPanel.astro',
+					Hero: '@skis/ui/components/Hero.astro',
+					Header: '@skis/ui/components/Header.astro',
+					PageTitle: '@skis/ui/components/PageTitle.astro',
+					Footer: '@skis/ui/components/Footer.astro',
+					Sidebar: '@skis/ui/components/Sidebar.astro',
+					MarkdownContent: '@skis/ui/components/MarkdownContent.astro',
 				},
 				tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
 				sidebar,

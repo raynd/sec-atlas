@@ -1,4 +1,4 @@
-# SecAtlas third-party notices
+# SKIS third-party notices
 
 Use this document with the original notices in the distribution you received. Package
 versions are keyed to [pnpm-lock.yaml](pnpm-lock.yaml), not the ranges in `package.json`.
@@ -7,14 +7,14 @@ Presence in the lockfile is **not** evidence that a package runs in a browser.
 
 ## Scope of the project license
 
-The [MIT License](LICENSE), copyright (c) 2026 SecAtlas contributors, is the canonical
-license for original SecAtlas software and its associated software documentation. Keep that
+The [MIT License](LICENSE), copyright (c) 2026 SKIS contributors, is the canonical
+license for original SKIS software and its associated software documentation. Keep that
 notice and permission text with copies or substantial portions. It does not replace the
 licenses below or establish ownership of everything in the repository.
 
 | Material | What is established | Decision still needed |
 | --- | --- | --- |
-| Apps and workspace code | The seven apps and `@secatlas/config`, `@secatlas/content-tools` and `@secatlas/ui` are local workspace projects, not separately downloaded packages. | Check any imported material against its own terms. |
+| Apps and workspace code | The seven apps and `@skis/config`, `@skis/content-tools` and `@skis/ui` are local workspace projects, not separately downloaded packages. | Check any imported material against its own terms. |
 | Educational articles, translations, exercises and sample code | There is no separate collection-wide grant identifying which material is original or licensed for reuse. Links and citations are not permissions. | Maintainers must establish provenance, contributor rights and intended reuse terms for each category, including adaptations, before offering a blanket license. |
 | Diagrams, illustrations, visual design, name and marks | Mermaid renders the diagrams; its software license does not license their subject matter. No separate artwork or trademark grant was found. | Confirm authorship and terms for the diagram sources, blueprints, logo and favicon, and publish a branding policy. Do not assume permission to imply endorsement. |
 | External software, data, skills and fonts | The terms supplied by their respective authors apply. | Check the exact version, modifications and delivery method. MonoLisa needs separate confirmation. |
@@ -25,7 +25,7 @@ licenses below or establish ownership of everything in the repository.
 | --- | --- |
 | Source checkout | This file, the [project license](LICENSE) and the individual skill licenses below. A frozen install adds the original package files. |
 | Static app | At the app’s output root: `bundled-licenses.json` (Vite’s package records and available license texts), `third-party-notices.txt` (project license, this document and supplemental texts), `ibm-plex-sans-OFL.txt` and `fira-code-OFL.txt`. Retain all four. |
-| GitHub Pages | [Composition](scripts/compose-pages.py) preserves those files at `dist/pages/` for the portal and `dist/pages/<id>/` for each domain. For example, `/sec-atlas/cybersecurity/third-party-notices.txt`. |
+| GitHub Pages | [Composition](scripts/compose-pages.py) preserves those files at `dist/pages/` for the portal and `dist/pages/<id>/` for each domain. For example, `/skis/cybersecurity/third-party-notices.txt`. |
 | Standalone Node | The seven public mounts are under `dist/client/`; `dist/server/bundled-licenses.json` describes the server bundle. Keep the server records and installed runtime dependencies with their notices. |
 | Docker | The [runtime stage](Dockerfile) copies `dist`, `package.json` and the build’s **entire root `node_modules`**, not a production-only install. Even tools that never execute in production can be redistributed this way. See [container considerations](#automation-and-containers). |
 
@@ -34,7 +34,7 @@ The [shared config](packages/config/site.mjs) enables Vite’s license output. T
 discovery misses, including generated search and code assets and secondary notices. The
 JSON reflects bundled modules, **not** every generated file, dependency of a prebuilt
 binary or third-party right in an article. Paths in the distributed text refer to the
-[source repository](https://github.com/raynd/sec-atlas).
+[source repository](https://github.com/raynd/skis).
 
 ## Software
 
@@ -110,7 +110,7 @@ font software and observe any Reserved Font Name restrictions when modifying it.
 does not license the articles set in these fonts.
 
 The [shared head](packages/ui/components/Head.astro) preloads upright Plex. The
-`secatlas:font-licenses` integration in [site.mjs](packages/config/site.mjs) copies each
+`skis:font-licenses` integration in [site.mjs](packages/config/site.mjs) copies each
 installed Fontsource `LICENSE` at `astro:build:done`. The [Pages checker](scripts/check-pages-build.py)
 checks both files in **every** mount and checks local font URLs and the preload. This
 validates build output, not ownership or entitlement.
@@ -118,14 +118,14 @@ validates build output, not ownership or entitlement.
 ### MonoLisa
 
 MonoLisa is commercial. No font, commercial agreement or transferable rights are supplied
-by SecAtlas. The owner’s purchase does not establish the permitted uses for contributors,
+by SKIS. The owner’s purchase does not establish the permitted uses for contributors,
 forks, hosts or recipients. Consult the [vendor](https://www.monolisa.dev/license) and
 the actual agreement privately; the latter was not available for this audit.
 
 | Use | Boundary |
 | --- | --- |
 | Installed desktop font | A licensed reader’s browser can select an installed family. The default build does not serve that file. |
-| Local development or build | `SECATLAS_MONOLISA=true` enables **web embedding** of private upright and italic WOFF2 files. Even a local server can deliver them to another client. Verify permission first. |
+| Local development or build | `SKIS_MONOLISA=true` enables **web embedding** of private upright and italic WOFF2 files. Even a local server can deliver them to another client. Verify permission first. |
 | Deployed website | Obtain an appropriate webfont license covering the site, domains, hosting and method of delivery before enabling embedding. Desktop use is not enough. |
 | File redistribution | Do not commit, attach, sublicense or share the files on the strength of a desktop or web license alone. Confirm separate redistribution rights. |
 | Images and artifacts | Docker excludes the private input directory. That does not protect files already emitted into build results, archives, caches or other images. Keep the flag off and rebuild from clean inputs. |
@@ -185,7 +185,7 @@ license inferred from the current website’s source code.
 >
 > CWE™ is free to use by any organization or individual for any research, development, and/or commercial purposes, per these CWE Terms of Use. Accordingly, The MITRE Corporation hereby grants you a non-exclusive, royalty-free license to use CWE for research, development, and commercial purposes. Any copy you make for such purposes is authorized on the condition that you reproduce MITRE’s copyright designation and this license in any such copy. CWE is a trademark of The MITRE Corporation. Please contact cwe@mitre.org if you require further clarification on this issue.
 
-The four tracked SVG files are identical copies of the SecAtlas shield in the portal and
+The four tracked SVG files are identical copies of the SKIS shield in the portal and
 shared UI. [DomainScene](packages/ui/components/DomainScene.astro) draws inline SVG. No separate
 raster illustration collection, third-party template directory or downloaded icon pack was
 found. Shared components render [Starlight’s built-in icons](https://starlight.astro.build/reference/icons/).

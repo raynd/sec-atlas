@@ -1,1 +1,1 @@
-export { default } from '@secatlas/content-tools/markdoc';
+export { default } from '@skis/content-tools/markdoc';

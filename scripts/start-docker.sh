@@ -11,15 +11,15 @@ if [ "$#" -gt 1 ]; then
 	exit 2
 fi
 
-SECATLAS_PORT=${SECATLAS_PORT:-4321}
-case "$SECATLAS_PORT" in
-	*[!0-9]*|"") echo "SECATLAS_PORT must be a port number from 1 to 65535." >&2; exit 2 ;;
+SKIS_PORT=${SKIS_PORT:-4321}
+case "$SKIS_PORT" in
+	*[!0-9]*|"") echo "SKIS_PORT must be a port number from 1 to 65535." >&2; exit 2 ;;
 esac
-if [ "${#SECATLAS_PORT}" -gt 5 ] || [ "$SECATLAS_PORT" -lt 1 ] || [ "$SECATLAS_PORT" -gt 65535 ]; then
-	echo "SECATLAS_PORT must be a port number from 1 to 65535." >&2
+if [ "${#SKIS_PORT}" -gt 5 ] || [ "$SKIS_PORT" -lt 1 ] || [ "$SKIS_PORT" -gt 65535 ]; then
+	echo "SKIS_PORT must be a port number from 1 to 65535." >&2
 	exit 2
 fi
-export SECATLAS_PORT
+export SKIS_PORT
 
 if ! command -v docker >/dev/null 2>&1; then
 	echo "Docker is not installed or is not on PATH." >&2
@@ -35,11 +35,11 @@ if ! docker info >/dev/null 2>&1; then
 fi
 
 cd "$(dirname "$0")/.."
-echo "Building and starting SecAtlas; waiting for the server to become healthy..."
+echo "Building and starting SKIS; waiting for the server to become healthy..."
 docker compose up --detach --build --wait --wait-timeout 180
 
-url="http://127.0.0.1:$SECATLAS_PORT/"
-echo "SecAtlas is ready at $url"
+url="http://127.0.0.1:$SKIS_PORT/"
+echo "SKIS is ready at $url"
 if [ "$open_browser" = true ]; then
 	if [ "$(uname -s)" = Darwin ] && command -v open >/dev/null 2>&1; then
 		open "$url" || { echo "Could not open the browser; visit $url manually." >&2; exit 1; }

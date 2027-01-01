@@ -1,8 +1,8 @@
 import { globSync, readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sidebarSlugs } from '@secatlas/config/sidebar';
-import { apps, appUrl, locales } from '@secatlas/ui/navigation';
+import { sidebarSlugs } from '@skis/config/sidebar';
+import { apps, appUrl, locales } from '@skis/ui/navigation';
 import { z } from 'astro/zod';
 import { parse } from 'yaml';
 import { reviewSchema } from './review-schema.ts';

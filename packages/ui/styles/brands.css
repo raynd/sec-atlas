@@ -16,7 +16,7 @@
  * declarations and fall back to the default blue palette through the var()
  * fallbacks in tokens.css; --brand itself is plain oklch() and still applies.
  */
-@layer secatlas.tokens {
+@layer skis.tokens {
 	/* Default brand, used when no palette identifier is present. */
 	:root {
 		--brand: oklch(0.4949 0.1992 260.6);
@@ -25,27 +25,27 @@
 	/* Per-app brand colors. Each selector pairs the component hook with the
 	   page-level meta tag that site.mjs injects from the app registry. */
 	[data-palette="blue"],
-	:root:has(meta[name="secatlas-palette"][content="blue"]) {
+	:root:has(meta[name="skis-palette"][content="blue"]) {
 		--brand: oklch(0.49 0.195 260);
 	}
 	[data-palette="teal"],
-	:root:has(meta[name="secatlas-palette"][content="teal"]) {
+	:root:has(meta[name="skis-palette"][content="teal"]) {
 		--brand: oklch(0.47 0.11 192);
 	}
 	[data-palette="violet"],
-	:root:has(meta[name="secatlas-palette"][content="violet"]) {
+	:root:has(meta[name="skis-palette"][content="violet"]) {
 		--brand: oklch(0.51 0.248 296);
 	}
 	[data-palette="magenta"],
-	:root:has(meta[name="secatlas-palette"][content="magenta"]) {
+	:root:has(meta[name="skis-palette"][content="magenta"]) {
 		--brand: oklch(0.47 0.23 330);
 	}
 	[data-palette="ultramarine"],
-	:root:has(meta[name="secatlas-palette"][content="ultramarine"]) {
+	:root:has(meta[name="skis-palette"][content="ultramarine"]) {
 		--brand: oklch(0.43 0.23 273);
 	}
 	[data-palette="slate"],
-	:root:has(meta[name="secatlas-palette"][content="slate"]) {
+	:root:has(meta[name="skis-palette"][content="slate"]) {
 		--brand: oklch(0.45 0.012 260);
 	}
 
@@ -54,7 +54,7 @@
 	 * paper with near-black ink in light mode; dark mode keeps the
 	 * charcoal theme as-is.
 	 */
-	:root[data-theme="light"]:has(meta[name="secatlas-palette"][content="slate"]) {
+	:root[data-theme="light"]:has(meta[name="skis-palette"][content="slate"]) {
 		--sa-surface: oklch(0.94 0.004 260);
 		--sa-surface-subtle: oklch(0.9 0.006 260);
 		--sa-surface-raised: oklch(0.97 0.003 260);
@@ -63,11 +63,11 @@
 		--sa-text-secondary: oklch(0.4 0.01 260);
 	}
 	[data-palette="orange"],
-	:root:has(meta[name="secatlas-palette"][content="orange"]) {
+	:root:has(meta[name="skis-palette"][content="orange"]) {
 		--brand: oklch(0.714 0.18 47);
 	}
 	[data-palette="wine"],
-	:root:has(meta[name="secatlas-palette"][content="wine"]) {
+	:root:has(meta[name="skis-palette"][content="wine"]) {
 		--brand: oklch(0.5 0.186 356);
 	}
 

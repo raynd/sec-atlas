@@ -17,7 +17,7 @@ const supplements = [
 /** @param {URL} dir */
 export async function writeNotices(dir) {
 	const sections = [
-		'SecAtlas — paths in these notices are relative to https://github.com/raynd/sec-atlas',
+		'SKIS — paths in these notices are relative to https://github.com/raynd/skis',
 		await readFile(new URL('../../LICENSE', import.meta.url), 'utf8'),
 		await readFile(new URL('../../THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8'),
 	];

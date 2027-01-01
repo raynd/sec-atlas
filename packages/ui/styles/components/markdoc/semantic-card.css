@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	.panel {
 		--panel-ink: var(--sa-brand-primary);
 		--panel-surface: var(--sa-surface-subtle);

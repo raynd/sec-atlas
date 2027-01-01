@@ -15,7 +15,7 @@ const destinations = portal ? domains : [apps.portal];
 		{destinations.map((app) => (
 			<li class="sa-nav__item">
 				<a href={appUrl(app.id, locale, '', import.meta.env.DEV)}>
-					{portal ? app.labels[locale] : locale === 'de' ? 'SecAtlas-Portal' : 'SecAtlas portal'}
+					{portal ? app.labels[locale] : locale === 'de' ? 'SKIS-Portal' : 'SKIS portal'}
 				</a>
 			</li>
 		))}

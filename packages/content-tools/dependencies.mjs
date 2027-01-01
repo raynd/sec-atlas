@@ -1,6 +1,6 @@
 import { globSync, lstatSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { apps } from '@secatlas/ui/navigation';
+import { apps } from '@skis/ui/navigation';
 import { parse } from 'yaml';
 
 const read = (file) => readFileSync(file, 'utf8');

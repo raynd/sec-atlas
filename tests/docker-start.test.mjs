@@ -1,12 +1,12 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, chmodSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import test from 'node:test';
 
 function runLauncher(t, { args = [], port = '4321', mode = '' } = {}) {
-	const dir = mkdtempSync(join(tmpdir(), 'secatlas-launch-test-'));
+	const dir = mkdtempSync(join(tmpdir(), 'skis-launch-test-'));
 	t.after(() => rmSync(dir, { recursive: true, force: true }));
 	const log = join(dir, 'commands.log');
 	writeFileSync(log, '');
@@ -26,7 +26,13 @@ if [ "$MOCK_MODE" = up-fails ] && [ "\${2:-}" = up ]; then exit 1; fi
 	}
 	const result = spawnSync('/bin/sh', ['scripts/start-docker.sh', ...args], {
 		cwd: process.cwd(),
-		env: { ...process.env, PATH: `${dir}:/usr/bin:/bin`, SECATLAS_PORT: port, TEST_LOG: log, MOCK_MODE: mode },
+		env: {
+			...process.env,
+			PATH: `${dir}:/usr/bin:/bin`,
+			SKIS_PORT: port,
+			TEST_LOG: log,
+			MOCK_MODE: mode,
+		},
 		encoding: 'utf8',
 	});
 	return { ...result, commands: readFileSync(log, 'utf8') };

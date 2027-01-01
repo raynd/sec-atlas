@@ -9,8 +9,8 @@ const home = Astro.url.pathname === siteTitleHref;
 
 {!home && <Footer />}
 <footer class="sa-footer">
-	<nav class="sa-footer-resources" aria-label={locale === 'de' ? 'SecAtlas-Ressourcen' : 'SecAtlas resources'} data-pagefind-ignore>
-		<strong>SecAtlas</strong>
+	<nav class="sa-footer-resources" aria-label={locale === 'de' ? 'SKIS-Ressourcen' : 'SKIS resources'} data-pagefind-ignore>
+		<strong>SKIS</strong>
 		{apps.portal.topics.map(({ appId, paths, labels }) => (
 			<a href={appUrl(appId ?? 'portal', locale, paths[locale], import.meta.env.DEV)}>{labels[locale]}</a>
 		))}

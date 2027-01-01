@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	.review-status {
 		margin-block: var(--sa-space-5);
 		font: var(--sa-type-caption);

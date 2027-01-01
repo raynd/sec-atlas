@@ -7,7 +7,7 @@ backport policy. Include the affected tag or commit in your report, even for old
 
 ## Reporting a vulnerability
 
-Sign in to GitHub and use [Report a vulnerability](https://github.com/raynd/sec-atlas/security/advisories/new).
+Sign in to GitHub and use [Report a vulnerability](https://github.com/raynd/skis/security/advisories/new).
 Private vulnerability reporting was enabled when checked on 20 December 2026. Do not disclose
 sensitive details in public issues, pull requests or discussions. If the form is unavailable,
 there is no published alternative private address. A public request to restore the form should
@@ -33,6 +33,6 @@ We encourage good-faith security research within explicitly authorized boundarie
 
 ## Scope and limitations
 
-Reporting a vulnerability does not grant authorization to test SecAtlas deployments or third-party systems. Obtain permission from the relevant system owner before testing and respect the agreed scope.
+Reporting a vulnerability does not grant authorization to test SKIS deployments or third-party systems. Obtain permission from the relevant system owner before testing and respect the agreed scope.
 
-This policy is guidance, not a security certification, a guarantee that the software is safe, or a representation that SecAtlas is a formal vulnerability-response organization. Community behavior concerns are handled separately under the [Code of Conduct](CODE_OF_CONDUCT.md).
+This policy is guidance, not a security certification, a guarantee that the software is safe, or a representation that SKIS is a formal vulnerability-response organization. Community behavior concerns are handled separately under the [Code of Conduct](CODE_OF_CONDUCT.md).

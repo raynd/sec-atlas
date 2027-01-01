@@ -33,7 +33,7 @@ def mount(app, stage, index, seen):
             raise SystemExit(f"Missing build output: {source / name}")
     if not any((source / "_astro").glob("*.css")):
         raise SystemExit(f"Missing styles in {source}")
-    for name in ("client", "server", "api", "sec-atlas"):
+    for name in ("client", "server", "api", "skis"):
         if (source / name).exists():
             raise SystemExit(f"Unexpected non-static or wrapped output: {source / name}")
     if source.is_symlink() or any(path.is_symlink() for path in source.rglob("*")):
@@ -71,10 +71,10 @@ def compatibility_pages(stage):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(f"""<!doctype html><html lang="{lang}"><head>
 <meta charset="utf-8"><meta name="robots" content="noindex">
-<title>{title} | SecAtlas</title><link rel="canonical" href="{ORIGIN}{escape(new)}">
+<title>{title} | SKIS</title><link rel="canonical" href="{ORIGIN}{escape(new)}">
 <noscript><meta http-equiv="refresh" content="0;url={escape(new)}"></noscript>
 <script defer src="{BASE}legacy-redirect.js"></script></head>
-<body><main><a href="{escape(new)}">{title} — SecAtlas</a></main></body></html>
+<body><main><a href="{escape(new)}">{title} — SKIS</a></main></body></html>
 """, encoding="utf-8")
 
 

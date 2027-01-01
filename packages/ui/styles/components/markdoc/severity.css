@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	.sev {
 		display: inline-block;
 		padding: var(--sa-badge-padding-block) var(--sa-badge-padding-inline);

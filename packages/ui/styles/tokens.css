@@ -1,4 +1,4 @@
-@layer secatlas.tokens {
+@layer skis.tokens {
 	:root {
 		/* Primitives: values are shared by both themes and component aliases. */
 		--sa-blue-100: oklch(0.9532 0.0207 261.77);

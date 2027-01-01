@@ -1,4 +1,4 @@
-import { group } from '@secatlas/config/sidebar';
+import { group } from '@skis/config/sidebar';
 
 export const sidebar = [
 	group(

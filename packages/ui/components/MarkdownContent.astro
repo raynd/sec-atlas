@@ -76,9 +76,9 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
                         {section.kind === "introduction" && (
                             <>
                                 <p class="lede">{tagline}</p>
-                                <p class="home-intro">{t("secatlas.home.intro.text")}</p>
-                                <Aside type="caution" title={t("secatlas.home.caution.title")}>
-                                    {t("secatlas.home.caution.text")}
+                                <p class="home-intro">{t("skis.home.intro.text")}</p>
+                                <Aside type="caution" title={t("skis.home.caution.title")}>
+                                    {t("skis.home.caution.text")}
                                 </Aside>
                             </>
                         )}
@@ -114,7 +114,7 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
                                 <p class="explore-intro">
                                     {de ? (
                                         <>
-                                            SecAtlas ordnet Wissen unter der übergeordneten Domäne{" "}
+                                            SKIS ordnet Wissen unter der übergeordneten Domäne{" "}
                                             <strong>Sicherheit</strong> und ihren Teilbereichen ein.
                                             Cybersicherheit umfasst ausführliche technische,
                                             organisatorische, betriebliche und praxisorientierte
@@ -122,7 +122,7 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
                                         </>
                                     ) : (
                                         <>
-                                            SecAtlas organizes knowledge under its overarching{" "}
+                                            SKIS organizes knowledge under its overarching{" "}
                                             <strong>Security</strong> domain and its subdomains.
                                             Cybersecurity has detailed technical, organizational,
                                             operational, and practical learning material.
@@ -188,21 +188,21 @@ const cardedKinds = new Set(["heads-up", "explore", "glossary"]);
     aria-labelledby="graphic-viewer-title"
     closedby="any"
     data-graphic-viewer
-    data-enlarge-diagram={t("secatlas.graphic.enlargeDiagram")}
-    data-enlarge-image={t("secatlas.graphic.enlargeImage")}
+    data-enlarge-diagram={t("skis.graphic.enlargeDiagram")}
+    data-enlarge-image={t("skis.graphic.enlargeImage")}
 >
     <div class="graphic-viewer__header">
-        <h2 id="graphic-viewer-title">{t("secatlas.graphic.title")}</h2>
+        <h2 id="graphic-viewer-title">{t("skis.graphic.title")}</h2>
         <form method="dialog">
             <button class="graphic-viewer__close" type="submit" autofocus>
-                {t("secatlas.graphic.close")}
+                {t("skis.graphic.close")}
             </button>
         </form>
     </div>
     <div
         class="graphic-viewer__stage"
         role="region"
-        aria-label={t("secatlas.graphic.title")}
+        aria-label={t("skis.graphic.title")}
         tabindex="0"
         data-graphic-stage
     ></div>

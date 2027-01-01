@@ -26,12 +26,8 @@ if (['manifest', 'test'].includes(command)) {
 	};
 	if (!Object.hasOwn(commands, command)) throw new Error(`Unknown command: ${command}`);
 	for (const id of selected) {
-		execFileSync(
-			'pnpm',
-			['--filter', `@secatlas/${id}`, '--fail-if-no-match', ...commands[command]],
-			{
-				stdio: 'inherit',
-			},
-		);
+		execFileSync('pnpm', ['--filter', `@skis/${id}`, '--fail-if-no-match', ...commands[command]], {
+			stdio: 'inherit',
+		});
 	}
 }

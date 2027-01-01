@@ -5,7 +5,7 @@ interface Props {
 }
 
 const { level, label } = Astro.props;
-const text = label ?? Astro.locals.t(`secatlas.severity.${level}`);
+const text = label ?? Astro.locals.t(`skis.severity.${level}`);
 ---
 
 <span class:list={['sev', `sev--${level}`]}>{text}</span>

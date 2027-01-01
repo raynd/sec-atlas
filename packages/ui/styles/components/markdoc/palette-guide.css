@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	.swatches {
 		display: grid;
 		padding: 0;

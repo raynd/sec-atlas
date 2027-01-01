@@ -1,5 +1,5 @@
 export const origin = 'https://raynd.github.io';
-export const projectBase = process.env.SECATLAS_NODE === 'true' ? '/' : '/sec-atlas/';
+export const projectBase = process.env.SKIS_NODE === 'true' ? '/' : '/skis/';
 export const locales = {
 	en: { label: 'English', lang: 'en' },
 	de: { label: 'Deutsch', lang: 'de' },
@@ -33,7 +33,7 @@ export function registry(entries) {
 		}
 		if (
 			destination !== (id === 'portal' ? '' : `${id}/`) ||
-			[...Object.keys(locales), 'pagefind', 'api', 'sec-atlas', 'client', 'server', 'all'].includes(
+			[...Object.keys(locales), 'pagefind', 'api', 'skis', 'client', 'server', 'all'].includes(
 				id,
 			) ||
 			base !== projectBase + destination ||
@@ -110,7 +110,7 @@ export const learningPaths = topic('start/learning-path', 'Learning paths', 'Ler
 /** @type {Application[]} */
 const entries = [
 	{
-		...application('portal', 4322, 'SecAtlas', 'SecAtlas', false),
+		...application('portal', 4322, 'SKIS', 'SKIS', false),
 		palette: 'blue',
 		motif: 'atlas',
 		icon: 'public',

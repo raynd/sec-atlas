@@ -1,23 +1,23 @@
-# SecAtlas
+# SKIS
 
 [![License: Content CC BY-NC-SA 4.0](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0%20(content)-blue.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![License: Code MIT](https://img.shields.io/badge/license-MIT%20(code)-lightgrey.svg)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/raynd/sec-atlas/main.svg?date_format=short&style=flat-square)](https://github.com/raynd/sec-atlas/commits/main)
+[![Last commit](https://img.shields.io/github/last-commit/raynd/skis/main.svg?date_format=short&style=flat-square)](https://github.com/raynd/skis/commits/main)
 [![Node.js](https://img.shields.io/badge/Node.js-26-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![pnpm](https://img.shields.io/badge/pnpm-11.25-F69220.svg?logo=pnpm&logoColor=white)](https://pnpm.io/)
 
 **Security matters**. As the second level of [Maslow's hierarchy of needs](https://en.wikipedia.org/wiki/Maslow%27s_hierarchy_of_needs), safety is fundamental to every human. Security is what makes that safety possible — protecting human life first, and with it digital infrastructure, industrial resilience, governance, social cohesion, and public operations, since human life is woven through all of them.
 
-SecAtlas aims to provide an interdisciplinary security knowledge base that connects these domains, offers structured learning resources, and makes complex security topics accessible through a unified portal.
+SKIS aims to provide an interdisciplinary security knowledge base that connects these domains, offers structured learning resources, and makes complex security topics accessible through a unified portal.
 
 
-**Explore SecAtlas:** [Open the Portal](https://raynd.github.io/sec-atlas/)
+**Explore SKIS:** [Open the Portal](https://raynd.github.io/skis/)
 
 ---
 
 ## Table of contents
 
-- [Why SecAtlas exists](#why-secatlas-exists)
+- [Why SKIS exists](#why-skis-exists)
 - [Applications and security domains](#applications-and-security-domains)
   - [Application structure](#application-structure)
   - [Portal](#portal)
@@ -52,28 +52,28 @@ SecAtlas aims to provide an interdisciplinary security knowledge base that conne
 
 ---
 
-## Why SecAtlas exists
+## Why SKIS exists
 
 Security is often approached in isolated disciplines. Cybersecurity, governance, physical security, personnel security, operational technology and strategic security are frequently treated as separate subjects, even though real-world security challenges rarely respect these boundaries.
 
-SecAtlas aims to connect these perspectives.
+SKIS aims to connect these perspectives.
 
 The project provides a structured knowledge base for understanding security as an interconnected discipline. It combines foundational concepts, practical guidance, technical explanations, standards, regulatory context and real-world examples.
 
 The goal is to make security knowledge easier to discover, understand, maintain and apply.
 
-SecAtlas is intended for security professionals, students, researchers, developers, decision-makers and anyone interested in understanding security beyond individual technical disciplines.
+SKIS is intended for security professionals, students, researchers, developers, decision-makers and anyone interested in understanding security beyond individual technical disciplines.
 
 ## Applications and security domains
 
-SecAtlas consists of eight independent applications within one monorepo.
+SKIS consists of eight independent applications within one monorepo.
 
 The applications share a common technical foundation and design system but maintain their own content, navigation and build configuration.
 
 ### Application structure
 
 ```text
-SecAtlas
+SKIS
 │
 ├── Portal
 │   └── Main entry point and cross-domain navigation
@@ -92,24 +92,24 @@ SecAtlas
 
 ### Portal
 
-The Portal is the main application and central entry point to SecAtlas.
+The Portal is the main application and central entry point to SKIS.
 
 It provides orientation across the knowledge base and connects the individual security-domain applications.
 
-[Open the Portal](https://raynd.github.io/sec-atlas/)
+[Open the Portal](https://raynd.github.io/skis/)
 
 ### Security domains
 
-The six security domains represent the main subject areas of SecAtlas. Each domain is maintained as an independent application with its own documentation structure and navigation.
+The six security domains represent the main subject areas of SKIS. Each domain is maintained as an independent application with its own documentation structure and navigation.
 
 | Domain | Focus | Application |
 |---|---|---|
-| Cybersecurity | Information security, networks, systems, applications and digital threats | [Explore](https://raynd.github.io/sec-atlas/cybersecurity/en/) |
-| Governance | Security governance, risk management, compliance and organizational controls | [Explore](https://raynd.github.io/sec-atlas/governance/en/) |
-| Physical Security | Physical protection, facilities, infrastructure and environmental security | [Explore](https://raynd.github.io/sec-atlas/physical-security/en/) |
-| Personnel Security | Human factors, insider threats, awareness and personnel-related risks | [Explore](https://raynd.github.io/sec-atlas/personnel-security/en/) |
-| OT, IoT and Supply Chains | Operational technology, connected devices, industrial environments and supply-chain security | [Explore](https://raynd.github.io/sec-atlas/ot-iot-supply-chain/en/) |
-| Strategic Security | Strategic risk, resilience, geopolitical developments and security planning | [Explore](https://raynd.github.io/sec-atlas/strategic-security/en/) |
+| Cybersecurity | Information security, networks, systems, applications and digital threats | [Explore](https://raynd.github.io/skis/cybersecurity/en/) |
+| Governance | Security governance, risk management, compliance and organizational controls | [Explore](https://raynd.github.io/skis/governance/en/) |
+| Physical Security | Physical protection, facilities, infrastructure and environmental security | [Explore](https://raynd.github.io/skis/physical-security/en/) |
+| Personnel Security | Human factors, insider threats, awareness and personnel-related risks | [Explore](https://raynd.github.io/skis/personnel-security/en/) |
+| OT, IoT and Supply Chains | Operational technology, connected devices, industrial environments and supply-chain security | [Explore](https://raynd.github.io/skis/ot-iot-supply-chain/en/) |
+| Strategic Security | Strategic risk, resilience, geopolitical developments and security planning | [Explore](https://raynd.github.io/skis/strategic-security/en/) |
 
 ### Incident Archive
 
@@ -117,13 +117,13 @@ The Incident Archive is a separate application. It collects and organizes docume
 
 Incidents can provide useful context for multiple security domains, helping readers connect theoretical concepts with practical events.
 
-[Explore the Incident Archive](https://raynd.github.io/sec-atlas/incident-archive/en/)
+[Explore the Incident Archive](https://raynd.github.io/skis/incident-archive/en/)
 
 ---
 
 ## Use the material responsibly
 
-SecAtlas is an educational and informational knowledge resource.
+SKIS is an educational and informational knowledge resource.
 
 The content is intended to support understanding, research and professional development. It does not replace professional advice, formal risk assessments, legal counsel, organizational policies or applicable regulatory requirements.
 
@@ -135,7 +135,7 @@ Where possible, content references authoritative sources, standards, regulations
 
 ## Developer and contributor guide
 
-SecAtlas is an eight-application monorepo built around Astro, Starlight, Markdoc and pnpm workspaces.
+SKIS is an eight-application monorepo built around Astro, Starlight, Markdoc and pnpm workspaces.
 
 Each application can be developed and built independently. Shared packages provide common components, styles, configuration and content tooling.
 
@@ -155,7 +155,7 @@ Each application can be developed and built independently. Shared packages provi
 ### Repository structure
 
 ```text
-sec-atlas/
+skis/
 ├── apps/
 │   ├── portal/
 │   ├── cybersecurity/
@@ -290,8 +290,8 @@ Install the following tools:
 Clone the repository:
 
 ```bash
-git clone https://github.com/raynd/sec-atlas.git
-cd sec-atlas
+git clone https://github.com/raynd/skis.git
+cd skis
 ```
 
 Install dependencies:
@@ -419,7 +419,7 @@ For UI or application changes, inspect affected pages in both languages and them
 
 ## Deployment
 
-SecAtlas is deployed as a combined static website through GitHub Pages.
+SKIS is deployed as a combined static website through GitHub Pages.
 
 The deployment process consists of two main stages:
 
@@ -445,7 +445,7 @@ The deployment process consists of two main stages:
 The resulting website is published under:
 
 ```text
-/sec-atlas/
+/skis/
 ```
 
 The Portal occupies the root of the deployment path. Each specialist application is mounted under its own application prefix.
@@ -454,7 +454,7 @@ GitHub Actions validates and deploys the combined artifact.
 
 ### Standalone Node.js server
 
-For self-hosting outside GitHub Pages, SecAtlas can run as a single Node.js server:
+For self-hosting outside GitHub Pages, SKIS can run as a single Node.js server:
 
 ```bash
 pnpm build:node
@@ -480,10 +480,10 @@ This builds the image from source, starts the service, waits for its health chec
 pnpm docker:start --no-open
 ```
 
-Set `SECATLAS_PORT` to publish on a different host port (the default is 4321):
+Set `SKIS_PORT` to publish on a different host port (the default is 4321):
 
 ```bash
-SECATLAS_PORT=8080 pnpm docker:start --no-open
+SKIS_PORT=8080 pnpm docker:start --no-open
 ```
 
 Stop the service with `pnpm docker:stop`. The container is a Node deployment served at `/`, not the GitHub Pages artifact.
@@ -494,7 +494,7 @@ Stop the service with `pnpm docker:stop`. The container is a Node deployment ser
 
 Contributions are welcome.
 
-SecAtlas is an evolving knowledge base. Improvements to technical accuracy, documentation, translations, navigation, accessibility and application functionality are valuable.
+SKIS is an evolving knowledge base. Improvements to technical accuracy, documentation, translations, navigation, accessibility and application functionality are valuable.
 
 ### Contribution workflow
 
@@ -563,4 +563,4 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for additional information.
 
 ---
 
-**SecAtlas – Connecting security knowledge across disciplines.**
+**SKIS – Connecting security knowledge across disciplines.**

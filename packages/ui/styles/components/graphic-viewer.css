@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	.graphic-viewer__trigger,
 	.graphic-viewer__close {
 		padding: var(--sa-space-2) var(--sa-space-3);

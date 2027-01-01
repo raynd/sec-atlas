@@ -167,8 +167,8 @@ export const homeSections = [
 	{
 		id: 'explore',
 		kind: 'explore',
-		title: { en: 'Explore SecAtlas', de: 'SecAtlas entdecken' },
-		anchor: { en: 'explore-secatlas', de: 'secatlas-entdecken' },
+		title: { en: 'Explore SKIS', de: 'SKIS entdecken' },
+		anchor: { en: 'explore-skis', de: 'skis-entdecken' },
 	},
 	{
 		id: 'glossary',

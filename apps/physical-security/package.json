@@ -1,5 +1,5 @@
 {
-  "name": "@secatlas/physical-security",
+  "name": "@skis/physical-security",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,9 +10,9 @@
     "@astrojs/markdoc": "^2.1.7",
     "@astrojs/starlight": "^0.43.3",
     "@astrojs/starlight-markdoc": "^0.7.0",
-    "@secatlas/config": "workspace:*",
-    "@secatlas/content-tools": "workspace:*",
-    "@secatlas/ui": "workspace:*",
+    "@skis/config": "workspace:*",
+    "@skis/content-tools": "workspace:*",
+    "@skis/ui": "workspace:*",
     "astro": "^7.5.2",
     "sharp": "^0.35.3"
   }

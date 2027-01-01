@@ -15,10 +15,10 @@ const formattedDate = review
 	<p class:list={['review-status__badge', { 'review-status__badge--reviewed': review }]}>
 		<Icon name={review ? 'verified_user' : 'rate_review'} size="0.9em" />
 		{review ? (
-			<span>{t('secatlas.review.reviewed')} <time datetime={review.date}>{formattedDate}</time> {t('secatlas.review.by')} {review.reviewer}</span>
+			<span>{t('skis.review.reviewed')} <time datetime={review.date}>{formattedDate}</time> {t('skis.review.by')} {review.reviewer}</span>
 		) : (
-			<span>{t('secatlas.review.unreviewed')}</span>
+			<span>{t('skis.review.unreviewed')}</span>
 		)}
 	</p>
-	{review && <p class="review-status__note">{t('secatlas.review.note')}</p>}
+	{review && <p class="review-status__note">{t('skis.review.note')}</p>}
 </div>

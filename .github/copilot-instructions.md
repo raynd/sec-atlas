@@ -1,4 +1,4 @@
-# SecAtlas project guidance
+# SKIS project guidance
 
 - Use pnpm and Astro Starlight. Keep localized pages aligned by slug and update
   the owning application's `apps/<id>/sidebar.mjs` when adding a sidebar page.

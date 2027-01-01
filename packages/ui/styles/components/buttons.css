@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	/*
 	 * The shared button system. Every variant composes the same skeleton and
 	 * only swaps the three local surface properties, so a new variant is three

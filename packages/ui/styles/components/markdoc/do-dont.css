@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	.comparison {
 		display: grid;
 		gap: var(--sa-space-3);

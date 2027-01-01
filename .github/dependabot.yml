@@ -1,4 +1,4 @@
-# Dependabot configuration for SecAtlas.
+# Dependabot configuration for SKIS.
 #
 # Commit messages use Conventional Commits (chore(deps): ...) so pull requests
 # pass the commitlint title check in .github/workflows/pull-request.yml and are

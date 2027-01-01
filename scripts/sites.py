@@ -9,7 +9,7 @@ manifest = json.loads(subprocess.check_output(["node", "scripts/apps.mjs", "mani
 ORIGIN = manifest["origin"]
 BASE = manifest["projectBase"]
 APPS = {app["id"]: app for app in manifest["applications"]}
-NODE = os.environ.get("SECATLAS_NODE") == "true"
+NODE = os.environ.get("SKIS_NODE") == "true"
 ROOT = Path("dist/client" if NODE else "dist/pages").absolute()
 if ROOT.is_symlink() or ROOT.parent.is_symlink():
     raise SystemExit(f"Refusing symlinked output: {ROOT}")

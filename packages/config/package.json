@@ -1,5 +1,5 @@
 {
-  "name": "@secatlas/config",
+  "name": "@skis/config",
   "private": true,
   "type": "module",
   "exports": {
@@ -13,7 +13,7 @@
     "@fontsource-variable/fira-code": "5.3.1",
     "@fontsource-variable/ibm-plex-sans": "5.3.1",
     "@fontsource-variable/material-symbols-outlined": "6.0.0",
-    "@secatlas/ui": "workspace:*",
+    "@skis/ui": "workspace:*",
     "astro": "^7.5.2",
     "astro-mermaid": "^2.2.2",
     "fontkitten": "1.0.3",

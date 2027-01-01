@@ -1,5 +1,5 @@
 ---
-title: SecAtlas design system
+title: SKIS design system
 description: Choose a semantic component, compare the seven application palettes and write accessible Markdoc.
 sidebar:
   label: Design system
@@ -9,7 +9,7 @@ Use the application colour to answer **where am I?** Use words and icons to answ
 
 ## Identity and themes
 
-The header identifies the current application. Its title opens the local overview. **Back to SecAtlas Portal** keeps the language, even on a small screen. Search stays within the application. Use the theme selector to compare the same examples in light, dark and system modes.
+The header identifies the current application. Its title opens the local overview. **Back to SKIS Portal** keeps the language, even on a small screen. Search stays within the application. Use the theme selector to compare the same examples in light, dark and system modes.
 
 Each swatch previews its **light / dark** primary colours. The application registry selects a palette identifier; the shared CSS tokens provide the colour values.
 
@@ -44,7 +44,7 @@ IBM Plex Sans carries the reading voice and the controls. The first paragraph in
 | Landing title, section, card | `display-xl`, `display-l`, `display-m` scale with the viewport. Use them on landing pages, not to skip a heading level. |
 | Article | Use headings in order. Paragraphs use `body-lg` at 1.0625rem with 1.65 line height; panels use `body` at 1rem. |
 | Navigation and notes | Medium weight marks a navigation level. Use slightly condensed Plex for short labels, badges and dates only. |
-| Technical text | Code roles prefer MonoLisa, then Fira Code. To embed the licensed font, place its normal and italic variable WOFF2 faces at `packages/ui/fonts/monolisa/normal.woff2` and `italic.woff2` and set `SECATLAS_MONOLISA=true`; otherwise the existing fallback remains. Use backticks for exact strings, not for general emphasis. |
+| Technical text | Code roles prefer MonoLisa, then Fira Code. To embed the licensed font, place its normal and italic variable WOFF2 faces at `packages/ui/fonts/monolisa/normal.woff2` and `italic.woff2` and set `SKIS_MONOLISA=true`; otherwise the existing fallback remains. Use backticks for exact strings, not for general emphasis. |
 
 Example: In `GET /reports/{id}`, replace *`id`* with the report identifier. Italic code marks the placeholder, not the entire command. Use a fenced block with a language tag for multiline examples. Keep sample values easy to copy.
 

@@ -1,6 +1,6 @@
 ---
-name: secatlas-security-content
-description: Write or revise multilingual SecAtlas cybersecurity learning content.
+name: skis-security-content
+description: Write or revise multilingual SKIS cybersecurity learning content.
 ---
 
 # Security content

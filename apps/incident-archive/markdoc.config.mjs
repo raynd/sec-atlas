@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { component, defineMarkdocConfig } from '@astrojs/markdoc/config';
-import shared from '@secatlas/content-tools/markdoc';
+import shared from '@skis/content-tools/markdoc';
 
 const appComponent = (name) =>
 	fileURLToPath(new URL(`./src/components/${name}.astro`, import.meta.url));

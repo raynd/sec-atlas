@@ -4,7 +4,7 @@
   "bump-minor-pre-major": true,
   "packages": {
     ".": {
-      "package-name": "sec-atlas"
+      "package-name": "skis"
     }
   }
 }

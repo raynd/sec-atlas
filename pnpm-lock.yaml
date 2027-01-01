@@ -70,13 +70,13 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@secatlas/content-tools':
+      '@skis/content-tools':
         specifier: workspace:*
         version: link:../../packages/content-tools
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       astro:
@@ -97,13 +97,13 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@secatlas/content-tools':
+      '@skis/content-tools':
         specifier: workspace:*
         version: link:../../packages/content-tools
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       astro:
@@ -124,13 +124,13 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@secatlas/content-tools':
+      '@skis/content-tools':
         specifier: workspace:*
         version: link:../../packages/content-tools
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       astro:
@@ -151,13 +151,13 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@secatlas/content-tools':
+      '@skis/content-tools':
         specifier: workspace:*
         version: link:../../packages/content-tools
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       astro:
@@ -178,13 +178,13 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@secatlas/content-tools':
+      '@skis/content-tools':
         specifier: workspace:*
         version: link:../../packages/content-tools
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       astro:
@@ -205,13 +205,13 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@secatlas/content-tools':
+      '@skis/content-tools':
         specifier: workspace:*
         version: link:../../packages/content-tools
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       astro:
@@ -232,13 +232,13 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@secatlas/content-tools':
+      '@skis/content-tools':
         specifier: workspace:*
         version: link:../../packages/content-tools
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       astro:
@@ -259,13 +259,13 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../../packages/config
-      '@secatlas/content-tools':
+      '@skis/content-tools':
         specifier: workspace:*
         version: link:../../packages/content-tools
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       astro:
@@ -295,7 +295,7 @@ importers:
       '@fontsource-variable/material-symbols-outlined':
         specifier: 6.0.0
         version: 6.0.0
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../ui
       astro:
@@ -326,10 +326,10 @@ importers:
       '@astrojs/starlight-markdoc':
         specifier: ^0.7.0
         version: 0.7.0(@astrojs/markdoc@2.1.7(@types/react@19.3.3)(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))(@astrojs/starlight@0.43.3(astro@7.5.2(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(typescript@6.0.3))
-      '@secatlas/config':
+      '@skis/config':
         specifier: workspace:*
         version: link:../config
-      '@secatlas/ui':
+      '@skis/ui':
         specifier: workspace:*
         version: link:../ui
       astro:

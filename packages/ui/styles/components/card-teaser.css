@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	/*
 	 * Light card system: a full surface from the card-surface tiers, a hairline
 	 * border and rounded corners (the radius comes from the geometry layer).

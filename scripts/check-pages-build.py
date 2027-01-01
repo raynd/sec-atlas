@@ -343,7 +343,7 @@ def check_workspace():
         expected.add(root / "index.html")
         # Starlight emits a /default/ bounce for cached pre-migration 301s.
         expected.add(root / "default" / "index.html")
-        for name in ("client", "server", "api", "sec-atlas"):
+        for name in ("client", "server", "api", "skis"):
             if (root / name).exists():
                 errors.append(f"{root}: unexpected output directory: {name}")
         check_redirect(root / "index.html", app["base"] + "en/")

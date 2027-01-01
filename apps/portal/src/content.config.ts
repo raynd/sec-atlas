@@ -1,1 +1,1 @@
-export { collections } from '@secatlas/content-tools/collections';
+export { collections } from '@skis/content-tools/collections';

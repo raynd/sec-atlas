@@ -1,3 +1,3 @@
-# SecAtlas agent instructions
+# SKIS agent instructions
 
 @.github/copilot-instructions.md

@@ -75,8 +75,8 @@ try {
 		for (const [locale, { lang }] of Object.entries(app.locales)) {
 			await checkSearch(app, locale, lang);
 		}
-		const missing = await get(`${app.base}not-a-secatlas-page/`, 404);
-		assert.ok(missing.includes('404 — SecAtlas'), `Unexpected 404 for ${app.id}`);
+		const missing = await get(`${app.base}not-a-skis-page/`, 404);
+		assert.ok(missing.includes('404 — SKIS'), `Unexpected 404 for ${app.id}`);
 	}
 	if (existsSync('dist/pages/security-alerts.json')) {
 		JSON.parse(await get(`${projectBase}security-alerts.json`));

@@ -1,9 +1,9 @@
-# Contributing to SecAtlas
+# Contributing to SKIS
 
 Start with the [Code of Conduct](CODE_OF_CONDUCT.md). Use the [private reporting process](SECURITY.md)
 for suspected vulnerabilities, not an issue or a public pull request. For a factual correction,
 include the page URL, language, proposed wording and primary source. Discuss substantial changes
-in an [issue](https://github.com/raynd/sec-atlas/issues) before starting work.
+in an [issue](https://github.com/raynd/skis/issues) before starting work.
 
 ## Edit an article
 

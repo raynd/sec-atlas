@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	/*
 	 * Starlight pads <main> with `0 0 3vh 0`, which lifts the bottom-aligned
 	 * footer 3vh off the viewport bottom. Zero the property (its only consumer

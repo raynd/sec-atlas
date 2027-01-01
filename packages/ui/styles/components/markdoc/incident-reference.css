@@ -1,4 +1,4 @@
-@layer secatlas.components {
+@layer skis.components {
 	[data-pattern="incident-reference"] dl {
 		display: grid;
 		grid-template-columns: fit-content(42%) minmax(0, 1fr);

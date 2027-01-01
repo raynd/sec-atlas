@@ -146,7 +146,7 @@ test('legacy pages redirect to canonical pages and retain query strings and frag
 			assert.equal(href, `../../${newRoute}/`);
 			assert.match(html, /<noscript><meta http-equiv="refresh"/);
 			assert.match(html, /src="\.\.\/\.\.\/\.\.\/legacy-redirect\.js"/);
-			for (const base of ['', '/sec-atlas']) {
+			for (const base of ['', '/skis']) {
 				for (const [fragment, expected] of [
 					['#purpose-and-scope', '#purpose-and-scope'],
 					['#security-and-safety', '#safety-and-security'],

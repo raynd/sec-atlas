@@ -1,4 +1,4 @@
-@layer geometry, starlight, secatlas.tokens, secatlas.base, secatlas.components;
+@layer geometry, starlight, skis.tokens, skis.base, skis.components;
 
 @import "./tokens.css";
 @import "./brands.css";
@@ -66,7 +66,7 @@
 	}
 }
 
-@layer secatlas.base {
+@layer skis.base {
 	:root {
 		accent-color: var(--sa-brand-accent);
 		scrollbar-color: var(--sa-scrollbar-thumb) var(--sa-surface-subtle);

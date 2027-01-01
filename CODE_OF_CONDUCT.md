@@ -1,6 +1,6 @@
 # Code of Conduct
 
-SecAtlas welcomes people who want to learn, ask questions, share research, improve documentation or contribute code. Everyone, including maintainers, is expected to help make participation respectful and constructive, regardless of experience, background, identity or area of expertise.
+SKIS welcomes people who want to learn, ask questions, share research, improve documentation or contribute code. Everyone, including maintainers, is expected to help make participation respectful and constructive, regardless of experience, background, identity or area of expertise.
 
 ## How we participate
 
@@ -31,7 +31,7 @@ Behavior that undermines participation includes:
 
 ## Scope and moderation
 
-This code applies in SecAtlas project spaces, including issues, pull requests, discussions and other contribution channels, and when someone officially represents the project. Maintainers are responsible for applying it fairly and may remove or restrict contributions or participation when necessary to protect the community.
+This code applies in SKIS project spaces, including issues, pull requests, discussions and other contribution channels, and when someone officially represents the project. Maintainers are responsible for applying it fairly and may remove or restrict contributions or participation when necessary to protect the community.
 
 Depending on the circumstances, maintainers may clarify expectations, issue a formal warning, temporarily restrict or remove someone from a discussion, or temporarily or permanently exclude someone from project participation. Serious or repeated conduct can warrant stronger action without passing through every step. Maintainers will consider context, available information and participant safety, and communicate decisions when appropriate.
 
@@ -55,4 +55,4 @@ A person affected by an enforcement decision may request reconsideration, provid
 
 This code draws on the [Contributor Covenant, version 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)
 by the Contributor Covenant community ([CC BY 4.0 at the 2.1 revision](https://github.com/ethicalsource/contributor_covenant/blob/b279b64a8a749b1bea2dda7d316d3a495a597b3e/LICENSE.md)).
-SecAtlas adds security responsibilities and adapts the moderation, reporting and reconsideration guidance.
+SKIS adds security responsibilities and adapts the moderation, reporting and reconsideration guidance.
