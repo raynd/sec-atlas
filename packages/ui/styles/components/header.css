@@ -78,6 +78,9 @@
 	}
 	.sa-header .identity a:hover {
 		color: var(--sa-brand-primary-hover);
+	}
+	/* The label carries the hover underline; the icon stays clean. */
+	.sa-header .identity a:hover span:not(.sa-icon) {
 		text-decoration: underline;
 	}
 	.sa-header .preferences {

@@ -76,6 +76,7 @@
 		font: var(--sa-type-button);
 		color: var(--sa-hero-ink);
 		text-underline-offset: var(--sa-space-1);
+		text-decoration: none;
 	}
 	/* The primary action is a ghost button: no resting chrome, brand ink, a
 	   brand tint on hover — the shared ghost recipe from buttons.css. */
@@ -84,14 +85,18 @@
 		border-radius: var(--sa-radius-button);
 		background: transparent;
 		color: var(--sa-interactive-primary);
-		text-decoration: none;
 	}
 	.atlas-hero .actions a:first-child:hover {
 		background: var(--sa-brand-subtle);
 		color: var(--sa-interactive-primary);
 	}
+	/* The secondary action is a text link: the label carries the hover
+	   underline; the icon stays clean. */
 	.atlas-hero .actions a:not(:first-child):hover {
 		color: var(--sa-hero-line);
+	}
+	.atlas-hero .actions a:not(:first-child):hover span:not(.sa-icon) {
+		text-decoration: underline;
 	}
 	.atlas-hero .scene {
 		justify-self: center;

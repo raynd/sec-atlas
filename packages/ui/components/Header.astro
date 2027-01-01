@@ -23,10 +23,10 @@ const locale = localeKey(Astro.locals.starlightRoute.locale);
 	) : (
 		<div class="identity">
 			<img src={logo.src} width="32" height="32" alt="" />
-			<a class="domain" href={siteTitleHref}>{app.labels[locale]}</a>
+			<a class="domain" href={siteTitleHref}><span>{app.labels[locale]}</span></a>
 			<a class="portal" data-portal-return href={appUrl('portal', locale, '', import.meta.env.DEV)}>
 				<Icon name="arrow_back" />
-				{locale === 'de' ? 'Zurück zum SKIS-Portal' : 'Back to SKIS Portal'}
+				<span>{locale === 'de' ? 'Zurück zum SKIS-Portal' : 'Back to SKIS Portal'}</span>
 			</a>
 		</div>
 	)}

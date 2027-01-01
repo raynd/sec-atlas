@@ -162,12 +162,13 @@
 		border-block-end: var(--sa-hairline);
 	}
 
-	.card-teaser .quicklinks a:hover {
-		text-decoration: underline;
-		text-underline-offset: var(--sa-space-1);
-	}
-
 	.card-teaser .sources a:hover {
 		color: var(--teaser-ink);
+	}
+
+	/* The label carries the hover underline; the icon stays clean. */
+	.card-teaser .quicklinks a:hover span:not(.sa-icon) {
+		text-decoration: underline;
+		text-underline-offset: var(--sa-space-1);
 	}
 }

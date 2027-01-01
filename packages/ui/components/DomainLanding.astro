@@ -15,7 +15,7 @@ const de = locale === 'de';
 				<a class="sa-card" href={appUrl(app.id, locale, paths[locale], import.meta.env.DEV)}>
 					<span class="index" aria-hidden="true" data-pagefind-ignore>{String(index + 1).padStart(2, '0')}</span>
 					<span class="topic">
-						{labels[locale]}
+						<span>{labels[locale]}</span>
 						{index === 0 && app.featureQuestion && <small>{app.featureQuestion[locale]}</small>}
 					</span>
 					<Icon name="arrow_forward" />
@@ -45,7 +45,7 @@ const de = locale === 'de';
 				<a class="sa-card" href={appUrl(id, locale, '', import.meta.env.DEV)}
 					data-palette={apps[id].palette}>
 					<Icon name={apps[id].icon} />
-					{apps[id].labels[locale]}
+					<span>{apps[id].labels[locale]}</span>
 					<Icon name="arrow_forward" />
 				</a>
 			))}

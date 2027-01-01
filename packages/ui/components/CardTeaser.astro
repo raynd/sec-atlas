@@ -38,7 +38,7 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 			{app.topics.map(({ paths, labels }) => (
 				<li>
 					<a href={href(paths[locale])}>
-						{labels[locale]}
+						<span>{labels[locale]}</span>
 						<Icon name="arrow_forward" />
 					</a>
 				</li>

@@ -29,7 +29,7 @@ const actions: Action[] = portal ? hero.actions : [
 				{!portal && <p class="lede">{app.description?.[language]}</p>}
 				<div class="actions">
 					{actions.map(({ link, text }) => (
-						<a href={link}>{text}<Icon name={portal ? 'arrow_forward' : 'arrow_downward'} /></a>
+						<a href={link}><span>{text}</span><Icon name={portal ? 'arrow_forward' : 'arrow_downward'} /></a>
 					))}
 				</div>
 			</div>
