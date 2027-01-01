@@ -1,5 +1,5 @@
 ---
-import { cisaCatalog } from '../../navigation.mjs';
+import { cisaCatalog, projectBase } from '../../navigation.mjs';
 
 interface Props {
 	/** Optional heading rendered inside the panel (home page section title). */
@@ -28,7 +28,7 @@ const text = {
 <div class="security-alerts" data-security-alerts data-loading={text.loading} data-error={text.error}
 	data-stale={text.stale} data-checked={text.checked} data-catalog={text.catalog} data-added={text.added}
 	data-snapshot={import.meta.env.PROD && process.env.SKIS_NODE !== 'true' ? text.snapshot : undefined}
-	data-snapshot-stale={text.snapshotStale}>
+	data-snapshot-stale={text.snapshotStale} data-site-base={projectBase}>
 	{title && (
 		<h2 id={headingId} class="home-section__title home-section__title--inset">
 			{title}

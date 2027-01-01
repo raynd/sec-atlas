@@ -55,7 +55,6 @@
 		border: var(--sa-border-width) solid var(--sa-card-border);
 	}
 	/* Prose paragraphs live outside .sl-markdown-content on the home page. */
-	.explore-intro,
 	.home-intro {
 		font: var(--sa-type-body-lg);
 		max-inline-size: var(--sa-prose-measure);
@@ -121,17 +120,15 @@
 	}
 
 	/*
-	 * Explore and glossary render their destinations as LinkCards in a grid.
+	 * Glossary renders its destinations as LinkCards in a grid.
 	 * One column on narrow screens, a two-up grid from 40rem so the cards sit
 	 * on the light card tiers with breathing room instead of a stacked list.
 	 */
-	.home-section--explore .card-grid,
 	.home-section--glossary .card-grid {
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--sa-grid-gap);
 	}
 	@media (min-width: 40rem) {
-		.home-section--explore .card-grid,
 		.home-section--glossary .card-grid {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}

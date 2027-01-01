@@ -409,8 +409,8 @@ for path in ROOT.rglob("*"):
 
 check_workspace()
 
-for locale in APPS["portal"]["locales"]:
-    page = ROOT / locale / "index.html"
+for locale in APPS["cybersecurity"]["locales"]:
+    page = ROOT / APPS["cybersecurity"]["destination"] / locale / "index.html"
     html = page.read_text(encoding="utf-8")
     if "data-snapshot=" not in html or "security-alerts.json" not in html:
         errors.append(f"{page}: missing snapshot mode")

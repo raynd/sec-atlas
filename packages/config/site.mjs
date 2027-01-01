@@ -194,12 +194,12 @@ export function siteConfig(id, sidebar, extraCss = []) {
 					},
 				},
 			},
-			portal && {
+			(portal || id === 'cybersecurity') && {
 				name: 'skis:alerts',
 				hooks: {
 					'astro:config:setup': ({ command, injectRoute, updateConfig }) => {
 						// The dev server doesn't resolve public directory indexes like Pages does.
-						if (command === 'dev') {
+						if (portal && command === 'dev') {
 							/** @type {Record<string, string>} */
 							const redirects = {};
 							for (const locale of Object.keys(app.locales)) {

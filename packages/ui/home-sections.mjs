@@ -63,7 +63,8 @@
 export const quicklinks = [
 	{
 		icon: 'warning',
-		anchor: { en: 'security-heads-up', de: 'security-hinweise' },
+		appId: 'cybersecurity',
+		suffix: '',
 		title: { en: 'Security heads-up', de: 'Security-Hinweise' },
 	},
 	{
@@ -159,64 +160,10 @@ export const homeSections = [
 		label: { en: 'Incident Archive', de: 'Vorfallsarchiv' },
 	},
 	{
-		id: 'heads-up',
-		kind: 'heads-up',
-		title: { en: 'Security heads-up', de: 'Security-Hinweise' },
-		anchor: { en: 'security-heads-up', de: 'security-hinweise' },
-	},
-	{
-		id: 'explore',
-		kind: 'explore',
-		title: { en: 'Explore SKIS', de: 'SKIS entdecken' },
-		anchor: { en: 'explore-skis', de: 'skis-entdecken' },
-	},
-	{
 		id: 'glossary',
 		kind: 'glossary',
 		title: { en: 'Glossary and references', de: 'Glossar und Referenzen' },
 		anchor: { en: 'glossary-and-references', de: 'glossar-und-referenzen' },
 		links: glossaryLinks,
-	},
-];
-
-/**
- * Cards for the `explore` section. `appId` + `suffix` resolve through `appUrl`.
- */
-export const exploreCards = [
-	{
-		appId: 'portal',
-		suffix: 'introduction/overview/',
-		title: { en: 'Security', de: 'Sicherheit' },
-		description: {
-			en: 'Understand Security as the overarching domain and explore its scope.',
-			de: 'Sicherheit als übergeordnete Domäne und ihren Umfang verstehen.',
-		},
-	},
-	{
-		appId: 'cybersecurity',
-		suffix: 'cybersecurity-domain/overview/',
-		title: { en: 'Cybersecurity', de: 'Cybersicherheit' },
-		description: {
-			en: 'Explore the digital subdomain, its fundamentals, technical areas and operations.',
-			de: 'Den digitalen Teilbereich mit Grundlagen, technischen Bereichen und Betrieb erkunden.',
-		},
-	},
-	{
-		appId: 'incident-archive',
-		suffix: '',
-		title: { en: 'Incident Archive', de: 'Vorfallsarchiv' },
-		description: {
-			en: 'Explore documented cybersecurity incidents and lessons for better defense.',
-			de: 'Dokumentierte Sicherheitsvorfälle und Erkenntnisse für eine bessere Verteidigung erkunden.',
-		},
-	},
-	{
-		appId: 'portal',
-		suffix: 'start/learning-path/',
-		title: { en: 'Learning Paths', de: 'Lernpfade' },
-		description: {
-			en: 'Apply security through focused, practical learning routes.',
-			de: 'Sicherheit mit gezielten, praxisorientierten Lernpfaden anwenden.',
-		},
 	},
 ];

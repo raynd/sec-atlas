@@ -24,7 +24,11 @@ for (const container of document.querySelectorAll<HTMLElement>('[data-security-a
 
 	status.textContent = container.dataset.loading ?? '';
 	const snapshot = container.dataset.snapshot !== undefined;
-	const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+	// The build-time snapshot lives at the site root, while the live API route
+	// is app-relative, so snapshot mode needs the site-root base explicitly.
+	const base = (
+		snapshot ? (container.dataset.siteBase ?? import.meta.env.BASE_URL) : import.meta.env.BASE_URL
+	).replace(/\/?$/, '/');
 	fetch(`${base}${snapshot ? 'security-alerts.json' : 'api/security-alerts/'}`)
 		.then(async (response) => {
 			if (!response.ok) throw new Error(`Alerts endpoint returned HTTP ${response.status}`);

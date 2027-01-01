@@ -7,8 +7,8 @@ import { sidebar as cybersecurity } from '../apps/cybersecurity/sidebar.mjs';
 import { sidebar } from '../apps/portal/sidebar.mjs';
 import { escapeMarkdownTableCell } from '../packages/content-tools/dependencies.mjs';
 import { inventory, internalLinks as markdownLinks } from '../packages/content-tools/inventory.mjs';
-import { exploreCards, homeSections } from '../packages/ui/home-sections.mjs';
-import { apps, appUrl, locales } from '../packages/ui/navigation.mjs';
+import { homeSections, quicklinks } from '../packages/ui/home-sections.mjs';
+import { apps, appUrl, domains, locales } from '../packages/ui/navigation.mjs';
 import { evidence, patterns } from '../packages/ui/patterns.mjs';
 
 const staticRoot = 'apps/portal/public';
@@ -95,34 +95,35 @@ test('absolute internal documentation and static links resolve locally', () => {
 });
 
 test('homepages expose domain entry points, learning paths and references', () => {
-	const routes = [
-		'introduction/overview/',
-		'cybersecurity-domain/overview/',
-		'start/learning-path/',
-		'reference/glossary/',
-		'start/quick-reference/',
-	];
 	// The home page renders its links from data modules, not from mdoc prose.
 	const hrefsFor = (locale) => {
 		const hrefs = new Set();
 		const collect = (appId, suffix) => hrefs.add(appUrl(appId, locale, suffix));
 		for (const { appId, paths } of apps.portal.topics) collect(appId ?? 'portal', paths[locale]);
-		for (const card of exploreCards) collect(card.appId, card.suffix);
+		for (const app of domains) {
+			collect(app.id, '');
+			for (const { paths } of app.topics) collect(app.id, paths[locale]);
+		}
 		const { links } = homeSections.find((section) => section.kind === 'glossary');
 		for (const { appId, suffix } of Object.values(links)) collect(appId, suffix);
 		return hrefs;
 	};
 	for (const locale of languages) {
 		const hrefs = hrefsFor(locale);
-		for (const route of routes) {
+		// Every domain app is one click away from the home page.
+		for (const app of domains) {
+			assert.ok(hrefs.has(appUrl(app.id, locale, '')), `${locale} homepage missing ${app.id}`);
+		}
+		// Learning paths and references stay one click away.
+		for (const route of ['start/learning-path/', 'reference/glossary/', 'start/quick-reference/']) {
 			assert.ok(
 				[...hrefs].some((href) => href.endsWith(`/${route}`)),
 				`${locale} homepage missing ${route}`,
 			);
 		}
 	}
-	// The heads-up section replaces the former {% security-alerts %} markdoc tag.
-	assert.ok(homeSections.some((section) => section.kind === 'heads-up'));
+	// The heads-up quicklink points at the cybersecurity app, which hosts the alerts panel.
+	assert.ok(quicklinks.some((link) => link.appId === 'cybersecurity' && !link.anchor));
 });
 
 test('every application has a matching localized entry point and a default homepage', () => {

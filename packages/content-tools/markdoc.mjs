@@ -105,6 +105,7 @@ export default defineMarkdocConfig({
 		},
 		'security-alerts': {
 			render: component('@skis/ui/components/markdoc/SecurityAlerts.astro'),
+			attributes: { title: optionalText },
 			selfClosing: true,
 		},
 		severity: {
