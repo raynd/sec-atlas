@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.2.0](https://github.com/raynd/skis/compare/skis-v0.1.2...skis-v0.2.0) (2027-01-01)
+
+
+### Features
+
+* **cybersecurity:** add AI Security template pages, agent and infrastructure sections (Stage 3) ([ebfe14a](https://github.com/raynd/skis/commit/ebfe14a124a615b49e6148d270d4dd7827fcd6b9))
+* **cybersecurity:** add backend and network security section templates (stage 2) ([a07ae51](https://github.com/raynd/skis/commit/a07ae51357d1686638abe20e615822e99cb47766))
+* **cybersecurity:** add DevSecOps, SecOps, Cloud and Identity sections (stage 4a) ([84fe646](https://github.com/raynd/skis/commit/84fe646c679f3e76c327c53b011b239442e7c140))
+* **cybersecurity:** add frontend security section template (stage 1 pilot) ([c66bddf](https://github.com/raynd/skis/commit/c66bddf3e7973b4b61fe9bc29d60543154f8d9f3))
+* **cybersecurity:** complete app-level template quartet and add references section ([8068d98](https://github.com/raynd/skis/commit/8068d9857716fbd23b4d0da67ca44ad7a499a367))
+* **cybersecurity:** expand fundamentals, threats, threat intelligence and defense (stage 4b) ([6000807](https://github.com/raynd/skis/commit/60008071497f6eec35a6877879f6551fc17face1))
+* **governance:** add governance template quartet and fundamentals ([75346a5](https://github.com/raynd/skis/commit/75346a5fc616bfb4867ece5e9ffeb8e0db48a9b2))
+* **ot-iot:** add OT/IoT section templates and fundamentals ([f3dc582](https://github.com/raynd/skis/commit/f3dc582a6e36c9200fc9f908c19deb3e917a8bb1))
+* **personnel:** add Stage 6d template pages and topic deep dives ([1382ed3](https://github.com/raynd/skis/commit/1382ed3e661a33dc7f4f5941f06a062de7ddcdf7))
+* **physical:** add physical security template quartet and fundamentals ([4c93ab8](https://github.com/raynd/skis/commit/4c93ab8756027d776669444b0baa81aa506f1330))
+* **portal:** add AI, agent and SecOps learning paths ([4652f2e](https://github.com/raynd/skis/commit/4652f2e9af3eaa656e2561149c9236950109db6e))
+* **strategic:** add strategic security template pages in en/de ([02920cb](https://github.com/raynd/skis/commit/02920cb317008297fc562a59ab2bb75560e64b27))
+
+
+### Bug Fixes
+
+* **content:** correct stale NIST citation and align German terminology ([8d1956e](https://github.com/raynd/skis/commit/8d1956e730e9c9c4c3cbfe4a31ae68382f641b58))
+
 ## [0.1.2](https://github.com/raynd/skis/compare/skis-v0.1.1...skis-v0.1.2) (2027-01-01)
 
 
