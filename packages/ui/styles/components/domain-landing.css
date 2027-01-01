@@ -1,4 +1,9 @@
 @layer skis.components {
+	/*
+	 * Domain landing page: a spread of topic cards, a references panel and
+	 * related-app links. Rules are ordered by ascending specificity so later
+	 * rules never lose an unintended cascade.
+	 */
 	.domain-content {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
@@ -12,6 +17,7 @@
 		padding-block-start: var(--sa-space-4);
 		border-block-start: var(--sa-rule);
 	}
+	/* Every link on the page shares this base; the sections below refine it. */
 	.domain-content :is(.topics, .references, .related) a {
 		display: flex;
 		align-items: center;
@@ -29,15 +35,6 @@
 		text-decoration: none;
 		hyphens: auto;
 	}
-	.domain-content .sa-grid > a:hover {
-		background: color-mix(in oklab, var(--sa-brand-primary) 14%, var(--sa-card-surface));
-		border-color: var(--sa-brand-primary);
-		text-decoration: underline;
-	}
-	.domain-content .topics .index,
-	.domain-content .topics .topic small {
-		color: var(--sa-card-ink-muted);
-	}
 	.domain-content .topics a {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr) auto;
@@ -48,23 +45,6 @@
 	.domain-content .index {
 		font: var(--sa-type-index);
 		letter-spacing: var(--sa-track-meta);
-	}
-	.domain-content .topics a:first-child {
-		grid-column: 1 / -1;
-		align-items: start;
-		padding: var(--sa-card-pad);
-		gap: var(--sa-grid-gap);
-		background: var(--sa-card-surface-strong);
-		border-color: color-mix(in oklab, var(--sa-brand-primary) 45%, var(--sa-card-border));
-		color: var(--sa-card-ink);
-		font: var(--sa-type-display-l);
-	}
-	.domain-content .topics a:first-child:hover {
-		background: color-mix(in oklab, var(--sa-brand-primary) 22%, var(--sa-card-surface-strong));
-		border-color: color-mix(in oklab, var(--sa-brand-primary) 65%, var(--sa-card-border));
-	}
-	.domain-content .topics a:first-child .index {
-		margin-block-start: var(--sa-space-2);
 	}
 	.domain-content .topic {
 		text-wrap: balance;
@@ -98,6 +78,9 @@
 		color: var(--sa-card-ink);
 		text-decoration: none;
 	}
+	.domain-content .references a:last-child {
+		padding-block-end: 0;
+	}
 	.domain-content .references a .sa-icon {
 		color: var(--sa-brand-primary);
 	}
@@ -105,8 +88,32 @@
 	.domain-content .references a:hover span:not(.sa-icon) {
 		text-decoration: underline;
 	}
-	.domain-content .references a:last-child {
-		padding-block-end: 0;
+	/* Muted secondary text inside the topic cards. */
+	.domain-content .topics .index,
+	.domain-content .topics .topic small {
+		color: var(--sa-card-ink-muted);
+	}
+	.domain-content .sa-grid > a:hover {
+		background: color-mix(in oklab, var(--sa-brand-primary) 14%, var(--sa-card-surface));
+		border-color: var(--sa-brand-primary);
+		text-decoration: underline;
+	}
+	.domain-content .topics a:first-child {
+		grid-column: 1 / -1;
+		align-items: start;
+		padding: var(--sa-card-pad);
+		gap: var(--sa-grid-gap);
+		background: var(--sa-card-surface-strong);
+		border-color: color-mix(in oklab, var(--sa-brand-primary) 45%, var(--sa-card-border));
+		color: var(--sa-card-ink);
+		font: var(--sa-type-display-l);
+	}
+	.domain-content .topics a:first-child:hover {
+		background: color-mix(in oklab, var(--sa-brand-primary) 22%, var(--sa-card-surface-strong));
+		border-color: color-mix(in oklab, var(--sa-brand-primary) 65%, var(--sa-card-border));
+	}
+	.domain-content .topics a:first-child .index {
+		margin-block-start: var(--sa-space-2);
 	}
 	/* Related links are cards; the destination icon carries the linked app's
 	   palette colour (data-palette re-scopes --sa-brand-primary per link). */
