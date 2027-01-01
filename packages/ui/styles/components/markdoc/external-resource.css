@@ -16,10 +16,10 @@
 		align-items: center;
 		font: var(--sa-type-h5);
 		min-height: var(--sa-target);
-		text-underline-offset: var(--sa-underline-offset);
+		text-decoration: none;
 	}
 
-	.resource span {
+	.resource > span {
 		margin-inline-start: auto;
 		font: var(--sa-type-identifier);
 		font-variant-ligatures: none;
@@ -32,8 +32,14 @@
 		font: var(--sa-type-body-sm);
 	}
 
+	/* The label carries the underline; the icon stays clean. */
+	.resource a span:not(.sa-icon) {
+		text-decoration: underline;
+		text-underline-offset: var(--sa-underline-offset);
+	}
+
 	@container reading (width < 36rem) {
-		.resource span {
+		.resource > span {
 			margin-inline-start: 0;
 		}
 	}

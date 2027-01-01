@@ -50,7 +50,8 @@
 	 * other edge stays square.
 	 */
 	.sa-button,
-	.sl-link-button {
+	.sl-link-button,
+	.atlas-hero .actions a:first-child {
 		/* biome-ignore lint/complexity/noImportantStyles: opt out of the square-edge rule above. */
 		border-radius: var(--sa-radius-button) !important;
 	}

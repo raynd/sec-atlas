@@ -11,7 +11,7 @@ if (url.protocol !== 'https:') throw new Error(`External resources require HTTPS
 ---
 
 <div class="resource" data-pattern="external-resource">
-	<a href={href}><Icon name="open_in_new" />{title}</a>
+	<a href={href}><Icon name="open_in_new" /><span>{title}</span></a>
 	<span>{url.hostname}</span>
 	{description && <p>{description}</p>}
 </div>

@@ -30,10 +30,10 @@ const de = locale === 'de';
 			<section class="references sa-card" aria-labelledby="resources">
 				<h3 id="resources" class="sa-label">{de ? 'Quellen' : 'Resources'}</h3>
 				{app.resources?.map(({ href, labels }) => (
-					<a href={href}><Icon name="open_in_new" />{labels[locale]}</a>
+					<a href={href}><Icon name="open_in_new" /><span>{labels[locale]}</span></a>
 				))}
 				<a href={appUrl('portal', locale, learningPaths.paths[locale], import.meta.env.DEV)}>
-					<Icon name="menu_book" />SKIS · {learningPaths.labels[locale]}
+					<Icon name="menu_book" /><span>SKIS · {learningPaths.labels[locale]}</span>
 				</a>
 			</section>
 		</div>

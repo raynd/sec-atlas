@@ -47,7 +47,7 @@ const href = (path = '') => appUrl(app.id, locale, path, import.meta.env.DEV);
 		{app.resources && (
 			<ul class="sources">
 				{app.resources.map(({ href, labels }) => (
-					<li><a href={href}><Icon name="open_in_new" />{labels[locale]}</a></li>
+					<li><a href={href}><Icon name="open_in_new" /><span>{labels[locale]}</span></a></li>
 				))}
 			</ul>
 		)}

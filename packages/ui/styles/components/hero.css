@@ -48,7 +48,7 @@
 		overflow-wrap: anywhere;
 		text-wrap: balance;
 		max-inline-size: 18ch;
-		color: var(--sa-hero-ink);
+		color: var(--sa-hero-title);
 	}
 	.atlas-hero h1:lang(de) {
 		hyphens: auto;
@@ -77,16 +77,18 @@
 		color: var(--sa-hero-ink);
 		text-underline-offset: var(--sa-space-1);
 	}
+	/* The primary action is a ghost button: no resting chrome, brand ink, a
+	   brand tint on hover — the shared ghost recipe from buttons.css. */
 	.atlas-hero .actions a:first-child {
 		padding: var(--sa-space-3) var(--sa-space-6);
 		border-radius: var(--sa-radius-button);
-		background: var(--sa-hero-cta);
-		color: var(--sa-hero-cta-ink);
+		background: transparent;
+		color: var(--sa-interactive-primary);
 		text-decoration: none;
 	}
 	.atlas-hero .actions a:first-child:hover {
-		background: var(--sa-hero-cta-hover);
-		color: var(--sa-hero-cta-ink);
+		background: var(--sa-brand-subtle);
+		color: var(--sa-interactive-primary);
 	}
 	.atlas-hero .actions a:not(:first-child):hover {
 		color: var(--sa-hero-line);

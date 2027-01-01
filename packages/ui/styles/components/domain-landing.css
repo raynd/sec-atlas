@@ -101,7 +101,8 @@
 	.domain-content .references a .sa-icon {
 		color: var(--sa-brand-primary);
 	}
-	.domain-content .references a:hover {
+	/* The label carries the hover underline; the icon stays clean. */
+	.domain-content .references a:hover span:not(.sa-icon) {
 		text-decoration: underline;
 	}
 	.domain-content .references a:last-child {
