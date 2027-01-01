@@ -1,0 +1,95 @@
+---
+slug: en/cybersecurity-domain/cheat-sheet
+title: Cybersecurity — Cheat Sheet
+description: "Practical quick reference for cybersecurity fundamentals: assets and inventory, identity and access, data protection, network and infrastructure, application security, and monitoring and response."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+This cheat sheet is a domain-level quick reference for cybersecurity: the controls that apply across every discipline, grouped by area. Each point links to the guide that explains it. The [Quick Dive](/cybersecurity/en/cybersecurity-domain/quick-dive/) introduces the *why* behind these controls.
+
+## Core principles
+
+- **Protect what matters.** Controls follow assets and business objectives, not tools or fashion.
+- **Defense in depth.** Layer independent controls so one failure is not a breach.
+- **Least privilege.** Grant the minimum access that lets work happen — and review it.
+- **Verify, do not assume.** Test controls; a control you have not tested is a guess.
+- **Security is a process.** It runs continuously through design, build, operate and respond.
+
+## Assets and inventory
+
+- Maintain an inventory of data, identities, applications, devices and services — you cannot protect what you do not know exists.
+- Classify assets by sensitivity so controls match the value at stake. See [Cybersecurity principles](/cybersecurity/en/fundamentals/security-principles/).
+- Map dependencies and third parties; your [attack surface](/cybersecurity/en/fundamentals/attack-surface/) includes your suppliers.
+- Retire what you no longer use: every unused system is unpatched attack surface.
+
+## Identity and access
+
+- Enforce unique accounts and strong authentication; share nothing. See [Authentication and authorization](/cybersecurity/en/fundamentals/authentication-authorization/).
+- Require multi-factor authentication for remote, privileged and administrative access.
+- Apply least privilege and role-based access; separate duties where it matters.
+- Review access regularly and revoke it promptly when roles change or people leave.
+- Protect privileged and service accounts separately from human accounts.
+
+## Data protection
+
+- Classify data and apply controls by sensitivity: encryption at rest and in transit.
+- Minimise collection and retention; delete what you no longer need. See [Data protection](/cybersecurity/en/identity/data-protection/).
+- Back up what matters, test restores, and keep at least one backup isolated from the network.
+- Treat secrets as data: never hard-code them, rotate them, and store them in a vault. See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+
+## Network and infrastructure
+
+- Segment networks so a breach in one zone does not reach the next. See [Segmentation and firewalls](/cybersecurity/en/network/segmentation-and-firewalls/).
+- Encrypt traffic in transit; use TLS correctly and keep certificates current. See [DNS and TLS security](/cybersecurity/en/network/dns-and-tls/).
+- Harden and baseline systems; disable what you do not use. See [Defense and prevention](/cybersecurity/en/defense/overview/).
+- Patch promptly, prioritising [known exploited vulnerabilities](/cybersecurity/en/devsecops/vulnerability-management/).
+
+## Application and software
+
+- Build on a secure SDLC: requirements, design review, secure coding, testing. See [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/).
+- Test security deliberately: SAST, DAST, dependency and secret scanning. See [Application security testing](/cybersecurity/en/devsecops/application-security-testing/).
+- Know your dependencies and verify artifacts; an SBOM makes supply-chain risk visible. See [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- Address the [OWASP Top 10](/portal/en/risks/owasp-top-10/) first; they reflect real, frequent weaknesses.
+
+## Monitoring and response
+
+- Collect security-relevant logs from every system that matters; time-sync the sources. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- Detect, triage and respond with a documented process. See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+- Preserve evidence before you remediate. See [Digital forensics](/cybersecurity/en/security-operations/forensics/).
+- Measure response, not activity: time to detect and time to respond. See [Security metrics](/cybersecurity/en/security-operations/metrics/).
+
+## Avoid these mistakes
+
+- Buying tools before defining what "bad" looks like for your systems.
+- One control doing the work of a layered strategy.
+- Standing permissions that outlive the need for them.
+- Ignoring the supply chain until a dependency is compromised.
+- Discovering during an incident that there was no plan.
+
+## Verification reminders
+
+- Can you list every system, identity and data store that holds sensitive data?
+- When was access last reviewed, and how many accounts still have standing admin rights?
+- Can you demonstrate a recent restore from backup?
+- Which critical vulnerabilities are open, and how old are they?
+- Was your incident process exercised in the last year?
+
+## Related deep dives
+
+- [Cybersecurity Fundamentals](/cybersecurity/en/cybersecurity-domain/fundamentals/overview/) — the conceptual foundation.
+- [Technical Domains](/cybersecurity/en/technical-security/overview/) — application, network, cloud and endpoint security.
+- [Security Operations](/cybersecurity/en/security-operations/overview/) — monitoring, response and forensics.
+- [Standards, Frameworks and References](/cybersecurity/en/references/overview/) — the frameworks these controls map to.
+
+## Authoritative references
+
+- [NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework) — outcome-based functions: Govern, Identify, Protect, Detect, Respond, Recover.
+- [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) and [27002:2022](https://www.iso.org/standard/75652.html) — ISMS requirements and control guidance.
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/) — the awareness taxonomy of frequent web weaknesses.
+- [CISA — Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) — what to defend against first.
+- [BSI — IT-Grundschutz](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/it-grundschutz_node.html) — German methodology and control compendium.

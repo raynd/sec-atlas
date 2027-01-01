@@ -1,0 +1,67 @@
+---
+slug: en/references/overview
+title: Standards, Frameworks and References
+description: "Orientation for the standards, frameworks, taxonomies and regulations behind cybersecurity: guidance versus governance versus legal requirements, and where each applies."
+sidebar:
+  order: 1
+  label: Introduction
+---
+
+This page maps the standards, frameworks, taxonomies and regulations that shape cybersecurity practice. The single most important thing to know about each is its **type**, because they serve different purposes and are not interchangeable: guidance helps you decide what to do, governance proves you have a working process, and law obliges you to do it. **Status checked: 1 January 2027.** Always consult the issuing body for the current edition and applicability.
+
+| Type | What it is | What it gives you | Examples |
+| --- | --- | --- | --- |
+| **Guidance and frameworks** | Voluntary, non-certifiable best practice | A way to decide and organise what to do | NIST CSF, CIS Controls, OWASP, IT-Grundschutz |
+| **Governance and certifiable standards** | Certifiable management systems | Evidence that a working process exists | ISO/IEC 27001 |
+| **Legal and regulatory** | Binding law | Obligations with legal consequences | NIS2, CRA, GDPR, AI Act |
+
+## Guidance and frameworks
+
+These are voluntary. Adopting them strengthens your security posture, but no body certifies or mandates them by default — when a law names one, that is a separate legal question covered below.
+
+| Source | Edition and date | Purpose and limit |
+| --- | --- | --- |
+| [NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework) | February 2024 | Outcome-based functions: Govern, Identify, Protect, Detect, Respond, Recover. Organises effort; it is not a control catalog or a certification. |
+| [NIST SP 800 series](https://csrc.nist.gov/publications/search) | Various, e.g. SP 800-53 Rev. 5, SP 800-61 | US federal guidance. SP 800-53 is a control catalog; SP 800-61 covers incident response. Widely adopted beyond US federal use. |
+| [CIS Controls](https://www.cisecurity.org/controls) | v8.1, June 2024 | 18 prioritised controls and 153 safeguards across three Implementation Groups. Prescriptive and free; not a certification. |
+| [OWASP](https://owasp.org/) | Multiple projects | Community-driven: the [Top 10](/portal/en/risks/owasp-top-10/) is an awareness taxonomy of web risks, ASVS is a verification standard, SAMM a maturity model. Not one unified standard. |
+| [BSI IT-Grundschutz](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/it-grundschutz_node.html) | Continuously updated | German methodology and modular control compendium; the basis of many German certification schemes. |
+| [ENISA](https://www.enisa.europa.eu/) | Annual Threat Landscape, plus guidance | EU agency; its Threat Landscape report and guidance inform European practice. Not a control catalog. |
+
+## Threat and vulnerability knowledge bases
+
+These are reference data rather than frameworks — they describe what exists in the world, and you act on them through your own processes.
+
+- [MITRE ATT&CK](https://attack.mitre.org/) and [MITRE ATLAS](https://atlas.mitre.org/) are living knowledge bases of adversary tactics and techniques (ATLAS targets AI-enabled systems). They support threat hypotheses; they are not prioritised control lists. See [attack frameworks](/cybersecurity/en/threats/attack-frameworks/).
+- [CVE](https://www.cve.org/) assigns identifiers to public vulnerabilities; the [NVD](https://nvd.nist.gov/) enriches them with scoring and impact data.
+- [CWE](https://cwe.mitre.org/) is a taxonomy of weakness types; the [CWE Top 25](https://cwe.mitre.org/top25/) (2025 edition) ranks the most widespread ones.
+- [CVSS v4.0](https://www.first.org/cvss/) (November 2023) scores severity across base, threat and environmental metrics. A score alone is not a risk assessment for your environment.
+- The [CISA Known Exploited Vulnerabilities (KEV) catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) lists vulnerabilities confirmed to be exploited in the wild — a strong prioritisation signal. CISA also publishes alerts and advisories.
+
+For how to turn these into a working process, see [vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/).
+
+## Governance and certifiable standards
+
+- [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) specifies requirements for an information security management system (ISMS); [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) provides control guidance. Unlike the frameworks above, an ISMS is **certifiable** by an accredited auditor.
+- Certification answers "do you have a working process?", not "are you secure?". Scope, audit and the mapping to other schemes are a compliance question — the portal's [Standards, frameworks & regulations](/portal/en/reference/standards-and-regulations/) page covers that angle.
+
+## Legal and regulatory requirements
+
+These are binding. Non-compliance carries legal consequences, and applicability depends on your sector, size and where you operate.
+
+| Instrument | What it covers |
+| --- | --- |
+| [NIS2](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) (Directive (EU) 2022/2555) | Cybersecurity risk-management and reporting obligations for essential and important entities; implemented in Germany via the NIS2UmsuCG. |
+| [EU Cyber Resilience Act (CRA)](https://eur-lex.europa.eu/eli/reg/2024/2847/oj) | Security requirements for products with digital elements, across their lifecycle. |
+| [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj) Article 32 | Security of personal data: risk-appropriate technical and organisational measures. |
+| [EU AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) (Regulation (EU) 2024/1689) | Risk-based regulation of AI systems, with obligations scaling by risk class. |
+
+Whether a given instrument applies to you is a legal question — consult counsel or your compliance function. The portal's [Standards, frameworks & regulations](/portal/en/reference/standards-and-regulations/) page explains what these mean for frontend and product teams.
+
+## Where to go next
+
+- [Standards, frameworks & regulations](/portal/en/reference/standards-and-regulations/) (portal) — the compliance, certification and frontend-architecture angle.
+- [AI security references](/cybersecurity/en/ai-security/references/) — AI-specific taxonomies, frameworks and research, with dates and scope limits.
+- [Attack frameworks](/cybersecurity/en/threats/attack-frameworks/) — how MITRE ATT&CK and related models map adversary behaviour.
+- [Threat intelligence](/cybersecurity/en/threat-intelligence/overview/) — how to act on the knowledge bases above.
+- [Vulnerability management](/cybersecurity/en/devsecops/vulnerability-management/) — turning CVE, CVSS and KEV data into prioritised remediation.

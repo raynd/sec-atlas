@@ -1,0 +1,67 @@
+---
+slug: de/references/overview
+title: Standards, Frameworks und Referenzen
+description: "Orientierung für die Standards, Frameworks, Taxonomien und Regulierungen hinter der Cybersicherheit: die Unterscheidung zwischen Empfehlungen, Governance und rechtlichen Anforderungen — und wo jedes gilt."
+sidebar:
+  order: 1
+  label: Einführung
+---
+
+Diese Seite kartiert die Standards, Frameworks, Taxonomien und Regulierungen, die die Cybersicherheitstrategie prägen. Das Wichtigste, was du über jedes kennen solltest, ist sein **Typ**, denn sie erfüllen unterschiedliche Zwecke und sind nicht austauschbar: Empfehlungen helfen dir zu entscheiden, was zu tun ist, Governance beweist, dass ein funktionierender Prozess existiert, und Recht verpflichtet dazu. **Stand geprüft: 1. Januar 2027.** Prüfe stets die aktuelle Ausgabe und Anwendbarkeit bei der herausgebenden Organisation.
+
+| Typ | Was es ist | Was es dir gibt | Beispiele |
+| --- | --- | --- | --- |
+| **Empfehlungen und Frameworks** | Freiwillige, nicht zertifizierbare Best Practice | Eine Möglichkeit zu entscheiden und zu organisieren, was zu tun ist | NIST CSF, CIS Controls, OWASP, IT-Grundschutz |
+| **Governance und zertifizierbare Standards** | Zertifizierbare Managementsysteme | Nachweis, dass ein funktionierender Prozess existiert | ISO/IEC 27001 |
+| **Rechtliche und regulatorische Anforderungen** | Verbindliches Recht | Pflichten mit rechtlichen Konsequenzen | NIS2, CRA, DSGVO, AI Act |
+
+## Empfehlungen und Frameworks
+
+Diese sind freiwillig. Ihre Annahme stärkt deine Sicherheitslage, aber keine Stelle zertifiziert oder schreibt sie standardmäßig vor — wenn ein Gesetz eines benennt, ist das eine separate Rechtsfrage, die unten behandelt wird.
+
+| Quelle | Ausgabe und Datum | Zweck und Grenze |
+| --- | --- | --- |
+| [NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework) | Februar 2024 | Ergebnisbasierte Funktionen: Govern, Identify, Protect, Detect, Respond, Recover. Organisiert Aufwand; es ist kein Kontrollkatalog und keine Zertifizierung. |
+| [NIST-SP-800-Reihe](https://csrc.nist.gov/publications/search) | Verschiedene, z. B. SP 800-53 Rev. 5, SP 800-61 | Leitlinien der US-Bundesverwaltung. SP 800-53 ist ein Kontrollkatalog; SP 800-61 behandelt Incident Response. Weit verbreitet über die US-Bundesverwaltung hinaus. |
+| [CIS Controls](https://www.cisecurity.org/controls) | v8.1, Juni 2024 | 18 priorisierte Controls und 153 Safeguards über drei Implementation Groups. Preskriptiv und kostenlos; keine Zertifizierung. |
+| [OWASP](https://owasp.org/) | Mehrere Projekte | Community-getrieben: das [Top 10](/portal/de/risks/owasp-top-10/) ist eine Awareness-Taxonomie von Web-Risiken, ASVS ein Verifikationsstandard, SAMM ein Reifegradmodell. Kein einheitlicher Standard. |
+| [BSI IT-Grundschutz](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/it-grundschutz_node.html) | Laufend aktualisiert | Deutsche Methodik und modularer Kontrollkatalog; Basis vieler deutscher Zertifizierungen. |
+| [ENISA](https://www.enisa.europa.eu/) | Jährliches Threat Landscape, plus Leitlinien | EU-Agentur; ihr Threat-Landscape-Bericht und ihre Leitlinien prägen die europäische Praxis. Kein Kontrollkatalog. |
+
+## Bedrohungs- und Schwachstellen-Wissensbasen
+
+Diese sind Referenzdaten statt Frameworks — sie beschreiben, was in der Welt existiert, und du arbeitest mit eigenen Prozessen darauf hin.
+
+- [MITRE ATT&CK](https://attack.mitre.org/) und [MITRE ATLAS](https://atlas.mitre.org/) sind lebende Wissensbasen für Angreifer-Taktiken und -Techniken (ATLAS zielt auf KI-fähige Systeme). Sie stützen Threat-Hypothesen; sie sind keine priorisierten Kontrolllisten. Siehe [Angriffs-Frameworks](/cybersecurity/de/threats/attack-frameworks/).
+- [CVE](https://www.cve.org/) vergibt Identifikatoren für öffentliche Schwachstellen; der [NVD](https://nvd.nist.gov/) ergänzt sie um Scoring und Impact-Daten.
+- [CWE](https://cwe.mitre.org/) ist eine Taxonomie von Schwachstelltypen; die [CWE Top 25](https://cwe.mitre.org/top25/) (Ausgabe 2025) rankt die verbreitetsten.
+- [CVSS v4.0](https://www.first.org/cvss/) (November 2023) bewertet Schwere über Basis-, Threat- und Environmental-Metriken. Ein Score allein ist keine Risikobewertung für deine Umgebung.
+- Der [CISA Known Exploited Vulnerabilities (KEV) Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) listet Schwachstellen, die nachweislich in der Wildnis ausgenutzt werden — ein starkes Priorisierungssignal. CISA veröffentlicht auch Alerts und Advisories.
+
+Wie du diese in einen funktionierenden Prozess überführst, zeigt das [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/).
+
+## Governance und zertifizierbare Standards
+
+- [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) spezifiziert Anforderungen an ein Information-Managementsystem (ISMS); [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) liefert Kontroll-Anleitungen. Anders als die Frameworks oben ist ein ISMS **zertifizierbar** durch einen akkreditierten Auditor.
+- Zertifizierung beantwortet „Hast du einen funktionierenden Prozess?", nicht „Bist du sicher?". Scope, Audit und das Mapping auf andere Schemata sind eine Compliance-Frage — die Seite [Standards, Frameworks & Regulierung](/portal/de/reference/standards-and-regulations/) des Portals behandelt diesen Winkel.
+
+## Rechtliche und regulatorische Anforderungen
+
+Diese sind verbindlich. Nichteinhaltung hat rechtliche Konsequenzen, und die Anwendbarkeit hängt von deiner Branche, Größe und deinem Standort ab.
+
+| Instrument | Was es abdeckt |
+| --- | --- |
+| [NIS2](https://eur-lex.europa.eu/eli/dir/2022/2555/oj) (Richtlinie (EU) 2022/2555) | Cybersicherheit-Risk-Management und Meldepflichten für essentielle und wichtige Einrichtungen; in Deutschland umgesetzt durch das NIS2UmsuCG. |
+| [EU Cyber Resilience Act (CRA)](https://eur-lex.europa.eu/eli/reg/2024/2847/oj) | Sicherheitsanforderungen für Produkte mit digitalen Elementen über ihren Lebenszyklus. |
+| [DSGVO](https://eur-lex.europa.eu/eli/reg/2016/679/oj) Artikel 32 | Sicherheit personenbezogener Daten: risikoadäquate technische und organisatorische Maßnahmen. |
+| [EU AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) (Verordnung (EU) 2024/1689) | Risikobasierte Regulierung von KI-Systemen, mit Pflichten, die nach Risikoklasse skalieren. |
+
+Ob ein Instrument für dich gilt, ist eine Rechtsfrage — konsultiere Counsel oder deine Compliance-Funktion. Die Seite [Standards, Frameworks & Regulierung](/portal/de/reference/standards-and-regulations/) des Portals erklärt, was diese für Frontend- und Produktteams bedeuten.
+
+## Weiterführend
+
+- [Standards, Frameworks & Regulierung](/portal/de/reference/standards-and-regulations/) (Portal) — der Compliance-, Zertifizierungs- und Frontend-Architektur-Winkel.
+- [Referenzen zur KI-Sicherheit](/cybersecurity/de/ai-security/references/) — KI-spezifische Taxonomien, Frameworks und Forschung, mit Daten und Scope-Grenzen.
+- [Angriffs-Frameworks](/cybersecurity/de/threats/attack-frameworks/) — wie MITRE ATT&CK und verwandte Modelle Angreifer-Verhalten mappen.
+- [Threat Intelligence](/cybersecurity/de/threat-intelligence/overview/) — wie man auf die Wissensbasen oben reagiert.
+- [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/) — CVE-, CVSS- und KEV-Daten in priorisierte Remediation überführen.

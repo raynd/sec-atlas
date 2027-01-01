@@ -214,7 +214,12 @@ test('sidebar pages follow the hand-curated order', () => {
 		findGroup(cybersecurity, 'Cybersecurity')
 			.items.slice(0, 4)
 			.map((item) => (typeof item === 'string' ? item : item.label)),
-		['cybersecurity-domain/overview', 'Fundamentals', 'Threats', 'Threat Intelligence'],
+		[
+			'cybersecurity-domain/overview',
+			'cybersecurity-domain/quick-dive',
+			'cybersecurity-domain/cheat-sheet',
+			'cybersecurity-domain/checklist',
+		],
 	);
 	assert.deepEqual(domains.items, ['security-subdomains/overview']);
 	const learning = findGroup(sidebar, 'Learning');

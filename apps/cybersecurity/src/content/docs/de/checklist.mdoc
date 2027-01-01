@@ -1,0 +1,52 @@
+---
+slug: de/cybersecurity-domain/checklist
+title: Cybersicherheit – Security Checklist
+description: Überprüfbare Grundlagen für Cybersicherheit über Assets, Identität und Zugriff, Daten, Netzwerk und Infrastruktur, Anwendungen sowie Monitoring und Reaktion.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Verwende diese Checkliste, wenn du eine Cybersicherheit-Fähigkeit über den gesamten Bereich hinweg aufbaust, betreibst oder überprüfst. Jeder Punkt ist als verifizierbare Aussage formuliert; Links zeigen auf die Erklärung, die das zugrunde liegende Risiko beschreibt. Nicht jeder Punkt gilt für jede Organisation — überspringe bewusst, nicht stillschweigend.
+
+## Assets und Inventar
+
+- [ ] Verifiziere, dass du ein Inventar der Daten, Identitäten, Anwendungen, Geräte und Dienste führst — inklusive Drittanbieter-Abhängigkeiten.
+- [ ] Verifiziere, dass Assets nach ihrer Sensibilität klassifiziert sind, damit die Maßnahmen dem Risiko entsprechen. Siehe [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/).
+- [ ] Verifiziere, dass die [Angriffsfläche](/cybersecurity/de/fundamentals/attack-surface/) — inklusive Zulieferer und Integrationen — dokumentiert und regelmäßig überprüft wird.
+- [ ] Verifiziere, dass Systeme außer Betrieb genommen werden, statt ungenutzt und ungepatcht weiterzulaufen.
+
+## Identität und Zugriff
+
+- [ ] Verifiziere, dass jede Person und jeder Dienst eine eindeutige Identität hat und geteilte Konten abgeschafft sind. Siehe [Authentifizierung und Autorisierung](/cybersecurity/de/fundamentals/authentication-authorization/).
+- [ ] Verifiziere, dass Multi-Faktor-Authentifizierung für Fern-, privilegierte und administrative Zugriffe erzwungen wird.
+- [ ] Verifiziere, dass Zugriff nach Least Privilege erfolgt und regelmäßig überprüft wird, mit umgehendem Entzug bei Rollenwechsel oder Austritt.
+- [ ] Verifiziere, dass privilegierte und Service-Konten geschützt und von menschlichen Konten getrennt sind.
+
+## Datenschutz
+
+- [ ] Verifiziere, dass Daten klassifiziert und je nach Sensibilität im Ruhezustand und bei der Übertragung verschlüsselt werden. Siehe [Datenschutz](/cybersecurity/de/identity/data-protection/).
+- [ ] Verifiziere, dass Erhebung und Aufbewahrung minimiert werden und veraltete Daten gelöscht werden.
+- [ ] Verifiziere, dass Backups für kritische Daten existieren, Wiederherstellungen getestet werden und mindestens ein Backup netzwerkseitig isoliert ist.
+- [ ] Verifiziere, dass Secrets niemals fest im Code hinterlegt werden, rotiert werden und in einem verwalteten Vault liegen. Siehe [Secrets & Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+
+## Netzwerk und Infrastruktur
+
+- [ ] Verifiziere, dass Netzwerke segmentiert sind, damit ein Verstoß in einer Zone nicht zur nächsten gelangt. Siehe [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/).
+- [ ] Verifiziere, dass Datenübertragung mit korrekt konfiguriertem, aktuellem TLS verschlüsselt wird. Siehe [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/).
+- [ ] Verifiziere, dass Systeme gegen Baselines gehärtet werden und ungenutzte Dienste deaktiviert sind. Siehe [Verteidigung und Prävention](/cybersecurity/de/defense/overview/).
+- [ ] Verifiziere, dass Patches zeitnah eingespielt werden, mit Priorität für [bekannte ausgenutzte Schwachstellen](/cybersecurity/de/devsecops/vulnerability-management/).
+
+## Anwendung und Software
+
+- [ ] Verifiziere, dass ein sicherer SDLC etabliert ist: Anforderungen, Entwurfsprüfung, sichere Codepraxis und Sicherheitstests. Siehe [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/).
+- [ ] Verifiziere, dass Sicherheitstests (SAST, DAST, Abhängigkeits- und Secret-Scanning) in der Pipeline laufen. Siehe [Anwendungssicherheitstests](/cybersecurity/de/devsecops/application-security-testing/).
+- [ ] Verifiziere, dass Abhängigkeiten inventarisiert und Artefakte verifiziert werden; ein SBOM macht Lieferkettenrisiken sichtbar. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- [ ] Verifiziere, dass das [OWASP Top 10](/portal/de/risks/owasp-top-10/) als Baseline für Webanwendungen adressiert wird.
+
+## Monitoring und Reaktion
+
+- [ ] Verifiziere, dass sicherheitsrelevante Logs von allen geschäftskritischen Systemen gesammelt und die Zeitquellen synchronisiert werden. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+- [ ] Verifiziere, dass ein dokumentierter Incident-Response-Prozess existiert und im letzten Jahr geübt wurde. Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+- [ ] Verifiziere, dass die Sicherung von Beweisen Teil der Reaktion vor der Remediation ist. Siehe [Digitale Forensik](/cybersecurity/de/security-operations/forensics/).
+- [ ] Verifiziere, dass die Reaktion an Erkennungszeit und Reaktionszeit gemessen wird, nicht an Aktivitätszahlen. Siehe [Sicherheitsmetriken](/cybersecurity/de/security-operations/metrics/).

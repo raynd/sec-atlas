@@ -6,6 +6,9 @@ export const sidebar = [
 		{ de: 'Cybersicherheit' },
 		[
 			'cybersecurity-domain/overview',
+			'cybersecurity-domain/quick-dive',
+			'cybersecurity-domain/cheat-sheet',
+			'cybersecurity-domain/checklist',
 			group('Fundamentals', { de: 'Grundlagen' }, [
 				'cybersecurity-domain/fundamentals/overview',
 				'fundamentals/cia-triad',
@@ -151,6 +154,9 @@ export const sidebar = [
 				'backend/errors-logging-monitoring',
 				'security-operations/forensics',
 				'security-operations/metrics',
+			]),
+			group('Standards and References', { de: 'Standards und Referenzen' }, [
+				'references/overview',
 			]),
 		],
 		false,

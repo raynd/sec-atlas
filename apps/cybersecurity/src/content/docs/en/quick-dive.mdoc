@@ -1,0 +1,66 @@
+---
+slug: en/cybersecurity-domain/quick-dive
+title: Cybersecurity — Quick Dive
+description: "Understand cybersecurity in 10–15 minutes: the protection goals, the main threat categories, the defense principles and how the disciplines of this domain fit together."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+This quick dive gives you a working map of cybersecurity: the vocabulary every discipline shares, the principles that guide every control, the threat categories you will meet again and again, and where each topic lives in this app. It is an orientation, not a reference — every point links to a deeper explanation.
+
+## Key terms
+
+| Term | Meaning |
+| --- | --- |
+| **Asset** | Anything worth protecting: data, identities, applications, devices, services and the people who operate them. |
+| **Threat** | A potential danger that could exploit a weakness — an actor, an event or a condition. |
+| **Vulnerability** | A weakness in a system, design or process that a threat can exploit. |
+| **Risk** | The combination of likelihood and impact of a threat exploiting a vulnerability, in your specific context. |
+| **Control** | A safeguard that reduces risk: preventive, detective, corrective or recovery-oriented. |
+| **Attack surface** | The sum of all points where an unauthorized actor could enter or extract data. |
+| **Threat actor** | The person or group carrying out — or intending — an attack, with goals and capabilities. |
+| **Incident** | A confirmed security event that requires a response. |
+
+## Core principles
+
+{% key-takeaway title="The rules that guide every control" %}
+1. **Protect what matters.** Start from assets and business objectives, not from tools. The [CIA triad](/cybersecurity/en/fundamentals/cia-triad/) names the goals: confidentiality, integrity, availability.
+2. **Defense in depth.** No single control holds alone; independent layers stack so that one failure does not become a breach.
+3. **Least privilege.** Every identity, process and component receives only the access it needs — and nothing more.
+4. **Assume breach.** Verify explicitly instead of trusting a network location or boundary; that is the core of [zero trust](/cybersecurity/en/fundamentals/zero-trust/).
+5. **You cannot protect what you cannot see.** Inventory your assets, collect telemetry and know your [attack surface](/cybersecurity/en/fundamentals/attack-surface/).
+6. **Security is a shared responsibility.** Developers, operators, leadership and users each own a part of it.
+{% /key-takeaway %}
+
+## The main threat categories
+
+| Threat | Typical impact | Primary defense |
+| --- | --- | --- |
+| [Phishing & social engineering](/cybersecurity/en/fundamentals/phishing/) | Credential theft, fraud | Awareness, MFA, verification processes |
+| [Malware & ransomware](/cybersecurity/en/threats/malware-ransomware/) | Encryption, destruction, extortion | Endpoint protection, backups, patching |
+| [Supply chain attacks](/cybersecurity/en/threats/supply-chain-attacks/) | Compromised dependencies and updates | SBOM, artifact integrity, vendor review |
+| [Insider threats](/cybersecurity/en/threats/insider-threats/) | Misuse of legitimate access | Least privilege, monitoring, separation of duties |
+| [Web application attacks](/cybersecurity/en/application-security/overview/) | Data breach, defacement | Secure coding, testing, the OWASP Top 10 |
+| Identity & account attacks | Account takeover | MFA, anomaly detection, session management |
+| [Network attacks](/cybersecurity/en/network/overview/) | Interception, intrusion | Segmentation, encryption, firewalls |
+
+## Common mistakes
+
+{% warning-box title="Common mistakes" %}
+- Treating security as a one-time project instead of an ongoing process.
+- Relying on a single control — "just a firewall" — with no defense in depth.
+- Skipping the asset inventory: you cannot protect systems you do not know exist.
+- Granting broad permissions "to be safe later" instead of least privilege now.
+- Delaying patches and updates, historically among the most exploited weaknesses.
+- Having no incident response plan, so the first breach becomes a panic.
+{% /warning-box %}
+
+## Where to go next
+
+- The [Cheat Sheet](/cybersecurity/en/cybersecurity-domain/cheat-sheet/) condenses the essentials into a quick reference.
+- The [Security Checklist](/cybersecurity/en/cybersecurity-domain/checklist/) turns the principles into verifiable steps.
+- [Cybersecurity Fundamentals](/cybersecurity/en/cybersecurity-domain/fundamentals/overview/) builds the conceptual foundation.
+- [Technical Domains](/cybersecurity/en/technical-security/overview/) covers application, network, cloud and endpoint security.
+- [AI Security](/cybersecurity/en/ai-security/overview/) addresses AI applications, agents and infrastructure.
+- [Security Operations](/cybersecurity/en/security-operations/overview/) covers monitoring, incident response and forensics.

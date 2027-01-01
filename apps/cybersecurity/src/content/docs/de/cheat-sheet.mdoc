@@ -1,0 +1,95 @@
+---
+slug: de/cybersecurity-domain/cheat-sheet
+title: Cybersicherheit – Cheat Sheet
+description: "Praktische Kurzreferenz für Cybersicherheit-Grundlagen: Assets und Inventar, Identität und Zugriff, Datenschutz, Netzwerk und Infrastruktur, Anwendungssicherheit sowie Monitoring und Reaktion."
+sidebar:
+  order: 3
+  label: Cheat Sheet
+review:
+  reviewer: Andreas Kuthe
+  date: "2027-01-01"
+---
+
+Dieses Cheat Sheet ist eine bereichsübergreifende Kurzreferenz für Cybersicherheit: die Kontrollen, die über alle Disziplinen hinweg gelten, gruppiert nach Bereichen. Jeder Punkt verlinkt die Erklärung, die ihn begründet. Der [Quick Dive](/cybersecurity/de/cybersecurity-domain/quick-dive/) führt in das *Warum* hinter diesen Kontrollen ein.
+
+## Kernprinzipien
+
+- **Schütze, was zählt.** Kontrollen folgen Assets und Geschäftszielen, nicht Werkzeugen oder Moden.
+- **Defense in Depth.** Unabhängige Kontrollen schichten, damit ein einzelner Ausfall kein Verstoß ist.
+- **Least Privilege.** Gewähre den minimalen Zugriff, der die Arbeit ermöglicht — und prüfe ihn regelmäßig.
+- **Überprüfe, nimm nicht an.** Teste Kontrollen; eine ungeprüfte Kontrolle ist eine Annahme.
+- **Sicherheit ist ein Prozess.** Sie läuft kontinuierlich durch Entwurf, Aufbau, Betrieb und Reaktion.
+
+## Assets und Inventar
+
+- Führe ein Inventar der Daten, Identitäten, Anwendungen, Geräte und Dienste — du kannst nichts schützen, von dem du nicht weißt, dass es existiert.
+- Klassifiziere Assets nach ihrer Sensibilität, damit die Kontrollen dem Risiko entsprechen. Siehe [Cybersecurity-Prinzipien](/cybersecurity/de/fundamentals/security-principles/).
+- Kartiere Abhängigkeiten und Dritte; deine [Angriffsfläche](/cybersecurity/de/fundamentals/attack-surface/) umfasst auch deine Zulieferer.
+- Nimm Systeme außer Betrieb, die du nicht mehr nutzt: jedes ungenutzte System ist ungepatchte Angriffsfläche.
+
+## Identität und Zugriff
+
+- Erzwing eindeutige Konten und starke Authentifizierung; teile nichts. Siehe [Authentifizierung und Autorisierung](/cybersecurity/de/fundamentals/authentication-authorization/).
+- Verlange Multi-Faktor-Authentifizierung für Fern-, privilegierte und administrative Zugriffe.
+- Wende Least Privilege und rollenbasierte Zugriffskontrolle an; trenne Aufgaben, wo es darauf ankommt.
+- Prüfe Zugriffe regelmäßig und entziehe sie umgehend, wenn Rollen sich ändern oder Menschen das Unternehmen verlassen.
+- Schütze privilegierte und Service-Konten getrennt von menschlichen Konten.
+
+## Datenschutz
+
+- Klassifiziere Daten und wende Kontrollen nach Sensibilität an: Verschlüsselung im Ruhezustand und bei der Übertragung.
+- Minimiere Erhebung und Aufbewahrung; lösche, was du nicht mehr benötigst. Siehe [Datenschutz](/cybersecurity/de/identity/data-protection/).
+- Sichere, was zählt, teste Wiederherstellungen und halte mindestens ein Backup netzwerkseitig isoliert.
+- Behandle Secrets wie Daten: niemals fest im Code hinterlegen, regelmäßig rotieren und in einem Vault speichern. Siehe [Secrets und Kryptografie](/cybersecurity/de/backend/secrets-and-cryptography/).
+
+## Netzwerk und Infrastruktur
+
+- Segmentiere Netzwerke, damit ein Verstoß in einer Zone nicht zur nächsten gelangt. Siehe [Segmentierung & Firewalls](/cybersecurity/de/network/segmentation-and-firewalls/).
+- Verschlüssele Datenübertragung; nutze TLS korrekt und halte Zertifikate aktuell. Siehe [DNS- & TLS-Sicherheit](/cybersecurity/de/network/dns-and-tls/).
+- Härte Systeme und etabliere Baselines; deaktiviere, was du nicht nutzt. Siehe [Verteidigung und Prävention](/cybersecurity/de/defense/overview/).
+- Patche zeitnah und priorisiere [bekannte ausgenutzte Schwachstellen](/cybersecurity/de/devsecops/vulnerability-management/).
+
+## Anwendung und Software
+
+- Basiere auf einem sicheren SDLC: Anforderungen, Entwurfsprüfung, sichere Codepraxis, Tests. Siehe [Secure SDLC](/cybersecurity/de/devsecops/secure-sdlc/).
+- Teste Sicherheit gezielt: SAST, DAST, Abhängigkeits- und Secret-Scanning. Siehe [Anwendungssicherheitstests](/cybersecurity/de/devsecops/application-security-testing/).
+- Kenne deine Abhängigkeiten und verifiziere Artefakte; ein SBOM macht Lieferkettenrisiken sichtbar. Siehe [SBOM und Artefaktintegrität](/cybersecurity/de/devsecops/sbom-and-artifact-integrity/).
+- Gehe zuerst auf das [OWASP Top 10](/portal/de/risks/owasp-top-10/) ein; es spiegelt reale, häufige Schwachstellen wider.
+
+## Monitoring und Reaktion
+
+- Sammle sicherheitsrelevante Protokolle von jedem System, das zählt; synchronisiere die Zeitquellen. Siehe [Fehler, Logging & Monitoring](/cybersecurity/de/backend/errors-logging-monitoring/).
+- Erkenne, bewerte und reagiere mit einem dokumentierten Prozess. Siehe [Incident Response & SOC](/cybersecurity/de/devsecops/incident-response/).
+- Sichere Beweise, bevor du remedierst. Siehe [Digitale Forensik](/cybersecurity/de/security-operations/forensics/).
+- Miss Reaktion, nicht Aktivität: Zeit bis Erkennung und Zeit bis Reaktion. Siehe [Sicherheitsmetriken](/cybersecurity/de/security-operations/metrics/).
+
+## Diese Fehler vermeiden
+
+- Werkzeuge kaufen, bevor definiert ist, wie „schlecht“ für deine Systeme aussieht.
+- Eine einzelne Kontrolle, die eine geschichtete Strategie ersetzen soll.
+- Stehende Berechtigungen, die den Bedarf überdauern.
+- Die Lieferkette ignorieren, bis eine Abhängigkeit kompromittiert ist.
+- Während eines Vorfalls feststellen, dass es keinen Plan gab.
+
+## Verifikations-Erinnerungen
+
+- Kannst du jedes System, jede Identität und jeden Datenspeicher auflisten, der sensible Daten hält?
+- Wann wurde der Zugriff zuletzt geprüft, und wie viele Konten haben noch dauerhafte Admin-Rechte?
+- Kannst du eine aktuelle Wiederherstellung aus dem Backup nachweisen?
+- Welche kritischen Schwachstellen sind offen, und wie alt sind sie?
+- Wurde dein Incident-Prozess im letzten Jahr geübt?
+
+## Verwandte Deep Dives
+
+- [Cybersecurity-Grundlagen](/cybersecurity/de/cybersecurity-domain/fundamentals/overview/) — das konzeptionelle Fundament.
+- [Technische Bereiche](/cybersecurity/de/technical-security/overview/) — Anwendungs-, Netzwerk-, Cloud- und Endpoint-Sicherheit.
+- [Cybersecurity-Betrieb](/cybersecurity/de/security-operations/overview/) — Monitoring, Reaktion und Forensik.
+- [Standards, Frameworks und Referenzen](/cybersecurity/de/references/overview/) — die Standards und Frameworks, auf denen diese Kontrollen aufbauen.
+
+## Autoritative Referenzen
+
+- [NIST Cybersecurity Framework (CSF) 2.0](https://www.nist.gov/cyberframework) — ergebnisbasierte Funktionen: Govern, Identify, Protect, Detect, Respond, Recover.
+- [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) und [27002:2022](https://www.iso.org/standard/75652.html) — ISMS-Anforderungen und Kontrollanleitung.
+- [OWASP Top 10](https://owasp.org/www-project-top-ten/) — die Awareness-Taxonomie häufiger Web-Schwachstellen.
+- [CISA — Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) — wogegen zuerst verteidigt werden sollte.
+- [BSI — IT-Grundschutz](https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/it-grundschutz_node.html) — deutsche Methodik und Kontrollkompendium.

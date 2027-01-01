@@ -1,0 +1,52 @@
+---
+slug: en/cybersecurity-domain/checklist
+title: Cybersecurity — Security Checklist
+description: Actionable verification for cybersecurity fundamentals across assets, identity and access, data, network and infrastructure, applications, and monitoring and response.
+sidebar:
+  order: 4
+  label: Security Checklist
+---
+
+Use this checklist when building, operating or reviewing a cybersecurity capability across the whole domain. Every item is phrased as a verifiable statement; links point to the guide that explains the underlying risk. Not every item applies to every organization — skip consciously, not silently.
+
+## Assets and inventory
+
+- [ ] Verify that you maintain an inventory of data, identities, applications, devices and services, including third-party dependencies.
+- [ ] Verify that assets are classified by sensitivity so controls match the value at stake. See [Cybersecurity principles](/cybersecurity/en/fundamentals/security-principles/).
+- [ ] Verify that the [attack surface](/cybersecurity/en/fundamentals/attack-surface/) — including suppliers and integrations — is documented and reviewed.
+- [ ] Verify that systems no longer in use are decommissioned rather than left running unpatched.
+
+## Identity and access
+
+- [ ] Verify that every person and service has a unique identity and that shared accounts are eliminated. See [Authentication and authorization](/cybersecurity/en/fundamentals/authentication-authorization/).
+- [ ] Verify that multi-factor authentication is enforced for remote, privileged and administrative access.
+- [ ] Verify that access follows least privilege and is reviewed on a schedule, with prompt revocation on role change or departure.
+- [ ] Verify that privileged and service accounts are protected and separated from human accounts.
+
+## Data protection
+
+- [ ] Verify that data is classified and encrypted at rest and in transit according to sensitivity. See [Data protection](/cybersecurity/en/identity/data-protection/).
+- [ ] Verify that data collection and retention are minimised and that obsolete data is deleted.
+- [ ] Verify that backups exist for critical data, that restores are tested, and that at least one backup is isolated from the network.
+- [ ] Verify that secrets are never hard-coded, are rotated, and are stored in a managed vault. See [Secrets and cryptography](/cybersecurity/en/backend/secrets-and-cryptography/).
+
+## Network and infrastructure
+
+- [ ] Verify that networks are segmented so a breach in one zone cannot reach the next. See [Segmentation and firewalls](/cybersecurity/en/network/segmentation-and-firewalls/).
+- [ ] Verify that traffic is encrypted in transit with correctly configured, current TLS. See [DNS and TLS security](/cybersecurity/en/network/dns-and-tls/).
+- [ ] Verify that systems are hardened against baselines and unused services are disabled. See [Defense and prevention](/cybersecurity/en/defense/overview/).
+- [ ] Verify that patches are applied promptly, prioritising [known exploited vulnerabilities](/cybersecurity/en/devsecops/vulnerability-management/).
+
+## Application and software
+
+- [ ] Verify that a secure SDLC is in place: requirements, design review, secure coding and security testing. See [Secure SDLC](/cybersecurity/en/devsecops/secure-sdlc/).
+- [ ] Verify that security testing (SAST, DAST, dependency and secret scanning) runs in the pipeline. See [Application security testing](/cybersecurity/en/devsecops/application-security-testing/).
+- [ ] Verify that dependencies are inventoried and artifacts verified; an SBOM makes supply-chain risk visible. See [SBOM and artifact integrity](/cybersecurity/en/devsecops/sbom-and-artifact-integrity/).
+- [ ] Verify that the [OWASP Top 10](/portal/en/risks/owasp-top-10/) is addressed as a baseline for web applications.
+
+## Monitoring and response
+
+- [ ] Verify that security-relevant logs are collected from all business-critical systems and time-synchronized. See [Errors, logging & monitoring](/cybersecurity/en/backend/errors-logging-monitoring/).
+- [ ] Verify that a documented incident response process exists and was exercised in the last year. See [Incident response & SOC](/cybersecurity/en/devsecops/incident-response/).
+- [ ] Verify that evidence preservation is part of the response before remediation. See [Digital forensics](/cybersecurity/en/security-operations/forensics/).
+- [ ] Verify that response is measured by time to detect and time to respond, not activity counts. See [Security metrics](/cybersecurity/en/security-operations/metrics/).

@@ -1,0 +1,66 @@
+---
+slug: de/cybersecurity-domain/quick-dive
+title: Cybersicherheit – Quick Dive
+description: "Cybersicherheit in 10–15 Minuten verstehen: die Schutzziele, die wichtigsten Bedrohungskategorien, die Verteidigungsprinzipien und wie die Disziplinen dieses Bereichs zusammenwirken."
+sidebar:
+  order: 2
+  label: Quick Dive
+---
+
+Dieser Quick Dive gibt dir eine Arbeitslandkarte der Cybersicherheit: das Vokabular, das alle Disziplinen teilen, die Prinzipien, die jede Kontrolle leiten, die Bedrohungskategorien, die dir immer wieder begegnen werden, und wo jedes Thema in dieser App liegt. Es ist eine Orientierung, keine Referenz — jeder Punkt verlinkt eine tiefere Erklärung.
+
+## Schlüsselbegriffe
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Asset** | Alles, was Schutz verdient: Daten, Identitäten, Anwendungen, Geräte, Dienste und die Menschen, die sie betreiben. |
+| **Bedrohung** | Eine mögliche Gefahr, die eine Schwäche ausnutzen könnte — ein Akteur, ein Ereignis oder eine Bedingung. |
+| **Schwachstelle** | Eine Schwäche in einem System, Entwurf oder Prozess, die eine Bedrohung ausnutzen kann. |
+| **Risiko** | Die Kombination aus Eintrittswahrscheinlichkeit und Auswirkung, wenn eine Bedrohung eine Schwäche in deinem konkreten Kontext ausnutzt. |
+| **Kontrolle** | Eine Absicherung, die Risiken reduziert: präventiv, detektierend, korrigierend oder wiederherstellend. |
+| **Angriffsfläche** | Die Summe aller Punkte, an denen ein unbefugter Akteur eindringen oder Daten abziehen könnte. |
+| **Bedrohungsakteur** | Die Person oder Gruppe, die einen Angriff durchführt — oder plant —, mit Zielen und Fähigkeiten. |
+| **Vorfall** | Ein bestätigtes Sicherheitsereignis, das eine Reaktion erfordert. |
+
+## Kernprinzipien
+
+{% key-takeaway title="Die Regeln, die jede Kontrolle leiten" %}
+1. **Schütze, was zählt.** Beginne bei Assets und Geschäftszielen, nicht bei Werkzeugen. Die [CIA-Triade](/cybersecurity/de/fundamentals/cia-triad/) benennt die Ziele: Vertraulichkeit, Integrität, Verfügbarkeit.
+2. **Defense in Depth.** Keine einzelne Kontrolle hält allein; unabhängige Schichten stapeln sich, damit ein Ausfall nicht zum Verstoß wird.
+3. **Least Privilege.** Jede Identität, jeder Prozess und jede Komponente erhält nur den Zugriff, den sie braucht — und nichts darüber hinaus.
+4. **Gehe von einem Verstoß aus.** Überprüfe explizit, anstatt einer Netzwerkposition oder Grenze zu vertrauen; das ist der Kern von [Zero Trust](/cybersecurity/de/fundamentals/zero-trust/).
+5. **Du kannst nichts schützen, was du nicht siehst.** Inventarisiere deine Assets, sammle Telemetrie und kenne deine [Angriffsfläche](/cybersecurity/de/fundamentals/attack-surface/).
+6. **Sicherheit ist eine gemeinsame Aufgabe.** Entwicklung, Betrieb, Führung und Nutzende tragen jeweils einen Teil dazu bei.
+{% /key-takeaway %}
+
+## Die wichtigsten Bedrohungskategorien
+
+| Bedrohung | Typische Auswirkung | Primäre Verteidigung |
+| --- | --- | --- |
+| [Phishing & Social Engineering](/cybersecurity/de/fundamentals/phishing/) | Identitätsdiebstahl, Betrug | Schulung, MFA, Verifizierungsprozesse |
+| [Malware & Ransomware](/cybersecurity/de/threats/malware-ransomware/) | Verschlüsselung, Zerstörung, Erpressung | Endpoint-Schutz, Backups, Patch-Management |
+| [Lieferkettenangriffe](/cybersecurity/de/threats/supply-chain-attacks/) | Kompromittierte Abhängigkeiten und Updates | SBOM, Artefaktintegrität, Lieferantenprüfung |
+| [Insider-Bedrohungen](/cybersecurity/de/threats/insider-threats/) | Missbrauch legitimer Zugriffe | Least Privilege, Monitoring, Aufgabentrennung |
+| [Angriffe auf Webanwendungen](/cybersecurity/de/application-security/overview/) | Datenverstoß, Defacement | Sichere Codepraxis, Tests, das OWASP Top 10 |
+| Identitäts- und Kontenangriffe | Kontenübernahme | MFA, Anomalieerkennung, Sitzungsverwaltung |
+| [Netzwerkangriffe](/cybersecurity/de/network/overview/) | Abhören, Eindringen | Segmentierung, Verschlüsselung, Firewalls |
+
+## Häufige Fehler
+
+{% warning-box title="Häufige Fehler" %}
+- Sicherheit als einmaliges Projekt statt als laufenden Prozess zu behandeln.
+- Auf eine einzelne Kontrolle zu setzen — „nur eine Firewall“ — ohne Defense in Depth.
+- Das Asset-Inventar auszulassen: Du kannst Systeme, von denen du nicht weißt, dass sie existieren, nicht schützen.
+- Breite Berechtigungen „für später sicherheitshalber“ zu vergeben, statt jetzt Least Privilege anzuwenden.
+- Patches und Updates aufzuschieben — historisch gehören sie zu den am meisten ausgenutzten Schwachstellen.
+- Keinen Incident-Response-Plan zu haben, sodass der erste Verstoß in Panik mündet.
+{% /warning-box %}
+
+## Weiterführend
+
+- Das [Cheat Sheet](/cybersecurity/de/cybersecurity-domain/cheat-sheet/) verdichtet die wesentlichen Inhalte in eine Kurzreferenz.
+- Die [Security Checklist](/cybersecurity/de/cybersecurity-domain/checklist/) macht aus den Prinzipien überprüfbare Schritte.
+- [Cybersecurity-Grundlagen](/cybersecurity/de/cybersecurity-domain/fundamentals/overview/) bauen das konzeptionelle Fundament.
+- [Technische Bereiche](/cybersecurity/de/technical-security/overview/) behandeln Anwendungs-, Netzwerk-, Cloud- und Endpoint-Sicherheit.
+- [KI-Sicherheit](/cybersecurity/de/ai-security/overview/) behandelt KI-Anwendungen, Agents und Infrastruktur.
+- [Cybersecurity-Betrieb](/cybersecurity/de/security-operations/overview/) behandelt Monitoring, Incident Response und Forensik.
