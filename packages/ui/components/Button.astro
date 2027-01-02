@@ -4,8 +4,8 @@ import Icon from './Icon.astro';
 interface Props {
 	/** Renders an anchor when set, a native button otherwise. */
 	href?: string;
-	variant?: 'primary' | 'secondary' | 'outlined' | 'ghost' | 'link';
-	size?: 'default' | 'small';
+	variant?: 'primary' | 'secondary' | 'outlined' | 'ghost' | 'outlined-ghost' | 'outlined-ghost-tinted' | 'link';
+	size?: 'default' | 'small' | 'large';
 	/** Material Symbols ligature name rendered before the label. */
 	icon?: string;
 	class?: string;
@@ -17,7 +17,7 @@ const Tag = href ? 'a' : 'button';
 const classes = [
 	'sa-button',
 	`sa-button--${variant}`,
-	size === 'small' ? 'sa-button--small' : '',
+	size === 'small' ? 'sa-button--small' : size === 'large' ? 'sa-button--large' : '',
 	className,
 ]
 	.filter(Boolean)

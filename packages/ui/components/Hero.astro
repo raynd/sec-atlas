@@ -1,6 +1,7 @@
 ---
 import DefaultHero from '@astrojs/starlight/components/Hero.astro';
 import { activeApp, domainLabel, localeKey } from '../navigation.mjs';
+import Button from './Button.astro';
 import DomainScene from './DomainScene.astro';
 import Icon from './Icon.astro';
 
@@ -28,9 +29,21 @@ const actions: Action[] = portal ? hero.actions : [
 				<h1 id="_top" data-page-title>{portal ? hero.title : app.labels[language]}</h1>
 				{!portal && <p class="lede">{app.description?.[language]}</p>}
 				<div class="actions">
-					{actions.map(({ link, text }) => (
-						<a href={link}><span>{text}</span><Icon name={portal ? 'arrow_forward' : 'arrow_downward'} /></a>
-					))}
+					{actions.map(({ link, text }, index) =>
+						index === 0 ? (
+							<Button href={link} variant="outlined-ghost" size="large">
+								<span>{text}</span>
+								<Icon name={portal ? 'arrow_forward' : 'arrow_downward'} />
+							</Button>
+						) : portal ? (
+							<Button href={link} variant="outlined-ghost-tinted" size="large">
+								<span>{text}</span>
+								<Icon name="arrow_forward" />
+							</Button>
+						) : (
+							<a href={link}><span>{text}</span><Icon name="arrow_downward" /></a>
+						),
+					)}
 				</div>
 			</div>
 			<div class="scene">

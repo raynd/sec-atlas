@@ -76,6 +76,35 @@
 		--sa-button-background: var(--sa-brand-subtle);
 	}
 
+	/* Outlined ghost: the ghost's transparent ground and hover tint, given a
+	   resting brand outline — the page-level call to action, usually paired
+	   with --large. Surface properties only, like every variant. */
+	.sa-button--outlined-ghost {
+		--sa-button-ink: var(--sa-interactive-primary);
+		--sa-button-border: var(--sa-brand-border);
+	}
+
+	.sa-button--outlined-ghost:hover {
+		--sa-button-background: var(--sa-brand-subtle);
+	}
+
+	/* Outlined ghost, tinted: the outlined ghost's outline and ink over a
+	   resting soft brand tint — the supporting call to action beside the
+	   primary, deepening its tint on hover like --secondary. */
+	.sa-button--outlined-ghost-tinted {
+		--sa-button-background: var(--sa-brand-subtle);
+		--sa-button-ink: var(--sa-interactive-primary);
+		--sa-button-border: var(--sa-brand-border);
+	}
+
+	.sa-button--outlined-ghost-tinted:hover {
+		--sa-button-background: color-mix(
+			in oklab,
+			var(--sa-brand-primary) 22%,
+			var(--sa-brand-subtle)
+		);
+	}
+
 	/* Link: reads as text, behaves as a button. */
 	.sa-button--link {
 		--sa-button-ink: var(--sa-interactive-primary);
@@ -94,6 +123,15 @@
 		min-block-size: 1.75rem;
 		padding-inline: var(--sa-space-3);
 		font: var(--sa-type-nav);
+	}
+
+	/* Large: the page-level call to action. Sizes, unlike variants, own the
+	   layout — this one grows the hit area, the padding and the label. */
+	.sa-button--large {
+		min-block-size: 3rem;
+		padding-block: var(--sa-space-3);
+		padding-inline: var(--sa-space-8);
+		font: var(--sa-type-button-lg);
 	}
 
 	.sl-link-button {

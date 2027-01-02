@@ -61,14 +61,32 @@
 		text-wrap: pretty;
 	}
 	/*
-	 * The introduction's title is the hero tagline, promoted to display scale.
-	 * Half width keeps the long sentence from sprawling across the page; the
-	 * floor keeps it readable on narrow screens, where 50% would be too tight.
+	 * On large desktops the introduction reflows into two columns: the same
+	 * 62ch measure per column, side by side, so the long opening text uses the
+	 * width without losing its reading rhythm. The measure is derived from the
+	 * prose token, so each column keeps the single-column width exactly.
+	 */
+	@media (min-width: 64rem) {
+		.home-intro {
+			max-inline-size: calc(2 * var(--sa-prose-measure) + var(--sa-grid-gap));
+			columns: 2;
+			column-gap: var(--sa-grid-gap);
+		}
+	}
+	/*
+	 * The introduction's title is the hero tagline, promoted to display scale
+	 * and set a step heavier than the section titles so it reads as the page's
+	 * opening statement. Half width keeps the long sentence from sprawling
+	 * across the page; the floor keeps it readable on narrow screens, where 50%
+	 * would be too tight. The extra block margin opens the statement away from
+	 * the prose, beyond the grid's uniform row gap.
 	 */
 	.home-intro-title {
-		font: var(--sa-type-display-m);
+		font: var(--sa-type-display-l);
+		font-weight: var(--sa-weight-bold);
 		letter-spacing: var(--sa-track-heading);
 		max-inline-size: max(50%, 20rem);
+		margin-block-end: var(--sa-space-4);
 		text-wrap: balance;
 		hyphens: auto;
 	}
@@ -127,6 +145,23 @@
 		color: var(--sa-interactive-primary);
 	}
 
+	/*
+	 * The introduction opens the page below the hero. Give it generous
+	 * breathing room above and below — the chapter rhythm — so the tagline,
+	 * text and note read as one spacious editorial band.
+	 */
+	.home-section--introduction {
+		padding-block: var(--sa-chapter-gap);
+	}
+	/*
+	 * The caution note closes the band: more air above the title than below
+	 * the text, so the box settles into the intro instead of floating with
+	 * even margins.
+	 */
+	.home-section--introduction .starlight-aside {
+		padding-block-start: var(--sa-space-6);
+		padding-block-end: var(--sa-space-3);
+	}
 	.home-section--introduction .starlight-aside__content {
 		max-inline-size: var(--sa-measure);
 	}

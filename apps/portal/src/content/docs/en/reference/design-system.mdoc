@@ -85,7 +85,7 @@ Article panels allow 46rem for tables and diagrams; prose is limited to 62ch. Us
 
 ## Buttons
 
-`.sa-button` is the shared button system: it renders as a link or a native button and composes one skeleton from the brand tokens. The variants are `--primary` (the filled brand action, one per view at most), `--secondary` (a soft brand tint for the supporting action), `--outlined` (a bordered action on busy or tinted surfaces), `--ghost` (no resting chrome, a tint on hover) and `--link` (reads as text, behaves as a button). Add `--small` for dense contexts such as card footers. Every variant only swaps surface properties, so a new variant never touches layout.
+`.sa-button` is the shared button system: it renders as a link or a native button and composes one skeleton from the brand tokens. The variants are `--primary` (the filled brand action, one per view at most), `--secondary` (a soft brand tint for the supporting action), `--outlined` (a bordered action on busy or tinted surfaces), `--ghost` (no resting chrome, a tint on hover), `--outlined-ghost` (the ghost's transparent ground and hover tint with a resting brand outline — the page-level call to action), `--outlined-ghost-tinted` (the outlined ghost over a resting soft brand tint — the supporting call to action beside the primary) and `--link` (reads as text, behaves as a button). Every variant only swaps surface properties, so a new variant never touches layout. Size modifiers own the layout instead: add `--small` for dense contexts such as card footers and `--large` for the page-level call to action.
 
 ## Writing components
 

@@ -51,7 +51,7 @@
 	 */
 	.sa-button,
 	.sl-link-button,
-	.atlas-hero .actions a:first-child {
+	nav.quicklinks .quicklinks__list a {
 		/* biome-ignore lint/complexity/noImportantStyles: opt out of the square-edge rule above. */
 		border-radius: var(--sa-radius-button) !important;
 	}

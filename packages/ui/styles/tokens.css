@@ -130,6 +130,8 @@
 			var(--sa-weight-medium) var(--sa-size-sm) / var(--sa-leading-ui) var(--sa-font-sans);
 		--sa-type-button:
 			var(--sa-weight-semibold) var(--sa-size-base) / var(--sa-leading-ui) var(--sa-font-sans);
+		--sa-type-button-lg:
+			var(--sa-weight-semibold) var(--sa-size-lg) / var(--sa-leading-ui) var(--sa-font-sans);
 		--sa-type-input: var(--sa-weight-regular) var(--sa-size-base) / 1.5 var(--sa-font-sans);
 		--sa-type-form-label:
 			var(--sa-weight-medium) var(--sa-size-caption) / var(--sa-leading-ui) var(--sa-font-sans);
