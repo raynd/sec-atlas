@@ -9,7 +9,9 @@ import { reviewSchema } from './review-schema';
 export const collections = {
 	docs: defineCollection({
 		loader: docsLoader(),
-		schema: docsSchema({ extend: z.object({ review: reviewSchema.optional() }) }),
+		schema: docsSchema({
+			extend: z.object({ review: reviewSchema.optional() }),
+		}),
 	}),
 	i18n: defineCollection({
 		loader: async () => [
@@ -35,6 +37,7 @@ export const collections = {
 				'skis.graphic.close': z.string().optional(),
 				'skis.home.caution.title': z.string().optional(),
 				'skis.home.caution.text': z.string().optional(),
+				'skis.home.caution.dismiss': z.string().optional(),
 				'skis.home.intro.text': z.string().optional(),
 				'skis.review.unreviewed': z.string().optional(),
 				'skis.review.reviewed': z.string().optional(),

@@ -16,6 +16,7 @@
 @import "./components/markdown-content.css";
 @import "./components/footer.css";
 @import "./components/header.css";
+@import "./components/ai-notice.css";
 @import "./components/hero.css";
 @import "./components/page-title.css";
 @import "./components/review-status.css";
@@ -51,6 +52,7 @@
 	 */
 	.sa-button,
 	.sl-link-button,
+	.sa-notice__dismiss,
 	nav.quicklinks .quicklinks__list a {
 		/* biome-ignore lint/complexity/noImportantStyles: opt out of the square-edge rule above. */
 		border-radius: var(--sa-radius-button) !important;

@@ -147,23 +147,11 @@
 
 	/*
 	 * The introduction opens the page below the hero. Give it generous
-	 * breathing room above and below — the chapter rhythm — so the tagline,
-	 * text and note read as one spacious editorial band.
+	 * breathing room above and below — the chapter rhythm — so the tagline and
+	 * the opening text read as one spacious editorial band.
 	 */
 	.home-section--introduction {
 		padding-block: var(--sa-chapter-gap);
-	}
-	/*
-	 * The caution note closes the band: more air above the title than below
-	 * the text, so the box settles into the intro instead of floating with
-	 * even margins.
-	 */
-	.home-section--introduction .starlight-aside {
-		padding-block-start: var(--sa-space-6);
-		padding-block-end: var(--sa-space-3);
-	}
-	.home-section--introduction .starlight-aside__content {
-		max-inline-size: var(--sa-measure);
 	}
 
 	/*

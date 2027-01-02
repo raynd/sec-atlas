@@ -5,12 +5,15 @@ import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 import logo from '../logo.svg';
 import { activeApp, appUrl, localeKey } from '../navigation.mjs';
+import AiNotice from './AiNotice.astro';
 import Icon from './Icon.astro';
 
 const app = activeApp(import.meta.env.BASE_URL);
 const { siteTitleHref, hasSidebar } = Astro.locals.starlightRoute;
 const locale = localeKey(Astro.locals.starlightRoute.locale);
 ---
+
+<AiNotice />
 
 <div class="sa-header" data-application={app.id} data-brand={app.palette}>
 	{app.id === 'portal' ? (

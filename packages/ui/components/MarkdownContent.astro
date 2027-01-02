@@ -1,6 +1,6 @@
 ---
 import Default from "@astrojs/starlight/components/MarkdownContent.astro";
-import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
 import { glossaryLinks, homeSections, quicklinks } from "../home-sections.mjs";
 import { activeApp, appUrl, domains, localeKey } from "../navigation.mjs";
 import CardTeaser from "./CardTeaser.astro";
@@ -75,9 +75,6 @@ const cardedKinds = new Set(["glossary"]);
                             <>
                                 <p class="home-intro-title">{tagline}</p>
                                 <p class="home-intro">{t("skis.home.intro.text")}</p>
-                                <Aside type="caution" title={t("skis.home.caution.title")}>
-                                    {t("skis.home.caution.text")}
-                                </Aside>
                             </>
                         )}
                         {section.kind === "domains" && (

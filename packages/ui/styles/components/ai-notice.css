@@ -1,0 +1,145 @@
+@layer skis.components {
+	/*
+	 * The AI-assisted content notice: a dismissible banner pinned above the
+	 * masthead. Starlight's header is position:fixed at the top of the viewport,
+	 * so the notice is fixed too, and the masthead, the mobile table of contents,
+	 * the mobile menu button and the page frame are pushed down by the notice's
+	 * own height.
+	 *
+	 * --sa-notice-height is the single lever. The script measures the rendered
+	 * banner and writes its height into that property, so the offset always
+	 * matches the real content at any viewport, locale or text scale. The :has()
+	 * fallback below covers the first paint before the script runs, and collapses
+	 * to zero on its own once the notice is hidden.
+	 */
+	:root {
+		--sa-notice-height: 0px;
+	}
+	:root:has(.sa-notice:not([hidden])) {
+		--sa-notice-height: 8rem;
+	}
+	@media (width >= 50rem) {
+		:root:has(.sa-notice:not([hidden])) {
+			--sa-notice-height: 3.5rem;
+		}
+	}
+
+	.sa-notice {
+		position: fixed;
+		inset-block-start: 0;
+		inset-inline: 0;
+		z-index: calc(var(--sl-z-index-navbar) + 1);
+		display: flex;
+		align-items: center;
+		padding-block: var(--sa-space-3);
+		padding-inline: var(--sa-gutter);
+		border-block-end: var(--sa-hairline);
+		background: var(--sa-status-warning-bg);
+		color: var(--sa-status-warning);
+	}
+	.sa-notice__inner {
+		display: flex;
+		align-items: center;
+		gap: var(--sa-space-4);
+		inline-size: 100%;
+	}
+	.sa-notice__message {
+		display: flex;
+		align-items: baseline;
+		gap: var(--sa-space-2);
+		margin: 0;
+		font: var(--sa-type-caption);
+		text-wrap: pretty;
+	}
+	.sa-notice__message .sa-icon {
+		align-self: center;
+	}
+	.sa-notice__title {
+		font-weight: var(--sa-weight-semibold);
+		white-space: nowrap;
+	}
+	.sa-notice__text {
+		max-inline-size: var(--sa-prose-measure);
+	}
+	.sa-notice__dismiss {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--sa-space-2);
+		flex-shrink: 0;
+		margin-inline-start: auto;
+		min-block-size: var(--sa-target);
+		padding-block: var(--sa-space-1);
+		padding-inline: var(--sa-space-3);
+		border: var(--sa-border-width) solid currentColor;
+		border-radius: var(--sa-radius-button);
+		background: transparent;
+		color: inherit;
+		font: var(--sa-type-nav);
+		cursor: pointer;
+		transition:
+			background-color var(--sa-duration-fast) var(--sa-easing-standard),
+			color var(--sa-duration-fast) var(--sa-easing-standard);
+	}
+	.sa-notice__dismiss:hover {
+		background: color-mix(in oklab, currentColor 12%, transparent);
+	}
+
+	/*
+	 * Push the fixed masthead, the mobile table of contents, the mobile menu
+	 * button and the page frame below the notice. Every offset reads
+	 * --sa-notice-height, so they collapse together when it is dismissed.
+	 */
+	header.header {
+		inset-block-start: var(--sa-notice-height);
+	}
+	.main-frame {
+		padding-block-start: calc(
+			var(--sl-nav-height) +
+			var(--sl-mobile-toc-height) +
+			var(--sa-notice-height)
+		);
+	}
+	html {
+		scroll-padding-block-start: calc(
+			1.5rem +
+			var(--sl-nav-height) +
+			var(--sl-mobile-toc-height) +
+			var(--sa-notice-height)
+		);
+	}
+	mobile-starlight-toc nav {
+		inset-block-start: calc(var(--sl-nav-height) - 1px + var(--sa-notice-height));
+	}
+	.sl-menu-button {
+		top: calc((var(--sl-nav-height) - var(--sl-menu-button-size)) / 2 + var(--sa-notice-height));
+	}
+	.sidebar-pane {
+		inset-block: calc(var(--sl-nav-height) + var(--sa-notice-height)) 0;
+	}
+
+	/* Narrow viewports: the message wraps, so the banner stacks its content and
+	   keeps the dismiss control reachable. */
+	@media (width < 50rem) {
+		.sa-notice {
+			align-items: flex-start;
+		}
+		.sa-notice__inner {
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--sa-space-2);
+		}
+		.sa-notice__message {
+			flex-wrap: wrap;
+		}
+		.sa-notice__dismiss {
+			align-self: flex-start;
+			margin-inline-start: 0;
+		}
+	}
+
+	@media print {
+		.sa-notice {
+			display: none;
+		}
+	}
+}
