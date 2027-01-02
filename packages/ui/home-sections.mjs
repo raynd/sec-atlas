@@ -141,7 +141,8 @@ export const homeSections = [
 	{
 		id: 'quicklinks',
 		kind: 'quicklinks',
-		label: { en: 'Start here', de: 'Schnelleinstieg' },
+		title: { en: 'Quicklinks', de: 'Schnellzugriffe' },
+		label: { en: 'Quicklinks', de: 'Schnellzugriffe' },
 		links: quicklinks,
 	},
 	{

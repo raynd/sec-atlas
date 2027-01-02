@@ -92,26 +92,18 @@
 	}
 
 	/*
-	 * Start-here rail: the entry points of the atlas as rounded chips — icon +
+	 * Quicklinks card: the entry points of the atlas as rounded chips — icon +
 	 * label pills on the card tier, prominent enough to act as the page's
-	 * primary navigation, light enough to stay above the domain cards below.
-	 * The chip set is data-driven (home-sections.mjs): reorder or add links
-	 * there; each carries a topic icon and resolves to an in-page anchor or
-	 * an app route. Hover follows the outlined-button pattern: brand tint,
-	 * brand border, brand ink — the icon inherits currentColor with it.
+	 * primary navigation. The card follows the section-card pattern (quiet
+	 * surface, hairline, rounded corners) with the heading inside it; the
+	 * chips keep the outlined-button hover pattern: brand tint, brand border,
+	 * brand ink — the icon inherits currentColor with it. The chip set is
+	 * data-driven (home-sections.mjs): reorder or add links there; each
+	 * carries a topic icon and resolves to an in-page anchor or an app route.
 	 */
-	nav.quicklinks {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--sa-space-4);
-		padding: var(--sa-panel-pad) var(--sa-card-pad);
-		background: var(--sa-card-surface);
-		color: var(--sa-card-ink);
-	}
-	nav.quicklinks .sa-label {
-		flex-basis: 100%;
-		color: var(--sa-card-ink-muted);
+	.quicklinks-card {
+		display: grid;
+		gap: var(--sa-space-5);
 	}
 	nav.quicklinks .quicklinks__list {
 		display: flex;

@@ -19,7 +19,7 @@ const tagline = entry.data.hero?.tagline;
  * These sections render their heading inside the card they introduce, so the
  * standalone <h2> + rule above the content is suppressed for them.
  */
-const cardedKinds = new Set(["glossary"]);
+const cardedKinds = new Set(["glossary", "quicklinks"]);
 ---
 
 {home && portal ? (
@@ -45,31 +45,38 @@ const cardedKinds = new Set(["glossary"]);
                                 )}
                             </div>
                         )}
-                        {section.kind === "quicklinks" && (
-                            <nav class="quicklinks" aria-label={section.label?.[locale]}>
-                                <span class="sa-label">{section.label?.[locale]}</span>
-                                <ul class="quicklinks__list">
-                                    {quicklinks.map((link) => (
-                                        <li>
-                                            <a
-                                                href={
-                                                    link.anchor
-                                                        ? `#${link.anchor[locale]}`
-                                                        : appUrl(
-                                                              link.appId ?? "portal",
-                                                              locale,
-                                                              link.suffix,
-                                                              import.meta.env.DEV,
-                                                          )
-                                                }
-                                            >
-                                                <Icon name={link.icon} size="1.15em" />
-                                                <span>{link.title[locale]}</span>
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </nav>
+                        {section.kind === "quicklinks" && section.title && (
+                            <div class="section-card quicklinks-card">
+                                <h2
+                                    id={headingId}
+                                    class="home-section__title home-section__title--inset"
+                                >
+                                    {section.title[locale]}
+                                </h2>
+                                <nav class="quicklinks" aria-label={section.label?.[locale]}>
+                                    <ul class="quicklinks__list">
+                                        {quicklinks.map((link) => (
+                                            <li>
+                                                <a
+                                                    href={
+                                                        link.anchor
+                                                            ? `#${link.anchor[locale]}`
+                                                            : appUrl(
+                                                                  link.appId ?? "portal",
+                                                                  locale,
+                                                                  link.suffix,
+                                                                  import.meta.env.DEV,
+                                                              )
+                                                    }
+                                                >
+                                                    <Icon name={link.icon} size="1.15em" />
+                                                    <span>{link.title[locale]}</span>
+                                                </a>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </nav>
+                            </div>
                         )}
                         {section.kind === "introduction" && (
                             <>
