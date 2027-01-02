@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/raynd/skis/compare/skis-v0.4.0...skis-v0.5.0) (2027-01-02)
+
+
+### Features
+
+* **portal:** rename Start here to Quicklinks and redesign as a card ([5447ebc](https://github.com/raynd/skis/commit/5447ebc1adb682fc19a7d460274e201b77d32332))
+
+
+### Bug Fixes
+
+* **content:** close AI-agent cheat sheet gaps on identity and sandbox limits ([7ba15a3](https://github.com/raynd/skis/commit/7ba15a38f7413681a131b0353442da23b4100d02))
+
 ## [0.4.0](https://github.com/raynd/skis/compare/skis-v0.3.0...skis-v0.4.0) (2027-01-02)
 
 
