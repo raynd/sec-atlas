@@ -7,13 +7,15 @@ const success = await generateSnapshot({
 		catalogUpdatedAt: '2000-01-01T00:00:00Z',
 		fetchedAt: '2000-01-01T00:00:00Z',
 		stale: false,
-		vulnerabilities: [{
-			cveID: 'CVE-2000-0000',
-			vulnerabilityName: 'Synthetic test fixture',
-			vendorProject: 'Example',
-			product: 'Example',
-			dateAdded: '2000-01-01',
-		}],
+		vulnerabilities: [
+			{
+				cveID: 'CVE-2000-0000',
+				vulnerabilityName: 'Synthetic test fixture',
+				vendorProject: 'Example',
+				product: 'Example',
+				dateAdded: '2000-01-01',
+			},
+		],
 	}),
 });
 if (!success) throw new Error('Failed to generate synthetic test snapshot');
