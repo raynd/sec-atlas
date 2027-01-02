@@ -1,5 +1,9 @@
 # SKIS Phase 2 — Target Architecture and Migration Plan
 
+> **Historical baseline.** This plan guided the Phase 2 migration, which has
+> since been executed. For the post-implementation state and remaining gaps see
+> [`phase-3-post-implementation-review.md`](./phase-3-post-implementation-review.md).
+
 Status: design approved for execution in stages. Supersedes nothing; builds on
 `phase-1-content-audit.md`.
 

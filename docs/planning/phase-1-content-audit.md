@@ -1,5 +1,10 @@
 # SKIS Phase 1 — Content and Architecture Audit
 
+> **Historical baseline (superseded).** This audit predates the Phase 2/3 work
+> (2027-01). Page counts and findings below reflect the repository as it stood
+> at that time; for the current state see
+> [`phase-3-post-implementation-review.md`](./phase-3-post-implementation-review.md).
+
 Generated: 2027-01-01. Scope: full repository inspection, no content modified.
 
 ## 1. Repository structure
