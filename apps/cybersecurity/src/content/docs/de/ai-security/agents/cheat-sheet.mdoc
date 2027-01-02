@@ -20,6 +20,7 @@ Dieses Cheat Sheet ist eine operative Referenz für die Sicherheit von KI-Agente
 ## Tool-Scoping
 
 - Gib jedem Tool einen einzigen, zweckgebundenen Scope; vermeide General-Zweck-„mache-alles"-Tools. Siehe [Sicherheit von KI-Agents](/cybersecurity/de/ai-security/agents/agent-security/).
+- Gib jedem Agenten eine eigene Identität und ordne seine Aktionen dem Agenten plus der anfragenden Person zu; wiederverwende nie eine menschliche Session oder Credentials für Agent-Läufe.
 - Stelle kurzlebige, per-Tool-Credentials aus; teile nie ein Admin-Token über Tools hinweg.
 - Entziehe Credentials per Default; gewähre Zugriff nur für die Dauer einer Aufgabe.
 - Allowliste die Werte, die ein Tool akzeptiert (Pfade, Hosts, Konten, Befehle), statt Blocklisten zu verwenden.
@@ -34,6 +35,7 @@ Dieses Cheat Sheet ist eine operative Referenz für die Sicherheit von KI-Agente
 ## Isolation und Egress
 
 - Führe Agents in Sandboxes oder Containern aus; droppe unnötige Capabilities. Siehe [Sandboxing und Isolation](/cybersecurity/de/ai-security/agents/sandboxing/).
+- Behandle die Sandbox als Risikoreduktion, nicht als Garantie: Schwachstellen im gemeinsamen Kernel und in der Runtime können sie brechen – plane für den Fall, dass die Eindämmung versagt.
 - Begrenze Egress auf die Hosts und Netzwerke, die die Aufgabe tatsächlich braucht.
 - Trenne Agent-Ausführung von Secrets, Host-Dateisystemen und privilegierten Netzwerken.
 - Wende Step-Limits, Budgets und Timeouts an, um runaway Schleifen zu stoppen.

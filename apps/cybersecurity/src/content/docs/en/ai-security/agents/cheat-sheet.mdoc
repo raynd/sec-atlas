@@ -20,6 +20,7 @@ This cheat sheet is an operational reference for AI agent security: the rules fo
 ## Tool scoping
 
 - Give each tool a single, purpose-built scope; avoid general-purpose "do anything" tools. See [AI agent security](/cybersecurity/en/ai-security/agents/agent-security/).
+- Give every agent its own identity and attribute its actions to agent + requesting user; never reuse a human's session or credentials for agent runs.
 - Issue short-lived, per-tool credentials; never share one admin token across tools.
 - Revoke credentials by default; grant access only for the duration of a task.
 - Allowlist the values a tool accepts (paths, hosts, accounts, commands) instead of blocklisting.
@@ -34,6 +35,7 @@ This cheat sheet is an operational reference for AI agent security: the rules fo
 ## Isolation and egress
 
 - Run agents in sandboxes or containers; drop unnecessary capabilities. See [Sandboxing and isolation](/cybersecurity/en/ai-security/agents/sandboxing/).
+- Treat the sandbox as a risk reducer, not a guarantee: shared-kernel and runtime flaws can break it, so design for containment failure.
 - Limit egress to the hosts and networks the task actually needs.
 - Separate agent execution from secrets, host filesystems and privileged networks.
 - Apply step limits, budgets and timeouts to stop runaway loops.
