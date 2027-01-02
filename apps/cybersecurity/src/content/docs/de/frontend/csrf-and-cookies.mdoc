@@ -13,7 +13,7 @@ sidebar:
 - **Abwehr:** Kombiniere geeignete Kontrollen und überprüfe sie im [sicheren Entwicklungsprozess](/cybersecurity/de/devsecops/secure-sdlc/).
 {% /related-concepts %}
 
-Cross-Site Request Forgery (CSRF) bringt den Browser eines eingeloggten Nutzers dazu, von einer fremden Website aus einen **zustandsändernden Request** an deine App zu senden. Der Browser hängt die Cookies des Nutzers automatisch an („Ambient Credentials“), daher kann der Server einen gefälschten Request nicht von einem echten unterscheiden – außer du sorgst dafür. CWE-352 steht auf **Platz 3 der CWE Top 25 2025**.
+Cross-Site Request Forgery (CSRF) bringt den Browser eines eingeloggten Nutzers dazu, von einer fremden Website aus einen **zustandsändernden Request** an deine App zu senden. Der Browser hängt die Cookies des Nutzers automatisch an („Ambient Credentials“), daher kann der Server einen gefälschten Request nicht von einem echten unterscheiden – außer du sorgst dafür. CWE-352 stand auf Platz 3 der CWE Top 25 2025; es ist aus der 2026er Ausgabe herausgefallen, was die CVE-Häufigkeit im Datensatzfenster widerspiegelt – nicht die Bedeutung. CSRF bleibt ein zentrales Web-Risiko.
 
 {% aside type="tip" title="TL;DR" %}
 - CSRF braucht drei Dinge: **Cookie-basierte Authentifizierung**, einen **zustandsändernden Endpoint** und **keinen unvorhersehbaren Wert**, den der Angreifer nicht liefern kann.
@@ -317,7 +317,7 @@ Django-Formular-Template (das Template-Tag fügt das Token automatisch ein):
 | --- | --- |
 | CWE | [CWE-352](https://cwe.mitre.org/data/definitions/352.html) Cross-Site Request Forgery, [CWE-1275](https://cwe.mitre.org/data/definitions/1275.html) Sensitive Cookie with Improper SameSite Attribute, [CWE-614](https://cwe.mitre.org/data/definitions/614.html) Sensitive Cookie Without 'Secure', [CWE-1004](https://cwe.mitre.org/data/definitions/1004.html) Sensitive Cookie Without 'HttpOnly' |
 | OWASP Top 10:2025 | [A01:2025 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) (CSRF), [A02:2025 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/) (Cookie-Flags) |
-| CWE Top 25 (2025) | Platz 3 (CWE-352) |
+| CWE Top 25 | Platz 3 in 2025 (CWE-352); nicht in den Top 25 2026 |
 | CIA-Säule(n) | Integrität (ungewollte Zustandsänderungen), Vertraulichkeit bei Login-CSRF |
 | Typischer Schweregrad | {% severity level="high" /%} bei Geld-/Kontoänderungen · {% severity level="medium" /%} bei Einstellungen · {% severity level="low" /%} bei Logout-CSRF |
 

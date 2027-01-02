@@ -13,7 +13,7 @@ sidebar:
 - **Defense:** Apply the relevant controls together and verify them in the [secure development lifecycle](/cybersecurity/en/devsecops/secure-sdlc/).
 {% /related-concepts %}
 
-Cross-Site Request Forgery (CSRF) tricks a logged-in user's browser into sending a **state-changing request** to your app from another site. The browser attaches the user's cookies automatically ("ambient credentials"), so the server cannot tell a forged request from a real one – unless you make it. CWE-352 is **#3 in the 2025 CWE Top 25**.
+Cross-Site Request Forgery (CSRF) tricks a logged-in user's browser into sending a **state-changing request** to your app from another site. The browser attaches the user's cookies automatically ("ambient credentials"), so the server cannot tell a forged request from a real one – unless you make it. CWE-352 was #3 in the 2025 CWE Top 25; it dropped out of the 2026 edition, which reflects CVE frequency in the dataset window – not importance. CSRF remains a core web risk.
 
 {% aside type="tip" title="TL;DR" %}
 - CSRF needs three things: **cookie-based auth**, a **state-changing endpoint**, and **no unpredictable value** the attacker cannot supply.
@@ -317,7 +317,7 @@ Django form template (token included automatically by the template tag):
 | --- | --- |
 | CWE | [CWE-352](https://cwe.mitre.org/data/definitions/352.html) Cross-Site Request Forgery, [CWE-1275](https://cwe.mitre.org/data/definitions/1275.html) Sensitive Cookie with Improper SameSite Attribute, [CWE-614](https://cwe.mitre.org/data/definitions/614.html) Sensitive Cookie Without 'Secure', [CWE-1004](https://cwe.mitre.org/data/definitions/1004.html) Sensitive Cookie Without 'HttpOnly' |
 | OWASP Top 10:2025 | [A01:2025 Broken Access Control](https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/) (CSRF), [A02:2025 Security Misconfiguration](https://owasp.org/Top10/2025/A02_2025-Security_Misconfiguration/) (cookie flags) |
-| CWE Top 25 (2025) | #3 (CWE-352) |
+| CWE Top 25 | #3 in 2025 (CWE-352); not in the 2026 Top 25 |
 | CIA pillar(s) | Integrity (unwanted state changes), Confidentiality for login CSRF |
 | Typical severity | {% severity level="high" /%} for money/account changes · {% severity level="medium" /%} for settings · {% severity level="low" /%} for logout CSRF |
 

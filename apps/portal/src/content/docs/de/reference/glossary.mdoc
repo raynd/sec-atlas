@@ -36,7 +36,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 - **BOLA (Broken Object Level Authorization)** — API-Begriff für IDOR: Die API liefert oder ändert ein Objekt, ohne zu prüfen, ob der Aufrufer auf *dieses* Objekt zugreifen darf (OWASP API1:2023). → [Zugriffskontrolle](/cybersecurity/de/backend/access-control/)
 - **Botnet** — Ein Netz kompromittierter Geräte, die ein Angreifer fernsteuert – genutzt für DDoS, Spam oder Credential Stuffing. → [Netzwerkangriffe](/cybersecurity/de/network/network-attacks/)
 - **Brute force (Brute-Force-Angriff)** — Systematisches Durchprobieren vieler Passwörter, Schlüssel oder IDs, bis eins passt. Gegenmittel: Rate Limiting, MFA, starke Secrets. → [Authentifizierung & Sessions](/cybersecurity/de/backend/authentication-sessions/)
-- **Buffer overflow (Pufferüberlauf)** — Schreiben über die Grenzen eines Speicherpuffers hinaus; kann ein Programm abstürzen lassen oder Codeausführung ermöglichen. Typisch für speicherunsichere Sprachen (C/C++). → [CWE Top 25](/portal/de/risks/cwe-top-25/)
+- **Buffer overflow (Pufferüberlauf)** — Schreiben über die Grenzen eines Speicherpuffers hinaus; kann ein Programm abstürzen lassen oder Codeausführung ermöglichen. Typisch für speicherunsichere Sprachen (C/C++). → [CWE Top 25](/portal/de/risks/cwe-top-25-2026/)
 
 ## C
 
@@ -50,7 +50,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 - **CSRF (Cross-Site Request Forgery)** — Eine bösartige Seite bringt den Browser des Opfers dazu, einen authentifizierten Request an deine Seite zu senden. Gegenmittel: SameSite-Cookies, Anti-CSRF-Tokens, Origin-Prüfung. → [CSRF & Cookies](/cybersecurity/de/frontend/csrf-and-cookies/)
 - **CVE (Common Vulnerabilities and Exposures)** — Das weltweite Kennungssystem für öffentlich bekannte Schwachstellen, z. B. `CVE-2021-44228`. → [Schwachstellen-Datenbanken](/portal/de/reference/vulnerability-databases/)
 - **CVSS (Common Vulnerability Scoring System)** — FIRSTs Standard zur Bewertung des Schweregrads von Schwachstellen von 0.0 bis 10.0; aktuelle Version 4.0. Schweregrad ≠ Risiko. → [Schwachstellenmanagement](/cybersecurity/de/devsecops/vulnerability-management/)
-- **CWE (Common Weakness Enumeration)** — MITREs Taxonomie von Schwachstellen-*Typen* (z. B. CWE-79 XSS, CWE-89 SQL-Injection). → [CWE Top 25](/portal/de/risks/cwe-top-25/)
+- **CWE (Common Weakness Enumeration)** — MITREs Taxonomie von Schwachstellen-*Typen* (z. B. CWE-79 XSS, CWE-89 SQL-Injection). → [CWE Top 25](/portal/de/risks/cwe-top-25-2026/)
 
 ## D
 
@@ -180,7 +180,7 @@ Security hat ein Abkürzungsproblem. Dieses Glossar erklärt die Begriffe, die d
 
 ## X
 
-- **XSS (Cross-Site Scripting)** — Einschleusen von Skript in eine Seite, die andere Nutzer ansehen (reflected, stored oder DOM-basiert); Platz 1 der CWE Top 25 2025. → [XSS](/cybersecurity/de/frontend/xss/)
+- **XSS (Cross-Site Scripting)** — Einschleusen von Skript in eine Seite, die andere Nutzer ansehen (reflected, stored oder DOM-basiert); Platz 1 der CWE Top 25 2025 und 2026. → [XSS](/cybersecurity/de/frontend/xss/)
 - **XXE (XML External Entity)** — Ein XML-Parser löst vom Angreifer definierte externe Entitäten auf; Folge sind Dateioffenlegung oder SSRF. → [Dateien & Deserialisierung](/cybersecurity/de/backend/files-and-deserialization/)
 
 ## Z

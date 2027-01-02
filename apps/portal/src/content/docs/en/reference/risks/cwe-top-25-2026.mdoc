@@ -1,0 +1,109 @@
+---
+slug: en/risks/cwe-top-25-2026
+title: 2026 CWE Top 25 Most Dangerous Software Weaknesses
+description: The 2026 CWE Top 25 ranking with scores and KEV counts, what changed from 2025, the new exploit-aware scoring formula and what matters most for web developers.
+sidebar:
+  order: 3
+  label: CWE Top 25 (2026)
+---
+
+The **2026 CWE Top 25 Most Dangerous Software Weaknesses** is the current edition of the MITRE-run CWE program's annual ranking of the *root-cause weaknesses* behind real vulnerabilities. It is calculated purely from CVE data – no survey – and is not limited to web applications. This page reflects the **2026 edition, published 15 December 2026**; the [2025 edition](/portal/en/risks/cwe-top-25/) is kept as a historical reference.
+
+{% aside type="tip" title="TL;DR" %}
+- **XSS (CWE-79) stays #1** for a third year (also #1 in 2024 and 2025).
+- **OS command injection (CWE-78) jumped from #9 to #2** and now leads on actively exploited (KEV) entries with 16.
+- **SQL injection (CWE-89) slipped from #2 to #3.**
+- **CSRF (CWE-352) fell out of the Top 25 entirely** after ranking #3 in 2025.
+- **Authentication and authorization weaknesses now dominate:** 7 of the Top 25 (CWE-306, -284, -862, -287, -288, -269, -863).
+- **The 2026 score is the first to fold in exploit data** (KEV count + average EPSS), so absolute scores are **not comparable** to the 2025 edition.
+{% /aside %}
+
+## What changed in 2026
+
+{% steps %}
+1. **Bigger dataset:** 81,550 CVE records published between **1 October 2025 and 30 September 2026** (the 2025 edition used 39,080 records over a June-to-June window). Data was last refreshed on 2 December 2026.
+2. **Exploit metrics joined the score.** For the first time the formula combines *prevalence* and *severity* with *known exploitation* (CISA KEV count) and *exploitability* (average [EPSS](https://www.first.org/epss/) score, 1 December 2026 snapshot). Weaknesses that are actively exploited now score higher than equally frequent-but-dormant ones.
+3. **Different formula, different scale.** The 2026 score is `(frequency+1) × (severity+1) × (exploit+1) × 100/8`, so a 2026 score is **not** directly comparable to a 2025 score. Compare *ranks*, not raw numbers, across editions.
+4. **A frequency cutoff** (normalized frequency below 0.01, i.e. fewer than 81 mappings) keeps rare-but-high-EPSS weaknesses out of the list.
+{% /steps %}
+
+**New in the Top 25:** CWE-287 Improper Authentication (#14), CWE-288 Authentication Bypass (#17), CWE-269 Improper Privilege Management (#18), CWE-693 Protection Mechanism Failure (#23, up from #88 in 2025) and CWE-98 PHP filename control (#25).
+
+**Dropped out:** CWE-352 CSRF (was #3), CWE-120 Classic Buffer Overflow (was #11), CWE-476 NULL Pointer Dereference (was #13), CWE-639 Authorization Bypass Through User-Controlled Key (was #24) and CWE-770 Allocation of Resources Without Limits (was #25).
+
+## The full 2026 ranking
+
+Change = rank movement compared with the 2025 list (▲ up, ▼ down, 🆕 new in the Top 25). Scores and KEV counts are MITRE's; "Where you meet it" is our editorial classification.
+
+| Rank | CWE | Weakness | Score | KEV CVEs | Change | Where you meet it |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | [CWE-79](https://cwe.mitre.org/data/definitions/79.html) | Cross-site Scripting (XSS) | 44.24 | 3 | = 0 | Web frontend |
+| 2 | [CWE-78](https://cwe.mitre.org/data/definitions/78.html) | OS Command Injection | 44.19 | 16 | ▲ 7 | Web backend |
+| 3 | [CWE-89](https://cwe.mitre.org/data/definitions/89.html) | SQL Injection | 39.93 | 7 | ▼ 1 | Web backend |
+| 4 | [CWE-306](https://cwe.mitre.org/data/definitions/306.html) | Missing Authentication for Critical Function | 39.09 | 13 | ▲ 17 | Web backend |
+| 5 | [CWE-284](https://cwe.mitre.org/data/definitions/284.html) | Improper Access Control | 38.28 | 7 | ▲ 14 | All |
+| 6 | [CWE-94](https://cwe.mitre.org/data/definitions/94.html) | Code Injection | 37.99 | 14 | ▲ 4 | All |
+| 7 | [CWE-22](https://cwe.mitre.org/data/definitions/22.html) | Path Traversal | 37.73 | 10 | ▼ 1 | Web backend |
+| 8 | [CWE-502](https://cwe.mitre.org/data/definitions/502.html) | Deserialization of Untrusted Data | 36.47 | 11 | ▲ 7 | Web backend |
+| 9 | [CWE-416](https://cwe.mitre.org/data/definitions/416.html) | Use After Free | 34.84 | 5 | ▼ 2 | Native/memory-unsafe code |
+| 10 | [CWE-862](https://cwe.mitre.org/data/definitions/862.html) | Missing Authorization | 33.73 | 2 | ▼ 6 | Web backend |
+| 11 | [CWE-20](https://cwe.mitre.org/data/definitions/20.html) | Improper Input Validation | 33.32 | 8 | ▲ 7 | All |
+| 12 | [CWE-787](https://cwe.mitre.org/data/definitions/787.html) | Out-of-bounds Write | 33.02 | 8 | ▼ 7 | Native/memory-unsafe code |
+| 13 | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | Server-Side Request Forgery (SSRF) | 32.91 | 8 | ▲ 9 | Web backend |
+| 14 | [CWE-287](https://cwe.mitre.org/data/definitions/287.html) | Improper Authentication | 32.80 | 10 | 🆕 | Web backend |
+| 15 | [CWE-434](https://cwe.mitre.org/data/definitions/434.html) | Unrestricted Upload of File with Dangerous Type | 30.38 | 6 | ▼ 3 | Web backend |
+| 16 | [CWE-122](https://cwe.mitre.org/data/definitions/122.html) | Heap-based Buffer Overflow | 29.82 | 4 | = 0 | Native/memory-unsafe code |
+| 17 | [CWE-288](https://cwe.mitre.org/data/definitions/288.html) | Authentication Bypass Using an Alternate Path or Channel | 29.22 | 7 | 🆕 | Web backend |
+| 18 | [CWE-269](https://cwe.mitre.org/data/definitions/269.html) | Improper Privilege Management | 29.15 | 4 | 🆕 | All |
+| 19 | [CWE-121](https://cwe.mitre.org/data/definitions/121.html) | Stack-based Buffer Overflow | 28.22 | 2 | ▼ 5 | Native/memory-unsafe code |
+| 20 | [CWE-125](https://cwe.mitre.org/data/definitions/125.html) | Out-of-bounds Read | 28.20 | 2 | ▼ 12 | Native/memory-unsafe code |
+| 21 | [CWE-200](https://cwe.mitre.org/data/definitions/200.html) | Exposure of Sensitive Information to an Unauthorized Actor | 27.51 | 3 | ▼ 1 | All |
+| 22 | [CWE-863](https://cwe.mitre.org/data/definitions/863.html) | Incorrect Authorization | 26.99 | 2 | ▼ 5 | Web backend |
+| 23 | [CWE-693](https://cwe.mitre.org/data/definitions/693.html) | Protection Mechanism Failure | 26.70 | 5 | 🆕 | All |
+| 24 | [CWE-77](https://cwe.mitre.org/data/definitions/77.html) | Command Injection | 26.69 | 2 | ▼ 1 | Web backend |
+| 25 | [CWE-98](https://cwe.mitre.org/data/definitions/98.html) | Improper Control of Filename for Include/Require Statement in PHP | 26.61 | 2 | 🆕 | Web backend (PHP) |
+
+{% aside type="caution" title="Read the score, then read KEV" %}
+The 2026 score now *includes* exploitation, so a high rank already signals real-world attack. But it is still a population-level signal: **OS Command Injection (#2) has 16 KEV entries and the highest average EPSS in the top tier (2.56%)**, while XSS (#1) has only 3 KEV entries despite its frequency. Use the score for *what to fix first in general* and KEV/EPSS for *what is being exploited right now* – then filter both for your stack.
+{% /aside %}
+
+## Weakness families in 2026
+
+The composition shifted noticeably from 2025:
+
+- **Access control & authentication – 7 of 25** (CWE-306, -284, -862, -287, -288, -269, -863). The single largest family, and the clearest signal of the year.
+- **Injection – 5 of 25** (CWE-79, -89, -78, -94, -77), led by XSS, OS command and SQL injection.
+- **Memory safety – 5 of 25** (CWE-416, -787, -122, -121, -125), still overwhelmingly a C/C++ problem.
+- **Input & file handling – 5 of 25** (CWE-22, -434, -502, -20, -98).
+- **Request forgery – 1** (CWE-918 SSRF; CSRF dropped out), **information exposure – 1** (CWE-200), **protection-mechanism failure – 1** (CWE-693).
+
+## What this means for web developers
+
+**Authorization and authentication are the story of 2026.** Seven of the Top 25 are access-control or authentication weaknesses, and several rose sharply (CWE-306 from #21 to #4, CWE-284 from #19 to #5). If you build web applications, the highest-leverage work is verifying *who can do what*: object-level authorization checks (IDOR/BOLA), complete authentication on every critical function, sane session handling and least-privilege role management. See [Access control](/cybersecurity/en/backend/access-control/) and [Authentication & sessions](/cybersecurity/en/backend/authentication-sessions/).
+
+**Injection remains at the top.** XSS (#1), OS command injection (#2), SQL injection (#3), code injection (#6) and command injection (#24) together still account for a fifth of the list. The defenses are unchanged: context-aware output encoding, parameterized queries, and never shelling out with user input. See [XSS](/cybersecurity/en/frontend/xss/) and [Injection](/cybersecurity/en/backend/injection/).
+
+**Memory safety still reaches you through dependencies.** Five memory-safety weaknesses remain in the Top 25. Even in a memory-safe language you inherit them via native dependencies (image libraries, browsers, Node.js addons), so keep patching and watch [CISA/NSA memory-safety guidance](https://www.cisa.gov/securebydesign).
+
+{% cardgrid %}
+{% card title="Turn it into SAST rules" icon="magnifier" %}
+Most SAST tools (CodeQL, Semgrep, SonarQube) tag findings with CWE IDs – filter or gate your pipeline on the web-relevant CWEs above, and prioritise the access-control family this year.
+{% /card %}
+{% card title="Compare editions, not scores" icon="open-book" %}
+Because the 2026 formula changed, line up the [2025](/portal/en/risks/cwe-top-25/) and 2026 *ranks* to see which weaknesses are rising – not the raw scores.
+{% /card %}
+{% /cardgrid %}
+
+## Attribution
+
+The CWE Top 25 is published by the [CWE Program](https://cwe.mitre.org/top25/), sponsored by the U.S. Department of Homeland Security Cybersecurity and Infrastructure Security Agency (CISA) and managed by the Homeland Security Systems Engineering and Development Institute (HSSEDI) operated by The MITRE Corporation. **CWE and the CWE logo are trademarks of The MITRE Corporation.** Ranking data is reproduced here for reference under the [CWE Terms of Use](https://cwe.mitre.org/about/termsofuse.html); consult MITRE for the authoritative, current data.
+
+## References
+
+- [2026 CWE Top 25 Most Dangerous Software Weaknesses](https://cwe.mitre.org/top25/archive/2026/2026_cwe_top25.html)
+- [2026 CWE Top 25 – Methodology](https://cwe.mitre.org/top25/archive/2026/2026_methodology.html)
+- [2026 CWE Top 25 – Key Insights](https://cwe.mitre.org/top25/archive/2026/2026_key_insights.html)
+- [CWE Top 25 overview](https://cwe.mitre.org/top25/) · [About CWE](https://cwe.mitre.org/about/index.html)
+- [2025 CWE Top 25 (historical, on SKIS)](/portal/en/risks/cwe-top-25/)
+- [CISA Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) · [FIRST EPSS](https://www.first.org/epss/)
+- [Vulnerability databases on SKIS](/portal/en/reference/vulnerability-databases/)

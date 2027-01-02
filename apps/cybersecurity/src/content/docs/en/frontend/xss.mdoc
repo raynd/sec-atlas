@@ -13,7 +13,7 @@ sidebar:
 - **Practice:** Compare HTML parsing and text rendering in the [isolated exercise](/portal/en/practice/frontend/).
 {% /related-concepts %}
 
-Cross-Site Scripting (XSS) happens when attacker-controlled data ends up being **interpreted as code** (HTML, JavaScript, URLs) in your users' browsers. The injected script runs with the full privileges of your origin: it can read the DOM, call your APIs with the user's cookies and rewrite the UI. CWE-79 is **#1 in the 2025 CWE Top 25** and XSS sits inside **A05:2025 Injection**.
+Cross-Site Scripting (XSS) happens when attacker-controlled data ends up being **interpreted as code** (HTML, JavaScript, URLs) in your users' browsers. The injected script runs with the full privileges of your origin: it can read the DOM, call your APIs with the user's cookies and rewrite the UI. CWE-79 is **#1 in the 2025 and 2026 CWE Top 25** and XSS sits inside **A05:2025 Injection**.
 
 {% aside type="tip" title="TL;DR" %}
 - Treat every string from users, URLs, storage, `postMessage` and APIs as **data**, never as markup – prefer `textContent` and framework interpolation.
@@ -453,7 +453,7 @@ Content-Security-Policy: script-src 'nonce-R4nd0mPerResponse' 'strict-dynamic' '
 | --- | --- |
 | CWE | [CWE-79](https://cwe.mitre.org/data/definitions/79.html) Improper Neutralization of Input During Web Page Generation, [CWE-80](https://cwe.mitre.org/data/definitions/80.html) Basic XSS, [CWE-83](https://cwe.mitre.org/data/definitions/83.html) Script in Attributes, [CWE-116](https://cwe.mitre.org/data/definitions/116.html) Improper Encoding or Escaping of Output |
 | OWASP Top 10:2025 | [A05:2025 Injection](https://owasp.org/Top10/2025/A05_2025-Injection/) |
-| CWE Top 25 (2025) | #1 (CWE-79) |
+| CWE Top 25 | #1 in 2025 and 2026 (CWE-79) |
 | CIA pillar(s) | Confidentiality, Integrity (Availability for miners/defacement) |
 | Typical severity | Stored XSS {% severity level="high" /%} (critical in admin/payment contexts) · Reflected/DOM XSS {% severity level="medium" /%}–{% severity level="high" /%} · Self-XSS {% severity level="low" /%} |
 

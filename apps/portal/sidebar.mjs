@@ -55,6 +55,7 @@ export const sidebar = [
 			'risks/owasp-top-10',
 			'risks/owasp-api-top-10',
 			'risks/owasp-llm-top-10',
+			'risks/cwe-top-25-2026',
 			'risks/cwe-top-25',
 		]),
 	]),
