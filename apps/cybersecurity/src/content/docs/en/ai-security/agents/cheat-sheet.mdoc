@@ -18,7 +18,7 @@ This cheat sheet is an operational reference for AI agent security: the rules fo
 - **The model proposes; your code decides.** Tool arguments are untrusted data until validated server-side.
 - **Least privilege per tool.** Narrow scopes and short-lived credentials beat one powerful token.
 - **Bound the blast radius.** Sandboxing and egress limits keep a compromised agent contained.
-- **Log the whole loop.** Prompts, tool calls, arguments and results are your forensics trail.
+- **Log the whole loop – then protect it.** Prompts, tool calls, arguments and results are your forensics trail, and a sensitive-data store at the same time.
 
 ## Tool scoping
 
@@ -60,10 +60,20 @@ This cheat sheet is an operational reference for AI agent security: the rules fo
 - Alert on injection patterns, abnormal tool sequences and unexpected data access.
 - Maintain a kill switch to disable an agent or tool quickly when abuse is detected.
 
+## Logging and data protection
+
+- **Minimize:** record what you need to reconstruct actions – tool names, arguments, decisions, outcomes – not more. Prompts and tool results routinely carry PII, secrets and customer data.
+- **Redact before writing:** mask credentials, tokens and PII in prompts, arguments and tool results. A log line is a copy of your data with weaker controls.
+- **Set retention** for traces and conversation logs; delete or aggregate when the purpose expires. Indefinite retention turns every trace into a future breach.
+- **Restrict access** to agent logs like any other sensitive datastore – they can contain full conversations.
+- **Protect log integrity:** the agent must not be able to alter or delete its own audit trail. Write to an append-only store you control, outside the sandbox.
+- **Separate telemetry from content:** metrics (call counts, latencies, error rates, tool names) are safe to share widely; prompt and result content is not. Route them differently.
+
 {% warning-box title="Common mistakes" %}
 - One broad credential shared across all agent tools.
 - Trusting tool arguments because the model generated them.
 - Letting the agent run with host or admin permissions.
 - Sensitive actions executing without human confirmation.
 - No logging, so you cannot reconstruct what the agent did.
+- Logging everything – prompts and tool results full of secrets and PII – with no redaction, access control or retention limit.
 {% /warning-box %}

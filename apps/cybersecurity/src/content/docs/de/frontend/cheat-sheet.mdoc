@@ -23,8 +23,8 @@ Dieses Cheat Sheet ist die operative Referenz für die Frontend-Sicherheit: die 
 
 | Header | Wert | Hinweise |
 | --- | --- | --- |
-| `Content-Security-Policy` | `script-src 'nonce-…' 'strict-dynamic'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; report-to csp` | Nonce pro Response (≥128 Bit); zuerst über `Report-Only` ausrollen. [Deep Dive](/cybersecurity/de/frontend/security-headers-csp/) |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | `preload` erst nach Prüfung aller Subdomains hinzufügen. Nur über HTTPS wirksam. |
+| `Content-Security-Policy` | `default-src 'none'; script-src 'nonce-…' 'strict-dynamic'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; report-to csp` | Fragment: je nach Seite `style-src`, `img-src`, `connect-src` usw. ergänzen. Nonce pro Response (≥128 Bit); zuerst über `Content-Security-Policy-Report-Only` ausrollen. [Deep Dive](/cybersecurity/de/frontend/security-headers-csp/) |
+| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | Nur über HTTPS wirksam. `includeSubDomains` erzwingt HTTPS auf *jeder* Subdomain – prüfe, ob jede sie über HTTPS ausliefert, sonst Flag weglassen. `preload` erst danach hinzufügen. |
 | `X-Content-Type-Options` | `nosniff` | Verhindert MIME-Sniffing. |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` (oder `no-referrer`) | Verhindert URL-/Token-Lecks an andere Sites. |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` | Deaktiviert Funktionen, die du nicht nutzt. |
@@ -50,10 +50,12 @@ Set-Cookie: __Host-session=<wert>; Secure; HttpOnly; SameSite=Lax; Path=/; Max-A
 
 ## CSP-Grundlagen
 
-- Nonce oder Hash pro Response + `'strict-dynamic'` – **keine** Domain-Allowlist.
+- `default-src 'none'` als Basis, dann nur öffnen, was du brauchst (`style-src`, `img-src`, `connect-src`, …) – alles Nichtspezifizierte bleibt blockiert.
+- Nonce oder Hash pro Response + `'strict-dynamic'` – **keine** Domain-Allowlist. Mit `'strict-dynamic'` erben Skripte, die von einem nonce-tragenden Skript geladen werden, das Vertrauen, und CSP-2+-Browser **ignorieren Host-Allowlists** in `script-src` (diese bleiben nur als Fallback für Legacy-Browser).
 - `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'` (nur als Header wirksam).
 - `require-trusted-types-for 'script'` erzwingt sanitizte DOM-Schreibvorgänge.
 - `report-to` + `Reporting-Endpoints` – Verstoßmeldungen auch nach dem Rollout aktiv halten.
+- Zuerst über `Content-Security-Policy-Report-Only` ausrollen: Verstöße werden gemeldet, aber nicht blockiert; auf Enforcement umstellen, sobald die Meldungen sauber sind.
 - `frame-ancestors` wird in `<meta>` ignoriert; CSP als Header senden.
 
 ## XSS-Präventionsregeln

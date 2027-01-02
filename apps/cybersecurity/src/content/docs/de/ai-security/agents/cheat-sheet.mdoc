@@ -18,7 +18,7 @@ Dieses Cheat Sheet ist eine operative Referenz für die Sicherheit von KI-Agente
 - **Das Modell schlägt vor; dein Code entscheidet.** Tool-Argumente sind nicht vertrauenswürdige Daten, bis sie serverseitig validiert sind.
 - **Least Privilege pro Tool.** Enge Scopes und kurzlebige Credentials schlagen ein mächtiges Token.
 - **Begrenze den Blast Radius.** Sandboxing und Egress-Limits halten einen kompromittierten Agenten eingegrenzt.
-- **Logge die ganze Schleife.** Prompts, Tool-Aufrufe, Argumente und Ergebnisse sind deine Forensik-Spur.
+- **Logge die ganze Schleife – und schütze sie.** Prompts, Tool-Aufrufe, Argumente und Ergebnisse sind deine Forensik-Spur und gleichzeitig ein Store sensibler Daten.
 
 ## Tool-Scoping
 
@@ -60,10 +60,20 @@ Dieses Cheat Sheet ist eine operative Referenz für die Sicherheit von KI-Agente
 - Alarmiere bei Injection-Mustern, abnormen Tool-Sequenzen und unerwartetem Datenzugriff.
 - Unterhalte einen Kill-Switch, um einen Agenten oder ein Tool bei erkanntem Missbrauch schnell zu deaktivieren.
 
+## Logging und Datenschutz
+
+- **Minimieren:** Protokolliere, was du brauchst, um Aktionen zu rekonstruieren – Tool-Namen, Argumente, Entscheidungen, Ergebnisse – nicht mehr. Prompts und Tool-Ergebnisse enthalten regelmäßig PII, Secrets und Kundendaten.
+- **Vor dem Schreiben redigieren:** Credentials, Tokens und PII in Prompts, Argumenten und Tool-Ergebnissen maskieren. Eine Log-Zeile ist eine Kopie deiner Daten mit schwächeren Schutzmaßnahmen.
+- **Retention festlegen** für Traces und Gesprächslogs; löschen oder aggregieren, wenn der Zweck abgelaufen ist. Unbegrenzte Retention macht jeden Trace zu einem künftigen Leak.
+- **Zugriff beschränken** auf Agent-Logs wie auf jeden anderen sensiblen Datastore – sie können ganze Gespräche enthalten.
+- **Log-Integrität schützen:** Der Agent darf seine eigene Audit-Spur nicht verändern oder löschen. Schreibe in einen append-only Store, den du kontrollierst, außerhalb der Sandbox.
+- **Telemetrie von Inhalt trennen:** Metriken (Aufrufzahlen, Latenzen, Fehlerquoten, Tool-Namen) sind weitgehend teilbar; Prompt- und Ergebnis-Inhalte nicht. Richte sie unterschiedlich ein.
+
 {% warning-box title="Häufige Fehler" %}
 - Ein breites Credential, das über alle Agent-Tools geteilt wird.
 - Tool-Argumenten vertrauen, weil das Modell sie erzeugt hat.
 - Den Agenten mit Host- oder Admin-Berechtigungen laufen lassen.
 - Sensible Aktionen ohne menschliche Bestätigung ausführen.
 - Kein Logging, sodass du nicht rekonstruieren kannst, was der Agent tat.
+- Alles loggen – Prompts und Tool-Ergebnisse voller Secrets und PII – ohne Redaction, Zugriffskontrolle oder Retention-Limit.
 {% /warning-box %}

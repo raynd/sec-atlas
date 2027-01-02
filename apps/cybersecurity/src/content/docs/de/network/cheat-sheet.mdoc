@@ -10,11 +10,11 @@ review:
   date: "2027-01-01"
 ---
 
-Dieses Cheat Sheet ist eine operative Referenz für die Netzwerksicherheit: die Firewall-Grundhaltung, die Ports, die nie offen sein dürfen, die durchzusetzenden TLS- und DNS-Einstellungen und die Wireless-Baseline, die ausgerollt wird. Jeder Punkt verlinkt auf den Guide, der ihn erklärt. Eine Einführung in das *Warum* hinter diesen Kontrollen liefert der [Quick Dive](/cybersecurity/de/network/quick-dive/).
+Dieses Cheat Sheet ist eine operative Referenz für die Netzwerksicherheit: die Firewall-Grundhaltung, die riskanten Ports, die geschlossen bleiben sollten, die durchzusetzenden TLS- und DNS-Einstellungen und die Wireless-Baseline, die ausgerollt wird. Jeder Punkt verlinkt auf den Guide, der ihn erklärt. Eine Einführung in das *Warum* hinter diesen Kontrollen liefert der [Quick Dive](/cybersecurity/de/network/quick-dive/).
 
 ## Kernprinzipien
 
-- **Default deny** in beide Richtungen; jede Erlaubnis ist bewusst und reviewed.
+- **Default deny** in beide Richtungen ist die Zielhaltung – jede Erlaubnis ist bewusst und reviewed. Ist volle Egress-Kontrolle noch nicht machbar, zuerst mit Ingress und den riskantesten ausgehenden Pfaden beginnen, dann nachziehen.
 - **Defense in depth:** Firewall + Segmentierung + Verschlüsselung + Monitoring.
 - **In Transit verschlüsseln und** Zertifikate und Hostnamen **verifizieren**.
 - **Nach Vertrauen segmentieren, nicht nach Team:** Nutzer, Workloads, Daten und Admin-Zonen sind getrennt.
@@ -31,7 +31,7 @@ Dieses Cheat Sheet ist eine operative Referenz für die Netzwerksicherheit: die 
 | Egress | Nur die Ziele erlauben, die deine Dienste wirklich brauchen; alles andere blocken. |
 | Regel-Hygiene | Quartalsweise reviewen; veraltete und überlagerte Regeln entfernen; Zweck jeder Regel dokumentieren. |
 
-## Ports, die nie dem Internet ausgesetzt gehören
+## Riskante Ports – vom Internet fernhalten
 
 | Port | Dienst | Warum |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Dieses Cheat Sheet ist eine operative Referenz für die Netzwerksicherheit: die 
 | 3389, 5900 | RDP, VNC | Brute-Force- und Ransomware-Einstiegspunkte — nur VPN/ZTNA. |
 | 2375 | Docker Engine API | Ohne Authentifizierung = Remote-Root auf dem Host. |
 
-Die vollständige Tabelle aller bekannter riskanten Ports steht in den [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/). Internetweite Scanner finden einen neu exponierten Port innerhalb von Minuten bis Stunden.
+Die vollständige Tabelle aller bekannter riskanten Ports steht in den [Netzwerkgrundlagen](/cybersecurity/de/network/network-fundamentals/). Internetweite Scanner finden einen neu exponierten Port innerhalb von Minuten bis Stunden. Wenn ein Dienst auf einem dieser Ports wirklich von außen erreichbar sein muss, dann über VPN/ZTNA oder einen eng allowlisteten, überwachten Pfad – niemals als einfache Ingress-Regel.
 
 ## TLS-Kurzregeln
 
@@ -89,7 +89,7 @@ Ost-West-Traffic zwischen Zonen wird geloggt und ist default deny. Siehe [Segmen
 
 ## Verifizieren
 
-- Externe Exposition: scanne deine eigenen öffentlichen IP-Bereiche von außen (nmap, masscan) — erwarte nur 80/443 (und Mail, falls ihr es betreibt).
+- Externe Exposition: scanne deine eigenen öffentlichen IP-Bereiche von außen (nmap, masscan) – erwarte nur die Ports, die du bewusst exponierst (typisch 80/443, plus Mail oder VPN, falls ihr es betreibt). Alles andere ist ein Befund, der untersucht werden muss.
 - TLS: SSL Labs oder `testssl.sh` gegen deine eigenen Endpoints; Überwachung von Zertifikatsablauf.
 - Segmentierung: Zone-zu-Zone-Verbindungen von einem Test-Host versuchen; jede sollte fehlschlagen und geloggt werden.
 - Wireless: Site-Survey auf Rogue APs; Konfigurations-Audit gegen die obige Baseline.

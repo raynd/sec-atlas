@@ -10,11 +10,11 @@ review:
   date: "2027-01-01"
 ---
 
-This cheat sheet is an operational reference for network security: the firewall posture to hold, the ports that must never be open, the TLS and DNS settings to enforce and the wireless baseline to deploy. Each item links to the guide that explains it. For a walkthrough of *why* these controls matter, start with the [Quick Dive](/cybersecurity/en/network/quick-dive/).
+This cheat sheet is an operational reference for network security: the firewall posture to hold, the high-risk ports to keep closed, the TLS and DNS settings to enforce and the wireless baseline to deploy. Each item links to the guide that explains it. For a walkthrough of *why* these controls matter, start with the [Quick Dive](/cybersecurity/en/network/quick-dive/).
 
 ## Core principles
 
-- **Default deny** in both directions; every allowance is deliberate and reviewed.
+- **Default deny** in both directions is the target posture – every allowance is deliberate and reviewed. If full egress control is not yet feasible, start with ingress and your highest-risk outbound paths, then tighten.
 - **Defense in depth:** firewall + segmentation + encryption + monitoring.
 - **Encrypt in transit and verify** certificates and hostnames.
 - **Segment by trust, not by team:** users, workloads, data and admin zones are separate.
@@ -31,7 +31,7 @@ This cheat sheet is an operational reference for network security: the firewall 
 | Egress | Allowlist destinations your services actually need; block everything else. |
 | Rule hygiene | Review quarterly; remove shadowed and stale rules; document the purpose of every rule. |
 
-## Ports that must never face the internet
+## High-risk ports – keep them off the internet
 
 | Port | Service | Why |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ This cheat sheet is an operational reference for network security: the firewall 
 | 3389, 5900 | RDP, VNC | Brute-force and ransomware entry points — VPN/ZTNA only. |
 | 2375 | Docker Engine API | Unauthenticated = remote root on the host. |
 
-The full table with all well-known risky ports is in [Network fundamentals](/cybersecurity/en/network/network-fundamentals/). Internet-wide scanners find a newly exposed port within minutes to hours.
+The full table with all well-known risky ports is in [Network fundamentals](/cybersecurity/en/network/network-fundamentals/). Internet-wide scanners find a newly exposed port within minutes to hours. If a service on one of these ports genuinely must be reachable from outside, do it through VPN/ZTNA or a tightly allowlisted, monitored path – never as a plain inbound rule.
 
 ## TLS quick rules
 
@@ -89,7 +89,7 @@ East-west traffic between zones is logged and denied by default. See [Segmentati
 
 ## Verify
 
-- External exposure: scan your public IP ranges from the outside (nmap, masscan on your own ranges) — expect only 80/443 (and mail, if you run it).
+- External exposure: scan your public IP ranges from the outside (nmap, masscan on your own ranges) – expect only the ports you deliberately expose (typically 80/443, plus mail or VPN if you run them). Anything else is a finding to investigate.
 - TLS: SSL Labs or `testssl.sh` against your own endpoints; certificate expiry monitoring.
 - Segmentation: attempt zone-to-zone connections from a test host; each should fail and be logged.
 - Wireless: site survey for rogue APs; configuration audit against the baseline above.
