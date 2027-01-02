@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/raynd/skis/compare/skis-v0.2.0...skis-v0.3.0) (2027-01-02)
+
+
+### Features
+
+* **portal:** add CWE Top 25:2026 edition and repoint references ([a2944f0](https://github.com/raynd/skis/commit/a2944f059c3150b3a57a2f204095f7c3a689039a))
+* **portal:** refine landing hero, intro band and quicklinks ([4459b67](https://github.com/raynd/skis/commit/4459b6746d1c00d6542c8593bca15c1f404fe714))
+
+
+### Bug Fixes
+
+* **content:** correct technical-accuracy defects in cheat sheets ([79dc104](https://github.com/raynd/skis/commit/79dc1048cc51f4eade66d1ebb76a7d2117e51779))
+
 ## [0.2.0](https://github.com/raynd/skis/compare/skis-v0.1.2...skis-v0.2.0) (2027-01-01)
 
 
