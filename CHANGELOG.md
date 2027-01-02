@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/raynd/skis/compare/skis-v0.3.0...skis-v0.4.0) (2027-01-02)
+
+
+### Features
+
+* **ui:** move AI-content caution into a dismissible notice above the header ([0cea3a1](https://github.com/raynd/skis/commit/0cea3a1197e2aa993320614c566bc76c209830b6))
+
 ## [0.3.0](https://github.com/raynd/skis/compare/skis-v0.2.0...skis-v0.3.0) (2027-01-02)
 
 
