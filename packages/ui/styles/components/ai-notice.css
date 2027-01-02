@@ -16,64 +16,87 @@
 		--sa-notice-height: 0px;
 	}
 	:root:has(.sa-notice:not([hidden])) {
-		--sa-notice-height: 8rem;
+		--sa-notice-height: 9rem;
 	}
 	@media (width >= 50rem) {
 		:root:has(.sa-notice:not([hidden])) {
-			--sa-notice-height: 3.5rem;
+			--sa-notice-height: 4.5rem;
 		}
 	}
 
+	/*
+	 * The banner follows the panel pattern used across the site: a tinted
+	 * warning surface, an accent rule along its leading edge, and the ink split
+	 * so the label carries the warning tone while the prose stays at reading
+	 * contrast. Painting the whole bar in warning ink (as before) made the body
+	 * copy hard to read and the label indistinguishable from it.
+	 */
 	.sa-notice {
+		--notice-ink: var(--sa-status-warning);
+		--notice-surface: color-mix(
+			in oklab,
+			var(--sa-status-warning-bg) var(--sa-panel-tint),
+			var(--sa-surface)
+		);
 		position: fixed;
 		inset-block-start: 0;
 		inset-inline: 0;
 		z-index: calc(var(--sl-z-index-navbar) + 1);
-		display: flex;
-		align-items: center;
-		padding-block: var(--sa-space-3);
-		padding-inline: var(--sa-gutter);
+		border-block-start: var(--sa-rule-width) solid var(--notice-ink);
 		border-block-end: var(--sa-hairline);
-		background: var(--sa-status-warning-bg);
-		color: var(--sa-status-warning);
+		background: var(--notice-surface);
+		color: var(--sa-text-primary);
 	}
 	.sa-notice__inner {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--sa-space-2) var(--sa-space-6);
+		padding-block: var(--sa-space-4);
+		padding-inline: var(--sa-gutter);
+	}
+
+	/* The label is the only warning-inked text: icon plus title, uppercase. */
+	.sa-notice__label {
 		display: flex;
 		align-items: center;
-		gap: var(--sa-space-4);
-		inline-size: 100%;
-	}
-	.sa-notice__message {
-		display: flex;
-		align-items: baseline;
 		gap: var(--sa-space-2);
+		grid-column: 1;
 		margin: 0;
-		font: var(--sa-type-caption);
-		text-wrap: pretty;
+		color: var(--notice-ink);
 	}
-	.sa-notice__message .sa-icon {
-		align-self: center;
-	}
-	.sa-notice__title {
-		font-weight: var(--sa-weight-semibold);
-		white-space: nowrap;
+	.sa-notice__label .sa-icon {
+		color: var(--notice-ink);
 	}
 	.sa-notice__text {
+		grid-column: 1;
 		max-inline-size: var(--sa-prose-measure);
+		margin: 0;
+		color: var(--sa-text-secondary);
+		font: var(--sa-type-body-sm);
+		text-wrap: pretty;
 	}
+
+	/*
+	 * The dismiss control borrows the outlined-button skeleton: a hairline
+	 * border, the button radius from the geometry layer, and a warning tint on
+	 * hover so it stays legible against the tinted surface in both themes.
+	 */
 	.sa-notice__dismiss {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		gap: var(--sa-space-2);
-		flex-shrink: 0;
-		margin-inline-start: auto;
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		align-self: center;
 		min-block-size: var(--sa-target);
-		padding-block: var(--sa-space-1);
-		padding-inline: var(--sa-space-3);
-		border: var(--sa-border-width) solid currentColor;
+		padding-block: var(--sa-space-2);
+		padding-inline: var(--sa-space-5);
+		border: var(--sa-border-width) solid var(--notice-ink);
 		border-radius: var(--sa-radius-button);
 		background: transparent;
-		color: inherit;
+		color: var(--notice-ink);
 		font: var(--sa-type-nav);
 		cursor: pointer;
 		transition:
@@ -81,7 +104,7 @@
 			color var(--sa-duration-fast) var(--sa-easing-standard);
 	}
 	.sa-notice__dismiss:hover {
-		background: color-mix(in oklab, currentColor 12%, transparent);
+		background: color-mix(in oklab, var(--notice-ink) 14%, transparent);
 	}
 
 	/*
@@ -117,23 +140,21 @@
 		inset-block: calc(var(--sl-nav-height) + var(--sa-notice-height)) 0;
 	}
 
-	/* Narrow viewports: the message wraps, so the banner stacks its content and
-	   keeps the dismiss control reachable. */
+	/* Narrow viewports: the label, prose and control stack, and the control
+	   keeps a comfortable tap target instead of stretching full width. */
 	@media (width < 50rem) {
-		.sa-notice {
-			align-items: flex-start;
-		}
 		.sa-notice__inner {
-			flex-direction: column;
-			align-items: stretch;
-			gap: var(--sa-space-2);
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--sa-space-3);
 		}
-		.sa-notice__message {
-			flex-wrap: wrap;
+		.sa-notice__label,
+		.sa-notice__text {
+			grid-column: 1;
 		}
 		.sa-notice__dismiss {
-			align-self: flex-start;
-			margin-inline-start: 0;
+			justify-self: start;
+			grid-column: 1;
+			grid-row: auto;
 		}
 	}
 

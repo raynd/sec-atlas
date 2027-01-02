@@ -6,13 +6,13 @@ const t = Astro.locals.t;
 
 <div class="sa-notice" data-ai-notice>
 	<div class="sa-notice__inner">
-		<p class="sa-notice__message">
-			<Icon name="warning" size="1em" />
-			<strong class="sa-notice__title">{t('skis.home.caution.title')}</strong>
-			<span class="sa-notice__text">{t('skis.home.caution.text')}</span>
+		<p class="sa-notice__label sa-label">
+			<Icon name="warning" size="1.1em" />
+			<span>{t('skis.home.caution.title')}</span>
 		</p>
+		<p class="sa-notice__text">{t('skis.home.caution.text')}</p>
 		<button class="sa-notice__dismiss" type="button" data-ai-notice-dismiss>
-			<Icon name="close" size="1em" />
+			<Icon name="close" size="1.1em" />
 			<span>{t('skis.home.caution.dismiss')}</span>
 		</button>
 	</div>
